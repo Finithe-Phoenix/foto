@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SPEI Simulator Portal v7.1 | HSBC México</title>
-  <meta name="description" content="Simulador SPEI con 16 canales SIMCODI, generador de archivos y soporte cross-environment DEV↔OAT">
+  <title>SPEI Simulator Portal v7.5 | HSBC México</title>
+  <meta name="description" content="Simulador SPEI con 16 canales SIMCODI, generador completo de 25+ tipos de pago, soporte cross-environment DEV↔OAT, cuentas ordenante/beneficiaria, control de resultado y envío en lote">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
@@ -32,7 +32,7 @@
     const e = React.createElement;
 
     // ============================================================================
-    // SPEI SIMULATOR v7.1 - Complete Edition
+    // SPEI SIMULATOR v7.5 - Complete Edition (25+ Tipos de Pago con Layouts)
     // ============================================================================
 
     function SpeiSimulatorApp() {
@@ -48,8 +48,11 @@
       const [showQuickSend, setShowQuickSend] = React.useState(false);
       const [selectedTipoPago, setSelectedTipoPago] = React.useState(null);
       const [quickSendData, setQuickSendData] = React.useState({
-        beneficiario: '', cuenta: '', importe: '', conceptoPago: 'Pago de prueba DEV-OAT'
+        ordenante: '', beneficiario: '', cuentaOrdenante: '', cuentaBeneficiaria: '', importe: '', conceptoPago: 'Pago de prueba DEV-OAT'
       });
+      const [testResultType, setTestResultType] = React.useState('valid'); // 'valid', 'invalid', 'random'
+      const [numPayments, setNumPayments] = React.useState(1);
+      const [sendingProgress, setSendingProgress] = React.useState({ current: 0, total: 0, results: [] });
       const [responses, setResponses] = React.useState([]);
       const [isSending, setIsSending] = React.useState(false);
       const [stats, setStats] = React.useState({ enviosHoy: 47, exitosos: 42, fallidos: 5, tiempoPromedio: 128 });
@@ -57,7 +60,7 @@
       const [selectedTransaction, setSelectedTransaction] = React.useState(null);
       const [toasts, setToasts] = React.useState([]);
       const [generatorConfig, setGeneratorConfig] = React.useState({
-        tipoPago: '18', numRegistros: 10, insClave: '40021', montoBase: '0.01',
+        tipoPago: '01', numRegistros: 10, insClave: '40021', montoBase: '0.01',
         montoVariable: false, ambienteDestino: 'OAT'
       });
       const [generatedData, setGeneratedData] = React.useState([]);
@@ -100,13 +103,79 @@
       ];
 
       const TIPOS_PAGO_FILE = [
-        { id: '18', nombre: 'TP_18 - Envío', icon: '📤' },
-        { id: '24', nombre: 'TP_24 - Devolución', icon: '↩️' },
-        { id: '30', nombre: 'TP_30 - Liquidación', icon: '💰' },
-        { id: '31', nombre: 'TP_31 - Confirmación', icon: '✅' },
-        { id: '35', nombre: 'TP_35 - Consulta', icon: '🔍' },
-        { id: '36', nombre: 'TP_36 - Notificación', icon: '🔔' }
+        // === TIPOS BÁSICOS ===
+        { id: '01', nombre: 'Tercero a Tercero', icon: '👥', categoria: 'basico', 
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_RFC_CURP_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_RFC_CURP_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_CONCEPTO_PAG2","OP_REF_NUMERICA","OP_MONTO","OP_IVA","OP_FECHA_OPER","OP_HORA_OPER","OP_PRIORIDAD","OP_TOPOLOGIA","TP_CLAVE"] },
+        { id: '03', nombre: 'Tercero VOSTRO', icon: '🌍', categoria: 'vostro',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_RFC_CURP_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_RFC_CURP_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_CONCEPTO_PAG2","OP_REF_NUMERICA","OP_MONTO","OP_IVA","OP_INST_PAGO","OP_CLAVE_PAGO","OP_FECHA_OPER","OP_HORA_OPER","OP_PRIORIDAD","OP_TOPOLOGIA","TP_CLAVE"] },
+        { id: '04', nombre: 'Especial', icon: '⭐', categoria: 'basico',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_REF_NUMERICA","OP_MONTO","OP_FECHA_OPER","OP_HORA_OPER","OP_PRIORIDAD","OP_TOPOLOGIA","TP_CLAVE"] },
+        { id: '05', nombre: 'Banco a Tercero', icon: '🏦', categoria: 'basico',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_RFC_CURP_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_CONCEPTO_PAG2","OP_REF_NUMERICA","OP_MONTO","OP_IVA","OP_FECHA_OPER","OP_HORA_OPER","OP_PRIORIDAD","OP_TOPOLOGIA","TP_CLAVE"] },
+        { id: '06', nombre: 'Banco Tercero VOSTRO', icon: '🌐', categoria: 'vostro',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_RFC_CURP_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_CONCEPTO_PAG2","OP_REF_NUMERICA","OP_MONTO","OP_IVA","OP_INST_PAGO","OP_CLAVE_PAGO","OP_FECHA_OPER","OP_HORA_OPER","OP_PRIORIDAD","OP_TOPOLOGIA","TP_CLAVE"] },
+        { id: '07', nombre: 'Banco a Banco', icon: '🔄', categoria: 'basico',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_CONCEPTO_PAG","OP_REF_NUMERICA","OP_MONTO","OP_FECHA_OPER","OP_HORA_OPER","OP_PRIORIDAD","OP_TOPOLOGIA","TP_CLAVE"] },
+        // === TIPOS FSW ===
+        { id: '09', nombre: 'Tercero VOSTRO FSW', icon: '🔗', categoria: 'fsw',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_RFC_CURP_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_RFC_CURP_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_MONTO","OP_INST_PAGO","OP_CLAVE_PAGO","OP_FSW_DATA","OP_FECHA_OPER","OP_HORA_OPER","OP_PRIORIDAD","OP_TOPOLOGIA","TP_CLAVE"] },
+        { id: '11', nombre: 'Banco VOSTRO FSW', icon: '🔀', categoria: 'fsw',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_RFC_CURP_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_MONTO","OP_INST_PAGO","OP_CLAVE_PAGO","OP_FSW_DATA","OP_FECHA_OPER","OP_HORA_OPER","OP_PRIORIDAD","OP_TOPOLOGIA","TP_CLAVE"] },
+        // === TIPOS ARCHIVO DB ===
+        { id: '18', nombre: 'Pago con Concepto', icon: '📤', categoria: 'archivo',
+          campos: ["OP_CVE_RASTREO","INS_CLAVE","OP_CONCEPTO_PAG2","OP_CUENTA_ORD","OP_FECHA_OPER_ORI","OP_FOLIO_ORI","OP_MONTO","OP_MONTO_ORI","OP_PAQ_FOLIO_ORI","OP_PRIORIDAD","OP_RASTREO_ORI","OP_REF_NUMERICA","OP_TOPOLOGIA","TC_CLAVE_ORD","TP_CLAVE"] },
+        // === TIPOS CoDi ===
+        { id: '19', nombre: 'CoDi Presencial', icon: '📱', categoria: 'codi',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","CD_REFERENCIA","CD_CONCEPTO","OP_MONTO","CD_TIPO_COBRO","CD_FEC_LIM_PAGO","CD_HOR_LIM_PAGO","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        { id: '20', nombre: 'CoDi No Presencial', icon: '💳', categoria: 'codi',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","CD_REFERENCIA","CD_CONCEPTO","OP_MONTO","CD_TIPO_COBRO","CD_FEC_LIM_PAGO","CD_HOR_LIM_PAGO","CD_URL_RETORNO","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        { id: '21', nombre: 'CoDi Recurrente', icon: '📲', categoria: 'codi',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","CD_REFERENCIA","CD_CONCEPTO","OP_MONTO","CD_TIPO_COBRO","CD_FEC_LIM_PAGO","CD_HOR_LIM_PAGO","CD_PERIODICIDAD","CD_FEC_FIN_REC","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        { id: '22', nombre: 'CoDi VOSTRO', icon: '🌏', categoria: 'codi',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","CD_REFERENCIA","CD_CONCEPTO","OP_MONTO","CD_TIPO_COBRO","OP_INST_PAGO","OP_CLAVE_PAGO","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        // === TIPOS INDICADOR/DEVOLUCIÓN ===
+        { id: '24', nombre: 'Indicador Beneficiario', icon: '↩️', categoria: 'archivo',
+          campos: ["OP_CVE_RASTREO","INS_CLAVE","OP_FECHA_OPER_ORI","OP_FOLIO_ORI","OP_INDICA_BEN_REC","OP_MONTO","OP_MONTO_ORI","OP_PAQ_FOLIO_ORI","OP_PRIORIDAD","OP_RASTREO_ORI","OP_REF_NUMERICA","OP_TOPOLOGIA","TC_CLAVE_ORD","TP_CLAVE"] },
+        // === TIPOS FSW CLS ===
+        { id: '25', nombre: 'Tercero FSW CLS', icon: '🏛️', categoria: 'cls',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_MONTO","OP_CLS_REF","OP_CLS_FECHA_VAL","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        { id: '26', nombre: 'Tercero VOSTRO CLS', icon: '🌐', categoria: 'cls',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_MONTO","OP_INST_PAGO","OP_CLS_REF","OP_CLS_FECHA_VAL","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        { id: '27', nombre: 'Participante CLS', icon: '🔷', categoria: 'cls',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_MONTO","OP_CLS_REF","OP_CLS_FECHA_VAL","OP_NOM_PART_ORD","OP_CUENTA_PART_ORD","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        { id: '28', nombre: 'Part. VOSTRO CLS', icon: '🔶', categoria: 'cls',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG","OP_MONTO","OP_INST_PAGO","OP_CLS_REF","OP_CLS_FECHA_VAL","OP_NOM_PART_ORD","OP_CUENTA_PART_ORD","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        { id: '29', nombre: 'Part. a Part. CLS', icon: '⚡', categoria: 'cls',
+          campos: ["OP_CVE_RASTREO","OP_CONCEPTO_PAG","OP_MONTO","OP_CLS_REF","OP_CLS_FECHA_VAL","OP_NOM_PART_ORD","OP_CUENTA_PART_ORD","OP_NOM_PART_BEN","OP_CUENTA_PART_BEN","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        // === TIPOS PARTICIPANTE ===
+        { id: '30', nombre: 'Participante Ordenante', icon: '💰', categoria: 'archivo',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_RFC_CURP_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG2","OP_IVA","OP_REF_NUMERICA","OP_REF_COBRANZA","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_PRIORIDAD","OP_TOPOLOGIA","OP_NOM_PART_ORD","OP_CUENTA_PART_ORD","OP_RFC_PART_ORD","OP_MONTO","OP_FECHA_OPER_ORI","OP_FOLIO_ORI","TP_CLAVE"] },
+        { id: '31', nombre: 'Participante (Var.)', icon: '✅', categoria: 'archivo',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_RFC_CURP_BEN","OP_NOM_BEN","OP_CONCEPTO_PAG2","OP_IVA","OP_REF_NUMERICA","OP_REF_COBRANZA","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_PRIORIDAD","OP_TOPOLOGIA","OP_NOM_PART_ORD","OP_CUENTA_PART_ORD","OP_RFC_PART_ORD","OP_MONTO","OP_FECHA_OPER_ORI","OP_FOLIO_ORI","TP_CLAVE"] },
+        // === TIPOS INDIRECTOS ===
+        { id: '32', nombre: 'Presencial Indirecto', icon: '🏪', categoria: 'indirecto',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","CD_REFERENCIA","CD_CONCEPTO","OP_MONTO","CD_TIPO_COBRO","OP_PART_IND_CLAVE","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        { id: '33', nombre: 'No Presencial Indirecto', icon: '🌐', categoria: 'indirecto',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","CD_REFERENCIA","CD_CONCEPTO","OP_MONTO","CD_TIPO_COBRO","CD_URL_RETORNO","OP_PART_IND_CLAVE","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        { id: '34', nombre: 'Recurrente Indirecto', icon: '🔁', categoria: 'indirecto',
+          campos: ["OP_CVE_RASTREO","TC_CLAVE_ORD","OP_CUENTA_ORD","OP_NOM_ORD","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_NOM_BEN","CD_REFERENCIA","CD_CONCEPTO","OP_MONTO","CD_PERIODICIDAD","CD_FEC_FIN_REC","OP_PART_IND_CLAVE","OP_FECHA_OPER","OP_HORA_OPER","TP_CLAVE"] },
+        // === TIPOS REMESA INTERNACIONAL ===
+        { id: '35', nombre: 'Remesa Internacional', icon: '🌎', categoria: 'archivo',
+          campos: ["OP_CVE_RASTREO","OP_CLAVE_PAGO","TO_CLAVE","OP_PRIORIDAD","OP_TOPOLOGIA","OP_NOM_PART_ORD","OP_CUENTA_PART_ORD","OP_RFC_PART_ORD","OP_NOM_EMI_REM","TC_CLAVE_EMI_REM","OP_CUENTA_EMI_REM","OP_RFC_CURP_EMI_REM","OP_ID_REM","OP_PAIS","OP_DIVISA","OP_NOM_BEN_REM","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_MONTO","OP_FECHA_OPER_ORI","OP_FOLIO_ORI","TP_CLAVE"] },
+        { id: '36', nombre: 'Remesa Int. (Var.)', icon: '🌍', categoria: 'archivo',
+          campos: ["OP_CVE_RASTREO","OP_CLAVE_PAGO","TO_CLAVE","OP_PRIORIDAD","OP_TOPOLOGIA","OP_NOM_PART_ORD","OP_CUENTA_PART_ORD","OP_RFC_PART_ORD","OP_NOM_EMI_REM","TC_CLAVE_EMI_REM","OP_CUENTA_EMI_REM","OP_RFC_CURP_EMI_REM","OP_ID_REM","OP_PAIS","OP_DIVISA","OP_NOM_BEN_REM","TC_CLAVE_BEN","OP_CUENTA_BEN","OP_MONTO","OP_FECHA_OPER_ORI","OP_FOLIO_ORI","TP_CLAVE"] }
       ];
+
+      // Categorías de tipos de pago para filtrado
+      const CATEGORIAS_TP = {
+        basico: { nombre: 'Básicos', icon: '💳', color: 'from-blue-500 to-blue-600' },
+        vostro: { nombre: 'VOSTRO', icon: '🌍', color: 'from-teal-500 to-teal-600' },
+        fsw: { nombre: 'FSW', icon: '🔗', color: 'from-rose-500 to-rose-600' },
+        archivo: { nombre: 'Archivo DB', icon: '📁', color: 'from-amber-500 to-amber-600' },
+        codi: { nombre: 'CoDi', icon: '📱', color: 'from-pink-500 to-pink-600' },
+        cls: { nombre: 'CLS Bank', icon: '🏛️', color: 'from-indigo-500 to-indigo-600' },
+        indirecto: { nombre: 'Indirectos', icon: '🏪', color: 'from-cyan-500 to-cyan-600' }
+      };
 
       const cicsErrors = [
         { code: '00', name: 'SUCCESS', type: 'success' },
@@ -119,8 +188,8 @@
 
       const navItems = [
         { id: 'simulator', name: 'Simulador', icon: '⚡', desc: 'Envío de pagos' },
-        { id: 'generator', name: 'Generador', icon: '📄', desc: 'TP 18,24,30,31,35,36', badge: 'NUEVO' },
-        { id: 'legacy', name: 'Legacy', icon: '🖥️', desc: 'Mainframe' },
+        { id: 'generator', name: 'Generador', icon: '📄', desc: '25+ Tipos de Pago', badge: 'COMPLETO' },
+        { id: 'legacy', name: 'Legacy', icon: '🖥️', desc: 'COBOL/Mainframe' },
         { id: 'history', name: 'Historial', icon: '📋', desc: 'Transacciones' },
         { id: 'catalogs', name: 'Catálogos', icon: '📚', desc: 'Datos' },
         { id: 'config', name: 'Config', icon: '⚙️', desc: 'Ambientes' },
@@ -161,64 +230,162 @@
           return;
         }
         setIsSending(true);
-        const cveRastreo = generateCveRastreo();
+        setSendingProgress({ current: 0, total: numPayments, results: [] });
         
-        setTimeout(() => {
-          const exitoso = Math.random() > 0.15;
-          const tiempoMs = Math.floor(Math.random() * 200) + 80;
-          const errorCode = exitoso ? '00' : cicsErrors[Math.floor(Math.random() * (cicsErrors.length - 1)) + 1].code;
+        const processPayment = (index, allResults) => {
+          if (index >= numPayments) {
+            // Todos los pagos completados
+            const exitosos = allResults.filter(r => r.exitoso).length;
+            const fallidos = allResults.filter(r => !r.exitoso).length;
+            
+            setResponses(prev => [...allResults.reverse(), ...prev].slice(0, 100));
+            setStats(prev => ({
+              enviosHoy: prev.enviosHoy + numPayments,
+              exitosos: prev.exitosos + exitosos,
+              fallidos: prev.fallidos + fallidos,
+              tiempoPromedio: Math.round((prev.tiempoPromedio + allResults.reduce((a, b) => a + b.tiempoMs, 0) / allResults.length) / 2)
+            }));
+            
+            setIsSending(false);
+            setShowQuickSend(false);
+            setSendingProgress({ current: 0, total: 0, results: [] });
+            
+            if (numPayments === 1) {
+              showToast(exitosos ? '✅ Exitoso: ' + allResults[0].rastreo : '❌ Error ' + allResults[0].codigoRetorno, exitosos ? 'success' : 'error');
+            } else {
+              showToast('📊 Lote completado: ' + exitosos + ' exitosos, ' + fallidos + ' fallidos', exitosos > fallidos ? 'success' : 'error');
+            }
+            return;
+          }
           
-          const response = {
-            id: Date.now(),
-            rastreo: cveRastreo,
-            tipoPago: selectedTipoPago.id,
-            tipoNombre: selectedTipoPago.nombre,
-            canal: selectedChannel,
-            importe: parseFloat(quickSendData.importe),
-            beneficiario: quickSendData.beneficiario || 'N/A',
-            codigoRetorno: errorCode,
-            exitoso,
-            tiempoMs,
-            ambienteOrigen: activeEnv,
-            ambienteDestino: targetEnv,
-            tramaEnviada: '<SPEI><MsgId>' + cveRastreo + '</MsgId><TipoPago>' + selectedTipoPago.id + '</TipoPago></SPEI>',
-            tramaRecibida: '<RespSPEI><Codigo>' + errorCode + '</Codigo><Estado>' + (exitoso ? 'APLICADA' : 'RECHAZADA') + '</Estado></RespSPEI>'
-          };
+          const cveRastreo = generateCveRastreo();
           
-          setResponses(prev => [response, ...prev].slice(0, 50));
-          setStats(prev => ({
-            enviosHoy: prev.enviosHoy + 1,
-            exitosos: prev.exitosos + (exitoso ? 1 : 0),
-            fallidos: prev.fallidos + (exitoso ? 0 : 1),
-            tiempoPromedio: Math.round((prev.tiempoPromedio + tiempoMs) / 2)
-          }));
-          
-          setIsSending(false);
-          setShowQuickSend(false);
-          showToast(exitoso ? '✅ Exitoso: ' + cveRastreo : '❌ Error ' + errorCode, exitoso ? 'success' : 'error');
-        }, 1500);
+          setTimeout(() => {
+            let exitoso;
+            if (testResultType === 'valid') {
+              exitoso = true;
+            } else if (testResultType === 'invalid') {
+              exitoso = false;
+            } else {
+              exitoso = Math.random() > 0.15;
+            }
+            
+            const tiempoMs = Math.floor(Math.random() * 200) + 80;
+            const errorCode = exitoso ? '00' : cicsErrors[Math.floor(Math.random() * (cicsErrors.length - 2)) + 2].code;
+            
+            const response = {
+              id: Date.now() + index,
+              rastreo: cveRastreo,
+              tipoPago: selectedTipoPago.id,
+              tipoNombre: selectedTipoPago.nombre,
+              canal: selectedChannel,
+              importe: parseFloat(quickSendData.importe),
+              ordenante: quickSendData.ordenante || 'N/A',
+              beneficiario: quickSendData.beneficiario || 'N/A',
+              cuentaOrdenante: quickSendData.cuentaOrdenante || 'N/A',
+              cuentaBeneficiaria: quickSendData.cuentaBeneficiaria || 'N/A',
+              codigoRetorno: errorCode,
+              exitoso,
+              tiempoMs,
+              ambienteOrigen: activeEnv,
+              ambienteDestino: targetEnv,
+              tramaEnviada: '<SPEI><MsgId>' + cveRastreo + '</MsgId><TipoPago>' + selectedTipoPago.id + '</TipoPago><CtaOrd>' + (quickSendData.cuentaOrdenante || '') + '</CtaOrd><CtaBen>' + (quickSendData.cuentaBeneficiaria || '') + '</CtaBen><Monto>' + quickSendData.importe + '</Monto></SPEI>',
+              tramaRecibida: '<RespSPEI><Codigo>' + errorCode + '</Codigo><Estado>' + (exitoso ? 'APLICADA' : 'RECHAZADA') + '</Estado></RespSPEI>'
+            };
+            
+            const newResults = [...allResults, response];
+            setSendingProgress({ current: index + 1, total: numPayments, results: newResults });
+            
+            // Procesar siguiente pago
+            processPayment(index + 1, newResults);
+          }, numPayments > 10 ? 100 : 300); // Más rápido si son muchos pagos
+        };
+        
+        // Iniciar procesamiento
+        processPayment(0, []);
+      };
+
+      // Generadores de datos realistas para campos SPEI
+      const dataGenerators = {
+        OP_CVE_RASTREO: () => generateCveRastreo(),
+        INS_CLAVE: () => generatorConfig.insClave,
+        TC_CLAVE_ORD: () => '40',
+        TC_CLAVE_BEN: () => '40',
+        TC_CLAVE_EMI_REM: () => '40',
+        OP_CUENTA_ORD: () => '021180' + String(Math.floor(Math.random() * 999999999999)).padStart(12, '0'),
+        OP_CUENTA_BEN: () => '0' + String(Math.floor(Math.random() * 99)).padStart(2, '0') + '180' + String(Math.floor(Math.random() * 999999999999)).padStart(12, '0'),
+        OP_CUENTA_PART_ORD: () => '021180' + String(Math.floor(Math.random() * 999999999999)).padStart(12, '0'),
+        OP_CUENTA_PART_BEN: () => '021180' + String(Math.floor(Math.random() * 999999999999)).padStart(12, '0'),
+        OP_CUENTA_EMI_REM: () => '021180' + String(Math.floor(Math.random() * 999999999999)).padStart(12, '0'),
+        OP_RFC_CURP_ORD: () => 'XAXX010101000',
+        OP_RFC_CURP_BEN: () => 'XAXX010101000',
+        OP_RFC_PART_ORD: () => 'XAXX010101000',
+        OP_RFC_CURP_EMI_REM: () => 'XAXX010101000',
+        OP_NOM_ORD: () => 'ORDENANTE PRUEBA ' + Math.floor(Math.random() * 1000),
+        OP_NOM_BEN: () => 'BENEFICIARIO PRUEBA ' + Math.floor(Math.random() * 1000),
+        OP_NOM_PART_ORD: () => 'PARTICIPANTE ORD ' + Math.floor(Math.random() * 100),
+        OP_NOM_PART_BEN: () => 'PARTICIPANTE BEN ' + Math.floor(Math.random() * 100),
+        OP_NOM_EMI_REM: () => 'EMISOR REMESA ' + Math.floor(Math.random() * 100),
+        OP_NOM_BEN_REM: () => 'BENEFICIARIO REM ' + Math.floor(Math.random() * 100),
+        OP_CONCEPTO_PAG: () => 'PAGO PRUEBA SPEI',
+        OP_CONCEPTO_PAG2: () => 'CONCEPTO ADICIONAL ' + Math.floor(Math.random() * 1000),
+        OP_REF_NUMERICA: () => String(Math.floor(Math.random() * 9999999)).padStart(7, '0'),
+        OP_REF_COBRANZA: () => 'REF' + String(Math.floor(Math.random() * 999999)).padStart(6, '0'),
+        OP_MONTO: () => generatorConfig.montoBase,
+        OP_MONTO_ORI: () => generatorConfig.montoBase,
+        OP_IVA: () => (parseFloat(generatorConfig.montoBase) * 0.16).toFixed(2),
+        OP_FECHA_OPER: () => new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+        OP_FECHA_OPER_ORI: () => new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+        OP_HORA_OPER: () => new Date().toTimeString().slice(0, 8).replace(/:/g, ''),
+        OP_PRIORIDAD: () => '0',
+        OP_TOPOLOGIA: () => 'V',
+        OP_FOLIO_ORI: () => String(Math.floor(Math.random() * 9999999999)).padStart(10, '0'),
+        OP_PAQ_FOLIO_ORI: () => String(Math.floor(Math.random() * 999999)).padStart(6, '0'),
+        OP_RASTREO_ORI: () => generateCveRastreo(),
+        OP_INDICA_BEN_REC: () => '1',
+        OP_INST_PAGO: () => 'INSTRUCCION PAGO VOSTRO',
+        OP_CLAVE_PAGO: () => 'CLV' + String(Math.floor(Math.random() * 99999)).padStart(5, '0'),
+        OP_FSW_DATA: () => 'FSW' + String(Math.floor(Math.random() * 9999999)).padStart(7, '0'),
+        TO_CLAVE: () => '01',
+        TP_CLAVE: () => generatorConfig.tipoPago,
+        // Campos CoDi
+        CD_REFERENCIA: () => 'CODI' + String(Math.floor(Math.random() * 99999999)).padStart(8, '0'),
+        CD_CONCEPTO: () => 'COBRO CODI PRUEBA',
+        CD_TIPO_COBRO: () => '01',
+        CD_FEC_LIM_PAGO: () => { const d = new Date(); d.setDate(d.getDate() + 7); return d.toISOString().slice(0, 10).replace(/-/g, ''); },
+        CD_HOR_LIM_PAGO: () => '235959',
+        CD_URL_RETORNO: () => 'https://ejemplo.com/retorno',
+        CD_PERIODICIDAD: () => 'M',
+        CD_FEC_FIN_REC: () => { const d = new Date(); d.setFullYear(d.getFullYear() + 1); return d.toISOString().slice(0, 10).replace(/-/g, ''); },
+        // Campos CLS
+        OP_CLS_REF: () => 'CLS' + String(Math.floor(Math.random() * 9999999)).padStart(7, '0'),
+        OP_CLS_FECHA_VAL: () => new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+        // Campos Remesa
+        OP_ID_REM: () => 'REM' + String(Math.floor(Math.random() * 999999)).padStart(6, '0'),
+        OP_PAIS: () => 'USA',
+        OP_DIVISA: () => 'USD',
+        // Campos Indirecto
+        OP_PART_IND_CLAVE: () => '90' + String(Math.floor(Math.random() * 999)).padStart(3, '0')
       };
 
       const generateFileData = () => {
         setIsGenerating(true);
         setTimeout(() => {
+          const tipoSeleccionado = TIPOS_PAGO_FILE.find(t => t.id === generatorConfig.tipoPago);
+          const campos = tipoSeleccionado?.campos || ['OP_CVE_RASTREO', 'OP_MONTO', 'TP_CLAVE'];
+          
           const data = [];
           for (let i = 0; i < generatorConfig.numRegistros; i++) {
-            data.push({
-              NUM_REG: String(i + 1).padStart(6, '0'),
-              TIPO_PAGO: generatorConfig.tipoPago,
-              INS_CLAVE: generatorConfig.insClave,
-              CVE_RASTREO: generateCveRastreo(),
-              MONTO: generatorConfig.montoBase,
-              AMB_ORIGEN: activeEnv,
-              AMB_DESTINO: generatorConfig.ambienteDestino,
-              FECHA: new Date().toISOString().slice(0, 10).replace(/-/g, '')
+            const registro = { NUM_REG: String(i + 1).padStart(6, '0') };
+            campos.forEach(campo => {
+              registro[campo] = dataGenerators[campo] ? dataGenerators[campo]() : '';
             });
+            data.push(registro);
           }
           setGeneratedData(data);
           setIsGenerating(false);
           setShowPreview(true);
-          showToast('✅ ' + data.length + ' registros generados', 'success');
+          showToast('✅ ' + data.length + ' registros con ' + campos.length + ' campos generados', 'success');
         }, 1000);
       };
 
@@ -387,46 +554,109 @@
       };
 
       // Render Generator Page
+      const [selectedCategoria, setSelectedCategoria] = React.useState('all');
+      
       const renderGeneratorPage = () => {
+        const tiposFiltrados = selectedCategoria === 'all' 
+          ? TIPOS_PAGO_FILE 
+          : TIPOS_PAGO_FILE.filter(t => t.categoria === selectedCategoria);
+        const tipoSeleccionado = TIPOS_PAGO_FILE.find(t => t.id === generatorConfig.tipoPago);
+        
         return e('div', { className: 'space-y-6' },
+          // Header
           e('div', { className: theme.card + ' border rounded-xl p-6' },
-            e('div', { className: 'flex items-center gap-3 mb-6' },
-              e('span', { className: 'text-3xl' }, '📄'),
-              e('div', null,
-                e('h2', { className: 'text-xl font-bold ' + theme.text }, 'Generador de Archivos SPEI'),
-                e('p', { className: 'text-sm ' + theme.textMuted }, 'Tipos: 18, 24, 30, 31, 35, 36')
+            e('div', { className: 'flex items-center justify-between flex-wrap gap-4 mb-4' },
+              e('div', { className: 'flex items-center gap-3' },
+                e('span', { className: 'text-3xl' }, '📄'),
+                e('div', null,
+                  e('h2', { className: 'text-xl font-bold ' + theme.text }, 'Generador de Archivos SPEI'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, TIPOS_PAGO_FILE.length + ' tipos de pago disponibles')
+                )
+              ),
+              e('div', { className: 'flex items-center gap-2 px-3 py-2 rounded-lg ' + theme.cardAlt },
+                e('span', { className: 'text-sm ' + theme.textMuted }, 'Seleccionado:'),
+                e('span', { className: 'font-bold text-lg ' + theme.text }, tipoSeleccionado?.icon + ' TP_' + generatorConfig.tipoPago)
               )
             ),
-            e('div', { className: 'mb-6' },
-              e('label', { className: 'block text-sm font-semibold mb-2 ' + theme.textMuted }, 'Tipo de Pago'),
-              e('div', { className: 'grid grid-cols-3 lg:grid-cols-6 gap-2' },
-                TIPOS_PAGO_FILE.map(tipo =>
-                  e('button', {
+            // Filtro de categorías
+            e('div', { className: 'mb-4' },
+              e('label', { className: 'block text-xs font-semibold mb-2 ' + theme.textMuted }, '🏷️ FILTRAR POR CATEGORÍA'),
+              e('div', { className: 'flex flex-wrap gap-2' },
+                e('button', {
+                  onClick: () => setSelectedCategoria('all'),
+                  className: 'px-3 py-2 rounded-lg text-sm font-semibold transition-all ' +
+                    (selectedCategoria === 'all' ? 'bg-gradient-to-r from-slate-600 to-slate-700 text-white' : theme.cardAlt + ' ' + theme.text)
+                }, '📋 Todos (' + TIPOS_PAGO_FILE.length + ')'),
+                Object.entries(CATEGORIAS_TP).map(([key, cat]) => {
+                  const count = TIPOS_PAGO_FILE.filter(t => t.categoria === key).length;
+                  return e('button', {
+                    key: key,
+                    onClick: () => setSelectedCategoria(key),
+                    className: 'px-3 py-2 rounded-lg text-sm font-semibold transition-all ' +
+                      (selectedCategoria === key ? 'bg-gradient-to-r ' + cat.color + ' text-white' : theme.cardAlt + ' ' + theme.text)
+                  }, cat.icon + ' ' + cat.nombre + ' (' + count + ')');
+                })
+              )
+            ),
+            // Grid de tipos de pago
+            e('div', { className: 'mb-4' },
+              e('label', { className: 'block text-xs font-semibold mb-2 ' + theme.textMuted }, '📁 SELECCIONAR TIPO DE PAGO'),
+              e('div', { className: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 max-h-64 overflow-y-auto p-1' },
+                tiposFiltrados.map(tipo => {
+                  const cat = CATEGORIAS_TP[tipo.categoria];
+                  return e('button', {
                     key: tipo.id,
                     onClick: () => setGeneratorConfig(prev => ({ ...prev, tipoPago: tipo.id })),
-                    className: 'p-3 rounded-xl text-center transition-all ' +
-                      (generatorConfig.tipoPago === tipo.id ? 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg' : theme.cardAlt + ' ' + theme.text)
+                    className: 'p-3 rounded-xl text-center transition-all border ' +
+                      (generatorConfig.tipoPago === tipo.id 
+                        ? 'bg-gradient-to-br ' + (cat?.color || 'from-emerald-500 to-emerald-600') + ' text-white shadow-lg border-transparent scale-105' 
+                        : theme.cardAlt + ' ' + theme.text + ' ' + theme.border + ' hover:scale-102')
                   },
                     e('span', { className: 'text-2xl block mb-1' }, tipo.icon),
-                    e('span', { className: 'text-sm font-bold' }, 'TP_' + tipo.id)
+                    e('span', { className: 'text-xs font-bold block' }, 'TP_' + tipo.id),
+                    e('span', { className: 'text-xs block opacity-80 truncate' }, tipo.nombre)
+                  );
+                })
+              )
+            ),
+            // Información del tipo seleccionado
+            tipoSeleccionado && e('div', { className: 'p-4 rounded-xl mb-4 border-2 border-dashed ' + theme.border },
+              e('div', { className: 'flex items-center justify-between flex-wrap gap-2 mb-3' },
+                e('div', { className: 'flex items-center gap-2' },
+                  e('span', { className: 'text-2xl' }, tipoSeleccionado.icon),
+                  e('div', null,
+                    e('span', { className: 'font-bold ' + theme.text }, 'TP_' + tipoSeleccionado.id + ' - ' + tipoSeleccionado.nombre),
+                    e('span', { className: 'text-xs ml-2 px-2 py-0.5 rounded ' + theme.cardAlt + ' ' + theme.textMuted }, 
+                      CATEGORIAS_TP[tipoSeleccionado.categoria]?.nombre || tipoSeleccionado.categoria)
                   )
+                ),
+                e('span', { className: 'px-3 py-1 rounded-lg text-sm font-bold bg-blue-500 text-white' }, 
+                  tipoSeleccionado.campos?.length + ' campos')
+              ),
+              e('div', { className: 'flex flex-wrap gap-1' },
+                tipoSeleccionado.campos?.map((campo, idx) =>
+                  e('span', { 
+                    key: idx, 
+                    className: 'px-2 py-1 text-xs rounded font-mono ' + theme.cardAlt + ' ' + theme.textMuted 
+                  }, campo)
                 )
               )
             ),
-            e('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6' },
+            // Configuración
+            e('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4' },
               e('div', null,
-                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Registros'),
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, '🔢 Registros'),
                 e('input', {
                   type: 'number',
                   min: 1,
-                  max: 1000,
+                  max: 10000,
                   value: generatorConfig.numRegistros,
                   onChange: (ev) => setGeneratorConfig(prev => ({ ...prev, numRegistros: parseInt(ev.target.value) || 1 })),
                   className: 'w-full px-4 py-3 rounded-xl border ' + theme.input
                 })
               ),
               e('div', null,
-                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Clave Inst.'),
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, '🏦 Clave Inst.'),
                 e('input', {
                   type: 'text',
                   value: generatorConfig.insClave,
@@ -435,7 +665,7 @@
                 })
               ),
               e('div', null,
-                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Monto'),
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, '💰 Monto Base'),
                 e('input', {
                   type: 'text',
                   value: generatorConfig.montoBase,
@@ -444,20 +674,66 @@
                 })
               )
             ),
+            // Botones rápidos de cantidad
+            e('div', { className: 'flex flex-wrap gap-2 mb-4' },
+              [1, 10, 50, 100, 500, 1000].map(n =>
+                e('button', {
+                  key: n,
+                  onClick: () => setGeneratorConfig(prev => ({ ...prev, numRegistros: n })),
+                  className: 'px-3 py-1 rounded-lg text-sm font-semibold transition-all ' +
+                    (generatorConfig.numRegistros === n ? 'bg-blue-500 text-white' : theme.cardAlt + ' ' + theme.text)
+                }, n + ' reg')
+              )
+            ),
+            // Botón generar
             e('button', {
               onClick: generateFileData,
               disabled: isGenerating,
               className: 'w-full py-4 bg-gradient-to-r ' + envColors[activeEnv].gradient + ' text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50'
-            }, isGenerating ? '⏳ Generando...' : '🚀 Generar ' + generatorConfig.numRegistros + ' Registros')
+            }, isGenerating ? '⏳ Generando...' : '🚀 Generar ' + generatorConfig.numRegistros + ' Registros TP_' + generatorConfig.tipoPago)
           ),
+          // Resultados
           generatedData.length > 0 && e('div', { className: theme.card + ' border rounded-xl p-6' },
-            e('div', { className: 'flex items-center justify-between flex-wrap gap-4' },
+            e('div', { className: 'flex items-center justify-between flex-wrap gap-4 mb-4' },
               e('div', { className: 'flex items-center gap-3' },
                 e('span', { className: 'text-2xl' }, '✅'),
-                e('p', { className: 'font-bold ' + theme.text }, generatedData.length + ' registros')
+                e('div', null,
+                  e('p', { className: 'font-bold ' + theme.text }, generatedData.length + ' registros generados'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, Object.keys(generatedData[0] || {}).length + ' campos por registro')
+                )
               ),
               e('div', { className: 'flex gap-2' },
-                e('button', { onClick: downloadCSV, className: 'px-4 py-2 bg-blue-500 text-white rounded-lg font-semibold' }, '📥 CSV')
+                e('button', { 
+                  onClick: downloadCSV, 
+                  className: 'px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg font-semibold shadow-lg' 
+                }, '📥 Descargar CSV'),
+                e('button', { 
+                  onClick: () => setShowPreview(!showPreview), 
+                  className: 'px-4 py-2 rounded-lg font-semibold ' + theme.cardAlt + ' ' + theme.text 
+                }, showPreview ? '🙈 Ocultar' : '👁️ Preview')
+              )
+            ),
+            showPreview && e('div', { className: 'overflow-x-auto rounded-lg border ' + theme.border },
+              e('table', { className: 'w-full text-xs' },
+                e('thead', null,
+                  e('tr', { className: theme.cardAlt },
+                    Object.keys(generatedData[0] || {}).map(key =>
+                      e('th', { key, className: 'px-2 py-2 text-left font-semibold ' + theme.text + ' whitespace-nowrap' }, key)
+                    )
+                  )
+                ),
+                e('tbody', null,
+                  generatedData.slice(0, 10).map((row, idx) =>
+                    e('tr', { key: idx, className: idx % 2 === 0 ? '' : theme.cardAlt },
+                      Object.values(row).map((val, i) =>
+                        e('td', { key: i, className: 'px-2 py-1 font-mono ' + theme.textMuted + ' whitespace-nowrap' }, String(val).slice(0, 20))
+                      )
+                    )
+                  )
+                )
+              ),
+              generatedData.length > 10 && e('div', { className: 'p-2 text-center text-sm ' + theme.textMuted },
+                '... y ' + (generatedData.length - 10) + ' registros más'
               )
             )
           )
@@ -472,6 +748,319 @@
             e('h2', { className: 'text-xl font-bold ' + theme.text }, title)
           ),
           e('div', { className: theme.textMuted }, content)
+        );
+      };
+
+      // Estado para Legacy
+      const [legacyConfig, setLegacyConfig] = React.useState({
+        formato: 'PIPE',
+        tipoArchivo: 'PAGOS_ENTRADA',
+        numRegistros: 10,
+        fechaOper: new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+        insClave: '40021',
+        montoBase: '100.00'
+      });
+      const [legacyData, setLegacyData] = React.useState('');
+      const [legacyGenerating, setLegacyGenerating] = React.useState(false);
+
+      const FORMATOS_LEGACY = [
+        { id: 'PIPE', nombre: 'Pipe Delimited', icon: '|', ext: '.txt', desc: 'Campos separados por |' },
+        { id: 'FIXED', nombre: 'Fixed Width', icon: '▢', ext: '.dat', desc: 'Longitud fija COBOL' },
+        { id: 'CSV', nombre: 'CSV Legacy', icon: ',', ext: '.csv', desc: 'Comas, sin headers' },
+        { id: 'COPYBOOK', nombre: 'COBOL Copybook', icon: '📋', ext: '.cpy', desc: 'Definición de estructura' }
+      ];
+
+      const TIPOS_ARCHIVO_LEGACY = [
+        { id: 'PAGOS_ENTRADA', nombre: 'Pagos Entrada', icon: '📥', programa: 'SB99405', 
+          campos: ['CVE_RASTREO','INS_CLAVE','TIPO_PAGO','CUENTA_ORD','CUENTA_BEN','NOMBRE_BEN','MONTO','CONCEPTO','REF_NUM','FECHA_OPER','HORA_OPER','PRIORIDAD','TOPOLOGIA'] },
+        { id: 'PAGOS_SALIDA', nombre: 'Pagos Salida', icon: '📤', programa: 'SB99410',
+          campos: ['CVE_RASTREO','INS_CLAVE','TIPO_PAGO','CUENTA_ORD','NOMBRE_ORD','CUENTA_BEN','NOMBRE_BEN','MONTO','CONCEPTO','REF_NUM','FECHA_OPER','ESTADO','COD_RETORNO'] },
+        { id: 'DEVOLUCIONES', nombre: 'Devoluciones', icon: '↩️', programa: 'SB99496',
+          campos: ['CVE_RASTREO_ORI','CVE_RASTREO_DEV','INS_CLAVE','TIPO_PAGO','CUENTA_BEN','MONTO','CAUSA_DEV','FECHA_OPER','FECHA_DEV'] },
+        { id: 'CONCILIACION', nombre: 'Conciliación', icon: '✅', programa: 'SB99427',
+          campos: ['FECHA_OPER','INS_CLAVE','TOTAL_ENVIOS','TOTAL_RECEPCIONES','MONTO_ENVIOS','MONTO_RECEPCIONES','SALDO_NETO','ESTADO_CONC'] },
+        { id: 'SALDOS', nombre: 'Consulta Saldos', icon: '💰', programa: 'SB99415',
+          campos: ['INS_CLAVE','CUENTA','TIPO_CUENTA','SALDO_INICIAL','SALDO_ACTUAL','MOVIMIENTOS','FECHA_CORTE','HORA_CORTE'] },
+        { id: 'TRASPASOS_SIAC', nombre: 'Traspasos SIAC-SPEI', icon: '🔄', programa: 'SB99493',
+          campos: ['CVE_RASTREO','INS_CLAVE_ORD','INS_CLAVE_BEN','MONTO','TIPO_TRASPASO','FECHA_OPER','HORA_OPER','ESTADO','REF_SIAC'] }
+      ];
+
+      // Longitudes de campos para formato FIXED (COBOL)
+      const CAMPO_LONGITUDES = {
+        CVE_RASTREO: 30, CVE_RASTREO_ORI: 30, CVE_RASTREO_DEV: 30,
+        INS_CLAVE: 5, INS_CLAVE_ORD: 5, INS_CLAVE_BEN: 5,
+        TIPO_PAGO: 2, TIPO_CUENTA: 2, TIPO_TRASPASO: 2,
+        CUENTA_ORD: 18, CUENTA_BEN: 18, CUENTA: 18,
+        NOMBRE_ORD: 40, NOMBRE_BEN: 40,
+        MONTO: 15, MONTO_ENVIOS: 15, MONTO_RECEPCIONES: 15, SALDO_INICIAL: 15, SALDO_ACTUAL: 15, SALDO_NETO: 15,
+        CONCEPTO: 40, REF_NUM: 7, REF_SIAC: 20,
+        FECHA_OPER: 8, FECHA_DEV: 8, FECHA_CORTE: 8, HORA_OPER: 6, HORA_CORTE: 6,
+        PRIORIDAD: 1, TOPOLOGIA: 1, ESTADO: 2, ESTADO_CONC: 2, COD_RETORNO: 2, CAUSA_DEV: 3,
+        TOTAL_ENVIOS: 10, TOTAL_RECEPCIONES: 10, MOVIMIENTOS: 10
+      };
+
+      const generarDatoLegacy = (campo) => {
+        const generadores = {
+          CVE_RASTREO: () => 'HSBC' + legacyConfig.fechaOper + String(Math.floor(Math.random() * 999999)).padStart(6, '0'),
+          CVE_RASTREO_ORI: () => 'HSBC' + legacyConfig.fechaOper + String(Math.floor(Math.random() * 999999)).padStart(6, '0'),
+          CVE_RASTREO_DEV: () => 'DEVL' + legacyConfig.fechaOper + String(Math.floor(Math.random() * 999999)).padStart(6, '0'),
+          INS_CLAVE: () => legacyConfig.insClave,
+          INS_CLAVE_ORD: () => legacyConfig.insClave,
+          INS_CLAVE_BEN: () => '0' + String(Math.floor(Math.random() * 99)).padStart(2, '0') + '21',
+          TIPO_PAGO: () => String(Math.floor(Math.random() * 7) + 1).padStart(2, '0'),
+          TIPO_CUENTA: () => '40',
+          TIPO_TRASPASO: () => String(Math.floor(Math.random() * 4) + 1).padStart(2, '0'),
+          CUENTA_ORD: () => '021180' + String(Math.floor(Math.random() * 999999999999)).padStart(12, '0'),
+          CUENTA_BEN: () => '0' + String(Math.floor(Math.random() * 99)).padStart(2, '0') + '180' + String(Math.floor(Math.random() * 999999999999)).padStart(12, '0'),
+          CUENTA: () => '021180' + String(Math.floor(Math.random() * 999999999999)).padStart(12, '0'),
+          NOMBRE_ORD: () => 'ORDENANTE PRUEBA LEGACY',
+          NOMBRE_BEN: () => 'BENEFICIARIO PRUEBA LEGACY',
+          MONTO: () => legacyConfig.montoBase,
+          MONTO_ENVIOS: () => String((parseFloat(legacyConfig.montoBase) * Math.floor(Math.random() * 100 + 1)).toFixed(2)),
+          MONTO_RECEPCIONES: () => String((parseFloat(legacyConfig.montoBase) * Math.floor(Math.random() * 100 + 1)).toFixed(2)),
+          SALDO_INICIAL: () => String((Math.random() * 1000000).toFixed(2)),
+          SALDO_ACTUAL: () => String((Math.random() * 1000000).toFixed(2)),
+          SALDO_NETO: () => String((Math.random() * 100000 - 50000).toFixed(2)),
+          CONCEPTO: () => 'PAGO PRUEBA SIMCODI LEGACY',
+          REF_NUM: () => String(Math.floor(Math.random() * 9999999)).padStart(7, '0'),
+          REF_SIAC: () => 'SIAC' + String(Math.floor(Math.random() * 9999999999)).padStart(10, '0'),
+          FECHA_OPER: () => legacyConfig.fechaOper,
+          FECHA_DEV: () => legacyConfig.fechaOper,
+          FECHA_CORTE: () => legacyConfig.fechaOper,
+          HORA_OPER: () => new Date().toTimeString().slice(0, 8).replace(/:/g, ''),
+          HORA_CORTE: () => new Date().toTimeString().slice(0, 8).replace(/:/g, ''),
+          PRIORIDAD: () => '0',
+          TOPOLOGIA: () => 'V',
+          ESTADO: () => 'LQ',
+          ESTADO_CONC: () => 'OK',
+          COD_RETORNO: () => '00',
+          CAUSA_DEV: () => String(Math.floor(Math.random() * 20) + 1).padStart(3, '0'),
+          TOTAL_ENVIOS: () => String(Math.floor(Math.random() * 1000)),
+          TOTAL_RECEPCIONES: () => String(Math.floor(Math.random() * 1000)),
+          MOVIMIENTOS: () => String(Math.floor(Math.random() * 500))
+        };
+        return generadores[campo] ? generadores[campo]() : '';
+      };
+
+      const generarArchivoLegacy = () => {
+        setLegacyGenerating(true);
+        setTimeout(() => {
+          const tipoArchivo = TIPOS_ARCHIVO_LEGACY.find(t => t.id === legacyConfig.tipoArchivo);
+          const campos = tipoArchivo?.campos || [];
+          let output = '';
+          
+          if (legacyConfig.formato === 'COPYBOOK') {
+            // Generar COBOL Copybook
+            output = '      *================================================================\n';
+            output += '      * COPYBOOK: ' + legacyConfig.tipoArchivo + '\n';
+            output += '      * PROGRAMA: ' + tipoArchivo?.programa + '\n';
+            output += '      * GENERADO: ' + new Date().toISOString() + '\n';
+            output += '      *================================================================\n';
+            output += '       01 REG-' + legacyConfig.tipoArchivo + '.\n';
+            let pos = 1;
+            campos.forEach((campo, idx) => {
+              const lon = CAMPO_LONGITUDES[campo] || 20;
+              const pic = campo.includes('MONTO') || campo.includes('SALDO') || campo.includes('TOTAL') 
+                ? 'PIC 9(' + (lon - 3) + ')V99' 
+                : 'PIC X(' + lon + ')';
+              output += '          05 ' + campo.padEnd(20) + ' ' + pic + '.\n';
+              pos += lon;
+            });
+            output += '      *================================================================\n';
+            output += '      * LONGITUD TOTAL: ' + (pos - 1) + ' BYTES\n';
+            output += '      *================================================================\n';
+          } else {
+            // Generar datos
+            for (let i = 0; i < legacyConfig.numRegistros; i++) {
+              const registro = campos.map(campo => {
+                const valor = generarDatoLegacy(campo);
+                if (legacyConfig.formato === 'FIXED') {
+                  const lon = CAMPO_LONGITUDES[campo] || 20;
+                  return valor.toString().padEnd(lon).slice(0, lon);
+                }
+                return valor;
+              });
+              
+              if (legacyConfig.formato === 'PIPE') {
+                output += registro.join('|') + '\n';
+              } else if (legacyConfig.formato === 'CSV') {
+                output += registro.join(',') + '\n';
+              } else if (legacyConfig.formato === 'FIXED') {
+                output += registro.join('') + '\n';
+              }
+            }
+          }
+          
+          setLegacyData(output);
+          setLegacyGenerating(false);
+          showToast('✅ Archivo Legacy generado', 'success');
+        }, 800);
+      };
+
+      const descargarArchivoLegacy = () => {
+        if (!legacyData) return;
+        const formato = FORMATOS_LEGACY.find(f => f.id === legacyConfig.formato);
+        const blob = new Blob([legacyData], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = legacyConfig.tipoArchivo + '_' + legacyConfig.fechaOper + formato?.ext;
+        a.click();
+        showToast('📥 Archivo descargado', 'success');
+      };
+
+      // Render Legacy Page
+      const renderLegacyPage = () => {
+        const tipoSeleccionado = TIPOS_ARCHIVO_LEGACY.find(t => t.id === legacyConfig.tipoArchivo);
+        const formatoSeleccionado = FORMATOS_LEGACY.find(f => f.id === legacyConfig.formato);
+        
+        return e('div', { className: 'space-y-6' },
+          // Header
+          e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('div', { className: 'flex items-center gap-3 mb-6' },
+              e('span', { className: 'text-3xl' }, '🖥️'),
+              e('div', null,
+                e('h2', { className: 'text-xl font-bold ' + theme.text }, 'Insumos Legacy Mainframe'),
+                e('p', { className: 'text-sm ' + theme.textMuted }, 'Genera archivos en formatos COBOL, Fixed Width, Pipe Delimited')
+              )
+            ),
+            // Selección de formato
+            e('div', { className: 'mb-6' },
+              e('label', { className: 'block text-xs font-semibold mb-2 ' + theme.textMuted }, '📁 FORMATO DE ARCHIVO'),
+              e('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' },
+                FORMATOS_LEGACY.map(fmt =>
+                  e('button', {
+                    key: fmt.id,
+                    onClick: () => setLegacyConfig(prev => ({ ...prev, formato: fmt.id })),
+                    className: 'p-4 rounded-xl text-center transition-all border ' +
+                      (legacyConfig.formato === fmt.id 
+                        ? 'bg-gradient-to-br from-purple-500 to-purple-600 text-white border-transparent shadow-lg' 
+                        : theme.cardAlt + ' ' + theme.text + ' ' + theme.border)
+                  },
+                    e('span', { className: 'text-2xl block mb-1 font-mono' }, fmt.icon),
+                    e('span', { className: 'text-sm font-bold block' }, fmt.nombre),
+                    e('span', { className: 'text-xs block opacity-70' }, fmt.ext)
+                  )
+                )
+              )
+            ),
+            // Selección de tipo de archivo
+            e('div', { className: 'mb-6' },
+              e('label', { className: 'block text-xs font-semibold mb-2 ' + theme.textMuted }, '📋 TIPO DE ARCHIVO'),
+              e('div', { className: 'grid grid-cols-2 sm:grid-cols-3 gap-2' },
+                TIPOS_ARCHIVO_LEGACY.map(tipo =>
+                  e('button', {
+                    key: tipo.id,
+                    onClick: () => setLegacyConfig(prev => ({ ...prev, tipoArchivo: tipo.id })),
+                    className: 'p-3 rounded-xl text-left transition-all border ' +
+                      (legacyConfig.tipoArchivo === tipo.id 
+                        ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-white border-transparent shadow-lg' 
+                        : theme.cardAlt + ' ' + theme.text + ' ' + theme.border)
+                  },
+                    e('div', { className: 'flex items-center gap-2' },
+                      e('span', { className: 'text-xl' }, tipo.icon),
+                      e('div', null,
+                        e('span', { className: 'text-sm font-bold block' }, tipo.nombre),
+                        e('span', { className: 'text-xs block opacity-70 font-mono' }, tipo.programa)
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+            // Info del tipo seleccionado
+            tipoSeleccionado && e('div', { className: 'p-4 rounded-xl mb-4 border-2 border-dashed ' + theme.border },
+              e('div', { className: 'flex items-center justify-between flex-wrap gap-2 mb-3' },
+                e('div', { className: 'flex items-center gap-2' },
+                  e('span', { className: 'text-2xl' }, tipoSeleccionado.icon),
+                  e('span', { className: 'font-bold ' + theme.text }, tipoSeleccionado.nombre),
+                  e('span', { className: 'text-xs px-2 py-0.5 rounded bg-purple-500 text-white font-mono' }, tipoSeleccionado.programa)
+                ),
+                e('span', { className: 'px-3 py-1 rounded-lg text-sm font-bold bg-blue-500 text-white' }, 
+                  tipoSeleccionado.campos.length + ' campos')
+              ),
+              e('div', { className: 'flex flex-wrap gap-1' },
+                tipoSeleccionado.campos.map((campo, idx) =>
+                  e('span', { 
+                    key: idx, 
+                    className: 'px-2 py-1 text-xs rounded font-mono ' + theme.cardAlt + ' ' + theme.textMuted 
+                  }, campo + (CAMPO_LONGITUDES[campo] ? '(' + CAMPO_LONGITUDES[campo] + ')' : ''))
+                )
+              )
+            ),
+            // Configuración
+            legacyConfig.formato !== 'COPYBOOK' && e('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4' },
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, '🔢 Registros'),
+                e('input', {
+                  type: 'number',
+                  min: 1,
+                  max: 10000,
+                  value: legacyConfig.numRegistros,
+                  onChange: (ev) => setLegacyConfig(prev => ({ ...prev, numRegistros: parseInt(ev.target.value) || 1 })),
+                  className: 'w-full px-4 py-3 rounded-xl border ' + theme.input
+                })
+              ),
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, '📅 Fecha Oper'),
+                e('input', {
+                  type: 'text',
+                  maxLength: 8,
+                  value: legacyConfig.fechaOper,
+                  onChange: (ev) => setLegacyConfig(prev => ({ ...prev, fechaOper: ev.target.value })),
+                  className: 'w-full px-4 py-3 rounded-xl border font-mono ' + theme.input
+                })
+              ),
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, '🏦 Clave Inst'),
+                e('input', {
+                  type: 'text',
+                  maxLength: 5,
+                  value: legacyConfig.insClave,
+                  onChange: (ev) => setLegacyConfig(prev => ({ ...prev, insClave: ev.target.value })),
+                  className: 'w-full px-4 py-3 rounded-xl border font-mono ' + theme.input
+                })
+              ),
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, '💰 Monto Base'),
+                e('input', {
+                  type: 'text',
+                  value: legacyConfig.montoBase,
+                  onChange: (ev) => setLegacyConfig(prev => ({ ...prev, montoBase: ev.target.value })),
+                  className: 'w-full px-4 py-3 rounded-xl border font-mono ' + theme.input
+                })
+              )
+            ),
+            // Botón generar
+            e('button', {
+              onClick: generarArchivoLegacy,
+              disabled: legacyGenerating,
+              className: 'w-full py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50'
+            }, legacyGenerating ? '⏳ Generando...' : 
+              legacyConfig.formato === 'COPYBOOK' 
+                ? '📋 Generar COBOL Copybook' 
+                : '🚀 Generar ' + legacyConfig.numRegistros + ' Registros ' + formatoSeleccionado?.nombre)
+          ),
+          // Preview
+          legacyData && e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('div', { className: 'flex items-center justify-between flex-wrap gap-4 mb-4' },
+              e('div', { className: 'flex items-center gap-3' },
+                e('span', { className: 'text-2xl' }, '✅'),
+                e('div', null,
+                  e('p', { className: 'font-bold ' + theme.text }, 'Archivo Generado'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, 
+                    legacyData.split('\n').length + ' líneas - ' + legacyData.length + ' bytes')
+                )
+              ),
+              e('button', { 
+                onClick: descargarArchivoLegacy, 
+                className: 'px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl font-bold shadow-lg' 
+              }, '📥 Descargar ' + formatoSeleccionado?.ext)
+            ),
+            e('pre', { 
+              className: 'p-4 rounded-xl overflow-x-auto text-xs font-mono max-h-96 overflow-y-auto ' + theme.cardAlt + ' ' + theme.text 
+            }, legacyData.slice(0, 5000) + (legacyData.length > 5000 ? '\n\n... (contenido truncado para preview)' : ''))
+          )
         );
       };
 
@@ -518,10 +1107,10 @@
           case 'simulator': return renderSimulatorPage();
           case 'generator': return renderGeneratorPage();
           case 'catalogs': return renderCatalogsPage();
-          case 'legacy': return renderOtherPage('Insumos Legacy', '🖥️', 'Formatos: IDEAL, COBOL COPYBOOK, EBCDIC, Pipe delimited');
+          case 'legacy': return renderLegacyPage();
           case 'history': return renderOtherPage('Historial', '📋', responses.length + ' transacciones registradas');
           case 'config': return renderOtherPage('Configuración', '⚙️', 'Estado: DEV=' + connectionStatus.DEV + ', OAT=' + connectionStatus.OAT);
-          case 'help': return renderOtherPage('Ayuda', '❓', 'SPEI Simulator v7.1 - HSBC México - GPS DOME Tech & Ops');
+          case 'help': return renderOtherPage('Ayuda', '❓', 'SPEI Simulator v7.5 - HSBC México - GPS DOME Tech & Ops');
           default: return renderSimulatorPage();
         }
       };
@@ -533,7 +1122,7 @@
           e('button', { onClick: () => setSidebarOpen(true), className: 'text-white text-2xl' }, '☰'),
           e('div', { className: 'flex items-center gap-2' },
             e('span', { className: 'text-white font-bold' }, 'SPEI Simulator'),
-            e('span', { className: 'text-white/60 text-sm' }, 'v7.1')
+            e('span', { className: 'text-white/60 text-sm' }, 'v7.5')
           ),
           e('div', { className: 'flex items-center gap-1' },
             e('span', { className: 'px-2 py-1 rounded text-xs font-bold ' + envColors[activeEnv].bg + ' text-white' }, activeEnv),
@@ -546,7 +1135,7 @@
           e('div', { className: 'absolute inset-0 bg-black/60', onClick: () => setSidebarOpen(false) }),
           e('div', { className: 'absolute left-0 top-0 bottom-0 w-72 ' + theme.card + ' shadow-2xl' },
             e('div', { className: 'p-4 bg-gradient-to-r from-red-600 to-red-700 flex items-center justify-between' },
-              e('span', { className: 'text-white font-bold text-lg' }, 'SPEI Simulator v7.1'),
+              e('span', { className: 'text-white font-bold text-lg' }, 'SPEI Simulator v7.5'),
               e('button', { onClick: () => setSidebarOpen(false), className: 'text-white text-2xl' }, '✕')
             ),
             e('nav', { className: 'p-2' },
@@ -575,7 +1164,7 @@
               e('span', { className: 'text-3xl' }, '💳'),
               sidebarExpanded && e('div', null,
                 e('span', { className: 'text-white font-bold text-lg block' }, 'SPEI Simulator'),
-                e('span', { className: 'text-white/60 text-xs' }, 'v7.1 • DEV↔OAT')
+                e('span', { className: 'text-white/60 text-xs' }, 'v7.5 • DEV↔OAT')
               )
             )
           ),
@@ -645,29 +1234,159 @@
                 e('span', { className: 'text-2xl ' + theme.text }, '→'),
                 e('span', { className: 'px-4 py-2 rounded-lg font-bold ' + envColors[targetEnv].bg + ' text-white' }, targetEnv)
               ),
-              e('div', null,
-                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Beneficiario'),
-                e('input', {
-                  type: 'text',
-                  value: quickSendData.beneficiario,
-                  onChange: (ev) => setQuickSendData(prev => ({ ...prev, beneficiario: ev.target.value })),
-                  placeholder: 'Nombre',
-                  className: 'w-full px-4 py-3 rounded-xl border ' + theme.input
-                })
+              // Selector de Tipo de Resultado
+              e('div', { className: 'p-4 rounded-xl border-2 border-purple-500/30 ' + theme.cardAlt },
+                e('div', { className: 'flex items-center gap-2 mb-3' },
+                  e('span', { className: 'text-lg' }, '🎯'),
+                  e('span', { className: 'font-bold ' + theme.text }, 'Tipo de Resultado')
+                ),
+                e('div', { className: 'grid grid-cols-3 gap-2' },
+                  e('button', {
+                    onClick: () => setTestResultType('valid'),
+                    className: 'px-4 py-3 rounded-xl font-bold transition-all flex flex-col items-center gap-1 ' + 
+                      (testResultType === 'valid' ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg scale-105' : theme.card + ' ' + theme.text + ' border ' + theme.border)
+                  },
+                    e('span', { className: 'text-xl' }, '✅'),
+                    e('span', { className: 'text-xs' }, 'Válida')
+                  ),
+                  e('button', {
+                    onClick: () => setTestResultType('invalid'),
+                    className: 'px-4 py-3 rounded-xl font-bold transition-all flex flex-col items-center gap-1 ' + 
+                      (testResultType === 'invalid' ? 'bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg scale-105' : theme.card + ' ' + theme.text + ' border ' + theme.border)
+                  },
+                    e('span', { className: 'text-xl' }, '❌'),
+                    e('span', { className: 'text-xs' }, 'Inválida')
+                  ),
+                  e('button', {
+                    onClick: () => setTestResultType('random'),
+                    className: 'px-4 py-3 rounded-xl font-bold transition-all flex flex-col items-center gap-1 ' + 
+                      (testResultType === 'random' ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg scale-105' : theme.card + ' ' + theme.text + ' border ' + theme.border)
+                  },
+                    e('span', { className: 'text-xl' }, '🎲'),
+                    e('span', { className: 'text-xs' }, 'Aleatorio')
+                  )
+                ),
+                e('p', { className: 'text-xs mt-2 text-center ' + theme.textMuted }, 
+                  testResultType === 'valid' ? 'La transacción siempre será exitosa (código 00)' :
+                  testResultType === 'invalid' ? 'La transacción siempre fallará con código de error' :
+                  'El resultado será aleatorio (~85% éxito)'
+                )
+              ),
+              // Selector de Cantidad de Pagos
+              e('div', { className: 'p-4 rounded-xl border-2 border-cyan-500/30 ' + theme.cardAlt },
+                e('div', { className: 'flex items-center gap-2 mb-3' },
+                  e('span', { className: 'text-lg' }, '🔢'),
+                  e('span', { className: 'font-bold ' + theme.text }, 'Cantidad de Pagos')
+                ),
+                e('div', { className: 'flex items-center gap-3' },
+                  e('div', { className: 'flex-1' },
+                    e('input', {
+                      type: 'range',
+                      min: 1,
+                      max: 100,
+                      value: numPayments,
+                      onChange: (ev) => setNumPayments(parseInt(ev.target.value)),
+                      className: 'w-full h-2 bg-slate-600 rounded-lg appearance-none cursor-pointer accent-cyan-500'
+                    })
+                  ),
+                  e('div', { className: 'flex items-center gap-2' },
+                    e('button', {
+                      onClick: () => setNumPayments(Math.max(1, numPayments - 1)),
+                      className: 'w-8 h-8 rounded-lg font-bold ' + theme.card + ' ' + theme.text + ' border ' + theme.border
+                    }, '-'),
+                    e('input', {
+                      type: 'number',
+                      min: 1,
+                      max: 100,
+                      value: numPayments,
+                      onChange: (ev) => setNumPayments(Math.min(100, Math.max(1, parseInt(ev.target.value) || 1))),
+                      className: 'w-16 px-2 py-1 text-center rounded-lg font-bold text-lg ' + theme.input
+                    }),
+                    e('button', {
+                      onClick: () => setNumPayments(Math.min(100, numPayments + 1)),
+                      className: 'w-8 h-8 rounded-lg font-bold ' + theme.card + ' ' + theme.text + ' border ' + theme.border
+                    }, '+')
+                  )
+                ),
+                e('div', { className: 'flex justify-between mt-3' },
+                  [1, 5, 10, 25, 50, 100].map(n =>
+                    e('button', {
+                      key: n,
+                      onClick: () => setNumPayments(n),
+                      className: 'px-3 py-1 rounded-lg text-xs font-bold transition-all ' + 
+                        (numPayments === n ? 'bg-cyan-500 text-white' : theme.card + ' ' + theme.text + ' border ' + theme.border)
+                    }, n)
+                  )
+                ),
+                e('p', { className: 'text-xs mt-2 text-center ' + theme.textMuted }, 
+                  numPayments === 1 ? 'Se enviará 1 pago individual' :
+                  'Se enviarán ' + numPayments + ' pagos en lote (importe total: $' + (parseFloat(quickSendData.importe || 0) * numPayments).toLocaleString('es-MX', {minimumFractionDigits: 2}) + ')'
+                )
+              ),
+              // Sección Ordenante
+              e('div', { className: 'p-4 rounded-xl border-2 border-blue-500/30 ' + theme.cardAlt },
+                e('div', { className: 'flex items-center gap-2 mb-3' },
+                  e('span', { className: 'text-lg' }, '📤'),
+                  e('span', { className: 'font-bold ' + theme.text }, 'Ordenante')
+                ),
+                e('div', { className: 'space-y-3' },
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Nombre Ordenante'),
+                    e('input', {
+                      type: 'text',
+                      value: quickSendData.ordenante,
+                      onChange: (ev) => setQuickSendData(prev => ({ ...prev, ordenante: ev.target.value })),
+                      placeholder: 'Nombre del ordenante',
+                      className: 'w-full px-4 py-2 rounded-xl border ' + theme.input
+                    })
+                  ),
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Cuenta CLABE Ordenante'),
+                    e('input', {
+                      type: 'text',
+                      value: quickSendData.cuentaOrdenante,
+                      onChange: (ev) => setQuickSendData(prev => ({ ...prev, cuentaOrdenante: ev.target.value.replace(/\D/g, '').slice(0, 18) })),
+                      placeholder: '18 dígitos',
+                      maxLength: 18,
+                      className: 'w-full px-4 py-2 rounded-xl border ' + theme.input + ' font-mono tracking-wider'
+                    }),
+                    quickSendData.cuentaOrdenante && e('span', { className: 'text-xs ' + (quickSendData.cuentaOrdenante.length === 18 ? 'text-emerald-500' : 'text-amber-500') }, quickSendData.cuentaOrdenante.length + '/18 dígitos')
+                  )
+                )
+              ),
+              // Sección Beneficiario
+              e('div', { className: 'p-4 rounded-xl border-2 border-emerald-500/30 ' + theme.cardAlt },
+                e('div', { className: 'flex items-center gap-2 mb-3' },
+                  e('span', { className: 'text-lg' }, '📥'),
+                  e('span', { className: 'font-bold ' + theme.text }, 'Beneficiario')
+                ),
+                e('div', { className: 'space-y-3' },
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Nombre Beneficiario'),
+                    e('input', {
+                      type: 'text',
+                      value: quickSendData.beneficiario,
+                      onChange: (ev) => setQuickSendData(prev => ({ ...prev, beneficiario: ev.target.value })),
+                      placeholder: 'Nombre del beneficiario',
+                      className: 'w-full px-4 py-2 rounded-xl border ' + theme.input
+                    })
+                  ),
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Cuenta CLABE Beneficiario'),
+                    e('input', {
+                      type: 'text',
+                      value: quickSendData.cuentaBeneficiaria,
+                      onChange: (ev) => setQuickSendData(prev => ({ ...prev, cuentaBeneficiaria: ev.target.value.replace(/\D/g, '').slice(0, 18) })),
+                      placeholder: '18 dígitos',
+                      maxLength: 18,
+                      className: 'w-full px-4 py-2 rounded-xl border ' + theme.input + ' font-mono tracking-wider'
+                    }),
+                    quickSendData.cuentaBeneficiaria && e('span', { className: 'text-xs ' + (quickSendData.cuentaBeneficiaria.length === 18 ? 'text-emerald-500' : 'text-amber-500') }, quickSendData.cuentaBeneficiaria.length + '/18 dígitos')
+                  )
+                )
               ),
               e('div', null,
-                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Cuenta CLABE'),
-                e('input', {
-                  type: 'text',
-                  value: quickSendData.cuenta,
-                  onChange: (ev) => setQuickSendData(prev => ({ ...prev, cuenta: ev.target.value })),
-                  placeholder: '18 dígitos',
-                  maxLength: 18,
-                  className: 'w-full px-4 py-3 rounded-xl border ' + theme.input + ' font-mono'
-                })
-              ),
-              e('div', null,
-                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Importe (MXN)'),
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, '💰 Importe (MXN)'),
                 e('input', {
                   type: 'number',
                   value: quickSendData.importe,
@@ -684,7 +1403,7 @@
                 e('button', {
                   onClick: sendQuickPayment,
                   className: 'flex-1 px-6 py-4 bg-gradient-to-r ' + selectedTipoPago.color + ' text-white rounded-xl font-bold shadow-lg'
-                }, '🚀 Enviar')
+                }, numPayments === 1 ? '🚀 Enviar' : '🚀 Enviar ' + numPayments + ' pagos')
               )
             )
           )
@@ -722,7 +1441,10 @@
                   ['Canal', selectedTransaction.canal],
                   ['Importe', '$' + selectedTransaction.importe.toLocaleString('es-MX')],
                   ['Código', selectedTransaction.codigoRetorno],
+                  ['Ordenante', selectedTransaction.ordenante],
+                  ['Cta. Ordenante', selectedTransaction.cuentaOrdenante],
                   ['Beneficiario', selectedTransaction.beneficiario],
+                  ['Cta. Beneficiaria', selectedTransaction.cuentaBeneficiaria],
                   ['Tiempo', selectedTransaction.tiempoMs + 'ms']
                 ].map(([label, value]) =>
                   e('div', { key: label, className: 'p-3 rounded-xl ' + theme.cardAlt },
@@ -744,13 +1466,31 @@
         ),
         // Sending Overlay
         isSending && e('div', { className: 'fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4' },
-          e('div', { className: 'rounded-3xl p-10 text-center shadow-2xl ' + theme.card },
+          e('div', { className: 'rounded-3xl p-10 text-center shadow-2xl ' + theme.card + ' min-w-80' },
             e('div', { className: 'w-24 h-24 mx-auto bg-gradient-to-br ' + (selectedTipoPago?.color || 'from-red-500 to-rose-600') + ' rounded-full flex items-center justify-center mb-6 animate-pulse' },
               e('span', { className: 'text-5xl' }, selectedTipoPago?.icon || '💳')
             ),
-            e('h3', { className: 'text-2xl font-bold mb-2 ' + theme.text }, 'Enviando Pago'),
+            e('h3', { className: 'text-2xl font-bold mb-2 ' + theme.text }, 
+              sendingProgress.total > 1 ? 'Enviando Lote' : 'Enviando Pago'
+            ),
             e('p', { className: 'text-lg ' + theme.textMuted }, activeEnv + ' → ' + targetEnv),
-            e('div', { className: 'mt-6 flex justify-center' },
+            sendingProgress.total > 1 && e('div', { className: 'mt-6' },
+              e('div', { className: 'flex justify-between text-sm mb-2 ' + theme.text },
+                e('span', null, 'Progreso'),
+                e('span', { className: 'font-bold' }, sendingProgress.current + ' / ' + sendingProgress.total)
+              ),
+              e('div', { className: 'w-full h-4 rounded-full bg-slate-700 overflow-hidden' },
+                e('div', { 
+                  className: 'h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300',
+                  style: { width: (sendingProgress.current / sendingProgress.total * 100) + '%' }
+                })
+              ),
+              sendingProgress.results.length > 0 && e('div', { className: 'flex justify-center gap-4 mt-3 text-sm' },
+                e('span', { className: 'text-emerald-500' }, '✅ ' + sendingProgress.results.filter(r => r.exitoso).length),
+                e('span', { className: 'text-red-500' }, '❌ ' + sendingProgress.results.filter(r => !r.exitoso).length)
+              )
+            ),
+            sendingProgress.total <= 1 && e('div', { className: 'mt-6 flex justify-center' },
               e('div', { className: 'w-12 h-12 border-4 border-slate-300 border-t-red-500 rounded-full animate-spin' })
             )
           )
