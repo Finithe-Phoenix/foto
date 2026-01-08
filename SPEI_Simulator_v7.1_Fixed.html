@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPEI Simulator Portal v7.1 | HSBC México</title>
+  <meta name="description" content="Simulador SPEI con 16 canales SIMCODI, generador de archivos y soporte cross-environment DEV↔OAT">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <style>
+    @keyframes slideIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+    .animate-slide-in { animation: slideIn 0.3s ease-out; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    body { margin: 0; padding: 0; }
+  </style>
+</head>
+<body class="bg-slate-950">
+  <div id="root">
+    <div style="display: flex; align-items: center; justify-content: center; height: 100vh; color: white;">
+      <div style="text-align: center;">
+        <div style="font-size: 48px; margin-bottom: 16px;">⏳</div>
+        <div>Cargando SPEI Simulator...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const e = React.createElement;
+
+    // ============================================================================
+    // SPEI SIMULATOR v7.1 - Complete Edition
+    // ============================================================================
+
+    function SpeiSimulatorApp() {
+      const [darkMode, setDarkMode] = React.useState(true);
+      const [sidebarOpen, setSidebarOpen] = React.useState(false);
+      const [sidebarExpanded, setSidebarExpanded] = React.useState(true);
+      const [currentPage, setCurrentPage] = React.useState('simulator');
+      const [activeEnv, setActiveEnv] = React.useState('DEV');
+      const [targetEnv, setTargetEnv] = React.useState('OAT');
+      const [connectionStatus, setConnectionStatus] = React.useState({ DEV: 'connected', OAT: 'connected' });
+      const [selectedChannel, setSelectedChannel] = React.useState('CEI');
+      const [selectedPaymentType, setSelectedPaymentType] = React.useState('01');
+      const [showQuickSend, setShowQuickSend] = React.useState(false);
+      const [selectedTipoPago, setSelectedTipoPago] = React.useState(null);
+      const [quickSendData, setQuickSendData] = React.useState({
+        beneficiario: '', cuenta: '', importe: '', conceptoPago: 'Pago de prueba DEV-OAT'
+      });
+      const [responses, setResponses] = React.useState([]);
+      const [isSending, setIsSending] = React.useState(false);
+      const [stats, setStats] = React.useState({ enviosHoy: 47, exitosos: 42, fallidos: 5, tiempoPromedio: 128 });
+      const [showDetailModal, setShowDetailModal] = React.useState(false);
+      const [selectedTransaction, setSelectedTransaction] = React.useState(null);
+      const [toasts, setToasts] = React.useState([]);
+      const [generatorConfig, setGeneratorConfig] = React.useState({
+        tipoPago: '18', numRegistros: 10, insClave: '40021', montoBase: '0.01',
+        montoVariable: false, ambienteDestino: 'OAT'
+      });
+      const [generatedData, setGeneratedData] = React.useState([]);
+      const [showPreview, setShowPreview] = React.useState(false);
+      const [isGenerating, setIsGenerating] = React.useState(false);
+
+      // Data
+      const CANALES_SIMCODI = [
+        { id: 'TREATS', nombre: 'Treasury System', programa: 'SB99415', icon: '💹', color: 'from-amber-500 to-amber-600' },
+        { id: 'SUMMIT', nombre: 'Summit Trading', programa: 'SB99415', icon: '📈', color: 'from-blue-500 to-blue-600' },
+        { id: 'DTP', nombre: 'Desktop Protocol', programa: 'SB99415', icon: '🖥️', color: 'from-gray-500 to-gray-600' },
+        { id: 'CEI', nombre: 'Centro Empresarial', programa: 'SB99405', icon: '🏢', color: 'from-red-500 to-red-600' },
+        { id: 'PIB', nombre: 'Personal Internet', programa: 'SB99405', icon: '🏠', color: 'from-green-500 to-green-600' },
+        { id: 'SWIFT', nombre: 'Mensajería SWIFT', programa: 'SB99406', icon: '⚡', color: 'from-orange-500 to-orange-600' },
+        { id: 'PRUEBA', nombre: 'Ambiente Pruebas', programa: 'SB99997', icon: '🧪', color: 'from-purple-500 to-purple-600' },
+        { id: 'REINTENT', nombre: 'Reintentos', programa: 'SB99496', icon: '🔄', color: 'from-yellow-500 to-yellow-600' },
+        { id: 'HSBCNET', nombre: 'HSBCNet Corp', programa: 'SB99495', icon: '🌐', color: 'from-teal-500 to-teal-600' },
+        { id: 'CODI', nombre: 'Cobro Digital', programa: 'SB99493', icon: '📱', color: 'from-pink-500 to-pink-600' },
+        { id: 'MOBILEHV', nombre: 'Mobile High Value', programa: 'SB99405', icon: '📲', color: 'from-indigo-500 to-indigo-600' },
+        { id: 'MOBILELV', nombre: 'Mobile Low Value', programa: 'SB99405', icon: '📳', color: 'from-cyan-500 to-cyan-600' },
+        { id: 'MOBILEXH', nombre: 'Mobile Extra High', programa: 'SB99405', icon: '💎', color: 'from-violet-500 to-violet-600' },
+        { id: 'MOBILEXL', nombre: 'Mobile Extra Low', programa: 'SB99405', icon: '📴', color: 'from-slate-500 to-slate-600' },
+        { id: 'TEFIMSS', nombre: 'TEF IMSS', programa: 'SB99427', icon: '🏥', color: 'from-emerald-500 to-emerald-600' },
+        { id: 'OTHER', nombre: 'Otros/Default', programa: 'SB99410', icon: '📋', color: 'from-stone-500 to-stone-600' }
+      ];
+
+      const TIPOS_PAGO = [
+        { id: '01', nombre: 'Tercero a Tercero', icon: '👥', color: 'from-blue-500 to-blue-600', popular: true },
+        { id: '03', nombre: 'Tercero VOSTRO', icon: '🌍', color: 'from-emerald-500 to-emerald-600', vostro: true },
+        { id: '04', nombre: 'Especial', icon: '⭐', color: 'from-amber-500 to-amber-600' },
+        { id: '05', nombre: 'Banco a Tercero', icon: '🏦', color: 'from-purple-500 to-purple-600', popular: true },
+        { id: '06', nombre: 'Banco Tercero VOSTRO', icon: '🌐', color: 'from-teal-500 to-teal-600', vostro: true },
+        { id: '07', nombre: 'Banco a Banco', icon: '🔄', color: 'from-indigo-500 to-indigo-600' },
+        { id: '09', nombre: 'Tercero VOSTRO FSW', icon: '🔗', color: 'from-rose-500 to-rose-600', vostro: true },
+        { id: '11', nombre: 'Banco VOSTRO FSW', icon: '🔀', color: 'from-cyan-500 to-cyan-600', vostro: true },
+        { id: '19', nombre: 'CoDi Estándar', icon: '📱', color: 'from-pink-500 to-pink-600', codi: true },
+        { id: '20', nombre: 'CoDi Tipo 20', icon: '💳', color: 'from-orange-500 to-orange-600', codi: true },
+        { id: '21', nombre: 'CoDi Tipo 21', icon: '📲', color: 'from-fuchsia-500 to-fuchsia-600', codi: true },
+        { id: '22', nombre: 'CoDi VOSTRO', icon: '🌏', color: 'from-lime-500 to-lime-600', codi: true, vostro: true }
+      ];
+
+      const TIPOS_PAGO_FILE = [
+        { id: '18', nombre: 'TP_18 - Envío', icon: '📤' },
+        { id: '24', nombre: 'TP_24 - Devolución', icon: '↩️' },
+        { id: '30', nombre: 'TP_30 - Liquidación', icon: '💰' },
+        { id: '31', nombre: 'TP_31 - Confirmación', icon: '✅' },
+        { id: '35', nombre: 'TP_35 - Consulta', icon: '🔍' },
+        { id: '36', nombre: 'TP_36 - Notificación', icon: '🔔' }
+      ];
+
+      const cicsErrors = [
+        { code: '00', name: 'SUCCESS', type: 'success' },
+        { code: '01', name: 'SUCCESS_WARN', type: 'warning' },
+        { code: '10', name: 'CUENTA_INVALIDA', type: 'error' },
+        { code: '11', name: 'SALDO_INSUF', type: 'error' },
+        { code: '20', name: 'TIMEOUT', type: 'error' },
+        { code: '99', name: 'ERROR_GENERAL', type: 'error' }
+      ];
+
+      const navItems = [
+        { id: 'simulator', name: 'Simulador', icon: '⚡', desc: 'Envío de pagos' },
+        { id: 'generator', name: 'Generador', icon: '📄', desc: 'TP 18,24,30,31,35,36', badge: 'NUEVO' },
+        { id: 'legacy', name: 'Legacy', icon: '🖥️', desc: 'Mainframe' },
+        { id: 'history', name: 'Historial', icon: '📋', desc: 'Transacciones' },
+        { id: 'catalogs', name: 'Catálogos', icon: '📚', desc: 'Datos' },
+        { id: 'config', name: 'Config', icon: '⚙️', desc: 'Ambientes' },
+        { id: 'help', name: 'Ayuda', icon: '❓', desc: 'Docs' }
+      ];
+
+      const theme = {
+        bg: darkMode ? 'bg-slate-950' : 'bg-slate-50',
+        card: darkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200',
+        cardHover: darkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100',
+        cardAlt: darkMode ? 'bg-slate-800' : 'bg-slate-100',
+        text: darkMode ? 'text-slate-100' : 'text-slate-900',
+        textMuted: darkMode ? 'text-slate-400' : 'text-slate-600',
+        border: darkMode ? 'border-slate-700' : 'border-slate-200',
+        input: darkMode ? 'bg-slate-800 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+      };
+
+      const envColors = {
+        DEV: { bg: 'bg-emerald-500', text: 'text-emerald-500', gradient: 'from-emerald-500 to-emerald-600' },
+        OAT: { bg: 'bg-amber-500', text: 'text-amber-500', gradient: 'from-amber-500 to-amber-600' }
+      };
+
+      const showToast = (message, type) => {
+        const id = Date.now();
+        setToasts(prev => [...prev, { id, message, type }]);
+        setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 4000);
+      };
+
+      const generateCveRastreo = () => {
+        const ts = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
+        const rnd = Math.random().toString(36).substring(2, 8).toUpperCase();
+        return 'HSBC' + ts + rnd;
+      };
+
+      const sendQuickPayment = () => {
+        if (!selectedTipoPago || !quickSendData.importe) {
+          showToast('Complete los campos', 'error');
+          return;
+        }
+        setIsSending(true);
+        const cveRastreo = generateCveRastreo();
+        
+        setTimeout(() => {
+          const exitoso = Math.random() > 0.15;
+          const tiempoMs = Math.floor(Math.random() * 200) + 80;
+          const errorCode = exitoso ? '00' : cicsErrors[Math.floor(Math.random() * (cicsErrors.length - 1)) + 1].code;
+          
+          const response = {
+            id: Date.now(),
+            rastreo: cveRastreo,
+            tipoPago: selectedTipoPago.id,
+            tipoNombre: selectedTipoPago.nombre,
+            canal: selectedChannel,
+            importe: parseFloat(quickSendData.importe),
+            beneficiario: quickSendData.beneficiario || 'N/A',
+            codigoRetorno: errorCode,
+            exitoso,
+            tiempoMs,
+            ambienteOrigen: activeEnv,
+            ambienteDestino: targetEnv,
+            tramaEnviada: '<SPEI><MsgId>' + cveRastreo + '</MsgId><TipoPago>' + selectedTipoPago.id + '</TipoPago></SPEI>',
+            tramaRecibida: '<RespSPEI><Codigo>' + errorCode + '</Codigo><Estado>' + (exitoso ? 'APLICADA' : 'RECHAZADA') + '</Estado></RespSPEI>'
+          };
+          
+          setResponses(prev => [response, ...prev].slice(0, 50));
+          setStats(prev => ({
+            enviosHoy: prev.enviosHoy + 1,
+            exitosos: prev.exitosos + (exitoso ? 1 : 0),
+            fallidos: prev.fallidos + (exitoso ? 0 : 1),
+            tiempoPromedio: Math.round((prev.tiempoPromedio + tiempoMs) / 2)
+          }));
+          
+          setIsSending(false);
+          setShowQuickSend(false);
+          showToast(exitoso ? '✅ Exitoso: ' + cveRastreo : '❌ Error ' + errorCode, exitoso ? 'success' : 'error');
+        }, 1500);
+      };
+
+      const generateFileData = () => {
+        setIsGenerating(true);
+        setTimeout(() => {
+          const data = [];
+          for (let i = 0; i < generatorConfig.numRegistros; i++) {
+            data.push({
+              NUM_REG: String(i + 1).padStart(6, '0'),
+              TIPO_PAGO: generatorConfig.tipoPago,
+              INS_CLAVE: generatorConfig.insClave,
+              CVE_RASTREO: generateCveRastreo(),
+              MONTO: generatorConfig.montoBase,
+              AMB_ORIGEN: activeEnv,
+              AMB_DESTINO: generatorConfig.ambienteDestino,
+              FECHA: new Date().toISOString().slice(0, 10).replace(/-/g, '')
+            });
+          }
+          setGeneratedData(data);
+          setIsGenerating(false);
+          setShowPreview(true);
+          showToast('✅ ' + data.length + ' registros generados', 'success');
+        }, 1000);
+      };
+
+      const downloadCSV = () => {
+        if (generatedData.length === 0) return;
+        const headers = Object.keys(generatedData[0]).join(',');
+        const rows = generatedData.map(row => Object.values(row).join(','));
+        const csv = [headers, ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'SPEI_TP' + generatorConfig.tipoPago + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.click();
+        showToast('📥 CSV descargado', 'success');
+      };
+
+      const swapEnvironments = () => {
+        const temp = activeEnv;
+        setActiveEnv(targetEnv);
+        setTargetEnv(temp);
+        showToast('🔄 Flujo cambiado', 'info');
+      };
+
+      // Render Simulator Page
+      const renderSimulatorPage = () => {
+        return e('div', { className: 'space-y-6' },
+          // Environment Flow
+          e('div', { className: theme.card + ' border rounded-2xl p-6' },
+            e('h3', { className: 'text-sm font-semibold mb-4 ' + theme.textMuted }, '🔀 FLUJO DE ENVÍO'),
+            e('div', { className: 'flex items-center justify-center gap-4 flex-wrap' },
+              // Origin
+              e('div', { className: 'flex flex-col items-center gap-2' },
+                e('span', { className: 'text-xs ' + theme.textMuted }, 'ORIGEN'),
+                e('div', { className: 'flex gap-2' },
+                  ['DEV', 'OAT'].map(env => 
+                    e('button', {
+                      key: 'src-' + env,
+                      onClick: () => { setActiveEnv(env); if (env === targetEnv) setTargetEnv(env === 'DEV' ? 'OAT' : 'DEV'); },
+                      className: 'px-6 py-3 rounded-xl font-bold text-lg transition-all ' + 
+                        (activeEnv === env ? 'bg-gradient-to-r ' + envColors[env].gradient + ' text-white shadow-lg scale-105' : theme.cardAlt + ' ' + theme.text + ' opacity-50')
+                    }, env)
+                  )
+                )
+              ),
+              // Swap button
+              e('button', {
+                onClick: swapEnvironments,
+                className: 'p-3 rounded-full ' + theme.cardAlt + ' hover:bg-blue-500 hover:text-white transition-all'
+              }, '⇄'),
+              // Target
+              e('div', { className: 'flex flex-col items-center gap-2' },
+                e('span', { className: 'text-xs ' + theme.textMuted }, 'DESTINO'),
+                e('div', { className: 'flex gap-2' },
+                  ['DEV', 'OAT'].map(env => 
+                    e('button', {
+                      key: 'tgt-' + env,
+                      onClick: () => { setTargetEnv(env); if (env === activeEnv) setActiveEnv(env === 'DEV' ? 'OAT' : 'DEV'); },
+                      className: 'px-6 py-3 rounded-xl font-bold text-lg transition-all ' + 
+                        (targetEnv === env ? 'bg-gradient-to-r ' + envColors[env].gradient + ' text-white shadow-lg scale-105' : theme.cardAlt + ' ' + theme.text + ' opacity-50')
+                    }, env)
+                  )
+                )
+              )
+            ),
+            e('div', { className: 'mt-4 p-4 rounded-xl bg-gradient-to-r ' + envColors[activeEnv].gradient + ' flex items-center justify-center gap-4' },
+              e('span', { className: 'text-white font-bold text-xl' }, activeEnv),
+              e('span', { className: 'text-white text-3xl' }, '→'),
+              e('span', { className: 'text-white font-bold text-xl' }, targetEnv)
+            )
+          ),
+          // Stats
+          e('div', { className: 'grid grid-cols-2 lg:grid-cols-4 gap-3' },
+            [
+              { label: 'Envíos Hoy', value: stats.enviosHoy, icon: '📤' },
+              { label: 'Exitosos', value: stats.exitosos, icon: '✅' },
+              { label: 'Fallidos', value: stats.fallidos, icon: '❌' },
+              { label: 'Tiempo Prom.', value: stats.tiempoPromedio + 'ms', icon: '⏱️' }
+            ].map(stat =>
+              e('div', { key: stat.label, className: theme.card + ' border rounded-xl p-4' },
+                e('div', { className: 'flex items-center gap-2 mb-1' },
+                  e('span', null, stat.icon),
+                  e('span', { className: 'text-xs ' + theme.textMuted }, stat.label)
+                ),
+                e('p', { className: 'text-2xl font-bold ' + theme.text }, stat.value)
+              )
+            )
+          ),
+          // Channels
+          e('div', { className: theme.card + ' border rounded-xl p-4' },
+            e('h3', { className: 'text-sm font-semibold mb-3 ' + theme.textMuted }, '🔌 CANALES SIMCODI (16)'),
+            e('div', { className: 'grid grid-cols-4 sm:grid-cols-8 gap-2' },
+              CANALES_SIMCODI.map(canal =>
+                e('button', {
+                  key: canal.id,
+                  onClick: () => setSelectedChannel(canal.id),
+                  title: canal.nombre,
+                  className: 'p-2 rounded-lg text-center transition-all ' +
+                    (selectedChannel === canal.id ? 'bg-gradient-to-br ' + canal.color + ' text-white shadow-lg scale-105' : theme.cardAlt + ' ' + theme.text)
+                },
+                  e('span', { className: 'text-lg block' }, canal.icon),
+                  e('span', { className: 'text-xs font-bold truncate block' }, canal.id)
+                )
+              )
+            )
+          ),
+          // Payment Types
+          e('div', null,
+            e('h3', { className: 'text-sm font-semibold mb-3 ' + theme.textMuted }, '💳 TIPOS DE PAGO (12)'),
+            e('div', { className: 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3' },
+              TIPOS_PAGO.map(tipo =>
+                e('button', {
+                  key: tipo.id,
+                  onClick: () => { setSelectedTipoPago(tipo); setShowQuickSend(true); },
+                  className: theme.card + ' border rounded-xl p-4 text-left transition-all hover:scale-102 hover:shadow-lg'
+                },
+                  e('div', { className: 'flex items-start justify-between mb-2' },
+                    e('div', { className: 'w-10 h-10 rounded-lg bg-gradient-to-br ' + tipo.color + ' flex items-center justify-center' },
+                      e('span', { className: 'text-xl' }, tipo.icon)
+                    ),
+                    e('div', { className: 'flex gap-1' },
+                      tipo.popular && e('span', { className: 'text-xs bg-amber-500 text-white px-1.5 py-0.5 rounded-full' }, '★'),
+                      tipo.codi && e('span', { className: 'text-xs bg-pink-500 text-white px-1.5 py-0.5 rounded-full' }, 'CoDi'),
+                      tipo.vostro && e('span', { className: 'text-xs bg-teal-500 text-white px-1.5 py-0.5 rounded-full' }, 'V')
+                    )
+                  ),
+                  e('p', { className: 'font-bold ' + theme.text }, 'Tipo ' + tipo.id),
+                  e('p', { className: 'text-sm ' + theme.textMuted + ' truncate' }, tipo.nombre)
+                )
+              )
+            )
+          ),
+          // Recent Responses
+          responses.length > 0 && e('div', { className: theme.card + ' border rounded-xl p-4' },
+            e('h3', { className: 'text-sm font-semibold mb-3 ' + theme.textMuted }, '📊 Respuestas Recientes'),
+            e('div', { className: 'space-y-2 max-h-64 overflow-y-auto' },
+              responses.slice(0, 10).map(resp =>
+                e('div', {
+                  key: resp.id,
+                  onClick: () => { setSelectedTransaction(resp); setShowDetailModal(true); },
+                  className: 'flex items-center justify-between p-3 rounded-lg cursor-pointer ' + theme.cardAlt + ' ' + theme.cardHover
+                },
+                  e('div', { className: 'flex items-center gap-3' },
+                    e('span', { className: 'w-8 h-8 rounded-full flex items-center justify-center ' + (resp.exitoso ? 'bg-emerald-500/20 text-emerald-500' : 'bg-red-500/20 text-red-500') },
+                      resp.exitoso ? '✓' : '✗'
+                    ),
+                    e('div', null,
+                      e('p', { className: 'font-mono text-sm ' + theme.text }, resp.rastreo),
+                      e('p', { className: 'text-xs ' + theme.textMuted },
+                        e('span', { className: 'font-bold ' + envColors[resp.ambienteOrigen]?.text }, resp.ambienteOrigen),
+                        ' → ',
+                        e('span', { className: 'font-bold ' + envColors[resp.ambienteDestino]?.text }, resp.ambienteDestino),
+                        ' • Tipo ', resp.tipoPago
+                      )
+                    )
+                  ),
+                  e('div', { className: 'text-right' },
+                    e('p', { className: 'font-bold ' + theme.text }, '$' + resp.importe.toLocaleString('es-MX')),
+                    e('p', { className: 'text-xs ' + theme.textMuted }, resp.tiempoMs + 'ms')
+                  )
+                )
+              )
+            )
+          )
+        );
+      };
+
+      // Render Generator Page
+      const renderGeneratorPage = () => {
+        return e('div', { className: 'space-y-6' },
+          e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('div', { className: 'flex items-center gap-3 mb-6' },
+              e('span', { className: 'text-3xl' }, '📄'),
+              e('div', null,
+                e('h2', { className: 'text-xl font-bold ' + theme.text }, 'Generador de Archivos SPEI'),
+                e('p', { className: 'text-sm ' + theme.textMuted }, 'Tipos: 18, 24, 30, 31, 35, 36')
+              )
+            ),
+            e('div', { className: 'mb-6' },
+              e('label', { className: 'block text-sm font-semibold mb-2 ' + theme.textMuted }, 'Tipo de Pago'),
+              e('div', { className: 'grid grid-cols-3 lg:grid-cols-6 gap-2' },
+                TIPOS_PAGO_FILE.map(tipo =>
+                  e('button', {
+                    key: tipo.id,
+                    onClick: () => setGeneratorConfig(prev => ({ ...prev, tipoPago: tipo.id })),
+                    className: 'p-3 rounded-xl text-center transition-all ' +
+                      (generatorConfig.tipoPago === tipo.id ? 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg' : theme.cardAlt + ' ' + theme.text)
+                  },
+                    e('span', { className: 'text-2xl block mb-1' }, tipo.icon),
+                    e('span', { className: 'text-sm font-bold' }, 'TP_' + tipo.id)
+                  )
+                )
+              )
+            ),
+            e('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6' },
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Registros'),
+                e('input', {
+                  type: 'number',
+                  min: 1,
+                  max: 1000,
+                  value: generatorConfig.numRegistros,
+                  onChange: (ev) => setGeneratorConfig(prev => ({ ...prev, numRegistros: parseInt(ev.target.value) || 1 })),
+                  className: 'w-full px-4 py-3 rounded-xl border ' + theme.input
+                })
+              ),
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Clave Inst.'),
+                e('input', {
+                  type: 'text',
+                  value: generatorConfig.insClave,
+                  onChange: (ev) => setGeneratorConfig(prev => ({ ...prev, insClave: ev.target.value })),
+                  className: 'w-full px-4 py-3 rounded-xl border ' + theme.input
+                })
+              ),
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Monto'),
+                e('input', {
+                  type: 'text',
+                  value: generatorConfig.montoBase,
+                  onChange: (ev) => setGeneratorConfig(prev => ({ ...prev, montoBase: ev.target.value })),
+                  className: 'w-full px-4 py-3 rounded-xl border ' + theme.input
+                })
+              )
+            ),
+            e('button', {
+              onClick: generateFileData,
+              disabled: isGenerating,
+              className: 'w-full py-4 bg-gradient-to-r ' + envColors[activeEnv].gradient + ' text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50'
+            }, isGenerating ? '⏳ Generando...' : '🚀 Generar ' + generatorConfig.numRegistros + ' Registros')
+          ),
+          generatedData.length > 0 && e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('div', { className: 'flex items-center justify-between flex-wrap gap-4' },
+              e('div', { className: 'flex items-center gap-3' },
+                e('span', { className: 'text-2xl' }, '✅'),
+                e('p', { className: 'font-bold ' + theme.text }, generatedData.length + ' registros')
+              ),
+              e('div', { className: 'flex gap-2' },
+                e('button', { onClick: downloadCSV, className: 'px-4 py-2 bg-blue-500 text-white rounded-lg font-semibold' }, '📥 CSV')
+              )
+            )
+          )
+        );
+      };
+
+      // Render other pages (simplified)
+      const renderOtherPage = (title, icon, content) => {
+        return e('div', { className: theme.card + ' border rounded-xl p-6' },
+          e('div', { className: 'flex items-center gap-3 mb-6' },
+            e('span', { className: 'text-3xl' }, icon),
+            e('h2', { className: 'text-xl font-bold ' + theme.text }, title)
+          ),
+          e('div', { className: theme.textMuted }, content)
+        );
+      };
+
+      const renderCatalogsPage = () => {
+        return e('div', { className: 'space-y-6' },
+          e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('h2', { className: 'text-xl font-bold mb-6 ' + theme.text }, '📚 Catálogos'),
+            e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+              e('div', { className: 'p-4 rounded-xl ' + theme.cardAlt },
+                e('h3', { className: 'font-bold mb-3 ' + theme.text }, '🔌 Canales (16)'),
+                e('div', { className: 'max-h-64 overflow-y-auto space-y-1' },
+                  CANALES_SIMCODI.map(c =>
+                    e('div', { key: c.id, className: 'flex items-center justify-between p-2 rounded-lg ' + theme.card },
+                      e('div', { className: 'flex items-center gap-2' },
+                        e('span', null, c.icon),
+                        e('span', { className: 'font-mono font-bold ' + theme.text }, c.id)
+                      ),
+                      e('span', { className: 'text-xs font-mono ' + theme.textMuted }, c.programa)
+                    )
+                  )
+                )
+              ),
+              e('div', { className: 'p-4 rounded-xl ' + theme.cardAlt },
+                e('h3', { className: 'font-bold mb-3 ' + theme.text }, '💳 Tipos Pago (12)'),
+                e('div', { className: 'max-h-64 overflow-y-auto space-y-1' },
+                  TIPOS_PAGO.map(t =>
+                    e('div', { key: t.id, className: 'flex items-center justify-between p-2 rounded-lg ' + theme.card },
+                      e('div', { className: 'flex items-center gap-2' },
+                        e('span', null, t.icon),
+                        e('span', { className: 'font-mono font-bold ' + theme.text }, t.id),
+                        e('span', { className: 'text-xs ' + theme.textMuted }, t.nombre)
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+        );
+      };
+
+      const renderPage = () => {
+        switch (currentPage) {
+          case 'simulator': return renderSimulatorPage();
+          case 'generator': return renderGeneratorPage();
+          case 'catalogs': return renderCatalogsPage();
+          case 'legacy': return renderOtherPage('Insumos Legacy', '🖥️', 'Formatos: IDEAL, COBOL COPYBOOK, EBCDIC, Pipe delimited');
+          case 'history': return renderOtherPage('Historial', '📋', responses.length + ' transacciones registradas');
+          case 'config': return renderOtherPage('Configuración', '⚙️', 'Estado: DEV=' + connectionStatus.DEV + ', OAT=' + connectionStatus.OAT);
+          case 'help': return renderOtherPage('Ayuda', '❓', 'SPEI Simulator v7.1 - HSBC México - GPS DOME Tech & Ops');
+          default: return renderSimulatorPage();
+        }
+      };
+
+      // Main render
+      return e('div', { className: 'min-h-screen ' + theme.bg + ' ' + theme.text },
+        // Mobile Header
+        e('div', { className: 'lg:hidden fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-red-600 to-red-700 px-4 py-3 flex items-center justify-between' },
+          e('button', { onClick: () => setSidebarOpen(true), className: 'text-white text-2xl' }, '☰'),
+          e('div', { className: 'flex items-center gap-2' },
+            e('span', { className: 'text-white font-bold' }, 'SPEI Simulator'),
+            e('span', { className: 'text-white/60 text-sm' }, 'v7.1')
+          ),
+          e('div', { className: 'flex items-center gap-1' },
+            e('span', { className: 'px-2 py-1 rounded text-xs font-bold ' + envColors[activeEnv].bg + ' text-white' }, activeEnv),
+            e('span', { className: 'text-white' }, '→'),
+            e('span', { className: 'px-2 py-1 rounded text-xs font-bold ' + envColors[targetEnv].bg + ' text-white' }, targetEnv)
+          )
+        ),
+        // Mobile Sidebar
+        sidebarOpen && e('div', { className: 'lg:hidden fixed inset-0 z-50' },
+          e('div', { className: 'absolute inset-0 bg-black/60', onClick: () => setSidebarOpen(false) }),
+          e('div', { className: 'absolute left-0 top-0 bottom-0 w-72 ' + theme.card + ' shadow-2xl' },
+            e('div', { className: 'p-4 bg-gradient-to-r from-red-600 to-red-700 flex items-center justify-between' },
+              e('span', { className: 'text-white font-bold text-lg' }, 'SPEI Simulator v7.1'),
+              e('button', { onClick: () => setSidebarOpen(false), className: 'text-white text-2xl' }, '✕')
+            ),
+            e('nav', { className: 'p-2' },
+              navItems.map(item =>
+                e('button', {
+                  key: item.id,
+                  onClick: () => { setCurrentPage(item.id); setSidebarOpen(false); },
+                  className: 'w-full flex items-center gap-3 px-4 py-3 rounded-xl mb-1 transition-all ' +
+                    (currentPage === item.id ? 'bg-gradient-to-r from-red-500 to-red-600 text-white' : theme.cardHover + ' ' + theme.text)
+                },
+                  e('span', { className: 'text-xl' }, item.icon),
+                  e('div', { className: 'text-left flex-1' },
+                    e('span', { className: 'font-semibold block' }, item.name),
+                    e('span', { className: 'text-xs ' + (currentPage === item.id ? 'text-white/70' : theme.textMuted) }, item.desc)
+                  ),
+                  item.badge && e('span', { className: 'text-xs bg-emerald-500 text-white px-2 py-0.5 rounded-full' }, item.badge)
+                )
+              )
+            )
+          )
+        ),
+        // Desktop Sidebar
+        e('div', { className: 'hidden lg:flex fixed left-0 top-0 bottom-0 ' + (sidebarExpanded ? 'w-64' : 'w-20') + ' ' + theme.card + ' border-r ' + theme.border + ' flex-col z-30 transition-all duration-300' },
+          e('div', { className: 'p-4 border-b border-red-500/30 bg-gradient-to-r from-red-600 to-red-700' },
+            e('div', { className: 'flex items-center gap-3' },
+              e('span', { className: 'text-3xl' }, '💳'),
+              sidebarExpanded && e('div', null,
+                e('span', { className: 'text-white font-bold text-lg block' }, 'SPEI Simulator'),
+                e('span', { className: 'text-white/60 text-xs' }, 'v7.1 • DEV↔OAT')
+              )
+            )
+          ),
+          e('nav', { className: 'flex-1 p-2 overflow-y-auto' },
+            navItems.map(item =>
+              e('button', {
+                key: item.id,
+                onClick: () => setCurrentPage(item.id),
+                className: 'w-full flex items-center gap-3 px-3 py-3 rounded-xl mb-1 transition-all ' +
+                  (currentPage === item.id ? 'bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg' : theme.cardHover + ' ' + theme.text),
+                title: !sidebarExpanded ? item.name : ''
+              },
+                e('span', { className: 'text-xl w-8 flex justify-center' }, item.icon),
+                sidebarExpanded && e('div', { className: 'text-left flex-1' },
+                  e('span', { className: 'font-semibold block text-sm' }, item.name),
+                  e('span', { className: 'text-xs ' + (currentPage === item.id ? 'text-white/70' : theme.textMuted) }, item.desc)
+                ),
+                sidebarExpanded && item.badge && e('span', { className: 'text-xs bg-emerald-500 text-white px-2 py-0.5 rounded-full' }, item.badge)
+              )
+            )
+          ),
+          e('div', { className: 'p-3 border-t border-slate-700' },
+            e('button', { onClick: () => setSidebarExpanded(!sidebarExpanded), className: 'w-full p-2 rounded-lg ' + theme.cardAlt + ' ' + theme.text + ' mb-2' },
+              sidebarExpanded ? '◀ Colapsar' : '▶'
+            ),
+            e('button', { onClick: () => setDarkMode(!darkMode), className: 'w-full p-2 rounded-lg ' + theme.cardAlt + ' ' + theme.text },
+              (darkMode ? '☀️' : '🌙') + (sidebarExpanded ? (darkMode ? ' Modo Claro' : ' Modo Oscuro') : '')
+            )
+          )
+        ),
+        // Main Content
+        e('main', { className: 'pt-16 lg:pt-0 ' + (sidebarExpanded ? 'lg:ml-64' : 'lg:ml-20') + ' transition-all duration-300' },
+          e('div', { className: 'hidden lg:flex items-center justify-between px-6 py-4 border-b ' + theme.border + ' ' + theme.card },
+            e('div', null,
+              e('h1', { className: 'text-xl font-bold ' + theme.text }, navItems.find(n => n.id === currentPage)?.name),
+              e('p', { className: 'text-sm ' + theme.textMuted }, navItems.find(n => n.id === currentPage)?.desc)
+            ),
+            e('div', { className: 'flex items-center gap-2 px-4 py-2 rounded-xl ' + theme.cardAlt },
+              e('span', { className: 'px-3 py-1 rounded-lg font-bold ' + envColors[activeEnv].bg + ' text-white' }, activeEnv),
+              e('span', { className: theme.text }, '→'),
+              e('span', { className: 'px-3 py-1 rounded-lg font-bold ' + envColors[targetEnv].bg + ' text-white' }, targetEnv)
+            )
+          ),
+          e('div', { className: 'p-4 lg:p-6' }, renderPage())
+        ),
+        // Quick Send Modal
+        showQuickSend && selectedTipoPago && e('div', {
+          className: 'fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4',
+          onClick: () => setShowQuickSend(false)
+        },
+          e('div', {
+            className: 'rounded-t-3xl sm:rounded-3xl w-full sm:max-w-lg shadow-2xl overflow-hidden ' + theme.card + ' max-h-[90vh] overflow-y-auto',
+            onClick: (ev) => ev.stopPropagation()
+          },
+            e('div', { className: 'px-6 py-4 bg-gradient-to-r ' + selectedTipoPago.color },
+              e('div', { className: 'flex items-center gap-3' },
+                e('span', { className: 'text-4xl' }, selectedTipoPago.icon),
+                e('div', null,
+                  e('h3', { className: 'text-xl font-bold text-white' }, 'Tipo ' + selectedTipoPago.id),
+                  e('p', { className: 'text-white/80 text-sm' }, selectedTipoPago.nombre)
+                )
+              )
+            ),
+            e('div', { className: 'p-6 space-y-4' },
+              e('div', { className: 'p-4 rounded-xl ' + theme.cardAlt + ' flex items-center justify-center gap-4' },
+                e('span', { className: 'px-4 py-2 rounded-lg font-bold ' + envColors[activeEnv].bg + ' text-white' }, activeEnv),
+                e('span', { className: 'text-2xl ' + theme.text }, '→'),
+                e('span', { className: 'px-4 py-2 rounded-lg font-bold ' + envColors[targetEnv].bg + ' text-white' }, targetEnv)
+              ),
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Beneficiario'),
+                e('input', {
+                  type: 'text',
+                  value: quickSendData.beneficiario,
+                  onChange: (ev) => setQuickSendData(prev => ({ ...prev, beneficiario: ev.target.value })),
+                  placeholder: 'Nombre',
+                  className: 'w-full px-4 py-3 rounded-xl border ' + theme.input
+                })
+              ),
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Cuenta CLABE'),
+                e('input', {
+                  type: 'text',
+                  value: quickSendData.cuenta,
+                  onChange: (ev) => setQuickSendData(prev => ({ ...prev, cuenta: ev.target.value })),
+                  placeholder: '18 dígitos',
+                  maxLength: 18,
+                  className: 'w-full px-4 py-3 rounded-xl border ' + theme.input + ' font-mono'
+                })
+              ),
+              e('div', null,
+                e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Importe (MXN)'),
+                e('input', {
+                  type: 'number',
+                  value: quickSendData.importe,
+                  onChange: (ev) => setQuickSendData(prev => ({ ...prev, importe: ev.target.value })),
+                  placeholder: '0.00',
+                  className: 'w-full px-4 py-3 rounded-xl border ' + theme.input + ' text-2xl font-bold'
+                })
+              ),
+              e('div', { className: 'flex gap-3' },
+                e('button', {
+                  onClick: () => setShowQuickSend(false),
+                  className: 'flex-1 px-6 py-4 rounded-xl font-bold border-2 ' + theme.card + ' ' + theme.text
+                }, 'Cancelar'),
+                e('button', {
+                  onClick: sendQuickPayment,
+                  className: 'flex-1 px-6 py-4 bg-gradient-to-r ' + selectedTipoPago.color + ' text-white rounded-xl font-bold shadow-lg'
+                }, '🚀 Enviar')
+              )
+            )
+          )
+        ),
+        // Detail Modal
+        showDetailModal && selectedTransaction && e('div', {
+          className: 'fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4',
+          onClick: () => setShowDetailModal(false)
+        },
+          e('div', {
+            className: 'rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden ' + theme.card,
+            onClick: (ev) => ev.stopPropagation()
+          },
+            e('div', { className: 'px-6 py-4 ' + (selectedTransaction.exitoso ? 'bg-gradient-to-r from-emerald-500 to-emerald-600' : 'bg-gradient-to-r from-red-500 to-red-600') },
+              e('div', { className: 'flex items-center justify-between' },
+                e('div', { className: 'flex items-center gap-3' },
+                  e('span', { className: 'text-3xl' }, selectedTransaction.exitoso ? '✅' : '❌'),
+                  e('div', null,
+                    e('h3', { className: 'text-xl font-bold text-white' }, selectedTransaction.exitoso ? 'Exitosa' : 'Error'),
+                    e('p', { className: 'text-white/80 font-mono text-sm' }, selectedTransaction.rastreo)
+                  )
+                ),
+                e('button', { onClick: () => setShowDetailModal(false), className: 'text-white/80 hover:text-white text-2xl' }, '✕')
+              )
+            ),
+            e('div', { className: 'p-6 space-y-4' },
+              e('div', { className: 'p-3 rounded-xl ' + theme.cardAlt + ' flex items-center justify-center gap-3' },
+                e('span', { className: 'px-3 py-1 rounded-lg font-bold ' + envColors[selectedTransaction.ambienteOrigen]?.bg + ' text-white' }, selectedTransaction.ambienteOrigen),
+                e('span', { className: 'text-xl ' + theme.text }, '→'),
+                e('span', { className: 'px-3 py-1 rounded-lg font-bold ' + envColors[selectedTransaction.ambienteDestino]?.bg + ' text-white' }, selectedTransaction.ambienteDestino)
+              ),
+              e('div', { className: 'grid grid-cols-2 gap-4' },
+                [
+                  ['Tipo Pago', selectedTransaction.tipoPago + ' - ' + selectedTransaction.tipoNombre],
+                  ['Canal', selectedTransaction.canal],
+                  ['Importe', '$' + selectedTransaction.importe.toLocaleString('es-MX')],
+                  ['Código', selectedTransaction.codigoRetorno],
+                  ['Beneficiario', selectedTransaction.beneficiario],
+                  ['Tiempo', selectedTransaction.tiempoMs + 'ms']
+                ].map(([label, value]) =>
+                  e('div', { key: label, className: 'p-3 rounded-xl ' + theme.cardAlt },
+                    e('p', { className: 'text-xs ' + theme.textMuted }, label),
+                    e('p', { className: 'font-bold ' + theme.text + ' truncate' }, value)
+                  )
+                )
+              ),
+              e('div', null,
+                e('p', { className: 'text-sm font-semibold mb-2 ' + theme.textMuted }, 'Trama Enviada'),
+                e('pre', { className: 'p-3 rounded-xl ' + theme.cardAlt + ' text-xs font-mono overflow-x-auto ' + theme.text }, selectedTransaction.tramaEnviada)
+              ),
+              e('div', null,
+                e('p', { className: 'text-sm font-semibold mb-2 ' + theme.textMuted }, 'Trama Recibida'),
+                e('pre', { className: 'p-3 rounded-xl ' + theme.cardAlt + ' text-xs font-mono overflow-x-auto ' + theme.text }, selectedTransaction.tramaRecibida)
+              )
+            )
+          )
+        ),
+        // Sending Overlay
+        isSending && e('div', { className: 'fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4' },
+          e('div', { className: 'rounded-3xl p-10 text-center shadow-2xl ' + theme.card },
+            e('div', { className: 'w-24 h-24 mx-auto bg-gradient-to-br ' + (selectedTipoPago?.color || 'from-red-500 to-rose-600') + ' rounded-full flex items-center justify-center mb-6 animate-pulse' },
+              e('span', { className: 'text-5xl' }, selectedTipoPago?.icon || '💳')
+            ),
+            e('h3', { className: 'text-2xl font-bold mb-2 ' + theme.text }, 'Enviando Pago'),
+            e('p', { className: 'text-lg ' + theme.textMuted }, activeEnv + ' → ' + targetEnv),
+            e('div', { className: 'mt-6 flex justify-center' },
+              e('div', { className: 'w-12 h-12 border-4 border-slate-300 border-t-red-500 rounded-full animate-spin' })
+            )
+          )
+        ),
+        // Toasts
+        e('div', { className: 'fixed top-20 right-6 z-50 space-y-3' },
+          toasts.map(toast =>
+            e('div', {
+              key: toast.id,
+              className: 'px-6 py-4 rounded-xl shadow-2xl font-semibold animate-slide-in ' +
+                (toast.type === 'success' ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white' : '') +
+                (toast.type === 'error' ? 'bg-gradient-to-r from-red-500 to-red-600 text-white' : '') +
+                (toast.type === 'info' ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white' : '')
+            }, toast.message)
+          )
+        )
+      );
+    }
+
+    // Render
+    try {
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(e(SpeiSimulatorApp));
+    } catch (err) {
+      document.getElementById('root').innerHTML = '<div style="color:white;padding:20px;"><h1>Error</h1><pre>' + err.message + '</pre></div>';
+    }
+  </script>
+</body>
+</html>
