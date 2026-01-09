@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SPEI Simulator Portal v7.5 | HSBC México</title>
+  <title>SPEI Simulator Portal v7.8 | HSBC México</title>
   <meta name="description" content="Simulador SPEI con 16 canales SIMCODI, generador completo de 25+ tipos de pago, soporte cross-environment DEV↔OAT, cuentas ordenante/beneficiaria, control de resultado y envío en lote">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -32,7 +32,7 @@
     const e = React.createElement;
 
     // ============================================================================
-    // SPEI SIMULATOR v7.5 - Complete Edition (25+ Tipos de Pago con Layouts)
+    // SPEI SIMULATOR v7.8 - Complete Edition (25+ Tipos de Pago con Layouts)
     // ============================================================================
 
     function SpeiSimulatorApp() {
@@ -2579,6 +2579,621 @@
         );
       };
 
+      // ============================================================================
+      // AYUDA Y TOUR INTERACTIVO
+      // ============================================================================
+      const [helpTab, setHelpTab] = React.useState('inicio');
+      const [tourActive, setTourActive] = React.useState(false);
+      const [tourStep, setTourStep] = React.useState(0);
+      const [expandedFaq, setExpandedFaq] = React.useState(null);
+
+      const HELP_TABS = [
+        { id: 'inicio', nombre: 'Inicio Rápido', icon: '🚀' },
+        { id: 'modulos', nombre: 'Módulos', icon: '📦' },
+        { id: 'faq', nombre: 'FAQ', icon: '❓' },
+        { id: 'atajos', nombre: 'Atajos', icon: '⌨️' },
+        { id: 'tour', nombre: 'Tour Guiado', icon: '🎯' },
+        { id: 'soporte', nombre: 'Soporte', icon: '🆘' }
+      ];
+
+      const TOUR_STEPS = [
+        {
+          id: 'bienvenida',
+          titulo: '¡Bienvenido al SPEI Simulator! 👋',
+          descripcion: 'Este tour te guiará por todas las funcionalidades del simulador. Es perfecto para nuevos miembros del equipo GPS DOME.',
+          icono: '🎉',
+          pagina: null,
+          posicion: 'center'
+        },
+        {
+          id: 'simulador',
+          titulo: 'Simulador de Pagos ⚡',
+          descripcion: 'Aquí puedes enviar órdenes de pago SPEI simuladas. Selecciona el canal de origen (CEI, PIB, SWIFT, CoDi, etc.), el tipo de pago, y configura los datos del ordenante y beneficiario.',
+          icono: '⚡',
+          pagina: 'simulator',
+          highlight: 'Canal de Origen, Tipo de Pago, Cuentas'
+        },
+        {
+          id: 'ambientes',
+          titulo: 'Cross-Environment DEV ↔ OAT 🌐',
+          descripcion: 'El simulador soporta envío entre ambientes. Puedes enviar desde DEV hacia OAT o viceversa para probar la integración completa.',
+          icono: '🌐',
+          pagina: 'simulator',
+          highlight: 'Selector de Ambiente Origen y Destino'
+        },
+        {
+          id: 'resultado',
+          titulo: 'Control de Resultado 🎯',
+          descripcion: 'Puedes controlar si el pago debe ser exitoso, fallido o aleatorio. Útil para probar diferentes escenarios de error.',
+          icono: '🎯',
+          pagina: 'simulator',
+          highlight: 'Válido / Inválido / Aleatorio'
+        },
+        {
+          id: 'lote',
+          titulo: 'Envío en Lote 📦',
+          descripcion: 'Envía múltiples pagos de una sola vez (1-100). El sistema muestra el progreso y resultados de cada transacción.',
+          icono: '📦',
+          pagina: 'simulator',
+          highlight: 'Número de envíos (1-100)'
+        },
+        {
+          id: 'generador',
+          titulo: 'Generador de Archivos 📄',
+          descripcion: 'Genera archivos CSV con datos de prueba para los 25+ tipos de pago SPEI. Cada tipo tiene su layout específico según el manual de Banxico.',
+          icono: '📄',
+          pagina: 'generator',
+          highlight: 'Selector de Tipo de Pago, Configuración'
+        },
+        {
+          id: 'legacy',
+          titulo: 'Insumos Legacy 🖥️',
+          descripcion: 'Genera archivos en formatos mainframe: Pipe Delimited, Fixed Width (COBOL), CSV Legacy, y COBOL Copybooks para integración con sistemas legacy.',
+          icono: '🖥️',
+          pagina: 'legacy',
+          highlight: 'Formatos Mainframe'
+        },
+        {
+          id: 'historial',
+          titulo: 'Historial de Transacciones 📋',
+          descripcion: 'Consulta todas las transacciones realizadas. Filtra por estado, tipo de pago, ambiente. Exporta a CSV para análisis.',
+          icono: '📋',
+          pagina: 'history',
+          highlight: 'Filtros, Estadísticas, Exportar'
+        },
+        {
+          id: 'catalogos',
+          titulo: 'Catálogos del Sistema 📚',
+          descripcion: 'Documentación técnica completa: 16 canales SIMCODI, 12 tipos de pago, códigos de error CICS, programas COBOL/IDEAL, tablas DB2.',
+          icono: '📚',
+          pagina: 'catalogs',
+          highlight: '7 categorías de catálogos'
+        },
+        {
+          id: 'config',
+          titulo: 'Configuración ⚙️',
+          descripcion: 'Personaliza el simulador: ambientes, conexiones MQ, timeouts, reintentos, validaciones, logs y preferencias de UI.',
+          icono: '⚙️',
+          pagina: 'config',
+          highlight: '8 secciones de configuración'
+        },
+        {
+          id: 'final',
+          titulo: '¡Listo para comenzar! 🎊',
+          descripcion: 'Ya conoces todas las funcionalidades del SPEI Simulator. Si tienes dudas, consulta la sección de FAQ o contacta al equipo de soporte.',
+          icono: '🎊',
+          pagina: null,
+          posicion: 'center'
+        }
+      ];
+
+      const FAQ_ITEMS = [
+        {
+          categoria: 'General',
+          preguntas: [
+            { 
+              q: '¿Qué es el SPEI Simulator?', 
+              a: 'Es una herramienta de pruebas que simula el envío de órdenes de pago SPEI sin afectar el ambiente productivo. Permite probar la integración con los 16 canales SIMCODI y los diferentes tipos de pago.' 
+            },
+            { 
+              q: '¿Qué ambientes soporta?', 
+              a: 'Soporta DEV (Desarrollo), OAT (User Acceptance Testing) y PROD (Producción - solo lectura). Permite envío cross-environment entre DEV y OAT.' 
+            },
+            { 
+              q: '¿Necesito permisos especiales?', 
+              a: 'Sí, necesitas acceso RACF al sistema SB9 y a las colas MQ correspondientes. Contacta a tu administrador de seguridad para solicitar acceso.' 
+            }
+          ]
+        },
+        {
+          categoria: 'Simulador',
+          preguntas: [
+            { 
+              q: '¿Cómo envío un pago de prueba?', 
+              a: '1) Selecciona el canal de origen (ej: CEI)\n2) Selecciona el tipo de pago (ej: 01 Tercero a Tercero)\n3) Ingresa las cuentas ordenante y beneficiaria (18 dígitos CLABE)\n4) Configura el importe\n5) Haz clic en "Enviar Pago"' 
+            },
+            { 
+              q: '¿Qué significa el control de resultado?', 
+              a: '• Válido: El pago siempre retorna código 00 (exitoso)\n• Inválido: El pago siempre retorna un código de error\n• Aleatorio: El resultado es aleatorio (útil para pruebas de stress)' 
+            },
+            { 
+              q: '¿Puedo enviar múltiples pagos?', 
+              a: 'Sí, usa el campo "Número de envíos" para enviar de 1 a 100 pagos en lote. El sistema genera una clave de rastreo única para cada uno.' 
+            }
+          ]
+        },
+        {
+          categoria: 'Generador',
+          preguntas: [
+            { 
+              q: '¿Qué tipos de pago puedo generar?', 
+              a: 'El generador soporta los 25+ tipos de pago del manual SPEI 2.0: Básicos (01,04,05,07), VOSTRO (03,06), FSW (09,11), CoDi (19-22), CLS Bank (25-29), Indirectos (32-34), y Archivo DB (18,24,30,31,35,36).' 
+            },
+            { 
+              q: '¿Los datos generados son válidos?', 
+              a: 'Los datos son sintácticamente válidos (CLABEs de 18 dígitos, RFCs con formato correcto, etc.) pero son ficticios. No corresponden a cuentas reales.' 
+            },
+            { 
+              q: '¿Puedo personalizar los datos?', 
+              a: 'Sí, puedes configurar: número de registros (1-10,000), clave de institución, monto base. Los demás campos se generan automáticamente.' 
+            }
+          ]
+        },
+        {
+          categoria: 'Legacy',
+          preguntas: [
+            { 
+              q: '¿Qué formatos legacy soporta?', 
+              a: '• Pipe Delimited (.txt): Campos separados por |\n• Fixed Width (.dat): Longitud fija estilo COBOL\n• CSV Legacy (.csv): Comas, sin headers\n• COBOL Copybook (.cpy): Definición de estructura PIC' 
+            },
+            { 
+              q: '¿Para qué sirve el COBOL Copybook?', 
+              a: 'Genera la definición de estructura de datos en formato COBOL. Útil para documentar las interfaces con programas mainframe como SB99405, SB99415, etc.' 
+            }
+          ]
+        },
+        {
+          categoria: 'Errores',
+          preguntas: [
+            { 
+              q: '¿Qué significa el error 27 (PGMIDERR)?', 
+              a: 'El programa COBOL no existe o está deshabilitado en CICS. Verifica que el programa (ej: SB99405) esté instalado y habilitado en la región CICS.' 
+            },
+            { 
+              q: '¿Qué significa el error 53 (SYSIDERR)?', 
+              a: 'No hay conexión disponible con el sistema destino. Verifica la conectividad de red y el estado del Queue Manager de MQ.' 
+            },
+            { 
+              q: '¿Qué significa el error 59 (SYSBUSY)?', 
+              a: 'No hay sesiones disponibles con el servidor. El sistema está saturado. Espera unos segundos e intenta de nuevo.' 
+            }
+          ]
+        }
+      ];
+
+      const KEYBOARD_SHORTCUTS = [
+        { categoria: 'Navegación', atajos: [
+          { tecla: 'Alt + 1', accion: 'Ir a Simulador' },
+          { tecla: 'Alt + 2', accion: 'Ir a Generador' },
+          { tecla: 'Alt + 3', accion: 'Ir a Legacy' },
+          { tecla: 'Alt + 4', accion: 'Ir a Historial' },
+          { tecla: 'Alt + 5', accion: 'Ir a Catálogos' },
+          { tecla: 'Alt + 6', accion: 'Ir a Configuración' },
+          { tecla: 'Alt + H', accion: 'Ir a Ayuda' }
+        ]},
+        { categoria: 'Acciones', atajos: [
+          { tecla: 'Ctrl + Enter', accion: 'Enviar pago' },
+          { tecla: 'Ctrl + G', accion: 'Generar archivo' },
+          { tecla: 'Ctrl + D', accion: 'Descargar archivo' },
+          { tecla: 'Ctrl + L', accion: 'Limpiar formulario' }
+        ]},
+        { categoria: 'UI', atajos: [
+          { tecla: 'Ctrl + B', accion: 'Toggle sidebar' },
+          { tecla: 'Ctrl + M', accion: 'Toggle dark mode' },
+          { tecla: 'Escape', accion: 'Cerrar modal' },
+          { tecla: 'F1', accion: 'Abrir ayuda' }
+        ]}
+      ];
+
+      const MODULOS_INFO = [
+        {
+          id: 'simulator',
+          nombre: 'Simulador de Pagos',
+          icon: '⚡',
+          color: 'from-red-500 to-red-600',
+          descripcion: 'Envía órdenes de pago SPEI simuladas a través de los 16 canales SIMCODI.',
+          caracteristicas: [
+            '16 canales de origen (CEI, PIB, SWIFT, CoDi, TREATS, etc.)',
+            '12 tipos de pago (01-22)',
+            'Cross-environment DEV ↔ OAT',
+            'Control de resultado (válido/inválido/aleatorio)',
+            'Envío en lote (1-100 pagos)',
+            'Validación de CLABE en tiempo real',
+            'Visualización de tramas XML'
+          ]
+        },
+        {
+          id: 'generator',
+          nombre: 'Generador de Archivos',
+          icon: '📄',
+          color: 'from-emerald-500 to-emerald-600',
+          descripcion: 'Genera archivos CSV con datos de prueba para todos los tipos de pago SPEI.',
+          caracteristicas: [
+            '25+ tipos de pago con layouts completos',
+            '7 categorías: Básicos, VOSTRO, FSW, CoDi, CLS, Indirectos, Archivo DB',
+            '50+ generadores de campos específicos',
+            'Preview de datos antes de descargar',
+            'Exportación CSV con headers',
+            'Hasta 10,000 registros por archivo'
+          ]
+        },
+        {
+          id: 'legacy',
+          nombre: 'Insumos Legacy',
+          icon: '🖥️',
+          color: 'from-purple-500 to-purple-600',
+          descripcion: 'Genera archivos en formatos compatibles con sistemas mainframe.',
+          caracteristicas: [
+            'Pipe Delimited (.txt)',
+            'Fixed Width COBOL (.dat)',
+            'CSV Legacy sin headers (.csv)',
+            'COBOL Copybook (.cpy)',
+            '6 tipos de archivo: Pagos, Devoluciones, Conciliación, etc.',
+            'Longitudes de campo según especificación COBOL'
+          ]
+        },
+        {
+          id: 'history',
+          nombre: 'Historial',
+          icon: '📋',
+          color: 'from-blue-500 to-blue-600',
+          descripcion: 'Consulta y analiza todas las transacciones realizadas.',
+          caracteristicas: [
+            'Dashboard de estadísticas en tiempo real',
+            'Filtros por estado, tipo, ambiente, búsqueda',
+            'Detalle completo de cada transacción',
+            'Exportación a CSV',
+            'Visualización de tramas XML request/response'
+          ]
+        },
+        {
+          id: 'catalogs',
+          nombre: 'Catálogos',
+          icon: '📚',
+          color: 'from-amber-500 to-amber-600',
+          descripcion: 'Documentación técnica completa del sistema SIMCODI.',
+          caracteristicas: [
+            '16 canales con programas COBOL asociados',
+            '12 tipos de pago con características',
+            'Códigos de error CICS (DFHRESP)',
+            '13 programas del sistema',
+            '4 tablas DB2 con estructuras',
+            'Glosario de términos'
+          ]
+        },
+        {
+          id: 'config',
+          nombre: 'Configuración',
+          icon: '⚙️',
+          color: 'from-slate-500 to-slate-600',
+          descripcion: 'Personaliza todos los aspectos del simulador.',
+          caracteristicas: [
+            'Configuración de 3 ambientes (DEV, OAT, PROD)',
+            'Conexiones MQ (colas, canales, Queue Manager)',
+            'Timeouts y política de reintentos',
+            'Validaciones de datos',
+            'Niveles de log y auditoría',
+            'Preferencias de interfaz'
+          ]
+        }
+      ];
+
+      const startTour = () => {
+        setTourActive(true);
+        setTourStep(0);
+        showToast('🎯 Tour iniciado - Paso 1 de ' + TOUR_STEPS.length, 'info');
+      };
+
+      const nextTourStep = () => {
+        if (tourStep < TOUR_STEPS.length - 1) {
+          const nextStep = tourStep + 1;
+          setTourStep(nextStep);
+          if (TOUR_STEPS[nextStep].pagina) {
+            setCurrentPage(TOUR_STEPS[nextStep].pagina);
+          }
+        } else {
+          endTour();
+        }
+      };
+
+      const prevTourStep = () => {
+        if (tourStep > 0) {
+          const prevStep = tourStep - 1;
+          setTourStep(prevStep);
+          if (TOUR_STEPS[prevStep].pagina) {
+            setCurrentPage(TOUR_STEPS[prevStep].pagina);
+          }
+        }
+      };
+
+      const endTour = () => {
+        setTourActive(false);
+        setTourStep(0);
+        setCurrentPage('help');
+        showToast('✅ Tour completado - ¡Ya conoces todas las funcionalidades!', 'success');
+      };
+
+      const renderHelpPage = () => {
+        return e('div', { className: 'space-y-6' },
+          // Header
+          e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('div', { className: 'flex items-center justify-between flex-wrap gap-4 mb-6' },
+              e('div', { className: 'flex items-center gap-3' },
+                e('span', { className: 'text-3xl' }, '❓'),
+                e('div', null,
+                  e('h2', { className: 'text-xl font-bold ' + theme.text }, 'Centro de Ayuda'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, 'Documentación, tutoriales y soporte del SPEI Simulator')
+                )
+              ),
+              e('button', {
+                onClick: startTour,
+                className: 'px-6 py-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2'
+              }, 
+                e('span', null, '🎯'),
+                e('span', null, 'Iniciar Tour Guiado')
+              )
+            ),
+            // Tabs
+            e('div', { className: 'flex flex-wrap gap-2' },
+              HELP_TABS.map(tab =>
+                e('button', {
+                  key: tab.id,
+                  onClick: () => setHelpTab(tab.id),
+                  className: 'px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ' +
+                    (helpTab === tab.id 
+                      ? 'bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg' 
+                      : theme.cardAlt + ' ' + theme.text + ' hover:scale-105')
+                },
+                  e('span', null, tab.icon),
+                  e('span', null, tab.nombre)
+                )
+              )
+            )
+          ),
+
+          // Tab: Inicio Rápido
+          helpTab === 'inicio' && e('div', { className: 'space-y-6' },
+            // Quick Start Steps
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold text-lg mb-6 flex items-center gap-2 ' + theme.text },
+                e('span', null, '🚀'), 'Guía de Inicio Rápido'
+              ),
+              e('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4' },
+                [
+                  { paso: 1, titulo: 'Selecciona el Canal', desc: 'Elige el canal de origen (CEI, PIB, CoDi, SWIFT...)', icon: '🔌', color: 'from-blue-500 to-blue-600' },
+                  { paso: 2, titulo: 'Configura el Pago', desc: 'Tipo de pago, cuentas, importe y concepto', icon: '⚙️', color: 'from-emerald-500 to-emerald-600' },
+                  { paso: 3, titulo: 'Define el Resultado', desc: 'Válido, inválido o aleatorio', icon: '🎯', color: 'from-amber-500 to-amber-600' },
+                  { paso: 4, titulo: '¡Envía!', desc: 'Haz clic en enviar y revisa el resultado', icon: '🚀', color: 'from-red-500 to-red-600' }
+                ].map(step =>
+                  e('div', { 
+                    key: step.paso, 
+                    className: 'relative p-4 rounded-xl ' + theme.cardAlt 
+                  },
+                    e('div', { 
+                      className: 'absolute -top-3 -left-3 w-8 h-8 rounded-full bg-gradient-to-br ' + step.color + ' flex items-center justify-center text-white font-bold shadow-lg'
+                    }, step.paso),
+                    e('div', { className: 'text-3xl mb-2' }, step.icon),
+                    e('h4', { className: 'font-bold ' + theme.text }, step.titulo),
+                    e('p', { className: 'text-sm ' + theme.textMuted }, step.desc)
+                  )
+                )
+              )
+            ),
+            // Video placeholder
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold text-lg mb-4 flex items-center gap-2 ' + theme.text },
+                e('span', null, '🎬'), 'Video Tutorial'
+              ),
+              e('div', { className: 'aspect-video rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center' },
+                e('div', { className: 'text-center' },
+                  e('span', { className: 'text-6xl block mb-4' }, '▶️'),
+                  e('p', { className: 'text-lg font-semibold text-white' }, 'SPEI Simulator - Tutorial Completo'),
+                  e('p', { className: 'text-sm text-slate-400' }, 'Duración: 15 minutos')
+                )
+              )
+            )
+          ),
+
+          // Tab: Módulos
+          helpTab === 'modulos' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+            MODULOS_INFO.map(modulo =>
+              e('div', { 
+                key: modulo.id, 
+                className: theme.card + ' border rounded-xl overflow-hidden hover:shadow-lg transition-all cursor-pointer',
+                onClick: () => setCurrentPage(modulo.id)
+              },
+                e('div', { className: 'p-4 bg-gradient-to-r ' + modulo.color },
+                  e('div', { className: 'flex items-center gap-3' },
+                    e('span', { className: 'text-3xl' }, modulo.icon),
+                    e('div', null,
+                      e('h3', { className: 'font-bold text-white' }, modulo.nombre),
+                      e('p', { className: 'text-sm text-white/80' }, modulo.descripcion)
+                    )
+                  )
+                ),
+                e('div', { className: 'p-4' },
+                  e('ul', { className: 'space-y-2' },
+                    modulo.caracteristicas.map((feat, idx) =>
+                      e('li', { key: idx, className: 'flex items-start gap-2 text-sm ' + theme.text },
+                        e('span', { className: 'text-emerald-500 mt-0.5' }, '✓'),
+                        e('span', null, feat)
+                      )
+                    )
+                  )
+                ),
+                e('div', { className: 'px-4 py-2 border-t ' + theme.border + ' flex items-center justify-between' },
+                  e('span', { className: 'text-xs ' + theme.textMuted }, 'Clic para ir al módulo'),
+                  e('span', { className: 'text-lg' }, '→')
+                )
+              )
+            )
+          ),
+
+          // Tab: FAQ
+          helpTab === 'faq' && e('div', { className: 'space-y-6' },
+            FAQ_ITEMS.map((categoria, catIdx) =>
+              e('div', { key: catIdx, className: theme.card + ' border rounded-xl overflow-hidden' },
+                e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-slate-500/10 to-slate-600/10' },
+                  e('h3', { className: 'font-bold ' + theme.text }, categoria.categoria)
+                ),
+                e('div', { className: 'divide-y ' + theme.border },
+                  categoria.preguntas.map((item, idx) => {
+                    const faqId = catIdx + '-' + idx;
+                    const isExpanded = expandedFaq === faqId;
+                    return e('div', { key: idx },
+                      e('button', {
+                        onClick: () => setExpandedFaq(isExpanded ? null : faqId),
+                        className: 'w-full p-4 text-left flex items-center justify-between ' + theme.cardHover
+                      },
+                        e('span', { className: 'font-semibold ' + theme.text }, item.q),
+                        e('span', { className: 'text-xl transition-transform ' + (isExpanded ? 'rotate-180' : '') }, '▼')
+                      ),
+                      isExpanded && e('div', { className: 'px-4 pb-4' },
+                        e('div', { className: 'p-4 rounded-lg ' + theme.cardAlt },
+                          e('p', { className: 'text-sm whitespace-pre-line ' + theme.text }, item.a)
+                        )
+                      )
+                    );
+                  })
+                )
+              )
+            )
+          ),
+
+          // Tab: Atajos
+          helpTab === 'atajos' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-3 gap-6' },
+            KEYBOARD_SHORTCUTS.map((grupo, idx) =>
+              e('div', { key: idx, className: theme.card + ' border rounded-xl overflow-hidden' },
+                e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-indigo-500/10 to-indigo-600/10' },
+                  e('h3', { className: 'font-bold ' + theme.text }, grupo.categoria)
+                ),
+                e('div', { className: 'p-4 space-y-2' },
+                  grupo.atajos.map((atajo, aIdx) =>
+                    e('div', { key: aIdx, className: 'flex items-center justify-between p-2 rounded-lg ' + theme.cardAlt },
+                      e('kbd', { className: 'px-3 py-1 rounded bg-slate-700 text-white text-xs font-mono' }, atajo.tecla),
+                      e('span', { className: 'text-sm ' + theme.text }, atajo.accion)
+                    )
+                  )
+                )
+              )
+            )
+          ),
+
+          // Tab: Tour
+          helpTab === 'tour' && e('div', { className: 'space-y-6' },
+            e('div', { className: theme.card + ' border rounded-xl p-6 text-center' },
+              e('span', { className: 'text-6xl block mb-4' }, '🎯'),
+              e('h3', { className: 'text-2xl font-bold mb-2 ' + theme.text }, 'Tour Guiado Interactivo'),
+              e('p', { className: 'text-lg mb-6 ' + theme.textMuted }, 
+                'Recorre todas las funcionalidades del SPEI Simulator en ' + TOUR_STEPS.length + ' pasos'),
+              e('button', {
+                onClick: startTour,
+                className: 'px-8 py-4 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all'
+              }, '🚀 Comenzar Tour'),
+              e('p', { className: 'text-sm mt-4 ' + theme.textMuted }, 'Duración aproximada: 5 minutos')
+            ),
+            // Preview de pasos
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 ' + theme.text }, '📍 Pasos del Tour'),
+              e('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3' },
+                TOUR_STEPS.map((step, idx) =>
+                  e('div', { 
+                    key: idx, 
+                    className: 'flex items-center gap-3 p-3 rounded-lg ' + theme.cardAlt 
+                  },
+                    e('span', { className: 'w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center text-white font-bold text-sm' }, idx + 1),
+                    e('div', null,
+                      e('span', { className: 'text-lg mr-2' }, step.icono),
+                      e('span', { className: 'text-sm font-semibold ' + theme.text }, step.titulo)
+                    )
+                  )
+                )
+              )
+            )
+          ),
+
+          // Tab: Soporte
+          helpTab === 'soporte' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold text-lg mb-4 flex items-center gap-2 ' + theme.text },
+                e('span', null, '👥'), 'Equipo de Soporte'
+              ),
+              e('div', { className: 'space-y-4' },
+                [
+                  { rol: 'Technical Leader', equipo: 'GPS DOME Tech & Ops', email: 'gps.dome@hsbc.com.mx', icon: '👨‍💼' },
+                  { rol: 'Principal Engineer', equipo: 'SPEI Infrastructure', email: 'spei.infra@hsbc.com.mx', icon: '👩‍💻' },
+                  { rol: 'DevOps Engineer', equipo: 'CI/CD & Automation', email: 'devops.spei@hsbc.com.mx', icon: '🔧' }
+                ].map((contacto, idx) =>
+                  e('div', { key: idx, className: 'flex items-center gap-4 p-4 rounded-xl ' + theme.cardAlt },
+                    e('span', { className: 'text-3xl' }, contacto.icon),
+                    e('div', { className: 'flex-1' },
+                      e('p', { className: 'font-bold ' + theme.text }, contacto.rol),
+                      e('p', { className: 'text-sm ' + theme.textMuted }, contacto.equipo),
+                      e('p', { className: 'text-sm text-blue-400' }, contacto.email)
+                    )
+                  )
+                )
+              )
+            ),
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold text-lg mb-4 flex items-center gap-2 ' + theme.text },
+                e('span', null, '📞'), 'Canales de Soporte'
+              ),
+              e('div', { className: 'space-y-3' },
+                [
+                  { canal: 'ServiceNow', desc: 'Tickets de soporte L1/L2/L3', link: 'https://hsbc.service-now.com', icon: '🎫' },
+                  { canal: 'MS Teams', desc: 'Canal: GPS DOME Support', link: '#', icon: '💬' },
+                  { canal: 'Confluence', desc: 'Documentación técnica', link: 'https://confluence.hsbc.com/spei', icon: '📚' },
+                  { canal: 'Jira', desc: 'Backlog y sprints', link: 'https://jira.hsbc.com/spei', icon: '📋' }
+                ].map((item, idx) =>
+                  e('div', { key: idx, className: 'flex items-center gap-4 p-3 rounded-lg ' + theme.cardAlt },
+                    e('span', { className: 'text-2xl' }, item.icon),
+                    e('div', { className: 'flex-1' },
+                      e('p', { className: 'font-semibold ' + theme.text }, item.canal),
+                      e('p', { className: 'text-xs ' + theme.textMuted }, item.desc)
+                    ),
+                    e('span', { className: 'text-blue-400' }, '→')
+                  )
+                )
+              )
+            ),
+            e('div', { className: theme.card + ' border rounded-xl p-6 lg:col-span-2' },
+              e('h3', { className: 'font-bold text-lg mb-4 flex items-center gap-2 ' + theme.text },
+                e('span', null, '📋'), 'Información del Sistema'
+              ),
+              e('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-4' },
+                [
+                  { label: 'Versión', value: 'v7.8', icon: '🏷️' },
+                  { label: 'Sistema', value: 'SB9', icon: '💻' },
+                  { label: 'Banco', value: 'HSBC MX (21)', icon: '🏦' },
+                  { label: 'Ambiente Actual', value: activeEnv, icon: '🌐' },
+                  { label: 'Transaction ID', value: 'SB9A', icon: '🔑' },
+                  { label: 'COMMAREA', value: '1127 bytes', icon: '📦' },
+                  { label: 'Canales', value: '16', icon: '🔌' },
+                  { label: 'Tipos Pago', value: '25+', icon: '💳' }
+                ].map((item, idx) =>
+                  e('div', { key: idx, className: 'p-3 rounded-lg text-center ' + theme.cardAlt },
+                    e('span', { className: 'text-2xl block mb-1' }, item.icon),
+                    e('p', { className: 'text-xs ' + theme.textMuted }, item.label),
+                    e('p', { className: 'font-bold ' + theme.text }, item.value)
+                  )
+                )
+              )
+            )
+          )
+        );
+      };
+
       const renderPage = () => {
         switch (currentPage) {
           case 'simulator': return renderSimulatorPage();
@@ -2587,7 +3202,7 @@
           case 'legacy': return renderLegacyPage();
           case 'history': return renderHistoryPage();
           case 'config': return renderConfigPage();
-          case 'help': return renderOtherPage('Ayuda', '❓', 'SPEI Simulator v7.5 - HSBC México - GPS DOME Tech & Ops');
+          case 'help': return renderHelpPage();
           default: return renderSimulatorPage();
         }
       };
@@ -2599,7 +3214,7 @@
           e('button', { onClick: () => setSidebarOpen(true), className: 'text-white text-2xl' }, '☰'),
           e('div', { className: 'flex items-center gap-2' },
             e('span', { className: 'text-white font-bold' }, 'SPEI Simulator'),
-            e('span', { className: 'text-white/60 text-sm' }, 'v7.5')
+            e('span', { className: 'text-white/60 text-sm' }, 'v7.8')
           ),
           e('div', { className: 'flex items-center gap-1' },
             e('span', { className: 'px-2 py-1 rounded text-xs font-bold ' + envColors[activeEnv].bg + ' text-white' }, activeEnv),
@@ -2612,7 +3227,7 @@
           e('div', { className: 'absolute inset-0 bg-black/60', onClick: () => setSidebarOpen(false) }),
           e('div', { className: 'absolute left-0 top-0 bottom-0 w-72 ' + theme.card + ' shadow-2xl' },
             e('div', { className: 'p-4 bg-gradient-to-r from-red-600 to-red-700 flex items-center justify-between' },
-              e('span', { className: 'text-white font-bold text-lg' }, 'SPEI Simulator v7.5'),
+              e('span', { className: 'text-white font-bold text-lg' }, 'SPEI Simulator v7.8'),
               e('button', { onClick: () => setSidebarOpen(false), className: 'text-white text-2xl' }, '✕')
             ),
             e('nav', { className: 'p-2' },
@@ -2641,7 +3256,7 @@
               e('span', { className: 'text-3xl' }, '💳'),
               sidebarExpanded && e('div', null,
                 e('span', { className: 'text-white font-bold text-lg block' }, 'SPEI Simulator'),
-                e('span', { className: 'text-white/60 text-xs' }, 'v7.5 • DEV↔OAT')
+                e('span', { className: 'text-white/60 text-xs' }, 'v7.8 • DEV↔OAT')
               )
             )
           ),
@@ -2969,6 +3584,85 @@
             ),
             sendingProgress.total <= 1 && e('div', { className: 'mt-6 flex justify-center' },
               e('div', { className: 'w-12 h-12 border-4 border-slate-300 border-t-red-500 rounded-full animate-spin' })
+            )
+          )
+        ),
+        // Tour Modal
+        tourActive && e('div', { className: 'fixed inset-0 z-[100] flex items-center justify-center' },
+          // Overlay con efecto spotlight
+          e('div', { 
+            className: 'absolute inset-0 bg-black/80 backdrop-blur-sm',
+            onClick: endTour
+          }),
+          // Modal del paso actual
+          e('div', { className: 'relative max-w-lg w-full mx-4 animate-slide-in' },
+            e('div', { className: 'bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden' },
+              // Progress bar
+              e('div', { className: 'h-1 bg-slate-700' },
+                e('div', { 
+                  className: 'h-full bg-gradient-to-r from-pink-500 to-pink-600 transition-all duration-500',
+                  style: { width: ((tourStep + 1) / TOUR_STEPS.length * 100) + '%' }
+                })
+              ),
+              // Header
+              e('div', { className: 'p-6 bg-gradient-to-r from-pink-500/20 to-purple-500/20 border-b border-slate-700' },
+                e('div', { className: 'flex items-center justify-between' },
+                  e('div', { className: 'flex items-center gap-3' },
+                    e('span', { className: 'text-4xl' }, TOUR_STEPS[tourStep].icono),
+                    e('div', null,
+                      e('span', { className: 'text-xs text-pink-400 font-semibold' }, 'Paso ' + (tourStep + 1) + ' de ' + TOUR_STEPS.length),
+                      e('h3', { className: 'text-xl font-bold text-white' }, TOUR_STEPS[tourStep].titulo)
+                    )
+                  ),
+                  e('button', {
+                    onClick: endTour,
+                    className: 'text-slate-400 hover:text-white text-2xl'
+                  }, '✕')
+                )
+              ),
+              // Content
+              e('div', { className: 'p-6' },
+                e('p', { className: 'text-slate-300 text-lg leading-relaxed' }, TOUR_STEPS[tourStep].descripcion),
+                TOUR_STEPS[tourStep].highlight && e('div', { className: 'mt-4 p-3 rounded-lg bg-pink-500/20 border border-pink-500/30' },
+                  e('span', { className: 'text-pink-400 text-sm flex items-center gap-2' },
+                    e('span', null, '👉'),
+                    e('span', null, 'Busca: ' + TOUR_STEPS[tourStep].highlight)
+                  )
+                ),
+                TOUR_STEPS[tourStep].pagina && e('div', { className: 'mt-4 flex items-center gap-2' },
+                  e('span', { className: 'text-slate-500 text-sm' }, 'Página actual:'),
+                  e('span', { className: 'px-3 py-1 rounded-lg bg-slate-700 text-white text-sm font-semibold' }, TOUR_STEPS[tourStep].pagina)
+                )
+              ),
+              // Footer con navegación
+              e('div', { className: 'p-6 bg-slate-800/50 border-t border-slate-700 flex items-center justify-between' },
+                e('button', {
+                  onClick: prevTourStep,
+                  disabled: tourStep === 0,
+                  className: 'px-4 py-2 rounded-lg font-semibold transition-all ' +
+                    (tourStep === 0 ? 'text-slate-600 cursor-not-allowed' : 'text-white bg-slate-700 hover:bg-slate-600')
+                }, '← Anterior'),
+                e('div', { className: 'flex items-center gap-2' },
+                  TOUR_STEPS.map((_, idx) =>
+                    e('div', { 
+                      key: idx, 
+                      className: 'w-2 h-2 rounded-full transition-all ' + 
+                        (idx === tourStep ? 'bg-pink-500 w-6' : idx < tourStep ? 'bg-pink-500/50' : 'bg-slate-600')
+                    })
+                  )
+                ),
+                e('button', {
+                  onClick: nextTourStep,
+                  className: 'px-6 py-2 rounded-lg font-semibold bg-gradient-to-r from-pink-500 to-pink-600 text-white hover:shadow-lg transition-all'
+                }, tourStep === TOUR_STEPS.length - 1 ? '🎉 Finalizar' : 'Siguiente →')
+              )
+            ),
+            // Tips extra
+            tourStep > 0 && tourStep < TOUR_STEPS.length - 1 && e('div', { className: 'mt-4 text-center' },
+              e('button', {
+                onClick: endTour,
+                className: 'text-slate-400 hover:text-white text-sm'
+              }, 'Salir del tour (Esc)')
             )
           )
         ),
