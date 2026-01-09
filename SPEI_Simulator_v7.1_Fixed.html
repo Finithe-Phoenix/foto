@@ -751,7 +751,864 @@
         );
       };
 
-      // Estado para Legacy
+      // ============================================================================
+      // CONFIGURACIÓN DEL SISTEMA - Estado y Datos
+      // ============================================================================
+      const [configTab, setConfigTab] = React.useState('ambientes');
+      const [systemConfig, setSystemConfig] = React.useState({
+        // Configuración de Banco
+        cveBanco: '21',
+        nombreBanco: 'HSBC México',
+        transactionId: 'SB9A',
+        sistema: 'SB9',
+        subsistema: 'SPEI Enviadas',
+        version: '002',
+        
+        // Configuración de Ambientes
+        ambientes: {
+          DEV: {
+            nombre: 'Desarrollo',
+            host: 'CICSDEV1.hsbc.com.mx',
+            port: '1414',
+            queueManager: 'QMDEV01',
+            channel: 'SPEI.DEV.SVRCONN',
+            queueIn: 'SPEI.DEV.REQUEST',
+            queueOut: 'SPEI.DEV.RESPONSE',
+            timeout: 30,
+            maxConnections: 10,
+            enabled: true,
+            sslEnabled: false
+          },
+          OAT: {
+            nombre: 'OAT/UAT',
+            host: 'CICSOAT1.hsbc.com.mx',
+            port: '1414',
+            queueManager: 'QMOAT01',
+            channel: 'SPEI.OAT.SVRCONN',
+            queueIn: 'SPEI.OAT.REQUEST',
+            queueOut: 'SPEI.OAT.RESPONSE',
+            timeout: 30,
+            maxConnections: 20,
+            enabled: true,
+            sslEnabled: true
+          },
+          PROD: {
+            nombre: 'Producción',
+            host: 'CICSPROD1.hsbc.com.mx',
+            port: '1414',
+            queueManager: 'QMPROD01',
+            channel: 'SPEI.PROD.SVRCONN',
+            queueIn: 'SPEI.PROD.REQUEST',
+            queueOut: 'SPEI.PROD.RESPONSE',
+            timeout: 15,
+            maxConnections: 50,
+            enabled: false,
+            sslEnabled: true
+          }
+        },
+        
+        // Configuración de Timeouts
+        timeouts: {
+          conexion: 10,
+          lectura: 30,
+          escritura: 30,
+          transaccion: 60,
+          sesion: 1800
+        },
+        
+        // Configuración de Reintentos
+        reintentos: {
+          maxIntentos: 3,
+          intervaloBase: 1000,
+          factorExponencial: 2,
+          maxIntervalo: 30000,
+          habilitado: true
+        },
+        
+        // Configuración de Logs
+        logs: {
+          nivel: 'INFO',
+          consola: true,
+          archivo: true,
+          db: false,
+          rotacion: '10MB',
+          retencion: 30,
+          trazaCompleta: false,
+          mascaraDatos: true
+        },
+        
+        // Configuración de Validaciones
+        validaciones: {
+          clabeOrdenante: true,
+          clabeBeneficiario: true,
+          rfcOrdenante: false,
+          rfcBeneficiario: false,
+          montoMinimo: 0.01,
+          montoMaximo: 99999999.99,
+          longitudConcepto: 40,
+          caracteresEspeciales: false
+        },
+        
+        // Configuración de UI
+        ui: {
+          darkMode: true,
+          animaciones: true,
+          sonidos: false,
+          notificaciones: true,
+          autoRefresh: true,
+          refreshInterval: 30,
+          itemsPorPagina: 50,
+          formatoFecha: 'DD/MM/YYYY',
+          formatoHora: 'HH:mm:ss',
+          zonaHoraria: 'America/Mexico_City'
+        }
+      });
+
+      const CONFIG_TABS = [
+        { id: 'ambientes', nombre: 'Ambientes', icon: '🌐', desc: 'DEV, OAT, PROD' },
+        { id: 'conexion', nombre: 'Conexión MQ', icon: '🔌', desc: 'Queue Manager' },
+        { id: 'sistema', nombre: 'Sistema', icon: '⚙️', desc: 'Parámetros SPEI' },
+        { id: 'timeouts', nombre: 'Timeouts', icon: '⏱️', desc: 'Tiempos de espera' },
+        { id: 'reintentos', nombre: 'Reintentos', icon: '🔄', desc: 'Política de retry' },
+        { id: 'validaciones', nombre: 'Validaciones', icon: '✅', desc: 'Reglas de datos' },
+        { id: 'logs', nombre: 'Logs', icon: '📝', desc: 'Auditoría' },
+        { id: 'ui', nombre: 'Interfaz', icon: '🎨', desc: 'Preferencias UI' }
+      ];
+
+      const LOG_LEVELS = ['DEBUG', 'INFO', 'WARN', 'ERROR', 'FATAL'];
+
+      const updateAmbienteConfig = (amb, field, value) => {
+        setSystemConfig(prev => ({
+          ...prev,
+          ambientes: {
+            ...prev.ambientes,
+            [amb]: { ...prev.ambientes[amb], [field]: value }
+          }
+        }));
+      };
+
+      const testConnection = (amb) => {
+        showToast('🔄 Probando conexión a ' + amb + '...', 'info');
+        setTimeout(() => {
+          const success = Math.random() > 0.2;
+          if (success) {
+            setConnectionStatus(prev => ({ ...prev, [amb]: 'connected' }));
+            showToast('✅ Conexión exitosa a ' + amb, 'success');
+          } else {
+            setConnectionStatus(prev => ({ ...prev, [amb]: 'error' }));
+            showToast('❌ Error de conexión a ' + amb, 'error');
+          }
+        }, 1500);
+      };
+
+      const renderConfigPage = () => {
+        return e('div', { className: 'space-y-6' },
+          // Header
+          e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('div', { className: 'flex items-center justify-between flex-wrap gap-4 mb-6' },
+              e('div', { className: 'flex items-center gap-3' },
+                e('span', { className: 'text-3xl' }, '⚙️'),
+                e('div', null,
+                  e('h2', { className: 'text-xl font-bold ' + theme.text }, 'Configuración del Sistema'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, 'Parámetros y preferencias del simulador SPEI')
+                )
+              ),
+              e('div', { className: 'flex items-center gap-3' },
+                e('div', { className: 'flex items-center gap-2 px-3 py-2 rounded-lg ' + theme.cardAlt },
+                  e('span', { className: 'text-xs ' + theme.textMuted }, 'Sistema:'),
+                  e('span', { className: 'font-mono font-bold ' + theme.text }, systemConfig.sistema),
+                  e('span', { className: 'text-xs px-2 py-0.5 rounded bg-red-500 text-white' }, 'v' + systemConfig.version)
+                ),
+                e('button', {
+                  onClick: () => showToast('💾 Configuración guardada', 'success'),
+                  className: 'px-4 py-2 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg font-semibold shadow-lg'
+                }, '💾 Guardar')
+              )
+            ),
+            // Tabs
+            e('div', { className: 'flex flex-wrap gap-2' },
+              CONFIG_TABS.map(tab =>
+                e('button', {
+                  key: tab.id,
+                  onClick: () => setConfigTab(tab.id),
+                  className: 'px-3 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ' +
+                    (configTab === tab.id 
+                      ? 'bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg' 
+                      : theme.cardAlt + ' ' + theme.text + ' hover:scale-105')
+                },
+                  e('span', null, tab.icon),
+                  e('span', { className: 'hidden sm:inline' }, tab.nombre)
+                )
+              )
+            )
+          ),
+
+          // Tab: Ambientes
+          configTab === 'ambientes' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-3 gap-6' },
+            ['DEV', 'OAT', 'PROD'].map(amb => {
+              const config = systemConfig.ambientes[amb];
+              const status = connectionStatus[amb] || 'disconnected';
+              return e('div', { 
+                key: amb, 
+                className: theme.card + ' border rounded-xl overflow-hidden ' + 
+                  (activeEnv === amb ? 'ring-2 ring-emerald-500' : '') +
+                  (!config.enabled ? ' opacity-60' : '')
+              },
+                e('div', { 
+                  className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r ' +
+                    (amb === 'DEV' ? 'from-emerald-500/20 to-emerald-600/20' :
+                     amb === 'OAT' ? 'from-amber-500/20 to-amber-600/20' :
+                     'from-red-500/20 to-red-600/20')
+                },
+                  e('div', { className: 'flex items-center justify-between' },
+                    e('div', { className: 'flex items-center gap-3' },
+                      e('span', { className: 'text-2xl' }, amb === 'DEV' ? '🟢' : amb === 'OAT' ? '🟡' : '🔴'),
+                      e('div', null,
+                        e('h3', { className: 'font-bold ' + theme.text }, amb),
+                        e('p', { className: 'text-xs ' + theme.textMuted }, config.nombre)
+                      )
+                    ),
+                    e('div', { className: 'flex items-center gap-2' },
+                      e('span', { 
+                        className: 'w-3 h-3 rounded-full ' + 
+                          (status === 'connected' ? 'bg-emerald-500 animate-pulse' : 
+                           status === 'error' ? 'bg-red-500' : 'bg-slate-500')
+                      }),
+                      e('label', { className: 'relative inline-flex items-center cursor-pointer' },
+                        e('input', {
+                          type: 'checkbox',
+                          checked: config.enabled,
+                          onChange: (ev) => updateAmbienteConfig(amb, 'enabled', ev.target.checked),
+                          className: 'sr-only peer'
+                        }),
+                        e('div', { className: 'w-9 h-5 bg-slate-600 rounded-full peer peer-checked:bg-emerald-500 after:content-[""] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4' })
+                      )
+                    )
+                  )
+                ),
+                e('div', { className: 'p-4 space-y-3' },
+                  e('div', { className: 'grid grid-cols-2 gap-3' },
+                    e('div', null,
+                      e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Host'),
+                      e('input', {
+                        type: 'text',
+                        value: config.host,
+                        onChange: (ev) => updateAmbienteConfig(amb, 'host', ev.target.value),
+                        className: 'w-full px-3 py-2 rounded-lg border text-xs font-mono ' + theme.input
+                      })
+                    ),
+                    e('div', null,
+                      e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Puerto'),
+                      e('input', {
+                        type: 'text',
+                        value: config.port,
+                        onChange: (ev) => updateAmbienteConfig(amb, 'port', ev.target.value),
+                        className: 'w-full px-3 py-2 rounded-lg border text-xs font-mono ' + theme.input
+                      })
+                    )
+                  ),
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Queue Manager'),
+                    e('input', {
+                      type: 'text',
+                      value: config.queueManager,
+                      onChange: (ev) => updateAmbienteConfig(amb, 'queueManager', ev.target.value),
+                      className: 'w-full px-3 py-2 rounded-lg border text-xs font-mono ' + theme.input
+                    })
+                  ),
+                  e('div', { className: 'flex items-center justify-between pt-2' },
+                    e('div', { className: 'flex items-center gap-2' },
+                      e('input', {
+                        type: 'checkbox',
+                        checked: config.sslEnabled,
+                        onChange: (ev) => updateAmbienteConfig(amb, 'sslEnabled', ev.target.checked),
+                        className: 'rounded'
+                      }),
+                      e('span', { className: 'text-xs ' + theme.textMuted }, 'SSL/TLS')
+                    ),
+                    e('button', {
+                      onClick: () => testConnection(amb),
+                      disabled: !config.enabled,
+                      className: 'px-3 py-1 rounded-lg text-xs font-semibold bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 disabled:opacity-50'
+                    }, '🔌 Probar')
+                  )
+                ),
+                activeEnv === amb && e('div', { className: 'px-4 py-2 bg-emerald-500/20 text-emerald-400 text-xs font-semibold text-center' },
+                  '✓ Ambiente Activo'
+                )
+              );
+            })
+          ),
+
+          // Tab: Conexión MQ
+          configTab === 'conexion' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 ' + theme.text }, '📥 Colas de Entrada'),
+              e('div', { className: 'space-y-3' },
+                ['DEV', 'OAT', 'PROD'].map(amb => 
+                  e('div', { key: amb, className: 'flex items-center gap-3 p-3 rounded-lg ' + theme.cardAlt },
+                    e('span', { className: 'w-12 font-bold text-xs px-2 py-1 rounded ' + 
+                      (amb === 'DEV' ? 'bg-emerald-500/20 text-emerald-400' :
+                       amb === 'OAT' ? 'bg-amber-500/20 text-amber-400' : 'bg-red-500/20 text-red-400') }, amb),
+                    e('input', {
+                      type: 'text',
+                      value: systemConfig.ambientes[amb].queueIn,
+                      onChange: (ev) => updateAmbienteConfig(amb, 'queueIn', ev.target.value),
+                      className: 'flex-1 px-3 py-2 rounded-lg border text-xs font-mono ' + theme.input
+                    })
+                  )
+                )
+              )
+            ),
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 ' + theme.text }, '📤 Colas de Salida'),
+              e('div', { className: 'space-y-3' },
+                ['DEV', 'OAT', 'PROD'].map(amb => 
+                  e('div', { key: amb, className: 'flex items-center gap-3 p-3 rounded-lg ' + theme.cardAlt },
+                    e('span', { className: 'w-12 font-bold text-xs px-2 py-1 rounded ' + 
+                      (amb === 'DEV' ? 'bg-emerald-500/20 text-emerald-400' :
+                       amb === 'OAT' ? 'bg-amber-500/20 text-amber-400' : 'bg-red-500/20 text-red-400') }, amb),
+                    e('input', {
+                      type: 'text',
+                      value: systemConfig.ambientes[amb].queueOut,
+                      onChange: (ev) => updateAmbienteConfig(amb, 'queueOut', ev.target.value),
+                      className: 'flex-1 px-3 py-2 rounded-lg border text-xs font-mono ' + theme.input
+                    })
+                  )
+                )
+              )
+            ),
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 ' + theme.text }, '🔗 Canales SVRCONN'),
+              e('div', { className: 'space-y-3' },
+                ['DEV', 'OAT', 'PROD'].map(amb => 
+                  e('div', { key: amb, className: 'flex items-center gap-3 p-3 rounded-lg ' + theme.cardAlt },
+                    e('span', { className: 'w-12 font-bold text-xs px-2 py-1 rounded ' + 
+                      (amb === 'DEV' ? 'bg-emerald-500/20 text-emerald-400' :
+                       amb === 'OAT' ? 'bg-amber-500/20 text-amber-400' : 'bg-red-500/20 text-red-400') }, amb),
+                    e('input', {
+                      type: 'text',
+                      value: systemConfig.ambientes[amb].channel,
+                      onChange: (ev) => updateAmbienteConfig(amb, 'channel', ev.target.value),
+                      className: 'flex-1 px-3 py-2 rounded-lg border text-xs font-mono ' + theme.input
+                    })
+                  )
+                )
+              )
+            ),
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 ' + theme.text }, '🔢 Max Conexiones'),
+              e('div', { className: 'space-y-3' },
+                ['DEV', 'OAT', 'PROD'].map(amb => 
+                  e('div', { key: amb, className: 'flex items-center gap-3 p-3 rounded-lg ' + theme.cardAlt },
+                    e('span', { className: 'w-12 font-bold text-xs px-2 py-1 rounded ' + 
+                      (amb === 'DEV' ? 'bg-emerald-500/20 text-emerald-400' :
+                       amb === 'OAT' ? 'bg-amber-500/20 text-amber-400' : 'bg-red-500/20 text-red-400') }, amb),
+                    e('input', {
+                      type: 'number',
+                      min: 1,
+                      max: 100,
+                      value: systemConfig.ambientes[amb].maxConnections,
+                      onChange: (ev) => updateAmbienteConfig(amb, 'maxConnections', parseInt(ev.target.value)),
+                      className: 'w-24 px-3 py-2 rounded-lg border text-xs font-mono ' + theme.input
+                    }),
+                    e('span', { className: 'text-xs ' + theme.textMuted }, 'conexiones')
+                  )
+                )
+              )
+            )
+          ),
+
+          // Tab: Sistema
+          configTab === 'sistema' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 flex items-center gap-2 ' + theme.text }, 
+                e('span', null, '🏦'), 'Identificación del Banco'),
+              e('div', { className: 'space-y-4' },
+                e('div', { className: 'grid grid-cols-2 gap-4' },
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'CVE-BANCO'),
+                    e('input', {
+                      type: 'text',
+                      value: systemConfig.cveBanco,
+                      onChange: (ev) => setSystemConfig(prev => ({ ...prev, cveBanco: ev.target.value })),
+                      className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                    })
+                  ),
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Nombre'),
+                    e('input', {
+                      type: 'text',
+                      value: systemConfig.nombreBanco,
+                      onChange: (ev) => setSystemConfig(prev => ({ ...prev, nombreBanco: ev.target.value })),
+                      className: 'w-full px-3 py-2 rounded-lg border ' + theme.input
+                    })
+                  )
+                ),
+                e('div', { className: 'grid grid-cols-3 gap-4' },
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Transaction ID'),
+                    e('input', {
+                      type: 'text',
+                      value: systemConfig.transactionId,
+                      onChange: (ev) => setSystemConfig(prev => ({ ...prev, transactionId: ev.target.value })),
+                      className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                    })
+                  ),
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Sistema'),
+                    e('input', {
+                      type: 'text',
+                      value: systemConfig.sistema,
+                      onChange: (ev) => setSystemConfig(prev => ({ ...prev, sistema: ev.target.value })),
+                      className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                    })
+                  ),
+                  e('div', null,
+                    e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, 'Versión'),
+                    e('input', {
+                      type: 'text',
+                      value: systemConfig.version,
+                      onChange: (ev) => setSystemConfig(prev => ({ ...prev, version: ev.target.value })),
+                      className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                    })
+                  )
+                )
+              )
+            ),
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 flex items-center gap-2 ' + theme.text }, 
+                e('span', null, '📋'), 'Parámetros COMMAREA'),
+              e('div', { className: 'space-y-3' },
+                [
+                  { label: 'Longitud COMMAREA', value: '1127 bytes', editable: false },
+                  { label: 'Longitud W-PARAMETRO', value: '1127 bytes', editable: false },
+                  { label: 'Longitud WS-BENEFI', value: '1000 bytes', editable: false },
+                  { label: 'Extensión CoDi', value: '127 bytes', editable: false }
+                ].map((param, idx) =>
+                  e('div', { key: idx, className: 'flex items-center justify-between p-3 rounded-lg ' + theme.cardAlt },
+                    e('span', { className: 'text-sm ' + theme.text }, param.label),
+                    e('span', { className: 'font-mono text-sm px-3 py-1 rounded ' + theme.card + ' ' + theme.textMuted }, param.value)
+                  )
+                )
+              )
+            )
+          ),
+
+          // Tab: Timeouts
+          configTab === 'timeouts' && e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('h3', { className: 'font-bold mb-6 flex items-center gap-2 ' + theme.text }, 
+              e('span', null, '⏱️'), 'Configuración de Timeouts'),
+            e('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6' },
+              [
+                { key: 'conexion', label: 'Conexión', icon: '🔌', desc: 'Tiempo máximo para establecer conexión', unit: 'seg' },
+                { key: 'lectura', label: 'Lectura', icon: '📖', desc: 'Timeout de lectura de respuesta', unit: 'seg' },
+                { key: 'escritura', label: 'Escritura', icon: '✍️', desc: 'Timeout de escritura de request', unit: 'seg' },
+                { key: 'transaccion', label: 'Transacción', icon: '💳', desc: 'Timeout total de la transacción', unit: 'seg' },
+                { key: 'sesion', label: 'Sesión', icon: '🔐', desc: 'Timeout de inactividad de sesión', unit: 'seg' }
+              ].map(timeout =>
+                e('div', { key: timeout.key, className: 'p-4 rounded-xl ' + theme.cardAlt },
+                  e('div', { className: 'flex items-center gap-2 mb-2' },
+                    e('span', { className: 'text-xl' }, timeout.icon),
+                    e('span', { className: 'font-semibold ' + theme.text }, timeout.label)
+                  ),
+                  e('p', { className: 'text-xs mb-3 ' + theme.textMuted }, timeout.desc),
+                  e('div', { className: 'flex items-center gap-2' },
+                    e('input', {
+                      type: 'number',
+                      min: 1,
+                      value: systemConfig.timeouts[timeout.key],
+                      onChange: (ev) => setSystemConfig(prev => ({
+                        ...prev,
+                        timeouts: { ...prev.timeouts, [timeout.key]: parseInt(ev.target.value) }
+                      })),
+                      className: 'w-24 px-3 py-2 rounded-lg border font-mono ' + theme.input
+                    }),
+                    e('span', { className: 'text-sm ' + theme.textMuted }, timeout.unit)
+                  )
+                )
+              )
+            )
+          ),
+
+          // Tab: Reintentos
+          configTab === 'reintentos' && e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('div', { className: 'flex items-center justify-between mb-6' },
+              e('h3', { className: 'font-bold flex items-center gap-2 ' + theme.text }, 
+                e('span', null, '🔄'), 'Política de Reintentos'),
+              e('label', { className: 'relative inline-flex items-center cursor-pointer' },
+                e('input', {
+                  type: 'checkbox',
+                  checked: systemConfig.reintentos.habilitado,
+                  onChange: (ev) => setSystemConfig(prev => ({
+                    ...prev,
+                    reintentos: { ...prev.reintentos, habilitado: ev.target.checked }
+                  })),
+                  className: 'sr-only peer'
+                }),
+                e('div', { className: 'w-11 h-6 bg-slate-600 rounded-full peer peer-checked:bg-emerald-500 after:content-[""] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5' }),
+                e('span', { className: 'ml-3 text-sm ' + theme.text }, systemConfig.reintentos.habilitado ? 'Habilitado' : 'Deshabilitado')
+              )
+            ),
+            e('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-6 ' + (!systemConfig.reintentos.habilitado ? 'opacity-50 pointer-events-none' : '') },
+              e('div', { className: 'p-4 rounded-xl ' + theme.cardAlt },
+                e('label', { className: 'block text-sm font-semibold mb-2 ' + theme.text }, 'Máximo de Intentos'),
+                e('input', {
+                  type: 'number',
+                  min: 1,
+                  max: 10,
+                  value: systemConfig.reintentos.maxIntentos,
+                  onChange: (ev) => setSystemConfig(prev => ({
+                    ...prev,
+                    reintentos: { ...prev.reintentos, maxIntentos: parseInt(ev.target.value) }
+                  })),
+                  className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                }),
+                e('p', { className: 'text-xs mt-1 ' + theme.textMuted }, 'Número máximo de reintentos antes de fallar')
+              ),
+              e('div', { className: 'p-4 rounded-xl ' + theme.cardAlt },
+                e('label', { className: 'block text-sm font-semibold mb-2 ' + theme.text }, 'Intervalo Base (ms)'),
+                e('input', {
+                  type: 'number',
+                  min: 100,
+                  value: systemConfig.reintentos.intervaloBase,
+                  onChange: (ev) => setSystemConfig(prev => ({
+                    ...prev,
+                    reintentos: { ...prev.reintentos, intervaloBase: parseInt(ev.target.value) }
+                  })),
+                  className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                }),
+                e('p', { className: 'text-xs mt-1 ' + theme.textMuted }, 'Tiempo de espera inicial entre reintentos')
+              ),
+              e('div', { className: 'p-4 rounded-xl ' + theme.cardAlt },
+                e('label', { className: 'block text-sm font-semibold mb-2 ' + theme.text }, 'Factor Exponencial'),
+                e('input', {
+                  type: 'number',
+                  min: 1,
+                  max: 5,
+                  step: 0.5,
+                  value: systemConfig.reintentos.factorExponencial,
+                  onChange: (ev) => setSystemConfig(prev => ({
+                    ...prev,
+                    reintentos: { ...prev.reintentos, factorExponencial: parseFloat(ev.target.value) }
+                  })),
+                  className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                }),
+                e('p', { className: 'text-xs mt-1 ' + theme.textMuted }, 'Multiplicador para backoff exponencial')
+              ),
+              e('div', { className: 'p-4 rounded-xl ' + theme.cardAlt },
+                e('label', { className: 'block text-sm font-semibold mb-2 ' + theme.text }, 'Intervalo Máximo (ms)'),
+                e('input', {
+                  type: 'number',
+                  min: 1000,
+                  value: systemConfig.reintentos.maxIntervalo,
+                  onChange: (ev) => setSystemConfig(prev => ({
+                    ...prev,
+                    reintentos: { ...prev.reintentos, maxIntervalo: parseInt(ev.target.value) }
+                  })),
+                  className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                }),
+                e('p', { className: 'text-xs mt-1 ' + theme.textMuted }, 'Tiempo máximo entre reintentos')
+              )
+            )
+          ),
+
+          // Tab: Validaciones
+          configTab === 'validaciones' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 flex items-center gap-2 ' + theme.text }, 
+                e('span', null, '✅'), 'Validaciones de Cuentas'),
+              e('div', { className: 'space-y-3' },
+                [
+                  { key: 'clabeOrdenante', label: 'Validar CLABE Ordenante' },
+                  { key: 'clabeBeneficiario', label: 'Validar CLABE Beneficiario' },
+                  { key: 'rfcOrdenante', label: 'Validar RFC Ordenante' },
+                  { key: 'rfcBeneficiario', label: 'Validar RFC Beneficiario' }
+                ].map(val =>
+                  e('div', { key: val.key, className: 'flex items-center justify-between p-3 rounded-lg ' + theme.cardAlt },
+                    e('span', { className: 'text-sm ' + theme.text }, val.label),
+                    e('label', { className: 'relative inline-flex items-center cursor-pointer' },
+                      e('input', {
+                        type: 'checkbox',
+                        checked: systemConfig.validaciones[val.key],
+                        onChange: (ev) => setSystemConfig(prev => ({
+                          ...prev,
+                          validaciones: { ...prev.validaciones, [val.key]: ev.target.checked }
+                        })),
+                        className: 'sr-only peer'
+                      }),
+                      e('div', { className: 'w-9 h-5 bg-slate-600 rounded-full peer peer-checked:bg-emerald-500 after:content-[""] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4' })
+                    )
+                  )
+                )
+              )
+            ),
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 flex items-center gap-2 ' + theme.text }, 
+                e('span', null, '💰'), 'Validaciones de Montos'),
+              e('div', { className: 'space-y-4' },
+                e('div', null,
+                  e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Monto Mínimo'),
+                  e('div', { className: 'flex items-center gap-2' },
+                    e('span', { className: theme.textMuted }, '$'),
+                    e('input', {
+                      type: 'number',
+                      min: 0,
+                      step: 0.01,
+                      value: systemConfig.validaciones.montoMinimo,
+                      onChange: (ev) => setSystemConfig(prev => ({
+                        ...prev,
+                        validaciones: { ...prev.validaciones, montoMinimo: parseFloat(ev.target.value) }
+                      })),
+                      className: 'flex-1 px-3 py-2 rounded-lg border font-mono ' + theme.input
+                    }),
+                    e('span', { className: theme.textMuted }, 'MXN')
+                  )
+                ),
+                e('div', null,
+                  e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Monto Máximo'),
+                  e('div', { className: 'flex items-center gap-2' },
+                    e('span', { className: theme.textMuted }, '$'),
+                    e('input', {
+                      type: 'number',
+                      min: 0,
+                      step: 0.01,
+                      value: systemConfig.validaciones.montoMaximo,
+                      onChange: (ev) => setSystemConfig(prev => ({
+                        ...prev,
+                        validaciones: { ...prev.validaciones, montoMaximo: parseFloat(ev.target.value) }
+                      })),
+                      className: 'flex-1 px-3 py-2 rounded-lg border font-mono ' + theme.input
+                    }),
+                    e('span', { className: theme.textMuted }, 'MXN')
+                  )
+                ),
+                e('div', null,
+                  e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Longitud Máxima Concepto'),
+                  e('input', {
+                    type: 'number',
+                    min: 1,
+                    max: 100,
+                    value: systemConfig.validaciones.longitudConcepto,
+                    onChange: (ev) => setSystemConfig(prev => ({
+                      ...prev,
+                      validaciones: { ...prev.validaciones, longitudConcepto: parseInt(ev.target.value) }
+                    })),
+                    className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                  })
+                )
+              )
+            )
+          ),
+
+          // Tab: Logs
+          configTab === 'logs' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 flex items-center gap-2 ' + theme.text }, 
+                e('span', null, '📝'), 'Configuración de Logs'),
+              e('div', { className: 'space-y-4' },
+                e('div', null,
+                  e('label', { className: 'block text-sm font-semibold mb-2 ' + theme.textMuted }, 'Nivel de Log'),
+                  e('div', { className: 'flex flex-wrap gap-2' },
+                    LOG_LEVELS.map(level =>
+                      e('button', {
+                        key: level,
+                        onClick: () => setSystemConfig(prev => ({
+                          ...prev,
+                          logs: { ...prev.logs, nivel: level }
+                        })),
+                        className: 'px-3 py-1 rounded-lg text-sm font-semibold transition-all ' +
+                          (systemConfig.logs.nivel === level 
+                            ? (level === 'DEBUG' ? 'bg-slate-500 text-white' :
+                               level === 'INFO' ? 'bg-blue-500 text-white' :
+                               level === 'WARN' ? 'bg-amber-500 text-white' :
+                               level === 'ERROR' ? 'bg-orange-500 text-white' :
+                               'bg-red-500 text-white')
+                            : theme.cardAlt + ' ' + theme.text)
+                      }, level)
+                    )
+                  )
+                ),
+                e('div', { className: 'space-y-2' },
+                  [
+                    { key: 'consola', label: 'Log a Consola' },
+                    { key: 'archivo', label: 'Log a Archivo' },
+                    { key: 'db', label: 'Log a Base de Datos' },
+                    { key: 'trazaCompleta', label: 'Traza Completa (Debug)' },
+                    { key: 'mascaraDatos', label: 'Enmascarar Datos Sensibles' }
+                  ].map(opt =>
+                    e('div', { key: opt.key, className: 'flex items-center justify-between p-2 rounded-lg ' + theme.cardAlt },
+                      e('span', { className: 'text-sm ' + theme.text }, opt.label),
+                      e('label', { className: 'relative inline-flex items-center cursor-pointer' },
+                        e('input', {
+                          type: 'checkbox',
+                          checked: systemConfig.logs[opt.key],
+                          onChange: (ev) => setSystemConfig(prev => ({
+                            ...prev,
+                            logs: { ...prev.logs, [opt.key]: ev.target.checked }
+                          })),
+                          className: 'sr-only peer'
+                        }),
+                        e('div', { className: 'w-9 h-5 bg-slate-600 rounded-full peer peer-checked:bg-emerald-500 after:content-[""] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4' })
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 flex items-center gap-2 ' + theme.text }, 
+                e('span', null, '🗂️'), 'Retención de Logs'),
+              e('div', { className: 'space-y-4' },
+                e('div', null,
+                  e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Tamaño Máximo por Archivo'),
+                  e('select', {
+                    value: systemConfig.logs.rotacion,
+                    onChange: (ev) => setSystemConfig(prev => ({
+                      ...prev,
+                      logs: { ...prev.logs, rotacion: ev.target.value }
+                    })),
+                    className: 'w-full px-3 py-2 rounded-lg border ' + theme.input
+                  },
+                    ['1MB', '5MB', '10MB', '25MB', '50MB', '100MB'].map(size =>
+                      e('option', { key: size, value: size }, size)
+                    )
+                  )
+                ),
+                e('div', null,
+                  e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Días de Retención'),
+                  e('input', {
+                    type: 'number',
+                    min: 1,
+                    max: 365,
+                    value: systemConfig.logs.retencion,
+                    onChange: (ev) => setSystemConfig(prev => ({
+                      ...prev,
+                      logs: { ...prev.logs, retencion: parseInt(ev.target.value) }
+                    })),
+                    className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                  })
+                )
+              )
+            )
+          ),
+
+          // Tab: UI
+          configTab === 'ui' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 flex items-center gap-2 ' + theme.text }, 
+                e('span', null, '🎨'), 'Apariencia'),
+              e('div', { className: 'space-y-3' },
+                e('div', { className: 'flex items-center justify-between p-3 rounded-lg ' + theme.cardAlt },
+                  e('div', null,
+                    e('span', { className: 'text-sm font-semibold ' + theme.text }, 'Modo Oscuro'),
+                    e('p', { className: 'text-xs ' + theme.textMuted }, 'Tema de la interfaz')
+                  ),
+                  e('label', { className: 'relative inline-flex items-center cursor-pointer' },
+                    e('input', {
+                      type: 'checkbox',
+                      checked: darkMode,
+                      onChange: (ev) => setDarkMode(ev.target.checked),
+                      className: 'sr-only peer'
+                    }),
+                    e('div', { className: 'w-11 h-6 bg-slate-600 rounded-full peer peer-checked:bg-emerald-500 after:content-[""] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5' })
+                  )
+                ),
+                [
+                  { key: 'animaciones', label: 'Animaciones', desc: 'Efectos visuales' },
+                  { key: 'sonidos', label: 'Sonidos', desc: 'Alertas sonoras' },
+                  { key: 'notificaciones', label: 'Notificaciones', desc: 'Toast messages' }
+                ].map(opt =>
+                  e('div', { key: opt.key, className: 'flex items-center justify-between p-3 rounded-lg ' + theme.cardAlt },
+                    e('div', null,
+                      e('span', { className: 'text-sm font-semibold ' + theme.text }, opt.label),
+                      e('p', { className: 'text-xs ' + theme.textMuted }, opt.desc)
+                    ),
+                    e('label', { className: 'relative inline-flex items-center cursor-pointer' },
+                      e('input', {
+                        type: 'checkbox',
+                        checked: systemConfig.ui[opt.key],
+                        onChange: (ev) => setSystemConfig(prev => ({
+                          ...prev,
+                          ui: { ...prev.ui, [opt.key]: ev.target.checked }
+                        })),
+                        className: 'sr-only peer'
+                      }),
+                      e('div', { className: 'w-9 h-5 bg-slate-600 rounded-full peer peer-checked:bg-emerald-500 after:content-[""] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4' })
+                    )
+                  )
+                )
+              )
+            ),
+            e('div', { className: theme.card + ' border rounded-xl p-6' },
+              e('h3', { className: 'font-bold mb-4 flex items-center gap-2 ' + theme.text }, 
+                e('span', null, '🔄'), 'Auto-Refresh'),
+              e('div', { className: 'space-y-4' },
+                e('div', { className: 'flex items-center justify-between p-3 rounded-lg ' + theme.cardAlt },
+                  e('span', { className: 'text-sm ' + theme.text }, 'Habilitar Auto-Refresh'),
+                  e('label', { className: 'relative inline-flex items-center cursor-pointer' },
+                    e('input', {
+                      type: 'checkbox',
+                      checked: systemConfig.ui.autoRefresh,
+                      onChange: (ev) => setSystemConfig(prev => ({
+                        ...prev,
+                        ui: { ...prev.ui, autoRefresh: ev.target.checked }
+                      })),
+                      className: 'sr-only peer'
+                    }),
+                    e('div', { className: 'w-9 h-5 bg-slate-600 rounded-full peer peer-checked:bg-emerald-500 after:content-[""] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4' })
+                  )
+                ),
+                e('div', { className: systemConfig.ui.autoRefresh ? '' : 'opacity-50' },
+                  e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Intervalo (segundos)'),
+                  e('input', {
+                    type: 'number',
+                    min: 5,
+                    max: 300,
+                    value: systemConfig.ui.refreshInterval,
+                    disabled: !systemConfig.ui.autoRefresh,
+                    onChange: (ev) => setSystemConfig(prev => ({
+                      ...prev,
+                      ui: { ...prev.ui, refreshInterval: parseInt(ev.target.value) }
+                    })),
+                    className: 'w-full px-3 py-2 rounded-lg border font-mono ' + theme.input
+                  })
+                ),
+                e('div', null,
+                  e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Items por Página'),
+                  e('select', {
+                    value: systemConfig.ui.itemsPorPagina,
+                    onChange: (ev) => setSystemConfig(prev => ({
+                      ...prev,
+                      ui: { ...prev.ui, itemsPorPagina: parseInt(ev.target.value) }
+                    })),
+                    className: 'w-full px-3 py-2 rounded-lg border ' + theme.input
+                  },
+                    [10, 25, 50, 100, 200].map(n =>
+                      e('option', { key: n, value: n }, n + ' items')
+                    )
+                  )
+                ),
+                e('div', null,
+                  e('label', { className: 'block text-sm font-semibold mb-1 ' + theme.textMuted }, 'Zona Horaria'),
+                  e('select', {
+                    value: systemConfig.ui.zonaHoraria,
+                    onChange: (ev) => setSystemConfig(prev => ({
+                      ...prev,
+                      ui: { ...prev.ui, zonaHoraria: ev.target.value }
+                    })),
+                    className: 'w-full px-3 py-2 rounded-lg border ' + theme.input
+                  },
+                    ['America/Mexico_City', 'America/Monterrey', 'America/Tijuana', 'UTC'].map(tz =>
+                      e('option', { key: tz, value: tz }, tz)
+                    )
+                  )
+                )
+              )
+            )
+          )
+        );
+      };
       const [legacyConfig, setLegacyConfig] = React.useState({
         formato: 'PIPE',
         tipoArchivo: 'PAGOS_ENTRADA',
@@ -1064,41 +1921,661 @@
         );
       };
 
+      // Catálogos completos del sistema SIMCODI
+      const [catalogTab, setCatalogTab] = React.useState('canales');
+      
+      const TIPOS_CUENTA = [
+        { codigo: '00', descripcion: 'No especificado', uso: 'Default' },
+        { codigo: '01', descripcion: 'Cuenta corriente', uso: 'Personas morales' },
+        { codigo: '03', descripcion: 'TDD (Tarjeta de Débito)', uso: 'Tarjetas' },
+        { codigo: '10', descripcion: 'Cuenta de cheques', uso: 'Personas físicas/morales' },
+        { codigo: '40', descripcion: 'CLABE', uso: 'Estándar interbancario 18 dígitos' }
+      ];
+
+      const TOPOLOGIAS = [
+        { codigo: 'V', descripcion: 'Virtual', detalle: 'Operación electrónica sin presencia física', icon: '🌐' },
+        { codigo: 'F', descripcion: 'Física', detalle: 'Operación en sucursal o punto físico', icon: '🏦' }
+      ];
+
+      const PRIORIDADES = [
+        { codigo: '0', descripcion: 'Normal', color: 'bg-slate-500', tiempo: 'Hasta 30 seg', icon: '🟢' },
+        { codigo: '1', descripcion: 'Alta', color: 'bg-amber-500', tiempo: 'Hasta 15 seg', icon: '🟡' },
+        { codigo: '2', descripcion: 'Urgente', color: 'bg-red-500', tiempo: 'Inmediato', icon: '🔴' }
+      ];
+
+      const CODIGOS_RETORNO = [
+        { codigo: '00', descripcion: 'Operación correcta', tipo: 'success', icon: '✅' },
+        { codigo: '01', descripcion: 'Error (ver código específico)', tipo: 'error', icon: '❌' },
+        { codigo: '10', descripcion: 'Operación correcta con excepción', tipo: 'warning', icon: '⚠️' },
+        { codigo: '20', descripcion: 'Error aplicativo', tipo: 'error', icon: '🔶' },
+        { codigo: '99', descripcion: 'Error SQL', tipo: 'error', icon: '🔴' }
+      ];
+
+      const ERRORES_CICS_CATALOG = [
+        { codigo: '27', dfhresp: 'PGMIDERR', descripcion: 'El servicio no existe o está deshabilitado', accion: 'Verificar nombre del programa' },
+        { codigo: '53', dfhresp: 'SYSIDERR', descripcion: 'Conexión no disponible', accion: 'Verificar conectividad CICS' },
+        { codigo: '59', dfhresp: 'SYSBUSY', descripcion: 'No hay sesiones disponibles con el servidor', accion: 'Reintentar más tarde' },
+        { codigo: '70', dfhresp: 'NOTAUTH', descripcion: 'Conexión no disponible por autoridad', accion: 'Verificar permisos RACF' },
+        { codigo: '81', dfhresp: 'TERMERR', descripcion: 'Falló la sesión con el CICS servidor', accion: 'Verificar terminal' },
+        { codigo: '82', dfhresp: 'ROLLEDBACK', descripcion: 'Problemas con la aplicación UNIX', accion: 'Revisar logs UNIX' },
+        { codigo: '83', dfhresp: 'LENGERR', descripcion: 'La longitud de comunicación es inválida', accion: 'Verificar COMMAREA' },
+        { codigo: '99', dfhresp: 'OTHER', descripcion: 'Error desconocido', accion: 'Escalar a soporte L3' }
+      ];
+
+      const STATUS_REGISTROS = [
+        { codigo: 'A', descripcion: 'Activo', color: 'bg-emerald-500' },
+        { codigo: 'B', descripcion: 'Baja', color: 'bg-red-500' },
+        { codigo: 'I', descripcion: 'Inactivo', color: 'bg-slate-500' },
+        { codigo: 'NEX', descripcion: 'No existe', color: 'bg-purple-500' }
+      ];
+
+      const PROGRAMAS_SISTEMA = [
+        { programa: 'SIMCODI', lenguaje: 'IDEAL', tipo: 'Main', descripcion: 'Simulador principal, UI y orquestación' },
+        { programa: 'SB95262', lenguaje: 'COBOL', tipo: 'Driver', descripcion: 'Router de canales, transforma datos' },
+        { programa: 'SB99706', lenguaje: 'COBOL', tipo: 'Interface', descripcion: 'Interfase HOST para envío a SPEI' },
+        { programa: 'SB99010', lenguaje: 'IDEAL', tipo: 'Lookup', descripcion: 'Obtiene descripciones de status/códigos' },
+        { programa: 'SB99415', lenguaje: 'COBOL', tipo: 'Processor', descripcion: 'Procesador TREATS/SUMMIT/DTP' },
+        { programa: 'SB99405', lenguaje: 'COBOL', tipo: 'Processor', descripcion: 'Procesador CEI/PIB/MOBILE' },
+        { programa: 'SB99406', lenguaje: 'COBOL', tipo: 'Processor', descripcion: 'Procesador SWIFT' },
+        { programa: 'SB99493', lenguaje: 'COBOL', tipo: 'Processor', descripcion: 'Procesador CoDi' },
+        { programa: 'SB99495', lenguaje: 'COBOL', tipo: 'Processor', descripcion: 'Procesador HSBCNet' },
+        { programa: 'SB99496', lenguaje: 'COBOL', tipo: 'Processor', descripcion: 'Procesador Reintentos' },
+        { programa: 'SB99427', lenguaje: 'COBOL', tipo: 'Processor', descripcion: 'Procesador TEFIMSS' },
+        { programa: 'SB99410', lenguaje: 'COBOL', tipo: 'Processor', descripcion: 'Procesador genérico/default' },
+        { programa: 'SB99997', lenguaje: 'COBOL', tipo: 'Processor', descripcion: 'Procesador ambiente pruebas' }
+      ];
+
+      const TABLAS_DB2 = [
+        { tabla: 'SB9T-TPOPACC', descripcion: 'Tipos de Pago por Acceso', pk: 'CVE-BANCO + CVE-ACCESO + COD-TPOPAG', registros: '~200', campos: 12 },
+        { tabla: 'SB9T-TPOPAG', descripcion: 'Catálogo de Tipos de Pago', pk: 'CVE-BANCO + COD-TPOPAG', registros: '~40', campos: 8 },
+        { tabla: 'SB9T-ACCESO', descripcion: 'Canales de Acceso', pk: 'CVE-BANCO + CVE-ACCESO', registros: '~20', campos: 64 },
+        { tabla: 'SB9T-PARAM', descripcion: 'Parámetros del Sistema', pk: 'CVE-BANCO + COD-PARAM', registros: '~100', campos: 20 }
+      ];
+
+      const MENSAJES_ERROR = [
+        { codigo: '001E', mensaje: 'ERROR DE DATOS EN EL PROGRAMA. HABLAR A SISTEMAS' },
+        { codigo: '002E', mensaje: 'ERROR SEVERO. IMPRIMIR PANTALLA, HABLAR A SISTEMAS' },
+        { codigo: '003E', mensaje: 'INTENTE DE NUEVO Y AVISE PARA VERIFICAR ENLACE' },
+        { codigo: '004E', mensaje: 'HABLAR A SISTEMAS PARA VERIFICAR ENLACE CON SPEI' }
+      ];
+
+      const CATALOG_TABS = [
+        { id: 'canales', nombre: 'Canales', icon: '🔌', count: 16 },
+        { id: 'tipos', nombre: 'Tipos Pago', icon: '💳', count: 12 },
+        { id: 'cuentas', nombre: 'Tipos Cuenta', icon: '🏦', count: 5 },
+        { id: 'errores', nombre: 'Errores CICS', icon: '⚠️', count: 8 },
+        { id: 'programas', nombre: 'Programas', icon: '💻', count: 13 },
+        { id: 'tablas', nombre: 'Tablas DB2', icon: '🗄️', count: 4 },
+        { id: 'glosario', nombre: 'Glosario', icon: '📖', count: 15 }
+      ];
+
+      const GLOSARIO = [
+        { termino: 'SPEI', definicion: 'Sistema de Pagos Electrónicos Interbancarios', categoria: 'Negocio' },
+        { termino: 'CoDi', definicion: 'Cobro Digital - Plataforma de pagos móviles de Banxico', categoria: 'Negocio' },
+        { termino: 'CLABE', definicion: 'Clave Bancaria Estandarizada (18 dígitos)', categoria: 'Negocio' },
+        { termino: 'VOSTRO', definicion: 'Cuenta que un banco mantiene en otro banco', categoria: 'Negocio' },
+        { termino: 'RFC', definicion: 'Registro Federal de Contribuyentes', categoria: 'Negocio' },
+        { termino: 'TEF', definicion: 'Transferencia Electrónica de Fondos', categoria: 'Negocio' },
+        { termino: 'IDEAL', definicion: 'Lenguaje de 4ta generación CA/Broadcom', categoria: 'Técnico' },
+        { termino: 'CICS', definicion: 'Customer Information Control System', categoria: 'Técnico' },
+        { termino: 'DB2', definicion: 'Sistema de base de datos relacional IBM', categoria: 'Técnico' },
+        { termino: 'TWA', definicion: 'Transaction Work Area', categoria: 'Técnico' },
+        { termino: 'COMMAREA', definicion: 'Communication Area entre programas (1127 bytes)', categoria: 'Técnico' },
+        { termino: 'Dataview', definicion: 'Vista de datos en IDEAL', categoria: 'Técnico' },
+        { termino: 'CVE-BANCO', definicion: 'Clave del banco (21 = HSBC México)', categoria: 'Sistema' },
+        { termino: 'COD-TPOPAG', definicion: 'Código de tipo de pago (01-22)', categoria: 'Sistema' },
+        { termino: 'SW-ORIGEN', definicion: 'Switch de origen - identifica canal', categoria: 'Sistema' }
+      ];
+
       const renderCatalogsPage = () => {
         return e('div', { className: 'space-y-6' },
+          // Header
           e('div', { className: theme.card + ' border rounded-xl p-6' },
-            e('h2', { className: 'text-xl font-bold mb-6 ' + theme.text }, '📚 Catálogos'),
-            e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
-              e('div', { className: 'p-4 rounded-xl ' + theme.cardAlt },
-                e('h3', { className: 'font-bold mb-3 ' + theme.text }, '🔌 Canales (16)'),
-                e('div', { className: 'max-h-64 overflow-y-auto space-y-1' },
-                  CANALES_SIMCODI.map(c =>
-                    e('div', { key: c.id, className: 'flex items-center justify-between p-2 rounded-lg ' + theme.card },
-                      e('div', { className: 'flex items-center gap-2' },
-                        e('span', null, c.icon),
-                        e('span', { className: 'font-mono font-bold ' + theme.text }, c.id)
-                      ),
-                      e('span', { className: 'text-xs font-mono ' + theme.textMuted }, c.programa)
-                    )
-                  )
+            e('div', { className: 'flex items-center justify-between flex-wrap gap-4 mb-6' },
+              e('div', { className: 'flex items-center gap-3' },
+                e('span', { className: 'text-3xl' }, '📚'),
+                e('div', null,
+                  e('h2', { className: 'text-xl font-bold ' + theme.text }, 'Catálogos del Sistema SIMCODI'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, 'Documentación técnica completa - Sistema SB9 SPEI Enviadas')
                 )
               ),
-              e('div', { className: 'p-4 rounded-xl ' + theme.cardAlt },
-                e('h3', { className: 'font-bold mb-3 ' + theme.text }, '💳 Tipos Pago (12)'),
-                e('div', { className: 'max-h-64 overflow-y-auto space-y-1' },
-                  TIPOS_PAGO.map(t =>
-                    e('div', { key: t.id, className: 'flex items-center justify-between p-2 rounded-lg ' + theme.card },
-                      e('div', { className: 'flex items-center gap-2' },
-                        e('span', null, t.icon),
-                        e('span', { className: 'font-mono font-bold ' + theme.text }, t.id),
-                        e('span', { className: 'text-xs ' + theme.textMuted }, t.nombre)
-                      )
+              e('div', { className: 'flex items-center gap-2 px-3 py-2 rounded-lg ' + theme.cardAlt },
+                e('span', { className: 'text-xs ' + theme.textMuted }, 'CVE-BANCO:'),
+                e('span', { className: 'font-mono font-bold ' + theme.text }, '21'),
+                e('span', { className: 'text-xs px-2 py-0.5 rounded bg-red-500 text-white' }, 'HSBC MX')
+              )
+            ),
+            // Tabs
+            e('div', { className: 'flex flex-wrap gap-2' },
+              CATALOG_TABS.map(tab =>
+                e('button', {
+                  key: tab.id,
+                  onClick: () => setCatalogTab(tab.id),
+                  className: 'px-3 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ' +
+                    (catalogTab === tab.id 
+                      ? 'bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg' 
+                      : theme.cardAlt + ' ' + theme.text + ' hover:scale-105')
+                },
+                  e('span', null, tab.icon),
+                  e('span', { className: 'hidden sm:inline' }, tab.nombre),
+                  e('span', { className: 'text-xs px-1.5 py-0.5 rounded-full ' + (catalogTab === tab.id ? 'bg-white/20' : theme.card) }, tab.count)
+                )
+              )
+            )
+          ),
+          // Contenido por tab
+          catalogTab === 'canales' && e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+            e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-blue-500/10 to-blue-600/10' },
+              e('h3', { className: 'font-bold ' + theme.text }, '🔌 Canales de Origen (SW-ORIGEN)'),
+              e('p', { className: 'text-sm ' + theme.textMuted }, '16 canales de acceso al sistema SPEI - Variables 88-Level COBOL')
+            ),
+            e('div', { className: 'overflow-x-auto' },
+              e('table', { className: 'w-full text-sm' },
+                e('thead', null,
+                  e('tr', { className: theme.cardAlt },
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, '#'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Canal'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Nombre Completo'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Programa'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Variable 88')
+                  )
+                ),
+                e('tbody', null,
+                  CANALES_SIMCODI.map((canal, idx) =>
+                    e('tr', { key: canal.id, className: 'border-t ' + theme.border + ' ' + theme.cardHover },
+                      e('td', { className: 'px-4 py-3 ' + theme.textMuted }, idx + 1),
+                      e('td', { className: 'px-4 py-3' },
+                        e('span', { className: 'inline-flex items-center gap-2' },
+                          e('span', { className: 'text-lg' }, canal.icon),
+                          e('span', { className: 'font-mono font-bold ' + theme.text }, canal.id)
+                        )
+                      ),
+                      e('td', { className: 'px-4 py-3 ' + theme.text }, canal.nombre),
+                      e('td', { className: 'px-4 py-3' },
+                        e('span', { className: 'px-2 py-1 rounded text-xs font-mono bg-purple-500/20 text-purple-400' }, canal.programa)
+                      ),
+                      e('td', { className: 'px-4 py-3 font-mono text-xs ' + theme.textMuted }, 'SW-' + canal.id)
                     )
                   )
                 )
               )
             )
+          ),
+          catalogTab === 'tipos' && e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+            e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-pink-500/10 to-pink-600/10' },
+              e('h3', { className: 'font-bold ' + theme.text }, '💳 Tipos de Pago (COD-TPOPAG)'),
+              e('p', { className: 'text-sm ' + theme.textMuted }, 'Catálogo de tipos de operación SPEI - Códigos 01 al 22')
+            ),
+            e('div', { className: 'overflow-x-auto' },
+              e('table', { className: 'w-full text-sm' },
+                e('thead', null,
+                  e('tr', { className: theme.cardAlt },
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Código'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Descripción'),
+                    e('th', { className: 'px-4 py-3 text-center font-semibold ' + theme.text }, 'VOSTRO'),
+                    e('th', { className: 'px-4 py-3 text-center font-semibold ' + theme.text }, 'CoDi'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Ordenante'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Beneficiario')
+                  )
+                ),
+                e('tbody', null,
+                  TIPOS_PAGO.map(tipo =>
+                    e('tr', { key: tipo.id, className: 'border-t ' + theme.border + ' ' + theme.cardHover },
+                      e('td', { className: 'px-4 py-3' },
+                        e('span', { className: 'inline-flex items-center gap-2' },
+                          e('span', { className: 'text-lg' }, tipo.icon),
+                          e('span', { className: 'font-mono font-bold ' + theme.text }, tipo.id)
+                        )
+                      ),
+                      e('td', { className: 'px-4 py-3 ' + theme.text }, tipo.nombre),
+                      e('td', { className: 'px-4 py-3 text-center' },
+                        tipo.vostro ? e('span', { className: 'px-2 py-1 rounded text-xs font-bold bg-teal-500/20 text-teal-400' }, '✓') : e('span', { className: theme.textMuted }, '-')
+                      ),
+                      e('td', { className: 'px-4 py-3 text-center' },
+                        tipo.codi ? e('span', { className: 'px-2 py-1 rounded text-xs font-bold bg-pink-500/20 text-pink-400' }, '✓') : e('span', { className: theme.textMuted }, '-')
+                      ),
+                      e('td', { className: 'px-4 py-3 text-xs ' + theme.textMuted }, 
+                        tipo.id === '01' || tipo.id === '03' || tipo.id === '09' ? 'Cliente' : 
+                        tipo.id === '05' || tipo.id === '06' || tipo.id === '07' || tipo.id === '11' ? 'Banco HSBC' : 'Variable'),
+                      e('td', { className: 'px-4 py-3 text-xs ' + theme.textMuted }, 
+                        tipo.vostro ? 'Cliente VOSTRO' : tipo.id === '07' ? 'Otro Banco' : 'Cliente otro banco')
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          catalogTab === 'cuentas' && e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+            e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+              e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-amber-500/10 to-amber-600/10' },
+                e('h3', { className: 'font-bold ' + theme.text }, '🏦 Tipos de Cuenta (TPO-CTA)'),
+                e('p', { className: 'text-sm ' + theme.textMuted }, 'Clasificación de cuentas bancarias')
+              ),
+              e('div', { className: 'p-4 space-y-2' },
+                TIPOS_CUENTA.map(tc =>
+                  e('div', { key: tc.codigo, className: 'flex items-center justify-between p-3 rounded-lg ' + theme.cardAlt },
+                    e('div', { className: 'flex items-center gap-3' },
+                      e('span', { className: 'w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center font-mono font-bold text-amber-400' }, tc.codigo),
+                      e('div', null,
+                        e('p', { className: 'font-semibold ' + theme.text }, tc.descripcion),
+                        e('p', { className: 'text-xs ' + theme.textMuted }, tc.uso)
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+            e('div', { className: 'space-y-6' },
+              e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+                e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-indigo-500/10 to-indigo-600/10' },
+                  e('h3', { className: 'font-bold ' + theme.text }, '🌐 Topología (W-COD-TOPOLOGIA)'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, 'Tipo de operación')
+                ),
+                e('div', { className: 'p-4 space-y-2' },
+                  TOPOLOGIAS.map(t =>
+                    e('div', { key: t.codigo, className: 'flex items-center gap-3 p-3 rounded-lg ' + theme.cardAlt },
+                      e('span', { className: 'text-2xl' }, t.icon),
+                      e('span', { className: 'w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center font-mono font-bold text-indigo-400' }, t.codigo),
+                      e('div', null,
+                        e('p', { className: 'font-semibold ' + theme.text }, t.descripcion),
+                        e('p', { className: 'text-xs ' + theme.textMuted }, t.detalle)
+                      )
+                    )
+                  )
+                )
+              ),
+              e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+                e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-rose-500/10 to-rose-600/10' },
+                  e('h3', { className: 'font-bold ' + theme.text }, '⚡ Prioridad (W-COD-PRIORIDAD)'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, 'Nivel de urgencia de la operación')
+                ),
+                e('div', { className: 'p-4 space-y-2' },
+                  PRIORIDADES.map(p =>
+                    e('div', { key: p.codigo, className: 'flex items-center justify-between p-3 rounded-lg ' + theme.cardAlt },
+                      e('div', { className: 'flex items-center gap-3' },
+                        e('span', { className: 'text-xl' }, p.icon),
+                        e('span', { className: 'w-10 h-10 rounded-lg ' + p.color + ' flex items-center justify-center font-mono font-bold text-white' }, p.codigo),
+                        e('span', { className: 'font-semibold ' + theme.text }, p.descripcion)
+                      ),
+                      e('span', { className: 'text-xs px-2 py-1 rounded ' + theme.card + ' ' + theme.textMuted }, p.tiempo)
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          catalogTab === 'errores' && e('div', { className: 'space-y-6' },
+            e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+              e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-red-500/10 to-red-600/10' },
+                e('h3', { className: 'font-bold ' + theme.text }, '⚠️ Códigos de Error CICS (P-COD-ERROR)'),
+                e('p', { className: 'text-sm ' + theme.textMuted }, 'Errores retornados por DFHRESP en comunicación CICS')
+              ),
+              e('div', { className: 'overflow-x-auto' },
+                e('table', { className: 'w-full text-sm' },
+                  e('thead', null,
+                    e('tr', { className: theme.cardAlt },
+                      e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Código'),
+                      e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'DFHRESP'),
+                      e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Descripción'),
+                      e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Acción Recomendada')
+                    )
+                  ),
+                  e('tbody', null,
+                    ERRORES_CICS_CATALOG.map(err =>
+                      e('tr', { key: err.codigo, className: 'border-t ' + theme.border + ' ' + theme.cardHover },
+                        e('td', { className: 'px-4 py-3' },
+                          e('span', { className: 'px-3 py-1 rounded font-mono font-bold bg-red-500/20 text-red-400' }, err.codigo)
+                        ),
+                        e('td', { className: 'px-4 py-3 font-mono text-xs ' + theme.text }, err.dfhresp),
+                        e('td', { className: 'px-4 py-3 ' + theme.text }, err.descripcion),
+                        e('td', { className: 'px-4 py-3 text-xs ' + theme.textMuted }, err.accion)
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+            e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+              e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+                e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-emerald-500/10 to-emerald-600/10' },
+                  e('h3', { className: 'font-bold ' + theme.text }, '📊 Códigos de Retorno Principal'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, 'Resultado de la operación SPEI')
+                ),
+                e('div', { className: 'p-4 space-y-2' },
+                  CODIGOS_RETORNO.map(cr =>
+                    e('div', { key: cr.codigo, className: 'flex items-center gap-3 p-3 rounded-lg ' + theme.cardAlt },
+                      e('span', { className: 'text-2xl' }, cr.icon),
+                      e('span', { className: 'w-12 font-mono font-bold ' + theme.text }, cr.codigo),
+                      e('span', { className: theme.text }, cr.descripcion)
+                    )
+                  )
+                )
+              ),
+              e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+                e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-orange-500/10 to-orange-600/10' },
+                  e('h3', { className: 'font-bold ' + theme.text }, '💬 Mensajes de Error (WT-MENSAJES)'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, 'Mensajes para usuario final')
+                ),
+                e('div', { className: 'p-4 space-y-2' },
+                  MENSAJES_ERROR.map(msg =>
+                    e('div', { key: msg.codigo, className: 'p-3 rounded-lg ' + theme.cardAlt },
+                      e('span', { className: 'font-mono font-bold text-orange-400' }, msg.codigo),
+                      e('p', { className: 'text-sm ' + theme.text + ' mt-1' }, msg.mensaje)
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          catalogTab === 'programas' && e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+            e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-violet-500/10 to-violet-600/10' },
+              e('h3', { className: 'font-bold ' + theme.text }, '💻 Programas del Sistema SIMCODI'),
+              e('p', { className: 'text-sm ' + theme.textMuted }, 'Componentes IDEAL y COBOL del simulador - Transaction ID: SB9A')
+            ),
+            e('div', { className: 'overflow-x-auto' },
+              e('table', { className: 'w-full text-sm' },
+                e('thead', null,
+                  e('tr', { className: theme.cardAlt },
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Programa'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Lenguaje'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Tipo'),
+                    e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Descripción')
+                  )
+                ),
+                e('tbody', null,
+                  PROGRAMAS_SISTEMA.map((prog, idx) =>
+                    e('tr', { key: prog.programa, className: 'border-t ' + theme.border + ' ' + theme.cardHover },
+                      e('td', { className: 'px-4 py-3' },
+                        e('span', { className: 'font-mono font-bold ' + theme.text }, prog.programa)
+                      ),
+                      e('td', { className: 'px-4 py-3' },
+                        e('span', { className: 'px-2 py-1 rounded text-xs font-bold ' + 
+                          (prog.lenguaje === 'IDEAL' ? 'bg-blue-500/20 text-blue-400' : 'bg-amber-500/20 text-amber-400') }, 
+                          prog.lenguaje)
+                      ),
+                      e('td', { className: 'px-4 py-3' },
+                        e('span', { className: 'px-2 py-1 rounded text-xs ' + 
+                          (prog.tipo === 'Main' ? 'bg-emerald-500/20 text-emerald-400' : 
+                           prog.tipo === 'Driver' ? 'bg-purple-500/20 text-purple-400' :
+                           prog.tipo === 'Interface' ? 'bg-cyan-500/20 text-cyan-400' :
+                           prog.tipo === 'Lookup' ? 'bg-pink-500/20 text-pink-400' :
+                           theme.cardAlt + ' ' + theme.textMuted) }, prog.tipo)
+                      ),
+                      e('td', { className: 'px-4 py-3 ' + theme.text }, prog.descripcion)
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          catalogTab === 'tablas' && e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+            e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-orange-500/10 to-orange-600/10' },
+              e('h3', { className: 'font-bold ' + theme.text }, '🗄️ Tablas DB2 (Dataviews IDEAL)'),
+              e('p', { className: 'text-sm ' + theme.textMuted }, 'Estructuras de datos del sistema - Base de datos DB2')
+            ),
+            e('div', { className: 'p-4 grid grid-cols-1 lg:grid-cols-2 gap-4' },
+              TABLAS_DB2.map(tabla =>
+                e('div', { key: tabla.tabla, className: 'p-4 rounded-xl border-2 border-dashed ' + theme.border + ' ' + theme.cardAlt },
+                  e('div', { className: 'flex items-center justify-between mb-3' },
+                    e('span', { className: 'font-mono font-bold text-lg ' + theme.text }, tabla.tabla),
+                    e('div', { className: 'flex gap-2' },
+                      e('span', { className: 'px-2 py-1 rounded text-xs bg-blue-500/20 text-blue-400' }, tabla.campos + ' campos'),
+                      e('span', { className: 'px-2 py-1 rounded text-xs bg-orange-500/20 text-orange-400' }, tabla.registros)
+                    )
+                  ),
+                  e('p', { className: 'text-sm ' + theme.text + ' mb-3' }, tabla.descripcion),
+                  e('div', { className: 'flex items-center gap-2 p-2 rounded-lg ' + theme.card },
+                    e('span', { className: 'text-xs font-semibold ' + theme.textMuted }, 'PK:'),
+                    e('span', { className: 'text-xs font-mono ' + theme.text }, tabla.pk)
+                  )
+                )
+              )
+            )
+          ),
+          catalogTab === 'glosario' && e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+            e('div', { className: 'p-4 border-b ' + theme.border + ' bg-gradient-to-r from-teal-500/10 to-teal-600/10' },
+              e('h3', { className: 'font-bold ' + theme.text }, '📖 Glosario de Términos SIMCODI'),
+              e('p', { className: 'text-sm ' + theme.textMuted }, 'Definiciones de términos de negocio, técnicos y del sistema')
+            ),
+            e('div', { className: 'p-4' },
+              e('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3' },
+                GLOSARIO.map(item =>
+                  e('div', { key: item.termino, className: 'p-3 rounded-lg ' + theme.cardAlt },
+                    e('div', { className: 'flex items-center justify-between mb-1' },
+                      e('span', { className: 'font-mono font-bold ' + theme.text }, item.termino),
+                      e('span', { className: 'text-xs px-2 py-0.5 rounded ' + 
+                        (item.categoria === 'Negocio' ? 'bg-emerald-500/20 text-emerald-400' :
+                         item.categoria === 'Técnico' ? 'bg-blue-500/20 text-blue-400' :
+                         'bg-purple-500/20 text-purple-400') }, item.categoria)
+                    ),
+                    e('p', { className: 'text-sm ' + theme.textMuted }, item.definicion)
+                  )
+                )
+              )
+            )
           )
+        );
+      };
+
+      // Estado para filtros del historial
+      const [historyFilters, setHistoryFilters] = React.useState({
+        estado: 'all', // all, success, error
+        tipoPago: 'all',
+        ambiente: 'all',
+        busqueda: ''
+      });
+
+      const renderHistoryPage = () => {
+        // Filtrar transacciones
+        const transaccionesFiltradas = responses.filter(tx => {
+          if (historyFilters.estado === 'success' && !tx.exitoso) return false;
+          if (historyFilters.estado === 'error' && tx.exitoso) return false;
+          if (historyFilters.tipoPago !== 'all' && tx.tipoPago !== historyFilters.tipoPago) return false;
+          if (historyFilters.ambiente !== 'all' && tx.ambienteOrigen !== historyFilters.ambiente) return false;
+          if (historyFilters.busqueda && !tx.rastreo.toLowerCase().includes(historyFilters.busqueda.toLowerCase()) &&
+              !tx.beneficiario.toLowerCase().includes(historyFilters.busqueda.toLowerCase())) return false;
+          return true;
+        });
+
+        // Calcular estadísticas
+        const statsHistorial = {
+          total: responses.length,
+          exitosos: responses.filter(r => r.exitoso).length,
+          fallidos: responses.filter(r => !r.exitoso).length,
+          montoTotal: responses.reduce((sum, r) => sum + (r.importe || 0), 0),
+          tiempoPromedio: responses.length > 0 ? Math.round(responses.reduce((sum, r) => sum + (r.tiempoMs || 0), 0) / responses.length) : 0
+        };
+
+        return e('div', { className: 'space-y-6' },
+          // Header con estadísticas
+          e('div', { className: theme.card + ' border rounded-xl p-6' },
+            e('div', { className: 'flex items-center justify-between flex-wrap gap-4 mb-6' },
+              e('div', { className: 'flex items-center gap-3' },
+                e('span', { className: 'text-3xl' }, '📋'),
+                e('div', null,
+                  e('h2', { className: 'text-xl font-bold ' + theme.text }, 'Historial de Transacciones'),
+                  e('p', { className: 'text-sm ' + theme.textMuted }, 'Registro de todas las operaciones realizadas')
+                )
+              ),
+              responses.length > 0 && e('button', {
+                onClick: () => { setResponses([]); showToast('🗑️ Historial limpiado', 'info'); },
+                className: 'px-4 py-2 rounded-lg text-sm font-semibold bg-red-500/20 text-red-500 hover:bg-red-500/30'
+              }, '🗑️ Limpiar')
+            ),
+            // Stats cards
+            e('div', { className: 'grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6' },
+              e('div', { className: 'p-4 rounded-xl text-center ' + theme.cardAlt },
+                e('p', { className: 'text-2xl font-bold ' + theme.text }, statsHistorial.total),
+                e('p', { className: 'text-xs ' + theme.textMuted }, 'Total')
+              ),
+              e('div', { className: 'p-4 rounded-xl text-center bg-emerald-500/20' },
+                e('p', { className: 'text-2xl font-bold text-emerald-500' }, statsHistorial.exitosos),
+                e('p', { className: 'text-xs text-emerald-400' }, 'Exitosos')
+              ),
+              e('div', { className: 'p-4 rounded-xl text-center bg-red-500/20' },
+                e('p', { className: 'text-2xl font-bold text-red-500' }, statsHistorial.fallidos),
+                e('p', { className: 'text-xs text-red-400' }, 'Fallidos')
+              ),
+              e('div', { className: 'p-4 rounded-xl text-center ' + theme.cardAlt },
+                e('p', { className: 'text-2xl font-bold ' + theme.text }, '$' + statsHistorial.montoTotal.toLocaleString('es-MX', { minimumFractionDigits: 2 })),
+                e('p', { className: 'text-xs ' + theme.textMuted }, 'Monto Total')
+              ),
+              e('div', { className: 'p-4 rounded-xl text-center ' + theme.cardAlt },
+                e('p', { className: 'text-2xl font-bold ' + theme.text }, statsHistorial.tiempoPromedio + 'ms'),
+                e('p', { className: 'text-xs ' + theme.textMuted }, 'Tiempo Prom.')
+              )
+            ),
+            // Filtros
+            e('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3' },
+              e('div', null,
+                e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, '🔍 Buscar'),
+                e('input', {
+                  type: 'text',
+                  placeholder: 'Rastreo o beneficiario...',
+                  value: historyFilters.busqueda,
+                  onChange: (ev) => setHistoryFilters(prev => ({ ...prev, busqueda: ev.target.value })),
+                  className: 'w-full px-3 py-2 rounded-lg border text-sm ' + theme.input
+                })
+              ),
+              e('div', null,
+                e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, '📊 Estado'),
+                e('select', {
+                  value: historyFilters.estado,
+                  onChange: (ev) => setHistoryFilters(prev => ({ ...prev, estado: ev.target.value })),
+                  className: 'w-full px-3 py-2 rounded-lg border text-sm ' + theme.input
+                },
+                  e('option', { value: 'all' }, 'Todos'),
+                  e('option', { value: 'success' }, '✅ Exitosos'),
+                  e('option', { value: 'error' }, '❌ Fallidos')
+                )
+              ),
+              e('div', null,
+                e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, '💳 Tipo Pago'),
+                e('select', {
+                  value: historyFilters.tipoPago,
+                  onChange: (ev) => setHistoryFilters(prev => ({ ...prev, tipoPago: ev.target.value })),
+                  className: 'w-full px-3 py-2 rounded-lg border text-sm ' + theme.input
+                },
+                  e('option', { value: 'all' }, 'Todos'),
+                  TIPOS_PAGO.map(t => e('option', { key: t.id, value: t.id }, t.id + ' - ' + t.nombre))
+                )
+              ),
+              e('div', null,
+                e('label', { className: 'block text-xs font-semibold mb-1 ' + theme.textMuted }, '🌐 Ambiente'),
+                e('select', {
+                  value: historyFilters.ambiente,
+                  onChange: (ev) => setHistoryFilters(prev => ({ ...prev, ambiente: ev.target.value })),
+                  className: 'w-full px-3 py-2 rounded-lg border text-sm ' + theme.input
+                },
+                  e('option', { value: 'all' }, 'Todos'),
+                  e('option', { value: 'DEV' }, 'DEV'),
+                  e('option', { value: 'OAT' }, 'OAT')
+                )
+              )
+            )
+          ),
+          // Lista de transacciones
+          responses.length === 0 ? 
+            e('div', { className: theme.card + ' border rounded-xl p-12 text-center' },
+              e('span', { className: 'text-6xl block mb-4' }, '📭'),
+              e('h3', { className: 'text-xl font-bold mb-2 ' + theme.text }, 'Sin transacciones'),
+              e('p', { className: theme.textMuted }, 'Las transacciones que realices aparecerán aquí'),
+              e('button', {
+                onClick: () => setCurrentPage('simulator'),
+                className: 'mt-4 px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-bold'
+              }, '⚡ Ir al Simulador')
+            )
+          :
+            e('div', { className: theme.card + ' border rounded-xl overflow-hidden' },
+              e('div', { className: 'p-4 border-b ' + theme.border + ' flex items-center justify-between' },
+                e('span', { className: 'font-semibold ' + theme.text }, 
+                  'Mostrando ' + transaccionesFiltradas.length + ' de ' + responses.length + ' transacciones'),
+                e('div', { className: 'flex gap-2' },
+                  e('button', {
+                    onClick: () => {
+                      const csv = ['Rastreo,Tipo,Canal,Importe,Estado,Código,Origen,Destino,Tiempo(ms)'].concat(
+                        transaccionesFiltradas.map(tx => 
+                          [tx.rastreo, tx.tipoPago, tx.canal, tx.importe, tx.exitoso ? 'Exitoso' : 'Fallido', tx.codigoRetorno, tx.ambienteOrigen, tx.ambienteDestino, tx.tiempoMs].join(',')
+                        )
+                      ).join('\n');
+                      const blob = new Blob([csv], { type: 'text/csv' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'historial_spei_' + new Date().toISOString().slice(0, 10) + '.csv';
+                      a.click();
+                      showToast('📥 CSV exportado', 'success');
+                    },
+                    className: 'px-3 py-1 rounded-lg text-sm font-semibold ' + theme.cardAlt + ' ' + theme.text
+                  }, '📥 Exportar CSV')
+                )
+              ),
+              // Tabla de transacciones
+              e('div', { className: 'overflow-x-auto' },
+                e('table', { className: 'w-full text-sm' },
+                  e('thead', null,
+                    e('tr', { className: theme.cardAlt },
+                      e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Estado'),
+                      e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Clave Rastreo'),
+                      e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Tipo'),
+                      e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Canal'),
+                      e('th', { className: 'px-4 py-3 text-left font-semibold ' + theme.text }, 'Beneficiario'),
+                      e('th', { className: 'px-4 py-3 text-right font-semibold ' + theme.text }, 'Importe'),
+                      e('th', { className: 'px-4 py-3 text-center font-semibold ' + theme.text }, 'Flujo'),
+                      e('th', { className: 'px-4 py-3 text-center font-semibold ' + theme.text }, 'Código'),
+                      e('th', { className: 'px-4 py-3 text-right font-semibold ' + theme.text }, 'Tiempo'),
+                      e('th', { className: 'px-4 py-3 text-center font-semibold ' + theme.text }, 'Acción')
+                    )
+                  ),
+                  e('tbody', null,
+                    transaccionesFiltradas.slice(0, 50).map((tx, idx) =>
+                      e('tr', { 
+                        key: tx.id || idx, 
+                        className: 'border-t ' + theme.border + ' ' + theme.cardHover + ' cursor-pointer',
+                        onClick: () => { setSelectedTransaction(tx); setShowDetailModal(true); }
+                      },
+                        e('td', { className: 'px-4 py-3' },
+                          e('span', { className: 'text-xl' }, tx.exitoso ? '✅' : '❌')
+                        ),
+                        e('td', { className: 'px-4 py-3 font-mono text-xs ' + theme.text }, tx.rastreo),
+                        e('td', { className: 'px-4 py-3' },
+                          e('span', { className: 'px-2 py-1 rounded text-xs font-bold ' + theme.cardAlt + ' ' + theme.text }, 
+                            'TP_' + tx.tipoPago)
+                        ),
+                        e('td', { className: 'px-4 py-3 ' + theme.textMuted }, tx.canal),
+                        e('td', { className: 'px-4 py-3 ' + theme.text + ' truncate max-w-32' }, tx.beneficiario),
+                        e('td', { className: 'px-4 py-3 text-right font-bold ' + theme.text }, 
+                          '$' + (tx.importe || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })),
+                        e('td', { className: 'px-4 py-3 text-center' },
+                          e('span', { className: 'inline-flex items-center gap-1 text-xs' },
+                            e('span', { className: 'px-1 py-0.5 rounded font-bold ' + envColors[tx.ambienteOrigen]?.bg + ' text-white' }, tx.ambienteOrigen),
+                            e('span', { className: theme.textMuted }, '→'),
+                            e('span', { className: 'px-1 py-0.5 rounded font-bold ' + envColors[tx.ambienteDestino]?.bg + ' text-white' }, tx.ambienteDestino)
+                          )
+                        ),
+                        e('td', { className: 'px-4 py-3 text-center' },
+                          e('span', { 
+                            className: 'px-2 py-1 rounded text-xs font-bold ' + 
+                              (tx.codigoRetorno === '00' ? 'bg-emerald-500/20 text-emerald-500' : 'bg-red-500/20 text-red-500')
+                          }, tx.codigoRetorno)
+                        ),
+                        e('td', { className: 'px-4 py-3 text-right font-mono text-xs ' + theme.textMuted }, tx.tiempoMs + 'ms'),
+                        e('td', { className: 'px-4 py-3 text-center' },
+                          e('button', {
+                            onClick: (ev) => { ev.stopPropagation(); setSelectedTransaction(tx); setShowDetailModal(true); },
+                            className: 'px-2 py-1 rounded text-xs font-semibold bg-blue-500/20 text-blue-500 hover:bg-blue-500/30'
+                          }, '👁️ Ver')
+                        )
+                      )
+                    )
+                  )
+                )
+              ),
+              transaccionesFiltradas.length > 50 && e('div', { className: 'p-4 text-center border-t ' + theme.border },
+                e('span', { className: 'text-sm ' + theme.textMuted }, 
+                  'Mostrando 50 de ' + transaccionesFiltradas.length + ' transacciones')
+              )
+            )
         );
       };
 
@@ -1108,8 +2585,8 @@
           case 'generator': return renderGeneratorPage();
           case 'catalogs': return renderCatalogsPage();
           case 'legacy': return renderLegacyPage();
-          case 'history': return renderOtherPage('Historial', '📋', responses.length + ' transacciones registradas');
-          case 'config': return renderOtherPage('Configuración', '⚙️', 'Estado: DEV=' + connectionStatus.DEV + ', OAT=' + connectionStatus.OAT);
+          case 'history': return renderHistoryPage();
+          case 'config': return renderConfigPage();
           case 'help': return renderOtherPage('Ayuda', '❓', 'SPEI Simulator v7.5 - HSBC México - GPS DOME Tech & Ops');
           default: return renderSimulatorPage();
         }
