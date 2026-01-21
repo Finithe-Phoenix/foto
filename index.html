@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing Guide | GPS DOME Tech & Ops</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hsbc': {
+                            'red': '#DB0011',
+                            'dark-red': '#AF000E',
+                            'black': '#1a1a1a',
+                            'gray': {
+                                50: '#f8f9fa',
+                                100: '#f1f3f5',
+                                200: '#e9ecef',
+                                300: '#dee2e6',
+                                400: '#ced4da',
+                                500: '#adb5bd',
+                                600: '#868e96',
+                                700: '#495057',
+                                800: '#343a40',
+                                900: '#212529'
+                            }
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'card': '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+                        'card-hover': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+                        'elevated': '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        
+        .option-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-card:hover {
+            transform: translateY(-1px);
+        }
+        .option-card.selected {
+            background: linear-gradient(135deg, #fef2f2 0%, #fff 100%);
+            border-color: #DB0011;
+            box-shadow: 0 0 0 3px rgba(219, 0, 17, 0.1);
+        }
+        
+        .progress-step {
+            transition: all 0.3s ease;
+        }
+        .progress-step.active {
+            background: #DB0011;
+            color: white;
+        }
+        .progress-step.completed {
+            background: #059669;
+            color: white;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #DB0011 0%, #AF000E 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(219, 0, 17, 0.4);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            border-color: #DB0011;
+            color: #DB0011;
+        }
+        
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #DB0011;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .result-card {
+            border-left: 4px solid;
+            transition: all 0.2s ease;
+        }
+        .result-card:hover {
+            transform: translateX(4px);
+        }
+        
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+    </style>
+</head>
+<body class="bg-hsbc-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white border-b border-hsbc-gray-200 sticky top-0 z-50 no-print">
+        <div class="max-w-5xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-hsbc-red rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-semibold text-hsbc-gray-900">Testing Guide</h1>
+                        <p class="text-sm text-hsbc-gray-500">GPS DOME Tech & Ops</p>
+                    </div>
+                </div>
+                <div id="header-progress" class="hidden sm:flex items-center gap-2 text-sm text-hsbc-gray-500">
+                    <span id="progress-text">Pregunta 1 de 15</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Progress Bar -->
+    <div class="bg-white border-b border-hsbc-gray-100 no-print">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="h-1 bg-hsbc-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-hsbc-red transition-all duration-500 ease-out rounded-full" id="progress" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+    
+    <main class="max-w-3xl mx-auto px-6 py-8">
+        <div id="questions-container"></div>
+        <div id="results-container" class="hidden"></div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-white border-t border-hsbc-gray-200 py-4 mt-auto no-print">
+        <div class="max-w-5xl mx-auto px-6 text-center text-sm text-hsbc-gray-500">
+            HSBC México — GPS DOME Tech & Ops
+        </div>
+    </footer>
+    
+    <script>
+        function generateAssessmentId() {
+            const date = new Date();
+            const dateStr = date.toISOString().slice(0,10).replace(/-/g, '');
+            const timeStr = date.toTimeString().slice(0,5).replace(':', '');
+            const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+            return `TG-${dateStr}-${timeStr}-${random}`;
+        }
+        
+        const questions = [
+            {
+                id: 'appName',
+                section: 'Información General',
+                question: 'Nombre de la aplicación',
+                description: 'Ingresa el nombre oficial de la aplicación que será evaluada',
+                type: 'text',
+                placeholder: 'Ej: SPEI Payment Service'
+            },
+            {
+                id: 'team',
+                section: 'Información General',
+                question: 'Equipo responsable',
+                description: 'Selecciona el equipo que mantiene esta aplicación',
+                type: 'radio',
+                options: [
+                    { value: 'spei', label: 'SPEI' },
+                    { value: 'spid', label: 'SPID' },
+                    { value: 'core', label: 'Core Mainframe' },
+                    { value: 'security', label: 'Seguridad / Firma Digital' },
+                    { value: 'operations', label: 'Operaciones' },
+                    { value: 'integration', label: 'Integración' },
+                    { value: 'other', label: 'Otro' }
+                ]
+            },
+            {
+                id: 'tier',
+                section: 'Criticidad',
+                question: 'Nivel de criticidad (Tier)',
+                description: 'El tier determina los requisitos mínimos de testing',
+                type: 'radio',
+                options: [
+                    { value: '0', label: 'Tier 0 — Crítico', desc: 'SPEI, SPID, sistemas core de pagos. Disponibilidad 99.99%', tag: 'Crítico', tagColor: 'red' },
+                    { value: '1', label: 'Tier 1 — Alto', desc: 'Servicios de soporte crítico. Disponibilidad 99.9%', tag: 'Alto', tagColor: 'orange' },
+                    { value: '2', label: 'Tier 2 — Medio', desc: 'Aplicaciones de negocio. Disponibilidad 99%', tag: 'Medio', tagColor: 'yellow' },
+                    { value: '3', label: 'Tier 3 — Bajo', desc: 'Herramientas internas. Disponibilidad 95%', tag: 'Bajo', tagColor: 'green' }
+                ]
+            },
+            {
+                id: 'domain',
+                section: 'Dominio de Negocio',
+                question: 'Dominio de la aplicación',
+                description: 'Selecciona todos los dominios que apliquen',
+                type: 'checkbox',
+                options: [
+                    { value: 'spei', label: 'SPEI' },
+                    { value: 'spid', label: 'SPID' },
+                    { value: 'core', label: 'Core Mainframe' },
+                    { value: 'security', label: 'Seguridad / Firma Digital' },
+                    { value: 'operations', label: 'Operaciones / Reportes / Conciliación' }
+                ]
+            },
+            {
+                id: 'devType',
+                section: 'Desarrollo',
+                question: 'Tipo de desarrollo',
+                description: 'Indica quién es responsable del desarrollo',
+                type: 'radio',
+                options: [
+                    { value: 'inhouse', label: 'In-house', desc: '100% desarrollado por equipo HSBC' },
+                    { value: 'praxis', label: 'Praxis / Karpay', desc: 'Desarrollo por proveedor especializado' },
+                    { value: 'vendor_other', label: 'Otro proveedor', desc: 'Desarrollo por proveedor externo' },
+                    { value: 'cots', label: 'COTS', desc: 'Producto comercial con customización' }
+                ]
+            },
+            {
+                id: 'transactional',
+                section: 'Características',
+                question: 'Procesamiento transaccional',
+                description: '¿La aplicación procesa transacciones financieras?',
+                type: 'radio',
+                options: [
+                    { value: 'yes', label: 'Sí', desc: 'Procesa transferencias, pagos o movimientos de dinero' },
+                    { value: 'no', label: 'No', desc: 'Solo consultas, reportes o procesos no transaccionales' }
+                ]
+            },
+            {
+                id: 'availability',
+                section: 'Disponibilidad',
+                question: 'Horario de operación',
+                description: 'Selecciona el horario en que debe estar disponible',
+                type: 'radio',
+                options: [
+                    { value: '24x7', label: '24/7', desc: 'Operación continua, nunca puede detenerse' },
+                    { value: 'extended', label: 'Horario extendido', desc: '6:00 AM a 6:00 PM' },
+                    { value: 'business', label: 'Horario hábil', desc: '9:00 AM a 6:00 PM, Lunes a Viernes' },
+                    { value: 'batch', label: 'Batch / Nocturno', desc: 'Procesamiento programado' }
+                ]
+            },
+            {
+                id: 'ui',
+                section: 'Arquitectura',
+                question: 'Interfaz de usuario',
+                description: '¿Qué tecnología de frontend utiliza?',
+                type: 'radio',
+                options: [
+                    { value: 'angular', label: 'Angular' },
+                    { value: 'react', label: 'React' },
+                    { value: 'svelte', label: 'SvelteKit' },
+                    { value: 'backbone', label: 'Backbone' },
+                    { value: 'legacy', label: 'Legacy (JSP, JSF)' },
+                    { value: 'api', label: 'Solo API / Backend', desc: 'Sin interfaz de usuario' }
+                ]
+            },
+            {
+                id: 'backend',
+                section: 'Arquitectura',
+                question: 'Tecnología de backend',
+                description: 'Selecciona todas las tecnologías que apliquen',
+                type: 'checkbox',
+                options: [
+                    { value: 'spring', label: 'Java / Spring Boot' },
+                    { value: 'cobol', label: 'COBOL (Mainframe)' },
+                    { value: 'ideal', label: 'IDEAL' },
+                    { value: 'node', label: 'Node.js' }
+                ]
+            },
+            {
+                id: 'database',
+                section: 'Arquitectura',
+                question: 'Base de datos',
+                description: 'Selecciona las bases de datos utilizadas',
+                type: 'checkbox',
+                options: [
+                    { value: 'oracle', label: 'Oracle' },
+                    { value: 'sqlserver', label: 'SQL Server' },
+                    { value: 'none', label: 'No utiliza base de datos' }
+                ]
+            },
+            {
+                id: 'integrations',
+                section: 'Integraciones',
+                question: 'Sistemas externos',
+                description: '¿Con qué sistemas externos se integra?',
+                type: 'checkbox',
+                options: [
+                    { value: 'banxico', label: 'Banxico' },
+                    { value: 'praxis', label: 'Praxis / Karpay' },
+                    { value: 'other_vendor', label: 'Otros proveedores' },
+                    { value: 'none', label: 'Sin integraciones externas' }
+                ]
+            },
+            {
+                id: 'dependencies',
+                section: 'Integraciones',
+                question: 'Dependencias internas',
+                description: '¿De cuántos servicios internos HSBC depende?',
+                type: 'radio',
+                options: [
+                    { value: '0', label: 'Ninguno', desc: 'Sistema independiente' },
+                    { value: '1-3', label: '1 a 3 servicios' },
+                    { value: '4-10', label: '4 a 10 servicios' },
+                    { value: '10+', label: 'Más de 10 servicios' }
+                ]
+            },
+            {
+                id: 'internalServices',
+                section: 'Integraciones',
+                question: 'Servicios internos',
+                description: 'Selecciona los servicios con los que se integra',
+                type: 'checkbox',
+                options: [
+                    { value: 'r2ds', label: 'R2DS' },
+                    { value: 'account', label: 'Account Service' },
+                    { value: 'fraud', label: 'Fraud Detection' },
+                    { value: 'notification', label: 'Notification Service' },
+                    { value: 'audit', label: 'Audit Service' },
+                    { value: 'other', label: 'Otros' },
+                    { value: 'none', label: 'Ninguno' }
+                ]
+            },
+            {
+                id: 'messaging',
+                section: 'Infraestructura',
+                question: 'Mensajería',
+                description: '¿La aplicación utiliza IBM MQ?',
+                type: 'radio',
+                options: [
+                    { value: 'yes', label: 'Sí', desc: 'Utiliza IBM MQ para mensajería asíncrona' },
+                    { value: 'no', label: 'No', desc: 'No utiliza mensajería' }
+                ]
+            },
+            {
+                id: 'data',
+                section: 'Seguridad',
+                question: 'Datos sensibles',
+                description: '¿Qué tipo de datos sensibles maneja la aplicación?',
+                type: 'checkbox',
+                options: [
+                    { value: 'pii', label: 'PII', desc: 'Datos personales: nombre, CURP, RFC, dirección' },
+                    { value: 'pci', label: 'PCI', desc: 'Datos de tarjetas de crédito/débito' },
+                    { value: 'financial', label: 'Financieros', desc: 'Saldos, montos, transacciones' },
+                    { value: 'none', label: 'Solo datos no sensibles' }
+                ]
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let answers = {};
+        let assessmentId = '';
+        
+        function updateHeaderProgress() {
+            const text = document.getElementById('progress-text');
+            if (text) {
+                text.textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+            }
+            document.getElementById('header-progress').classList.remove('hidden');
+        }
+        
+        function renderQuestion(index) {
+            const q = questions[index];
+            const progress = ((index) / questions.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+            updateHeaderProgress();
+            
+            let inputHtml = '';
+            if (q.type === 'text') {
+                inputHtml = `
+                    <input type="text" id="input_${q.id}" placeholder="${q.placeholder || ''}" 
+                        class="w-full px-4 py-3 text-base border-2 border-hsbc-gray-200 rounded-xl focus:border-hsbc-red focus:outline-none focus:ring-4 focus:ring-hsbc-red/10 transition-all"
+                        value="${answers[q.id] || ''}"
+                        autocomplete="off">
+                `;
+            } else {
+                inputHtml = `<div class="space-y-3">${q.options.map(opt => {
+                    const isChecked = q.type === 'checkbox' ? (answers[q.id] || []).includes(opt.value) : answers[q.id] === opt.value;
+                    const selectedClass = isChecked ? 'selected' : '';
+                    
+                    let tagHtml = '';
+                    if (opt.tag) {
+                        const colors = {
+                            red: 'bg-red-100 text-red-700',
+                            orange: 'bg-orange-100 text-orange-700',
+                            yellow: 'bg-yellow-100 text-yellow-700',
+                            green: 'bg-green-100 text-green-700'
+                        };
+                        tagHtml = `<span class="px-2.5 py-1 text-xs font-medium rounded-full ${colors[opt.tagColor]}">${opt.tag}</span>`;
+                    }
+                    
+                    return `
+                        <label class="option-card ${selectedClass} flex items-start gap-4 p-4 bg-white border-2 border-hsbc-gray-200 rounded-xl cursor-pointer shadow-card hover:shadow-card-hover">
+                            <input type="${q.type}" name="${q.id}" value="${opt.value}" 
+                                class="mt-0.5 flex-shrink-0" ${isChecked ? 'checked' : ''}>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-medium text-hsbc-gray-900">${opt.label}</span>
+                                    ${tagHtml}
+                                </div>
+                                ${opt.desc ? `<p class="mt-1 text-sm text-hsbc-gray-500">${opt.desc}</p>` : ''}
+                            </div>
+                        </label>
+                    `;
+                }).join('')}</div>`;
+            }
+            
+            document.getElementById('questions-container').innerHTML = `
+                <div class="fade-in">
+                    <div class="mb-8">
+                        <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-hsbc-gray-100 text-hsbc-gray-600 mb-3">
+                            ${q.section}
+                        </div>
+                        <h2 class="text-2xl font-semibold text-hsbc-gray-900 mb-2">${q.question}</h2>
+                        ${q.description ? `<p class="text-hsbc-gray-500">${q.description}</p>` : ''}
+                    </div>
+                    
+                    <div class="mb-8">
+                        ${inputHtml}
+                    </div>
+                    
+                    <div id="error-container"></div>
+                    
+                    <div class="flex items-center justify-between pt-6 border-t border-hsbc-gray-100">
+                        <button onclick="prevQuestion()" 
+                            class="btn-secondary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-hsbc-gray-600 bg-white border-2 border-hsbc-gray-200 rounded-xl hover:bg-hsbc-gray-50 ${index === 0 ? 'invisible' : ''}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                            Anterior
+                        </button>
+                        <button onclick="nextQuestion()" 
+                            class="btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm font-medium text-white rounded-xl">
+                            ${index === questions.length - 1 ? 'Generar Reporte' : 'Siguiente'}
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Add click handlers for visual feedback
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (e.target.tagName === 'INPUT') return;
+                    const input = this.querySelector('input');
+                    input.checked = !input.checked;
+                    
+                    if (input.type === 'radio') {
+                        document.querySelectorAll(`input[name="${input.name}"]`).forEach(r => {
+                            r.closest('.option-card').classList.remove('selected');
+                        });
+                        if (input.checked) {
+                            this.classList.add('selected');
+                        }
+                    } else {
+                        this.classList.toggle('selected', input.checked);
+                    }
+                    
+                    hideError();
+                });
+                
+                card.querySelector('input').addEventListener('change', function() {
+                    if (this.type === 'radio') {
+                        document.querySelectorAll(`input[name="${this.name}"]`).forEach(r => {
+                            r.closest('.option-card').classList.remove('selected');
+                        });
+                        if (this.checked) {
+                            this.closest('.option-card').classList.add('selected');
+                        }
+                    } else {
+                        this.closest('.option-card').classList.toggle('selected', this.checked);
+                    }
+                    hideError();
+                });
+            });
+            
+            // Focus on text input
+            if (q.type === 'text') {
+                const input = document.getElementById(`input_${q.id}`);
+                input?.addEventListener('input', hideError);
+            }
+        }
+        
+        function saveAnswer() {
+            const q = questions[currentQuestion];
+            if (q.type === 'text') {
+                answers[q.id] = document.getElementById(`input_${q.id}`)?.value?.trim() || '';
+            } else if (q.type === 'checkbox') {
+                answers[q.id] = Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`)).map(i => i.value);
+            } else {
+                answers[q.id] = document.querySelector(`input[name="${q.id}"]:checked`)?.value;
+            }
+        }
+        
+        function validateAnswer() {
+            const q = questions[currentQuestion];
+            
+            if (q.type === 'text') {
+                const input = document.getElementById(`input_${q.id}`);
+                const value = input?.value?.trim();
+                if (!value) {
+                    showError('Este campo es requerido');
+                    input?.focus();
+                    return false;
+                }
+            } else if (q.type === 'radio') {
+                const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+                if (!checked) {
+                    showError('Selecciona una opción para continuar');
+                    return false;
+                }
+            } else if (q.type === 'checkbox') {
+                const checked = document.querySelectorAll(`input[name="${q.id}"]:checked`);
+                if (checked.length === 0) {
+                    showError('Selecciona al menos una opción');
+                    return false;
+                }
+            }
+            
+            hideError();
+            return true;
+        }
+        
+        function showError(message) {
+            const container = document.getElementById('error-container');
+            container.innerHTML = `
+                <div class="flex items-center gap-3 p-4 mb-6 bg-red-50 border border-red-200 rounded-xl text-red-700">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-sm font-medium">${message}</span>
+                </div>
+            `;
+        }
+        
+        function hideError() {
+            const container = document.getElementById('error-container');
+            if (container) container.innerHTML = '';
+        }
+        
+        function nextQuestion() {
+            if (!validateAnswer()) return;
+            saveAnswer();
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion(currentQuestion);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResults();
+            }
+        }
+        
+        function prevQuestion() {
+            saveAnswer();
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion(currentQuestion);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+        
+        function showResults() {
+            assessmentId = generateAssessmentId();
+            document.getElementById('progress').style.width = '100%';
+            document.getElementById('header-progress').innerHTML = `<span class="text-green-600 font-medium">Evaluación completada</span>`;
+            document.getElementById('questions-container').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            renderResults(calculateRecommendations());
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function calculateRecommendations() {
+            const a = answers;
+            const obligatorias = [];
+            const recomendadas = [];
+            const compliance = [];
+            
+            const requiresBanxicoCert = a.devType === 'praxis' || a.integrations?.includes('praxis') || a.integrations?.includes('banxico') || a.domain?.includes('spei') || a.domain?.includes('spid');
+            const coverage = a.tier === '0' ? '85%' : a.tier === '1' ? '80%' : a.tier === '2' ? '75%' : '60%';
+            
+            // Unit Testing
+            const unitTools = [];
+            if (a.backend?.includes('spring')) unitTools.push('JUnit 5', 'Mockito', 'AssertJ');
+            if (a.backend?.includes('node')) unitTools.push('Jest', 'Vitest');
+            if (a.backend?.includes('cobol')) unitTools.push('COBOL Check', 'Topaz');
+            if (a.backend?.includes('ideal')) unitTools.push('IDEAL Unit Testing', 'Topaz');
+            if (!unitTools.length) unitTools.push('JUnit 5', 'Mockito');
+            obligatorias.push({ name: 'Unit Testing', tools: unitTools, details: `Coverage mínimo: ${coverage}`, doc: '04-MUTATION-TESTING.md', ambiente: 'DEV' });
+            
+            // Integration
+            if (a.tier === '0' || a.tier === '1' || a.dependencies !== '0') {
+                const intTools = ['Testcontainers', 'WireMock'];
+                if (a.database?.includes('oracle')) intTools.push('Oracle Container');
+                if (a.messaging === 'yes') intTools.push('IBM MQ Container');
+                obligatorias.push({ name: 'Integration Testing', tools: intTools, details: 'Base de datos, MQ y servicios', doc: '20-TESTING-POR-TECNOLOGIA.md', ambiente: 'DEV' });
+            }
+            
+            // Contract
+            if (a.dependencies === '4-10' || a.dependencies === '10+' || a.integrations?.includes('banxico') || a.integrations?.includes('praxis')) {
+                obligatorias.push({ name: 'Contract Testing', tools: ['Pact', 'Spring Cloud Contract'], details: 'Validación de contratos de API', doc: '05-CONTRACT-TESTING.md', ambiente: 'DEV' });
+            }
+            
+            // MQ
+            if (a.messaging === 'yes') {
+                obligatorias.push({ name: 'MQ Testing', tools: ['IBM MQ Container', 'AsyncAPI'], details: 'Validación de mensajes y colas', doc: '20-TESTING-POR-TECNOLOGIA.md', ambiente: 'DEV, OAT' });
+            }
+            
+            // E2E
+            if (a.ui !== 'api') {
+                const e2eTools = ['Playwright'];
+                if (a.ui === 'angular') e2eTools.push('Karma', 'Jasmine');
+                if (a.ui === 'react') e2eTools.push('Jest', 'React Testing Library');
+                if (a.ui === 'svelte') e2eTools.push('Vitest');
+                if (a.ui === 'backbone') e2eTools.push('Jasmine', 'Sinon');
+                
+                const list = (a.tier === '0' || a.tier === '1') ? obligatorias : recomendadas;
+                list.push({ name: 'E2E Testing', tools: e2eTools, details: 'Validación de flujos críticos', doc: '02-SMOKE-SANITY-TESTING.md', ambiente: 'OAT' });
+                recomendadas.push({ name: 'Visual Regression', tools: ['Chromatic', 'Playwright'], details: 'Detección de cambios visuales', doc: '09-VISUAL-REGRESSION-TESTING.md', ambiente: 'DEV' });
+            }
+            
+            // API Testing
+            if (a.ui === 'api' || a.tier === '0' || a.tier === '1') {
+                obligatorias.push({ name: 'API Testing', tools: ['REST Assured', 'Postman'], details: 'Validación de endpoints y schemas', doc: '20-TESTING-POR-TECNOLOGIA.md', ambiente: 'DEV, OAT' });
+            }
+            
+            // Performance
+            if (a.tier === '0' || a.tier === '1' || a.availability === '24x7') {
+                obligatorias.push({ name: 'Performance Testing', tools: ['K6', 'JMeter'], details: 'Load testing, stress testing, validación de SLAs', doc: '22-METRICAS-KPIS.md', ambiente: 'OAT' });
+            }
+            
+            // Security
+            if (a.tier === '0' || a.tier === '1' || a.data?.includes('pii') || a.data?.includes('pci')) {
+                obligatorias.push({ name: 'Security Testing', tools: ['SonarQube', 'OWASP ZAP'], details: 'Análisis SAST y DAST', doc: '26-COMPLIANCE-TESTING.md', ambiente: 'DEV, OAT' });
+            }
+            
+            // ArchUnit
+            if (a.backend?.includes('spring')) {
+                obligatorias.push({ name: 'Architecture Testing', tools: ['ArchUnit'], details: 'Validación de capas y dependencias', doc: '16-ARCHUNIT-SPRING-BOOT.md', ambiente: 'DEV' });
+            }
+            
+            // Mutation
+            if (a.tier === '0' || a.transactional === 'yes') {
+                const list = a.tier === '0' ? obligatorias : recomendadas;
+                list.push({ name: 'Mutation Testing', tools: ['PIT'], details: `Mutation score objetivo: ${a.tier === '0' ? '80%' : '70%'}`, doc: '04-MUTATION-TESTING.md', ambiente: 'DEV' });
+            }
+            
+            // Chaos & DR
+            if (a.tier === '0') {
+                obligatorias.push({ name: 'Chaos Engineering', tools: ['Gremlin', 'LitmusChaos'], details: 'GameDays mensuales', doc: '03-CHAOS-ENGINEERING.md', ambiente: 'OAT' });
+                obligatorias.push({ name: 'DR Testing', tools: ['Runbooks'], details: 'Pruebas de failover trimestrales', doc: '27-DR-TESTING.md', ambiente: 'DR' });
+            }
+            
+            // Smoke
+            obligatorias.push({ name: 'Smoke Testing', tools: ['Scripts automatizados', 'Health checks'], details: 'Validación post-deployment', doc: '02-SMOKE-SANITY-TESTING.md', ambiente: 'DEV, OAT' });
+            
+            // Legacy
+            if (a.backend?.includes('cobol') || a.backend?.includes('ideal')) {
+                obligatorias.push({ name: 'Legacy Testing', tools: ['COBOL Check', 'Topaz', 'Broadcom Code4z'], details: 'Unit tests para sistemas legacy', doc: '18-DEPENDENCIAS-COBOL.md', ambiente: 'DEV' });
+            }
+            
+            // Oracle
+            if (a.database?.includes('oracle')) {
+                recomendadas.push({ name: 'Database Testing', tools: ['utPLSQL', 'Oracle Dependency Queries'], details: 'Testing de stored procedures', doc: '17-DEPENDENCIAS-ORACLE.md', ambiente: 'DEV' });
+            }
+            
+            // R2DS
+            if (a.internalServices?.includes('r2ds')) {
+                obligatorias.push({ name: 'R2DS Integration Testing', tools: ['Contract Tests', 'Integration Tests'], details: 'Validación de integración con R2DS', doc: '05-CONTRACT-TESTING.md', ambiente: 'DEV, OAT' });
+            }
+            
+            // Compliance
+            if (requiresBanxicoCert) {
+                compliance.push({
+                    name: 'Certificación Banxico',
+                    tests: ['Validación formato ISO 20022', 'Tiempos de respuesta menor a 30 segundos', 'Manejo de excepciones y reversiones', 'Reportes regulatorios', 'Pruebas de certificación con Banxico', 'Validación de horarios de operación'],
+                    doc: '26-COMPLIANCE-TESTING.md',
+                    note: 'Requerido para sistemas que interactúan con Banxico o proveedores de pagos interbancarios'
+                });
+            }
+            
+            if (a.data?.includes('pci')) {
+                compliance.push({ name: 'PCI-DSS', tests: ['Tokenización de datos de tarjeta', 'Prohibido usar tarjetas reales en DEV/OAT', 'Vulnerability scans trimestrales'], doc: '24-TEST-DATA-GOVERNANCE.md' });
+            }
+            
+            if (a.data?.includes('pii') || a.data?.includes('financial')) {
+                compliance.push({ name: 'Data Governance', tests: ['Prohibido usar datos de producción en DEV/OAT', 'Uso de datos sintéticos o enmascarados'], doc: '24-TEST-DATA-GOVERNANCE.md' });
+            }
+            
+            return { 
+                obligatorias, 
+                recomendadas, 
+                compliance, 
+                tier: a.tier || '2', 
+                criticidad: a.tier === '0' ? 'Crítica' : a.tier === '1' ? 'Alta' : a.tier === '2' ? 'Media' : 'Baja', 
+                appName: a.appName || 'Sin nombre', 
+                team: a.team || 'N/A', 
+                requiresBanxicoCert 
+            };
+        }
+        
+        function getTeamName(v) {
+            const t = { 
+                spei: 'SPEI', 
+                spid: 'SPID', 
+                core: 'Core Mainframe', 
+                security: 'Seguridad / Firma Digital', 
+                operations: 'Operaciones', 
+                integration: 'Integración', 
+                other: 'Otro' 
+            };
+            return t[v] || v;
+        }
+        
+        function getTierColor(tier) {
+            const colors = { '0': 'red', '1': 'orange', '2': 'yellow', '3': 'green' };
+            return colors[tier] || 'gray';
+        }
+        
+        function renderResults(r) {
+            const ts = new Date().toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' });
+            
+            document.getElementById('results-container').innerHTML = `
+                <div class="fade-in">
+                    <!-- Report Content -->
+                    <div id="report-content" class="bg-white rounded-2xl shadow-elevated overflow-hidden">
+                        <!-- Header -->
+                        <div class="bg-gradient-to-r from-hsbc-gray-900 to-hsbc-gray-800 px-8 py-6 text-white">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h1 class="text-xl font-semibold mb-1">Reporte de Testing</h1>
+                                    <p class="text-hsbc-gray-300 text-sm">GPS DOME Tech & Ops</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xs text-hsbc-gray-400 uppercase tracking-wide mb-1">ID de Evaluación</div>
+                                    <div class="font-mono text-sm font-semibold">${assessmentId}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- App Info -->
+                        <div class="px-8 py-6 border-b border-hsbc-gray-100">
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                <div>
+                                    <div class="text-xs text-hsbc-gray-500 uppercase tracking-wide mb-1">Aplicación</div>
+                                    <div class="font-semibold text-hsbc-gray-900">${r.appName}</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-hsbc-gray-500 uppercase tracking-wide mb-1">Equipo</div>
+                                    <div class="font-semibold text-hsbc-gray-900">${getTeamName(r.team)}</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-hsbc-gray-500 uppercase tracking-wide mb-1">Criticidad</div>
+                                    <div class="font-semibold text-hsbc-gray-900">Tier ${r.tier} — ${r.criticidad}</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-hsbc-gray-500 uppercase tracking-wide mb-1">Fecha</div>
+                                    <div class="font-semibold text-hsbc-gray-900">${ts}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Summary Cards -->
+                        <div class="px-8 py-6 bg-hsbc-gray-50 border-b border-hsbc-gray-100">
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="bg-white rounded-xl p-4 border border-hsbc-gray-200">
+                                    <div class="text-3xl font-bold text-hsbc-red">${r.obligatorias.length}</div>
+                                    <div class="text-sm text-hsbc-gray-600 mt-1">Pruebas obligatorias</div>
+                                </div>
+                                <div class="bg-white rounded-xl p-4 border border-hsbc-gray-200">
+                                    <div class="text-3xl font-bold text-blue-600">${r.recomendadas.length}</div>
+                                    <div class="text-sm text-hsbc-gray-600 mt-1">Pruebas recomendadas</div>
+                                </div>
+                                <div class="bg-white rounded-xl p-4 border border-hsbc-gray-200">
+                                    <div class="text-3xl font-bold text-purple-600">${r.compliance.length}</div>
+                                    <div class="text-sm text-hsbc-gray-600 mt-1">Requisitos de compliance</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${r.requiresBanxicoCert ? `
+                            <div class="mx-8 mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                                <div class="flex items-start gap-3">
+                                    <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                    </svg>
+                                    <div>
+                                        <div class="font-semibold text-amber-800">Certificación Banxico Requerida</div>
+                                        <div class="text-sm text-amber-700 mt-1">Esta aplicación requiere cumplir con el proceso de certificación frente a Banxico</div>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        <!-- Obligatorias -->
+                        <div class="px-8 py-6">
+                            <h3 class="text-sm font-semibold text-hsbc-gray-500 uppercase tracking-wide mb-4">Pruebas Obligatorias</h3>
+                            <div class="space-y-3">
+                                ${r.obligatorias.map(t => `
+                                    <div class="result-card border-hsbc-red bg-white border border-hsbc-gray-200 rounded-xl p-4">
+                                        <div class="flex items-start justify-between mb-2">
+                                            <h4 class="font-semibold text-hsbc-gray-900">${t.name}</h4>
+                                            <span class="text-xs font-medium px-2 py-1 bg-hsbc-gray-100 text-hsbc-gray-600 rounded">${t.ambiente}</span>
+                                        </div>
+                                        <p class="text-sm text-hsbc-gray-600 mb-3">${t.details}</p>
+                                        <div class="flex flex-wrap gap-2">
+                                            ${t.tools.map(tool => `<span class="text-xs px-2 py-1 bg-hsbc-gray-50 text-hsbc-gray-700 rounded-md border border-hsbc-gray-200">${tool}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        ${r.recomendadas.length ? `
+                            <div class="px-8 py-6 border-t border-hsbc-gray-100">
+                                <h3 class="text-sm font-semibold text-hsbc-gray-500 uppercase tracking-wide mb-4">Pruebas Recomendadas</h3>
+                                <div class="space-y-3">
+                                    ${r.recomendadas.map(t => `
+                                        <div class="result-card border-blue-500 bg-white border border-hsbc-gray-200 rounded-xl p-4">
+                                            <div class="flex items-start justify-between mb-2">
+                                                <h4 class="font-semibold text-hsbc-gray-900">${t.name}</h4>
+                                                <span class="text-xs font-medium px-2 py-1 bg-hsbc-gray-100 text-hsbc-gray-600 rounded">${t.ambiente}</span>
+                                            </div>
+                                            <p class="text-sm text-hsbc-gray-600 mb-3">${t.details}</p>
+                                            <div class="flex flex-wrap gap-2">
+                                                ${t.tools.map(tool => `<span class="text-xs px-2 py-1 bg-hsbc-gray-50 text-hsbc-gray-700 rounded-md border border-hsbc-gray-200">${tool}</span>`).join('')}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        ${r.compliance.length ? `
+                            <div class="px-8 py-6 border-t border-hsbc-gray-100">
+                                <h3 class="text-sm font-semibold text-hsbc-gray-500 uppercase tracking-wide mb-4">Requisitos de Compliance</h3>
+                                <div class="space-y-3">
+                                    ${r.compliance.map(c => `
+                                        <div class="result-card border-purple-500 bg-white border border-hsbc-gray-200 rounded-xl p-4">
+                                            <h4 class="font-semibold text-hsbc-gray-900 mb-2">${c.name}</h4>
+                                            ${c.note ? `<p class="text-sm text-purple-700 mb-3">${c.note}</p>` : ''}
+                                            <ul class="space-y-2">
+                                                ${c.tests.map(t => `
+                                                    <li class="flex items-start gap-2 text-sm text-hsbc-gray-600">
+                                                        <svg class="w-4 h-4 text-hsbc-gray-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                        </svg>
+                                                        ${t}
+                                                    </li>
+                                                `).join('')}
+                                            </ul>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        <!-- Footer -->
+                        <div class="px-8 py-4 bg-hsbc-gray-50 border-t border-hsbc-gray-200">
+                            <div class="flex items-center justify-between text-xs text-hsbc-gray-500">
+                                <span>ID: ${assessmentId}</span>
+                                <span>Testing Guide — GPS DOME Tech & Ops — HSBC México</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="mt-6 bg-white rounded-2xl shadow-card p-6 no-print">
+                        <h3 class="font-semibold text-hsbc-gray-900 mb-4">Exportar reporte</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button onclick="exportPDF()" 
+                                class="btn-primary flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium text-white rounded-xl">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                Descargar PDF
+                            </button>
+                            <button onclick="exportMarkdown()" 
+                                class="btn-secondary flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium text-hsbc-gray-700 bg-white border-2 border-hsbc-gray-200 rounded-xl">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                                </svg>
+                                Descargar Checklist
+                            </button>
+                        </div>
+                        <p class="text-xs text-hsbc-gray-500 mt-4 text-center">
+                            El reporte incluye el ID <span class="font-mono font-medium">${assessmentId}</span> para tracking y evidencia
+                        </p>
+                    </div>
+                    
+                    <!-- New Assessment -->
+                    <div class="mt-4 text-center no-print">
+                        <button onclick="resetForm()" class="text-sm text-hsbc-gray-500 hover:text-hsbc-red transition-colors">
+                            Realizar nueva evaluación
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function exportPDF() {
+            const el = document.getElementById('report-content');
+            const opt = { 
+                margin: [10, 10, 10, 10], 
+                filename: `Testing-Report-${assessmentId}.pdf`, 
+                image: { type: 'jpeg', quality: 0.98 }, 
+                html2canvas: { scale: 2, useCORS: true }, 
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
+            };
+            
+            const btn = event.currentTarget;
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = `
+                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Generando...
+            `;
+            btn.disabled = true;
+            
+            html2pdf().set(opt).from(el).save().then(() => {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            });
+        }
+        
+        function exportMarkdown() {
+            const r = calculateRecommendations();
+            let md = `# Testing Checklist — ${r.appName}\n\n`;
+            md += `**ID:** \`${assessmentId}\`\n`;
+            md += `**Fecha:** ${new Date().toISOString()}\n`;
+            md += `**Equipo:** ${getTeamName(r.team)}\n`;
+            md += `**Tier:** ${r.tier} (${r.criticidad})\n\n`;
+            md += `---\n\n`;
+            md += `## Pruebas Obligatorias\n\n`;
+            r.obligatorias.forEach(t => { 
+                md += `### ${t.name}\n`;
+                md += `- [ ] Implementado\n`;
+                md += `- [ ] Ejecutado en ${t.ambiente}\n`;
+                md += `- **Herramientas:** ${t.tools.join(', ')}\n`;
+                md += `- **Documentación:** ${t.doc}\n\n`; 
+            });
+            if (r.recomendadas.length) { 
+                md += `## Pruebas Recomendadas\n\n`; 
+                r.recomendadas.forEach(t => { 
+                    md += `### ${t.name}\n`;
+                    md += `- [ ] Implementado\n`;
+                    md += `- **Herramientas:** ${t.tools.join(', ')}\n\n`; 
+                }); 
+            }
+            if (r.compliance.length) { 
+                md += `## Compliance\n\n`; 
+                r.compliance.forEach(c => { 
+                    md += `### ${c.name}\n`; 
+                    c.tests.forEach(t => { md += `- [ ] ${t}\n`; }); 
+                    md += '\n'; 
+                }); 
+            }
+            md += `---\n\n*ID: ${assessmentId}*\n`;
+            
+            const a = document.createElement('a'); 
+            a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })); 
+            a.download = `Testing-Checklist-${assessmentId}.md`; 
+            a.click();
+        }
+        
+        function resetForm() {
+            currentQuestion = 0; 
+            answers = {}; 
+            assessmentId = '';
+            document.getElementById('results-container').classList.add('hidden');
+            document.getElementById('results-container').innerHTML = '';
+            document.getElementById('questions-container').classList.remove('hidden');
+            document.getElementById('header-progress').innerHTML = `<span id="progress-text">Pregunta 1 de ${questions.length}</span>`;
+            renderQuestion(0); 
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Initialize
+        renderQuestion(0);
+    </script>
+</body>
+</html>
