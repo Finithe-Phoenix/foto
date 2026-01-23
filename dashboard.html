@@ -4,851 +4,167 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GitHub Copilot Analytics | HSBC GPS DOME</title>
-    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-    
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
     <style>
-        /* ==================== THEME VARIABLES ==================== */
-        :root {
-            --hsbc-red: #DB0011;
-            --hsbc-red-light: #FF2D3B;
-            --hsbc-red-dark: #A3000D;
-            --hsbc-red-glow: rgba(219, 0, 17, 0.4);
-            --gold: #D4AF37;
-            --green: #22C55E;
-            --blue: #3B82F6;
-            --purple: #8B5CF6;
-            --cyan: #06B6D4;
-            --amber: #F59E0B;
-        }
-
-        /* Dark Theme */
-        [data-theme="dark"] {
-            --bg-primary: #050507;
-            --bg-secondary: #0A0A0E;
-            --bg-card: #12121A;
-            --bg-card-hover: #1A1A24;
-            --bg-input: rgba(255, 255, 255, 0.05);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(255, 255, 255, 0.15);
-            --text-primary: #FFFFFF;
-            --text-secondary: #9898A6;
-            --text-muted: #64647A;
-            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
-            --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.5);
-            --chart-grid: rgba(255, 255, 255, 0.06);
-        }
-
-        /* Light Theme */
-        [data-theme="light"] {
-            --bg-primary: #F8F9FC;
-            --bg-secondary: #FFFFFF;
-            --bg-card: #FFFFFF;
-            --bg-card-hover: #F3F4F8;
-            --bg-input: rgba(0, 0, 0, 0.04);
-            --border-color: rgba(0, 0, 0, 0.08);
-            --border-hover: rgba(0, 0, 0, 0.15);
-            --text-primary: #1A1A2E;
-            --text-secondary: #5A5A72;
-            --text-muted: #8A8AA2;
-            --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.08);
-            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
-            --chart-grid: rgba(0, 0, 0, 0.06);
-        }
-
-        /* ==================== BASE STYLES ==================== */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Outfit', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            transition: background 0.3s ease, color 0.3s ease;
-        }
-
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            padding: 1.5rem 2rem;
-        }
-
-        /* ==================== HEADER ==================== */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 0 1.5rem;
-            border-bottom: 1px solid var(--border-color);
-            margin-bottom: 1.5rem;
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .logo {
-            width: 42px;
-            height: 42px;
-            background: linear-gradient(135deg, var(--hsbc-red) 0%, var(--hsbc-red-dark) 100%);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 1rem;
-            color: white;
-        }
-
-        .header-title h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.5rem;
-            font-weight: 500;
-        }
-
-        .header-title p {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        /* Theme Toggle */
-        .theme-toggle {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-            color: var(--text-primary);
-        }
-
-        .theme-toggle:hover {
-            background: var(--bg-card-hover);
-            border-color: var(--border-hover);
-        }
-
-        .theme-toggle svg { width: 20px; height: 20px; }
-        .theme-toggle .sun { display: none; }
-        .theme-toggle .moon { display: block; }
-        [data-theme="light"] .theme-toggle .sun { display: block; }
-        [data-theme="light"] .theme-toggle .moon { display: none; }
-
-        /* View Toggle */
-        .view-toggle {
-            display: flex;
-            background: var(--bg-input);
-            border-radius: 12px;
-            padding: 4px;
-            border: 1px solid var(--border-color);
-        }
-
-        .view-toggle button {
-            padding: 0.5rem 1rem;
-            border: none;
-            background: transparent;
-            color: var(--text-secondary);
-            font-family: inherit;
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .view-toggle button.active {
-            background: var(--hsbc-red);
-            color: white;
-        }
-
-        .view-toggle button:not(.active):hover {
-            background: var(--bg-card-hover);
-        }
-
-        /* ==================== CONFIG PANEL ==================== */
-        .config-panel {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            box-shadow: var(--shadow-card);
-        }
-
-        .config-row {
-            display: flex;
-            gap: 1rem;
-            align-items: flex-end;
-            flex-wrap: wrap;
-        }
-
-        .config-field {
-            display: flex;
-            flex-direction: column;
-            gap: 0.375rem;
-            flex: 1;
-            min-width: 150px;
-        }
-
-        .config-field.large { flex: 2; min-width: 300px; }
-
-        .config-field label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .config-field input,
-        .config-field textarea {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 0.75rem 1rem;
-            color: var(--text-primary);
-            font-family: inherit;
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
-        }
-
-        .config-field textarea {
-            min-height: 60px;
-            resize: vertical;
-            font-family: 'SF Mono', 'Fira Code', monospace;
-            font-size: 0.85rem;
-        }
-
-        .config-field input:focus,
-        .config-field textarea:focus {
-            outline: none;
-            border-color: var(--hsbc-red);
-            box-shadow: 0 0 0 3px var(--hsbc-red-glow);
-        }
-
-        .config-actions {
-            display: flex;
-            gap: 0.75rem;
-        }
-
-        /* Buttons */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.75rem 1.5rem;
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border: none;
-            white-space: nowrap;
-        }
-
-        .btn svg { width: 18px; height: 18px; }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--hsbc-red) 0%, var(--hsbc-red-dark) 100%);
-            color: white;
-            box-shadow: 0 4px 14px var(--hsbc-red-glow);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px var(--hsbc-red-glow);
-        }
-
-        .btn-secondary {
-            background: var(--bg-input);
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-secondary:hover {
-            background: var(--bg-card-hover);
-            border-color: var(--border-hover);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
-        /* ==================== STATS GRID ==================== */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .stat-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 1.25rem;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-            box-shadow: var(--shadow-card);
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: var(--stat-color, var(--hsbc-red));
-        }
-
-        .stat-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-hover);
-            border-color: var(--stat-color, var(--hsbc-red));
-        }
-
-        .stat-card.green { --stat-color: var(--green); }
-        .stat-card.blue { --stat-color: var(--blue); }
-        .stat-card.gold { --stat-color: var(--gold); }
-        .stat-card.purple { --stat-color: var(--purple); }
-
-        .stat-icon {
-            font-size: 1.5rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.25rem;
-        }
-
-        .stat-value {
-            font-family: 'Playfair Display', serif;
-            font-size: 2rem;
-            font-weight: 500;
-            line-height: 1;
-        }
-
-        .stat-subtitle {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 0.25rem;
-        }
-
-        /* ==================== CHARTS GRID ==================== */
-        .charts-grid {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .chart-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 1.25rem;
-            box-shadow: var(--shadow-card);
-            transition: all 0.3s ease;
-        }
-
-        .chart-card:hover {
-            box-shadow: var(--shadow-hover);
-        }
-
-        .chart-card.span-12 { grid-column: span 12; }
-        .chart-card.span-8 { grid-column: span 8; }
-        .chart-card.span-6 { grid-column: span 6; }
-        .chart-card.span-4 { grid-column: span 4; }
-        .chart-card.span-3 { grid-column: span 3; }
-
-        .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 1rem;
-        }
-
-        .chart-title {
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: 0.125rem;
-        }
-
-        .chart-subtitle {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .chart-container {
-            position: relative;
-            height: 280px;
-        }
-
-        .chart-card.tall .chart-container { height: 350px; }
-        .chart-card.short .chart-container { height: 200px; }
-
-        /* ==================== INDIVIDUAL VIEW COMPONENTS ==================== */
-        .user-profile {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem;
-            background: var(--bg-input);
-            border-radius: 12px;
-            margin-bottom: 1rem;
-        }
-
-        .user-avatar {
-            width: 64px;
-            height: 64px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, var(--hsbc-red) 0%, var(--hsbc-red-dark) 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: white;
-        }
-
-        .user-info h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-        }
-
-        .user-info p {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .user-meta {
-            display: flex;
-            gap: 1.5rem;
-            margin-top: 0.5rem;
-        }
-
-        .user-meta span {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            gap: 0.375rem;
-        }
-
-        /* Heatmap */
-        .heatmap-container {
-            padding: 0.5rem 0;
-        }
-
-        .heatmap-grid {
-            display: flex;
-            gap: 0.5rem;
-        }
-
-        .heatmap-days {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            font-size: 0.65rem;
-            color: var(--text-muted);
-            padding-top: 2px;
-            width: 30px;
-        }
-
-        .heatmap-days span { height: 11px; line-height: 11px; }
-
-        .heatmap-cells {
-            display: grid;
-            grid-template-rows: repeat(7, 1fr);
-            grid-auto-flow: column;
-            gap: 2px;
-            flex: 1;
-        }
-
-        .heatmap-cell {
-            width: 11px;
-            height: 11px;
-            border-radius: 2px;
-            background: var(--bg-input);
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .heatmap-cell:hover {
-            transform: scale(1.4);
-            z-index: 10;
-        }
-
-        [data-theme="dark"] .heatmap-cell.l1 { background: rgba(219, 0, 17, 0.25); }
-        [data-theme="dark"] .heatmap-cell.l2 { background: rgba(219, 0, 17, 0.45); }
-        [data-theme="dark"] .heatmap-cell.l3 { background: rgba(219, 0, 17, 0.65); }
-        [data-theme="dark"] .heatmap-cell.l4 { background: rgba(219, 0, 17, 0.85); }
-        [data-theme="dark"] .heatmap-cell.l5 { background: var(--hsbc-red); }
-
-        [data-theme="light"] .heatmap-cell.l1 { background: rgba(219, 0, 17, 0.15); }
-        [data-theme="light"] .heatmap-cell.l2 { background: rgba(219, 0, 17, 0.30); }
-        [data-theme="light"] .heatmap-cell.l3 { background: rgba(219, 0, 17, 0.50); }
-        [data-theme="light"] .heatmap-cell.l4 { background: rgba(219, 0, 17, 0.70); }
-        [data-theme="light"] .heatmap-cell.l5 { background: var(--hsbc-red); }
-
-        .heatmap-legend {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 0.375rem;
-            margin-top: 0.75rem;
-            font-size: 0.7rem;
-            color: var(--text-muted);
-        }
-
-        .heatmap-legend .heatmap-cell { cursor: default; }
-        .heatmap-legend .heatmap-cell:hover { transform: none; }
-
-        /* ==================== BULK VIEW COMPONENTS ==================== */
-        .bulk-summary {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .summary-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1rem;
-            text-align: center;
-            box-shadow: var(--shadow-card);
-        }
-
-        .summary-card .value {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.75rem;
-            font-weight: 500;
-            color: var(--hsbc-red);
-        }
-
-        .summary-card .label {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            margin-top: 0.25rem;
-        }
-
-        /* Data Table */
-        .data-table-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: var(--shadow-card);
-        }
-
-        .table-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .table-header h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .table-search {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .table-search input {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.5rem 0.75rem;
-            font-size: 0.85rem;
-            color: var(--text-primary);
-            width: 200px;
-        }
-
-        .table-search input:focus {
-            outline: none;
-            border-color: var(--hsbc-red);
-        }
-
-        .table-count {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            padding: 0.375rem 0.75rem;
-            background: var(--bg-input);
-            border-radius: 6px;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-secondary);
-            background: var(--bg-input);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        th:hover { color: var(--text-primary); }
-
-        td {
-            padding: 0.875rem 1rem;
-            border-bottom: 1px solid var(--border-color);
-            font-size: 0.9rem;
-        }
-
-        tr:hover td { background: var(--bg-card-hover); }
-
-        .user-cell {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .user-avatar-sm {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, var(--hsbc-red) 0%, var(--hsbc-red-dark) 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: white;
-        }
-
-        .user-name { font-weight: 500; }
-        .user-email { font-size: 0.8rem; color: var(--text-muted); }
-
-        .badge {
-            display: inline-block;
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            background: var(--bg-input);
-        }
-
-        .progress-bar {
-            width: 100px;
-            height: 6px;
-            background: var(--bg-input);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--hsbc-red), var(--hsbc-red-light));
-            border-radius: 3px;
-            transition: width 0.5s ease;
-        }
-
-        /* ==================== VIEWS ==================== */
-        .view { display: none; }
-        .view.active { display: block; }
-
-        /* ==================== LOADING & TOAST ==================== */
-        .loading-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 1rem;
-            z-index: 9999;
-        }
-
-        .loading-overlay.active { display: flex; }
-
-        .spinner {
-            width: 48px;
-            height: 48px;
-            border: 3px solid var(--border-color);
-            border-top-color: var(--hsbc-red);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .loading-text {
-            color: white;
-            font-size: 1rem;
-        }
-
-        .toast-container {
-            position: fixed;
-            bottom: 1.5rem;
-            right: 1.5rem;
-            z-index: 10000;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .toast {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 0.875rem 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            box-shadow: var(--shadow-hover);
-            animation: slideIn 0.3s ease;
-        }
-
-        .toast.success { border-left: 3px solid var(--green); }
-        .toast.error { border-left: 3px solid var(--hsbc-red); }
-
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        /* Tooltip */
-        .tooltip {
-            position: fixed;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.5rem 0.75rem;
-            font-size: 0.8rem;
-            pointer-events: none;
-            z-index: 10000;
-            box-shadow: var(--shadow-hover);
-            opacity: 0;
-            transition: opacity 0.15s ease;
-        }
-
-        .tooltip.active { opacity: 1; }
-
-        /* Empty State */
-        .empty-state {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 3rem 2rem;
-            color: var(--text-secondary);
-            text-align: center;
-        }
-
-        .empty-state svg {
-            width: 48px;
-            height: 48px;
-            margin-bottom: 1rem;
-            opacity: 0.4;
-        }
-
-        /* ==================== RESPONSIVE ==================== */
-        @media (max-width: 1200px) {
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
-            .bulk-summary { grid-template-columns: repeat(3, 1fr); }
-            .charts-grid { grid-template-columns: repeat(6, 1fr); }
-            .chart-card.span-8, .chart-card.span-6 { grid-column: span 6; }
-            .chart-card.span-4, .chart-card.span-3 { grid-column: span 6; }
-        }
-
-        @media (max-width: 768px) {
-            .container { padding: 1rem; }
-            .header { flex-direction: column; gap: 1rem; align-items: flex-start; }
-            .header-actions { width: 100%; justify-content: space-between; }
-            .config-row { flex-direction: column; }
-            .config-field { min-width: 100%; }
-            .stats-grid { grid-template-columns: 1fr; }
-            .bulk-summary { grid-template-columns: repeat(2, 1fr); }
-            .charts-grid { grid-template-columns: 1fr; }
-            .chart-card.span-12, .chart-card.span-8, .chart-card.span-6, .chart-card.span-4, .chart-card.span-3 { grid-column: span 1; }
-        }
+        :root{--hsbc-red:#DB0011;--hsbc-red-light:#FF2D3B;--hsbc-red-dark:#A3000D;--hsbc-red-glow:rgba(219,0,17,0.4);--gold:#D4AF37;--green:#22C55E;--blue:#3B82F6;--purple:#8B5CF6;--cyan:#06B6D4;--amber:#F59E0B}
+        [data-theme="dark"]{--bg-primary:#050507;--bg-secondary:#0A0A0E;--bg-card:#12121A;--bg-card-hover:#1A1A24;--bg-input:rgba(255,255,255,0.05);--border-color:rgba(255,255,255,0.08);--border-hover:rgba(255,255,255,0.15);--text-primary:#FFFFFF;--text-secondary:#9898A6;--text-muted:#64647A;--shadow-card:0 4px 24px rgba(0,0,0,0.4);--shadow-hover:0 12px 40px rgba(0,0,0,0.5)}
+        [data-theme="light"]{--bg-primary:#F8F9FC;--bg-secondary:#FFFFFF;--bg-card:#FFFFFF;--bg-card-hover:#F3F4F8;--bg-input:rgba(0,0,0,0.04);--border-color:rgba(0,0,0,0.08);--border-hover:rgba(0,0,0,0.15);--text-primary:#1A1A2E;--text-secondary:#5A5A72;--text-muted:#8A8AA2;--shadow-card:0 2px 12px rgba(0,0,0,0.08);--shadow-hover:0 8px 30px rgba(0,0,0,0.12)}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Outfit',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;transition:background 0.3s,color 0.3s}
+        .container{max-width:1700px;margin:0 auto;padding:1.5rem 2rem}
+        .header{display:flex;justify-content:space-between;align-items:center;padding:1rem 0 1.5rem;border-bottom:1px solid var(--border-color);margin-bottom:1.5rem}
+        .header-left{display:flex;align-items:center;gap:1rem}
+        .logo{width:48px;height:48px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:white;box-shadow:0 4px 16px var(--hsbc-red-glow)}
+        .header-title h1{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:500}
+        .header-title p{font-size:0.85rem;color:var(--text-secondary)}
+        .header-actions{display:flex;align-items:center;gap:0.75rem}
+        .theme-toggle{width:44px;height:44px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--text-primary)}
+        .theme-toggle:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
+        .theme-toggle svg{width:20px;height:20px}
+        .theme-toggle .sun{display:none}.theme-toggle .moon{display:block}
+        [data-theme="light"] .theme-toggle .sun{display:block}[data-theme="light"] .theme-toggle .moon{display:none}
+        .view-toggle{display:flex;background:var(--bg-input);border-radius:12px;padding:4px;border:1px solid var(--border-color)}
+        .view-toggle button{padding:0.5rem 1rem;border:none;background:transparent;color:var(--text-secondary);font-family:inherit;font-size:0.9rem;font-weight:500;cursor:pointer;border-radius:8px;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem}
+        .view-toggle button.active{background:var(--hsbc-red);color:white}
+        .view-toggle button:not(.active):hover{background:var(--bg-card-hover)}
+        .config-panel{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow-card)}
+        .config-row{display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap}
+        .config-field{display:flex;flex-direction:column;gap:0.375rem;flex:1;min-width:150px}
+        .config-field.large{flex:2;min-width:300px}
+        .config-field label{font-size:0.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em}
+        .config-field input,.config-field textarea{background:var(--bg-input);border:1px solid var(--border-color);border-radius:10px;padding:0.75rem 1rem;color:var(--text-primary);font-family:inherit;font-size:0.95rem;transition:all 0.2s}
+        .config-field textarea{min-height:60px;resize:vertical;font-family:'SF Mono','Fira Code',monospace;font-size:0.85rem}
+        .config-field input:focus,.config-field textarea:focus{outline:none;border-color:var(--hsbc-red);box-shadow:0 0 0 3px var(--hsbc-red-glow)}
+        .config-actions{display:flex;gap:0.75rem}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.75rem 1.5rem;border-radius:10px;font-family:inherit;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;white-space:nowrap}
+        .btn svg{width:18px;height:18px}
+        .btn-primary{background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));color:white;box-shadow:0 4px 14px var(--hsbc-red-glow)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--hsbc-red-glow)}
+        .btn-secondary{background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color)}
+        .btn-secondary:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
+        .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none !important}
+        .correlation-insight{background:linear-gradient(135deg,rgba(219,0,17,0.1),rgba(212,175,55,0.1));border:1px solid rgba(219,0,17,0.3);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.5rem}
+        .correlation-insight .icon{width:56px;height:56px;background:linear-gradient(135deg,var(--hsbc-red),var(--gold));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+        .correlation-insight .content h3{font-size:1.1rem;font-weight:600;margin-bottom:0.25rem}
+        .correlation-insight .content p{font-size:0.9rem;color:var(--text-secondary)}
+        .correlation-insight .metrics{display:flex;gap:2rem;margin-left:auto}
+        .correlation-insight .metric{text-align:center}
+        .correlation-insight .metric .value{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:500;color:var(--hsbc-red)}
+        .correlation-insight .metric .label{font-size:0.75rem;color:var(--text-muted);text-transform:uppercase}
+        .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem}
+        .stat-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;position:relative;overflow:hidden;transition:all 0.3s;box-shadow:var(--shadow-card)}
+        .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--stat-color,var(--hsbc-red))}
+        .stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:var(--stat-color,var(--hsbc-red))}
+        .stat-card.green{--stat-color:var(--green)}.stat-card.blue{--stat-color:var(--blue)}.stat-card.gold{--stat-color:var(--gold)}.stat-card.purple{--stat-color:var(--purple)}.stat-card.cyan{--stat-color:var(--cyan)}
+        .stat-icon{font-size:1.5rem;margin-bottom:0.75rem}
+        .stat-label{font-size:0.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem}
+        .stat-value{font-family:'Playfair Display',serif;font-size:2rem;font-weight:500;line-height:1}
+        .stat-subtitle{font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem}
+        .charts-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-bottom:1.5rem}
+        .chart-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;box-shadow:var(--shadow-card);transition:all 0.3s}
+        .chart-card:hover{box-shadow:var(--shadow-hover)}
+        .chart-card.span-12{grid-column:span 12}.chart-card.span-8{grid-column:span 8}.chart-card.span-6{grid-column:span 6}.chart-card.span-4{grid-column:span 4}.chart-card.span-3{grid-column:span 3}
+        .chart-card.highlight{border-color:rgba(219,0,17,0.3);background:linear-gradient(135deg,var(--bg-card),rgba(219,0,17,0.05))}
+        .chart-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+        .chart-title{font-size:1rem;font-weight:600;margin-bottom:0.125rem}
+        .chart-subtitle{font-size:0.8rem;color:var(--text-muted)}
+        .chart-badge{background:linear-gradient(135deg,var(--hsbc-red),var(--gold));color:white;font-size:0.7rem;font-weight:600;padding:0.25rem 0.5rem;border-radius:6px;text-transform:uppercase}
+        .chart-container{position:relative;height:280px}
+        .chart-card.tall .chart-container{height:350px}
+        .user-profile{display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--bg-input);border-radius:12px;margin-bottom:1rem}
+        .user-avatar{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:600;color:white}
+        .user-info h3{font-size:1.25rem;font-weight:600;margin-bottom:0.25rem}
+        .user-info p{font-size:0.9rem;color:var(--text-secondary)}
+        .user-meta{display:flex;gap:1.5rem;margin-top:0.5rem}
+        .user-meta span{font-size:0.85rem;color:var(--text-muted);display:flex;align-items:center;gap:0.375rem}
+        .heatmap-container{padding:0.5rem 0}
+        .heatmap-grid{display:flex;gap:0.5rem}
+        .heatmap-days{display:flex;flex-direction:column;gap:2px;font-size:0.65rem;color:var(--text-muted);padding-top:2px;width:30px}
+        .heatmap-days span{height:11px;line-height:11px}
+        .heatmap-cells{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:2px;flex:1}
+        .heatmap-cell{width:11px;height:11px;border-radius:2px;background:var(--bg-input);cursor:pointer;transition:all 0.15s;position:relative}
+        .heatmap-cell:hover{transform:scale(1.4);z-index:10}
+        [data-theme="dark"] .heatmap-cell.copilot-yes.commits-high{background:var(--hsbc-red);box-shadow:0 0 8px var(--hsbc-red-glow)}
+        [data-theme="dark"] .heatmap-cell.copilot-yes.commits-med{background:rgba(219,0,17,0.7)}
+        [data-theme="dark"] .heatmap-cell.copilot-yes.commits-low{background:rgba(219,0,17,0.4)}
+        [data-theme="dark"] .heatmap-cell.copilot-yes.commits-zero{background:rgba(212,175,55,0.5)}
+        [data-theme="dark"] .heatmap-cell.copilot-no.commits-high{background:var(--blue)}
+        [data-theme="dark"] .heatmap-cell.copilot-no.commits-med{background:rgba(59,130,246,0.6)}
+        [data-theme="dark"] .heatmap-cell.copilot-no.commits-low{background:rgba(59,130,246,0.3)}
+        [data-theme="light"] .heatmap-cell.copilot-yes.commits-high{background:var(--hsbc-red)}
+        [data-theme="light"] .heatmap-cell.copilot-yes.commits-med{background:rgba(219,0,17,0.6)}
+        [data-theme="light"] .heatmap-cell.copilot-yes.commits-low{background:rgba(219,0,17,0.35)}
+        [data-theme="light"] .heatmap-cell.copilot-yes.commits-zero{background:rgba(212,175,55,0.4)}
+        [data-theme="light"] .heatmap-cell.copilot-no.commits-high{background:var(--blue)}
+        [data-theme="light"] .heatmap-cell.copilot-no.commits-med{background:rgba(59,130,246,0.5)}
+        [data-theme="light"] .heatmap-cell.copilot-no.commits-low{background:rgba(59,130,246,0.25)}
+        .heatmap-legend{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-top:1rem;font-size:0.75rem;color:var(--text-muted)}
+        .heatmap-legend-group{display:flex;align-items:center;gap:0.5rem}
+        .heatmap-legend-group .sample{width:14px;height:14px;border-radius:3px}
+        .heatmap-legend-group .sample.copilot-yes{background:var(--hsbc-red)}
+        .heatmap-legend-group .sample.copilot-no{background:var(--blue)}
+        .heatmap-legend-group .sample.copilot-only{background:rgba(212,175,55,0.5)}
+        .data-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
+        .table-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border-color)}
+        .table-header h3{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
+        .table-search{display:flex;align-items:center;gap:0.75rem}
+        .table-search input{background:var(--bg-input);border:1px solid var(--border-color);border-radius:8px;padding:0.5rem 0.75rem;font-size:0.85rem;color:var(--text-primary);width:200px}
+        .table-search input:focus{outline:none;border-color:var(--hsbc-red)}
+        .table-count{font-size:0.85rem;color:var(--text-secondary);padding:0.375rem 0.75rem;background:var(--bg-input);border-radius:6px}
+        .table-wrapper{overflow-x:auto;max-height:400px;overflow-y:auto}
+        table{width:100%;border-collapse:collapse}
+        th{padding:0.75rem 1rem;text-align:left;font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-secondary);background:var(--bg-input);position:sticky;top:0;z-index:10;cursor:pointer;user-select:none}
+        th:hover{color:var(--text-primary)}
+        td{padding:0.875rem 1rem;border-bottom:1px solid var(--border-color);font-size:0.9rem}
+        tr:hover td{background:var(--bg-card-hover)}
+        .user-cell{display:flex;align-items:center;gap:0.75rem}
+        .user-avatar-sm{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:600;color:white}
+        .user-name{font-weight:500}.user-email{font-size:0.8rem;color:var(--text-muted)}
+        .badge{display:inline-block;padding:0.25rem 0.5rem;border-radius:4px;font-size:0.75rem;font-weight:500;background:var(--bg-input)}
+        .badge.high{background:rgba(34,197,94,0.2);color:var(--green)}
+        .badge.med{background:rgba(245,158,11,0.2);color:var(--amber)}
+        .badge.low{background:rgba(239,68,68,0.2);color:#EF4444}
+        .view{display:none}.view.active{display:block}
+        .loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1rem;z-index:9999}
+        .loading-overlay.active{display:flex}
+        .spinner{width:48px;height:48px;border:3px solid var(--border-color);border-top-color:var(--hsbc-red);border-radius:50%;animation:spin 0.8s linear infinite}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .loading-text{color:white;font-size:1rem}
+        .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:10000;display:flex;flex-direction:column;gap:0.5rem}
+        .toast{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:0.875rem 1.25rem;display:flex;align-items:center;gap:0.75rem;box-shadow:var(--shadow-hover);animation:slideIn 0.3s ease}
+        .toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--hsbc-red)}
+        @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+        .tooltip{position:fixed;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:0.5rem 0.75rem;font-size:0.8rem;pointer-events:none;z-index:10000;box-shadow:var(--shadow-hover);opacity:0;transition:opacity 0.15s;max-width:250px}
+        .tooltip.active{opacity:1}
+        .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem;color:var(--text-secondary);text-align:center}
+        @media (max-width:1400px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
+        @media (max-width:1200px){.stats-grid{grid-template-columns:repeat(2,1fr)}.charts-grid{grid-template-columns:repeat(6,1fr)}.chart-card.span-8,.chart-card.span-6{grid-column:span 6}.chart-card.span-4,.chart-card.span-3{grid-column:span 6}.correlation-insight{flex-direction:column;text-align:center}.correlation-insight .metrics{margin-left:0;margin-top:1rem}}
+        @media (max-width:768px){.container{padding:1rem}.header{flex-direction:column;gap:1rem;align-items:flex-start}.header-actions{width:100%;justify-content:space-between}.config-row{flex-direction:column}.config-field{min-width:100%}.stats-grid{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.chart-card.span-12,.chart-card.span-8,.chart-card.span-6,.chart-card.span-4,.chart-card.span-3{grid-column:span 1}}
     </style>
 </head>
 <body>
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="spinner"></div>
-        <div class="loading-text" id="loadingText">Cargando datos...</div>
-    </div>
-
+    <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text" id="loadingText">Cargando datos...</div></div>
     <div class="toast-container" id="toastContainer"></div>
     <div class="tooltip" id="tooltip"></div>
-
     <div class="container">
-        <!-- Header -->
         <header class="header">
             <div class="header-left">
                 <div class="logo">GC</div>
                 <div class="header-title">
                     <h1>GitHub Copilot Analytics</h1>
-                    <p>GPS DOME Tech & Ops</p>
+                    <p>GPS DOME Tech & Ops — Correlación Commits vs Copilot</p>
                 </div>
             </div>
             <div class="header-actions">
                 <div class="view-toggle">
                     <button class="active" data-view="individual" onclick="switchView('individual')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        Individual
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Individual
                     </button>
                     <button data-view="bulk" onclick="switchView('bulk')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-                        Equipo
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Equipo
                     </button>
                 </div>
                 <button class="theme-toggle" onclick="toggleTheme()">
@@ -856,879 +172,179 @@
                     <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
                 </button>
                 <button class="btn btn-secondary" onclick="exportData()">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                    Exportar
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Exportar
                 </button>
             </div>
         </header>
-
-        <!-- Config Panel - Individual -->
         <section class="config-panel" id="configIndividual">
             <div class="config-row">
-                <div class="config-field">
-                    <label>PSID del Usuario</label>
-                    <input type="text" id="psidSingle" placeholder="45131048">
-                </div>
-                <div class="config-field">
-                    <label>Fecha Inicio</label>
-                    <input type="date" id="startDateInd" value="2025-07-23">
-                </div>
-                <div class="config-field">
-                    <label>Días Actividad</label>
-                    <input type="number" id="activityDaysInd" value="90" min="1" max="365">
-                </div>
+                <div class="config-field"><label>PSID del Usuario</label><input type="text" id="psidSingle" placeholder="45131048"></div>
+                <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDateInd" value="2025-07-23"></div>
+                <div class="config-field"><label>Días Actividad</label><input type="number" id="activityDaysInd" value="90" min="1" max="365"></div>
                 <div class="config-actions">
                     <button class="btn btn-secondary" onclick="clearData()">Limpiar</button>
                     <button class="btn btn-primary" id="fetchBtnInd" onclick="fetchIndividualData()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-                        Cargar Usuario
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Cargar Usuario
                     </button>
                 </div>
             </div>
         </section>
-
-        <!-- Config Panel - Bulk -->
         <section class="config-panel" id="configBulk" style="display:none;">
             <div class="config-row">
-                <div class="config-field">
-                    <label>Fecha Inicio</label>
-                    <input type="date" id="startDateBulk" value="2025-07-23">
-                </div>
-                <div class="config-field">
-                    <label>Días Actividad</label>
-                    <input type="number" id="activityDaysBulk" value="90" min="1" max="365">
-                </div>
-                <div class="config-field large">
-                    <label>Lista de PSIDs (separados por coma, espacio o línea)</label>
-                    <textarea id="psidBulkInput" placeholder="45131048, 12345678, 87654321..." rows="2"></textarea>
-                </div>
+                <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDateBulk" value="2025-07-23"></div>
+                <div class="config-field"><label>Días Actividad</label><input type="number" id="activityDaysBulk" value="90" min="1" max="365"></div>
+                <div class="config-field large"><label>Lista de PSIDs (separados por coma, espacio o línea)</label><textarea id="psidBulkInput" placeholder="45131048, 12345678, 87654321..." rows="2"></textarea></div>
                 <div class="config-actions">
                     <button class="btn btn-secondary" onclick="clearData()">Limpiar</button>
                     <button class="btn btn-primary" id="fetchBtnBulk" onclick="fetchBulkData()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-                        Cargar Equipo
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Cargar Equipo
                     </button>
                 </div>
             </div>
         </section>
-
-        <!-- ==================== INDIVIDUAL VIEW ==================== -->
+        <!-- INDIVIDUAL VIEW -->
         <div id="individualView" class="view active">
-            <!-- User Profile -->
             <div class="user-profile" id="userProfile" style="display:none;">
                 <div class="user-avatar" id="userAvatar">--</div>
-                <div class="user-info">
-                    <h3 id="userName">-</h3>
-                    <p id="userEmail">-</p>
-                    <div class="user-meta">
-                        <span id="userRole">-</span>
-                        <span id="userPsid">-</span>
-                    </div>
+                <div class="user-info"><h3 id="userName">-</h3><p id="userEmail">-</p><div class="user-meta"><span id="userRole">-</span><span id="userPsid">-</span></div></div>
+            </div>
+            <div class="correlation-insight" id="correlationInsight" style="display:none;">
+                <div class="icon">📊</div>
+                <div class="content"><h3>Impacto de GitHub Copilot en Productividad</h3><p>Análisis de correlación entre el uso de Copilot y la cantidad de commits realizados</p></div>
+                <div class="metrics">
+                    <div class="metric"><div class="value" id="avgWithCopilot">—</div><div class="label">Commits/día CON Copilot</div></div>
+                    <div class="metric"><div class="value" id="avgWithoutCopilot">—</div><div class="label">Commits/día SIN Copilot</div></div>
+                    <div class="metric"><div class="value" id="productivityBoost">—</div><div class="label">Incremento %</div></div>
                 </div>
             </div>
-
-            <!-- Stats -->
             <section class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon">📊</div>
-                    <div class="stat-label">Total Commits</div>
-                    <div class="stat-value" id="indCommits">—</div>
-                </div>
-                <div class="stat-card green">
-                    <div class="stat-icon">📅</div>
-                    <div class="stat-label">Días Activos</div>
-                    <div class="stat-value" id="indActiveDays">—</div>
-                    <div class="stat-subtitle" id="indActivePercent"></div>
-                </div>
-                <div class="stat-card blue">
-                    <div class="stat-icon">📈</div>
-                    <div class="stat-label">Promedio Diario</div>
-                    <div class="stat-value" id="indAvgCommits">—</div>
-                </div>
-                <div class="stat-card gold">
-                    <div class="stat-icon">🔥</div>
-                    <div class="stat-label">Mejor Día</div>
-                    <div class="stat-value" id="indBestDay">—</div>
-                    <div class="stat-subtitle" id="indBestDayDate"></div>
-                </div>
+                <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-label">Total Commits</div><div class="stat-value" id="indCommits">—</div></div>
+                <div class="stat-card green"><div class="stat-icon">🤖</div><div class="stat-label">Días con Copilot</div><div class="stat-value" id="indCopilotDays">—</div><div class="stat-subtitle" id="indCopilotPercent"></div></div>
+                <div class="stat-card blue"><div class="stat-icon">📅</div><div class="stat-label">Días con Commits</div><div class="stat-value" id="indCommitDays">—</div></div>
+                <div class="stat-card gold"><div class="stat-icon">🔥</div><div class="stat-label">Mejor Día</div><div class="stat-value" id="indBestDay">—</div><div class="stat-subtitle" id="indBestDayDate"></div></div>
+                <div class="stat-card purple"><div class="stat-icon">⚡</div><div class="stat-label">Eficiencia</div><div class="stat-value" id="indEfficiency">—</div><div class="stat-subtitle">commits por día activo</div></div>
             </section>
-
-            <!-- Charts -->
             <section class="charts-grid">
-                <div class="chart-card span-8 tall">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">📈 Timeline de Commits</div>
-                            <div class="chart-subtitle">Evolución diaria de productividad</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="indTimelineChart"></canvas>
-                    </div>
+                <div class="chart-card span-12 tall highlight">
+                    <div class="chart-header"><div><div class="chart-title">📈 Timeline de Commits con Uso de Copilot</div><div class="chart-subtitle">Barras rojas = días CON Copilot | Barras azules = días SIN Copilot</div></div><span class="chart-badge">Correlación</span></div>
+                    <div class="chart-container"><canvas id="indCorrelationTimeline"></canvas></div>
                 </div>
-
-                <div class="chart-card span-4">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">📊 Patrón Semanal</div>
-                            <div class="chart-subtitle">Actividad por día</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="indWeeklyChart"></canvas>
-                    </div>
+                <div class="chart-card span-6 highlight">
+                    <div class="chart-header"><div><div class="chart-title">🎯 Distribución: Copilot vs Commits</div><div class="chart-subtitle">Comparativa de productividad según uso de Copilot</div></div><span class="chart-badge">Análisis</span></div>
+                    <div class="chart-container"><canvas id="indCopilotVsCommits"></canvas></div>
                 </div>
-
+                <div class="chart-card span-3">
+                    <div class="chart-header"><div><div class="chart-title">🔄 Clasificación de Días</div><div class="chart-subtitle">Por tipo de actividad</div></div></div>
+                    <div class="chart-container"><canvas id="indDaysBreakdown"></canvas></div>
+                </div>
+                <div class="chart-card span-3">
+                    <div class="chart-header"><div><div class="chart-title">📊 Patrón Semanal</div><div class="chart-subtitle">Actividad por día</div></div></div>
+                    <div class="chart-container"><canvas id="indWeeklyChart"></canvas></div>
+                </div>
                 <div class="chart-card span-12">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">🔥 Mapa de Actividad</div>
-                            <div class="chart-subtitle">Uso de Copilot en los últimos 90 días</div>
-                        </div>
-                    </div>
-                    <div class="heatmap-container" id="indHeatmap">
-                        <div class="empty-state"><p>Carga un PSID para ver la actividad</p></div>
-                    </div>
+                    <div class="chart-header"><div><div class="chart-title">🔥 Mapa de Actividad Correlacionado</div><div class="chart-subtitle">Intensidad de commits + indicador de uso de Copilot</div></div></div>
+                    <div class="heatmap-container" id="indHeatmap"><div class="empty-state"><p>Carga un PSID para ver la actividad correlacionada</p></div></div>
                 </div>
-
-                <div class="chart-card span-6">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">📅 Tendencia Mensual</div>
-                            <div class="chart-subtitle">Commits por mes</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="indMonthlyChart"></canvas>
-                    </div>
+                <div class="chart-card span-8">
+                    <div class="chart-header"><div><div class="chart-title">📅 Tendencia Mensual Correlacionada</div><div class="chart-subtitle">Commits (barras) vs Días con Copilot (línea)</div></div></div>
+                    <div class="chart-container"><canvas id="indMonthlyCorrelation"></canvas></div>
                 </div>
-
-                <div class="chart-card span-6">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">⏰ Horario de Actividad</div>
-                            <div class="chart-subtitle">Patrón típico de trabajo</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="indHourlyChart"></canvas>
-                    </div>
+                <div class="chart-card span-4">
+                    <div class="chart-header"><div><div class="chart-title">⚡ Resumen de Actividad</div><div class="chart-subtitle">Desglose por tipo</div></div></div>
+                    <div class="chart-container"><canvas id="indEfficiencyCompare"></canvas></div>
                 </div>
             </section>
         </div>
-
-        <!-- ==================== BULK VIEW ==================== -->
+        <!-- BULK VIEW -->
         <div id="bulkView" class="view">
-            <!-- Summary Stats -->
-            <section class="bulk-summary">
-                <div class="summary-card">
-                    <div class="value" id="bulkTotalUsers">0</div>
-                    <div class="label">Usuarios</div>
+            <div class="correlation-insight" id="bulkCorrelationInsight" style="display:none;">
+                <div class="icon">👥</div>
+                <div class="content"><h3>Impacto de Copilot en el Equipo</h3><p>Análisis agregado de productividad del equipo</p></div>
+                <div class="metrics">
+                    <div class="metric"><div class="value" id="bulkAvgWithCopilot">—</div><div class="label">Commits/día CON Copilot</div></div>
+                    <div class="metric"><div class="value" id="bulkAvgWithoutCopilot">—</div><div class="label">Commits/día SIN Copilot</div></div>
+                    <div class="metric"><div class="value" id="bulkProductivityBoost">—</div><div class="label">Incremento Promedio</div></div>
                 </div>
-                <div class="summary-card">
-                    <div class="value" id="bulkTotalCommits">0</div>
-                    <div class="label">Commits Totales</div>
-                </div>
-                <div class="summary-card">
-                    <div class="value" id="bulkAvgCommits">0</div>
-                    <div class="label">Promedio/Usuario</div>
-                </div>
-                <div class="summary-card">
-                    <div class="value" id="bulkActiveUsers">0</div>
-                    <div class="label">Usuarios Activos</div>
-                </div>
-                <div class="summary-card">
-                    <div class="value" id="bulkAdoptionRate">0%</div>
-                    <div class="label">Tasa Adopción</div>
-                </div>
-                <div class="summary-card">
-                    <div class="value" id="bulkTopCommits">0</div>
-                    <div class="label">Top Commits (1 user)</div>
-                </div>
+            </div>
+            <section class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">Usuarios</div><div class="stat-value" id="bulkTotalUsers">0</div></div>
+                <div class="stat-card green"><div class="stat-icon">📊</div><div class="stat-label">Total Commits</div><div class="stat-value" id="bulkTotalCommits">0</div></div>
+                <div class="stat-card blue"><div class="stat-icon">🤖</div><div class="stat-label">Adopción Copilot</div><div class="stat-value" id="bulkAdoptionRate">0%</div></div>
+                <div class="stat-card gold"><div class="stat-icon">⚡</div><div class="stat-label">Promedio/Usuario</div><div class="stat-value" id="bulkAvgCommits">0</div></div>
+                <div class="stat-card purple"><div class="stat-icon">🏆</div><div class="stat-label">Top Performer</div><div class="stat-value" id="bulkTopCommits">0</div></div>
             </section>
-
-            <!-- Bulk Charts -->
             <section class="charts-grid">
-                <div class="chart-card span-8 tall">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">📈 Commits Agregados por Día</div>
-                            <div class="chart-subtitle">Productividad total del equipo</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="bulkTimelineChart"></canvas>
-                    </div>
+                <div class="chart-card span-8 tall highlight">
+                    <div class="chart-header"><div><div class="chart-title">📈 Timeline del Equipo: Commits con Copilot</div><div class="chart-subtitle">Productividad agregada con indicador de uso de Copilot</div></div><span class="chart-badge">Correlación</span></div>
+                    <div class="chart-container"><canvas id="bulkCorrelationTimeline"></canvas></div>
                 </div>
-
                 <div class="chart-card span-4">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">📊 Distribución de Commits</div>
-                            <div class="chart-subtitle">Por rango de productividad</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="bulkDistributionChart"></canvas>
-                    </div>
+                    <div class="chart-header"><div><div class="chart-title">🎯 Impacto por Usuario</div><div class="chart-subtitle">Incremento de productividad individual</div></div></div>
+                    <div class="chart-container"><canvas id="bulkUserImpact"></canvas></div>
                 </div>
-
                 <div class="chart-card span-6">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">🏆 Top 10 Contributors</div>
-                            <div class="chart-subtitle">Usuarios más activos</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="bulkTopChart"></canvas>
-                    </div>
+                    <div class="chart-header"><div><div class="chart-title">🏆 Top 10 Contributors</div><div class="chart-subtitle">Usuarios más activos</div></div></div>
+                    <div class="chart-container"><canvas id="bulkTopChart"></canvas></div>
                 </div>
-
-                <div class="chart-card span-6">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">📅 Tendencia Mensual</div>
-                            <div class="chart-subtitle">Evolución del equipo</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="bulkMonthlyChart"></canvas>
-                    </div>
+                <div class="chart-card span-3">
+                    <div class="chart-header"><div><div class="chart-title">📊 Distribución</div><div class="chart-subtitle">Por nivel de commits</div></div></div>
+                    <div class="chart-container"><canvas id="bulkDistributionChart"></canvas></div>
                 </div>
-
-                <div class="chart-card span-4">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">📊 Patrón Semanal</div>
-                            <div class="chart-subtitle">Actividad por día</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="bulkWeeklyChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="chart-card span-4">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">🎯 Tasa de Adopción</div>
-                            <div class="chart-subtitle">Por nivel de uso</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="bulkAdoptionChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="chart-card span-4">
-                    <div class="chart-header">
-                        <div>
-                            <div class="chart-title">👥 Por Rol</div>
-                            <div class="chart-subtitle">Distribución de commits</div>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="bulkRoleChart"></canvas>
-                    </div>
+                <div class="chart-card span-3">
+                    <div class="chart-header"><div><div class="chart-title">🤖 Nivel Adopción</div><div class="chart-subtitle">Uso de Copilot</div></div></div>
+                    <div class="chart-container"><canvas id="bulkAdoptionChart"></canvas></div>
                 </div>
             </section>
-
-            <!-- Data Table -->
             <section class="data-table-card">
-                <div class="table-header">
-                    <h3>📋 Detalle de Usuarios</h3>
-                    <div class="table-search">
-                        <input type="text" id="tableSearch" placeholder="Buscar usuario..." oninput="filterTable()">
-                        <span class="table-count" id="tableCount">0 usuarios</span>
-                    </div>
-                </div>
+                <div class="table-header"><h3>📋 Detalle de Usuarios con Correlación</h3><div class="table-search"><input type="text" id="tableSearch" placeholder="Buscar usuario..." oninput="filterTable()"><span class="table-count" id="tableCount">0 usuarios</span></div></div>
                 <div class="table-wrapper">
                     <table>
-                        <thead>
-                            <tr>
-                                <th onclick="sortTable('name')">Usuario ↕</th>
-                                <th onclick="sortTable('psid')">PSID ↕</th>
-                                <th onclick="sortTable('role')">Rol ↕</th>
-                                <th onclick="sortTable('commits')">Commits ↕</th>
-                                <th onclick="sortTable('activeDays')">Días Activos ↕</th>
-                                <th onclick="sortTable('adoption')">Adopción ↕</th>
-                            </tr>
-                        </thead>
-                        <tbody id="bulkTableBody">
-                            <tr><td colspan="6"><div class="empty-state"><p>Carga PSIDs para ver los datos</p></div></td></tr>
-                        </tbody>
+                        <thead><tr><th onclick="sortTable('name')">Usuario ↕</th><th onclick="sortTable('psid')">PSID ↕</th><th onclick="sortTable('commits')">Commits ↕</th><th onclick="sortTable('copilotDays')">Días Copilot ↕</th><th onclick="sortTable('avgWithCopilot')">Avg CON ↕</th><th onclick="sortTable('avgWithoutCopilot')">Avg SIN ↕</th><th onclick="sortTable('boost')">Incremento ↕</th></tr></thead>
+                        <tbody id="bulkTableBody"><tr><td colspan="7"><div class="empty-state"><p>Carga PSIDs para ver los datos</p></div></td></tr></tbody>
                     </table>
                 </div>
             </section>
         </div>
     </div>
-
-    <script>
-        // ==================== GLOBAL STATE ====================
-        let currentView = 'individual';
-        let allData = { users: [], commits: {}, activity: {} };
-        let charts = { ind: {}, bulk: {} };
-        let sortConfig = { key: 'commits', dir: 'desc' };
-
-        // ==================== THEME ====================
-        function toggleTheme() {
-            const html = document.documentElement;
-            const newTheme = html.dataset.theme === 'dark' ? 'light' : 'dark';
-            html.dataset.theme = newTheme;
-            localStorage.setItem('theme', newTheme);
-            updateChartColors();
-        }
-
-        function loadTheme() {
-            const saved = localStorage.getItem('theme') || 'dark';
-            document.documentElement.dataset.theme = saved;
-        }
-
-        function getChartColors() {
-            const isDark = document.documentElement.dataset.theme === 'dark';
-            return {
-                text: isDark ? '#9898A6' : '#5A5A72',
-                grid: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
-                bg: isDark ? '#12121A' : '#FFFFFF'
-            };
-        }
-
-        function updateChartColors() {
-            const colors = getChartColors();
-            Chart.defaults.color = colors.text;
-            Chart.defaults.borderColor = colors.grid;
-            Object.values(charts.ind).forEach(c => c?.update());
-            Object.values(charts.bulk).forEach(c => c?.update());
-        }
-
-        // ==================== VIEW SWITCHING ====================
-        function switchView(view) {
-            currentView = view;
-            document.querySelectorAll('.view-toggle button').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.view === view);
-            });
-            document.querySelectorAll('.view').forEach(v => {
-                v.classList.toggle('active', v.id === `${view}View`);
-            });
-            // Toggle config panels
-            document.getElementById('configIndividual').style.display = view === 'individual' ? 'block' : 'none';
-            document.getElementById('configBulk').style.display = view === 'bulk' ? 'block' : 'none';
-        }
-
-        // ==================== CHART INITIALIZATION ====================
-        function initCharts() {
-            const colors = getChartColors();
-            Chart.defaults.color = colors.text;
-            Chart.defaults.borderColor = colors.grid;
-            Chart.defaults.font.family = "'Outfit', sans-serif";
-
-            // Individual Charts
-            const ctx1 = document.getElementById('indTimelineChart').getContext('2d');
-            charts.ind.timeline = new Chart(ctx1, {
-                type: 'line',
-                data: { labels: [], datasets: [{ label: 'Commits', data: [], borderColor: '#DB0011', backgroundColor: 'rgba(219,0,17,0.1)', fill: true, tension: 0.3, pointRadius: 2, pointHoverRadius: 6, borderWidth: 2 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true } }, animation: { duration: 1000 } }
-            });
-
-            const ctx2 = document.getElementById('indWeeklyChart').getContext('2d');
-            charts.ind.weekly = new Chart(ctx2, {
-                type: 'radar',
-                data: { labels: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'], datasets: [{ data: [0,0,0,0,0,0,0], borderColor: '#DB0011', backgroundColor: 'rgba(219,0,17,0.2)', pointBackgroundColor: '#DB0011', borderWidth: 2 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { beginAtZero: true, ticks: { display: false } } } }
-            });
-
-            const ctx3 = document.getElementById('indMonthlyChart').getContext('2d');
-            charts.ind.monthly = new Chart(ctx3, {
-                type: 'bar',
-                data: { labels: [], datasets: [{ label: 'Commits', data: [], backgroundColor: 'rgba(219,0,17,0.8)', borderRadius: 6 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } }
-            });
-
-            const ctx4 = document.getElementById('indHourlyChart').getContext('2d');
-            charts.ind.hourly = new Chart(ctx4, {
-                type: 'bar',
-                data: { labels: Array.from({length:24},(_,i)=>`${i}h`), datasets: [{ label: 'Actividad', data: Array(24).fill(0), backgroundColor: 'rgba(59,130,246,0.7)', borderRadius: 3 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } }
-            });
-
-            // Bulk Charts
-            const ctx5 = document.getElementById('bulkTimelineChart').getContext('2d');
-            charts.bulk.timeline = new Chart(ctx5, {
-                type: 'line',
-                data: { labels: [], datasets: [{ label: 'Commits', data: [], borderColor: '#DB0011', backgroundColor: 'rgba(219,0,17,0.1)', fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 15 } }, y: { beginAtZero: true } } }
-            });
-
-            const ctx6 = document.getElementById('bulkDistributionChart').getContext('2d');
-            charts.bulk.distribution = new Chart(ctx6, {
-                type: 'doughnut',
-                data: { labels: ['0 commits','1-10','11-50','51-100','100+'], datasets: [{ data: [0,0,0,0,0], backgroundColor: ['#64647A','#3B82F6','#22C55E','#F59E0B','#DB0011'], borderWidth: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'right', labels: { padding: 12, usePointStyle: true } } } }
-            });
-
-            const ctx7 = document.getElementById('bulkTopChart').getContext('2d');
-            charts.bulk.top = new Chart(ctx7, {
-                type: 'bar',
-                data: { labels: [], datasets: [{ label: 'Commits', data: [], backgroundColor: 'rgba(219,0,17,0.8)', borderRadius: 6 }] },
-                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true }, y: { grid: { display: false } } } }
-            });
-
-            const ctx8 = document.getElementById('bulkMonthlyChart').getContext('2d');
-            charts.bulk.monthly = new Chart(ctx8, {
-                type: 'bar',
-                data: { labels: [], datasets: [{ label: 'Commits', data: [], backgroundColor: 'rgba(219,0,17,0.8)', borderRadius: 6 }, { label: 'Usuarios Activos', data: [], type: 'line', borderColor: '#D4AF37', backgroundColor: 'transparent', tension: 0.3, yAxisID: 'y1' }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'end' } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true }, y1: { beginAtZero: true, position: 'right', grid: { display: false } } } }
-            });
-
-            const ctx9 = document.getElementById('bulkWeeklyChart').getContext('2d');
-            charts.bulk.weekly = new Chart(ctx9, {
-                type: 'radar',
-                data: { labels: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'], datasets: [{ data: [0,0,0,0,0,0,0], borderColor: '#DB0011', backgroundColor: 'rgba(219,0,17,0.2)', pointBackgroundColor: '#DB0011', borderWidth: 2 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { beginAtZero: true, ticks: { display: false } } } }
-            });
-
-            const ctx10 = document.getElementById('bulkAdoptionChart').getContext('2d');
-            charts.bulk.adoption = new Chart(ctx10, {
-                type: 'pie',
-                data: { labels: ['Alta (>70%)','Media (30-70%)','Baja (<30%)'], datasets: [{ data: [0,0,0], backgroundColor: ['#22C55E','#F59E0B','#EF4444'], borderWidth: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-            });
-
-            const ctx11 = document.getElementById('bulkRoleChart').getContext('2d');
-            charts.bulk.role = new Chart(ctx11, {
-                type: 'doughnut',
-                data: { labels: [], datasets: [{ data: [], backgroundColor: ['#DB0011','#3B82F6','#22C55E','#F59E0B','#8B5CF6'], borderWidth: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, cutout: '50%', plugins: { legend: { position: 'right', labels: { padding: 8, usePointStyle: true, font: { size: 11 } } } } }
-            });
-        }
-
-        // ==================== DATA FETCHING ====================
-        function parsePSIDsSingle() {
-            const input = document.getElementById('psidSingle').value.trim();
-            return input && /^\d+$/.test(input) ? [input] : [];
-        }
-
-        function parsePSIDsBulk() {
-            const input = document.getElementById('psidBulkInput').value;
-            return [...new Set(input.split(/[\n,\s]+/).map(id => id.trim()).filter(id => id && /^\d+$/.test(id)))];
-        }
-
-        async function fetchUserData(psid, activityDays) {
-            return new Promise(resolve => {
-                setTimeout(() => {
-                    const seed = parseInt(psid) % 1000;
-                    const activity = {};
-                    const today = new Date();
-                    for (let i = 0; i < activityDays; i++) {
-                        const d = new Date(today); d.setDate(d.getDate() - i);
-                        activity[d.toISOString().split('T')[0]] = Math.random() > 0.3;
-                    }
-                    const roles = ['Full Stack','Backend','Frontend','DevOps','QA'];
-                    const names = ['Daniel González','María López','Carlos Rodríguez','Ana Martínez','Juan Hernández','Laura Sánchez','Pedro García','Sofia Torres','Miguel Flores','Claudia Reyes'];
-                    resolve({ psid, name: names[seed % names.length], emailAddress: `user${psid.slice(-4)}@hsbc.com.mx`, role: roles[seed % roles.length], lastActivityAt: today.toISOString(), activity });
-                }, 10);
-            });
-        }
-
-        async function fetchCommitsData(psid, startDate) {
-            return new Promise(resolve => {
-                setTimeout(() => {
-                    const commits = {};
-                    const start = new Date(startDate), today = new Date(), seed = parseInt(psid) % 100;
-                    for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
-                        if (Math.random() > 0.4) commits[d.toISOString().split('T')[0]] = Math.floor(Math.random() * 18) + 1 + (seed % 6);
-                    }
-                    resolve({ [psid]: commits });
-                }, 10);
-            });
-        }
-
-        async function fetchIndividualData() {
-            const psids = parsePSIDsSingle();
-            if (!psids.length) { showToast('Ingresa un PSID válido', 'error'); return; }
-
-            const startDate = document.getElementById('startDateInd').value;
-            const activityDays = parseInt(document.getElementById('activityDaysInd').value);
-
-            showLoading(true, 'Cargando usuario...');
-            document.getElementById('fetchBtnInd').disabled = true;
-
-            try {
-                allData = { users: [], commits: {}, activity: {} };
-
-                const [users, commits] = await Promise.all([
-                    Promise.all(psids.map(p => fetchUserData(p, activityDays))),
-                    Promise.all(psids.map(p => fetchCommitsData(p, startDate)))
-                ]);
-
-                users.forEach(u => { allData.users.push(u); allData.activity[u.psid] = u.activity; });
-                commits.forEach(c => Object.assign(allData.commits, c));
-
-                updateIndividualView();
-                showToast('Usuario cargado correctamente');
-            } catch (error) {
-                showToast('Error: ' + error.message, 'error');
-            } finally {
-                showLoading(false);
-                document.getElementById('fetchBtnInd').disabled = false;
-            }
-        }
-
-        async function fetchBulkData() {
-            const psids = parsePSIDsBulk();
-            if (!psids.length) { showToast('Ingresa al menos un PSID válido', 'error'); return; }
-
-            const startDate = document.getElementById('startDateBulk').value;
-            const activityDays = parseInt(document.getElementById('activityDaysBulk').value);
-
-            showLoading(true, `Cargando ${psids.length} usuarios...`);
-            document.getElementById('fetchBtnBulk').disabled = true;
-
-            try {
-                allData = { users: [], commits: {}, activity: {} };
-
-                // Process in batches for large datasets
-                const batchSize = 50;
-                for (let i = 0; i < psids.length; i += batchSize) {
-                    const batch = psids.slice(i, i + batchSize);
-                    showLoading(true, `Procesando ${Math.min(i + batchSize, psids.length)} de ${psids.length}...`);
-                    
-                    const [users, commits] = await Promise.all([
-                        Promise.all(batch.map(p => fetchUserData(p, activityDays))),
-                        Promise.all(batch.map(p => fetchCommitsData(p, startDate)))
-                    ]);
-                    
-                    users.forEach(u => { allData.users.push(u); allData.activity[u.psid] = u.activity; });
-                    commits.forEach(c => Object.assign(allData.commits, c));
-                }
-
-                updateBulkView();
-                showToast(`${psids.length} usuarios cargados`);
-            } catch (error) {
-                showToast('Error: ' + error.message, 'error');
-            } finally {
-                showLoading(false);
-                document.getElementById('fetchBtnBulk').disabled = false;
-            }
-        }
-
-        // ==================== INDIVIDUAL VIEW UPDATE ====================
-        function updateIndividualView() {
-            if (!allData.users.length) return;
-            const user = allData.users[0];
-            const commits = allData.commits[user.psid] || {};
-            const activity = allData.activity[user.psid] || {};
-
-            // Profile
-            document.getElementById('userProfile').style.display = 'flex';
-            document.getElementById('userAvatar').textContent = user.name.split(' ').map(n=>n[0]).join('').substring(0,2);
-            document.getElementById('userName').textContent = user.name;
-            document.getElementById('userEmail').textContent = user.emailAddress;
-            document.getElementById('userRole').textContent = user.role;
-            document.getElementById('userPsid').textContent = `PSID: ${user.psid}`;
-
-            // Stats
-            const totalCommits = Object.values(commits).reduce((a,b)=>a+b, 0);
-            const activeDays = Object.values(activity).filter(Boolean).length;
-            const totalDays = Object.keys(activity).length;
-            const daysWithCommits = Object.keys(commits).length;
-            const avgCommits = daysWithCommits ? (totalCommits / daysWithCommits).toFixed(1) : 0;
-            const bestDay = Math.max(...Object.values(commits), 0);
-            const bestDayDate = Object.entries(commits).find(([,v]) => v === bestDay)?.[0] || '';
-
-            document.getElementById('indCommits').textContent = totalCommits.toLocaleString();
-            document.getElementById('indActiveDays').textContent = activeDays;
-            document.getElementById('indActivePercent').textContent = `${Math.round((activeDays/totalDays)*100)}% de ${totalDays} días`;
-            document.getElementById('indAvgCommits').textContent = avgCommits;
-            document.getElementById('indBestDay').textContent = bestDay;
-            document.getElementById('indBestDayDate').textContent = bestDayDate ? new Date(bestDayDate).toLocaleDateString('es-MX',{month:'short',day:'numeric'}) : '';
-
-            // Timeline Chart
-            const sortedDates = Object.keys(commits).sort();
-            charts.ind.timeline.data.labels = sortedDates.map(d => new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));
-            charts.ind.timeline.data.datasets[0].data = sortedDates.map(d => commits[d]);
-            charts.ind.timeline.update();
-
-            // Weekly Chart
-            const weekDays = [0,0,0,0,0,0,0];
-            Object.entries(commits).forEach(([d,c]) => weekDays[(new Date(d).getDay()+6)%7] += c);
-            charts.ind.weekly.data.datasets[0].data = weekDays;
-            charts.ind.weekly.update();
-
-            // Monthly Chart
-            const monthly = {};
-            Object.entries(commits).forEach(([d,c]) => { const m = d.substring(0,7); monthly[m] = (monthly[m]||0) + c; });
-            const months = Object.keys(monthly).sort();
-            charts.ind.monthly.data.labels = months.map(m => { const [y,mo] = m.split('-'); return new Date(y,mo-1).toLocaleDateString('es-MX',{month:'short'}); });
-            charts.ind.monthly.data.datasets[0].data = months.map(m => monthly[m]);
-            charts.ind.monthly.update();
-
-            // Hourly Chart (simulated pattern)
-            const hourly = [2,1,1,0,0,1,5,15,25,30,28,22,18,25,30,32,28,20,12,8,6,5,4,3];
-            charts.ind.hourly.data.datasets[0].data = hourly.map(v => Math.floor(v * (0.8 + Math.random()*0.4)));
-            charts.ind.hourly.update();
-
-            // Heatmap
-            renderIndividualHeatmap(activity, commits);
-        }
-
-        function renderIndividualHeatmap(activity, commits) {
-            const container = document.getElementById('indHeatmap');
-            const dates = Object.keys(activity).sort();
-            if (!dates.length) { container.innerHTML = '<div class="empty-state"><p>Sin datos</p></div>'; return; }
-
-            const maxCommits = Math.max(...Object.values(commits), 1);
-            let html = `<div class="heatmap-grid"><div class="heatmap-days"><span>L</span><span></span><span>M</span><span></span><span>V</span><span></span><span>D</span></div><div class="heatmap-cells">`;
-
-            const endDate = new Date(dates[dates.length - 1]);
-            const startDate = new Date(endDate); startDate.setDate(startDate.getDate() - 90);
-            const current = new Date(startDate); current.setDate(current.getDate() - current.getDay() + 1);
-
-            while (current <= endDate) {
-                const ds = current.toISOString().split('T')[0];
-                const c = commits[ds] || 0;
-                let lvl = '';
-                if (c > 0) {
-                    const r = c / maxCommits;
-                    lvl = r > 0.8 ? 'l5' : r > 0.6 ? 'l4' : r > 0.4 ? 'l3' : r > 0.2 ? 'l2' : 'l1';
-                }
-                html += `<div class="heatmap-cell ${lvl}" data-date="${ds}" data-commits="${c}"></div>`;
-                current.setDate(current.getDate() + 1);
-            }
-
-            html += `</div></div><div class="heatmap-legend"><span>Menos</span><div class="heatmap-cell"></div><div class="heatmap-cell l1"></div><div class="heatmap-cell l2"></div><div class="heatmap-cell l3"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l5"></div><span>Más</span></div>`;
-            container.innerHTML = html;
-
-            container.querySelectorAll('.heatmap-cell[data-date]').forEach(cell => {
-                cell.addEventListener('mouseenter', e => showTooltip(e, `${e.target.dataset.date}: ${e.target.dataset.commits} commits`));
-                cell.addEventListener('mouseleave', hideTooltip);
-            });
-        }
-
-        // ==================== BULK VIEW UPDATE ====================
-        function updateBulkView() {
-            if (!allData.users.length) return;
-
-            // Calculate aggregated stats
-            const userStats = allData.users.map(u => {
-                const commits = allData.commits[u.psid] || {};
-                const activity = allData.activity[u.psid] || {};
-                const totalCommits = Object.values(commits).reduce((a,b)=>a+b, 0);
-                const activeDays = Object.values(activity).filter(Boolean).length;
-                const totalDays = Object.keys(activity).length;
-                return { ...u, totalCommits, activeDays, totalDays, adoption: totalDays ? (activeDays/totalDays)*100 : 0 };
-            });
-
-            const totalCommits = userStats.reduce((a,u) => a + u.totalCommits, 0);
-            const activeUsers = userStats.filter(u => u.totalCommits > 0).length;
-            const avgAdoption = userStats.reduce((a,u) => a + u.adoption, 0) / userStats.length;
-            const topCommits = Math.max(...userStats.map(u => u.totalCommits));
-
-            // Summary stats
-            document.getElementById('bulkTotalUsers').textContent = userStats.length.toLocaleString();
-            document.getElementById('bulkTotalCommits').textContent = totalCommits.toLocaleString();
-            document.getElementById('bulkAvgCommits').textContent = Math.round(totalCommits / userStats.length).toLocaleString();
-            document.getElementById('bulkActiveUsers').textContent = activeUsers.toLocaleString();
-            document.getElementById('bulkAdoptionRate').textContent = Math.round(avgAdoption) + '%';
-            document.getElementById('bulkTopCommits').textContent = topCommits.toLocaleString();
-
-            // Timeline (aggregated)
-            const dailyTotals = {};
-            Object.values(allData.commits).forEach(uc => {
-                Object.entries(uc).forEach(([d,c]) => dailyTotals[d] = (dailyTotals[d]||0) + c);
-            });
-            const sortedDates = Object.keys(dailyTotals).sort();
-            charts.bulk.timeline.data.labels = sortedDates.map(d => new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));
-            charts.bulk.timeline.data.datasets[0].data = sortedDates.map(d => dailyTotals[d]);
-            charts.bulk.timeline.update();
-
-            // Distribution
-            const dist = [0,0,0,0,0];
-            userStats.forEach(u => {
-                if (u.totalCommits === 0) dist[0]++;
-                else if (u.totalCommits <= 10) dist[1]++;
-                else if (u.totalCommits <= 50) dist[2]++;
-                else if (u.totalCommits <= 100) dist[3]++;
-                else dist[4]++;
-            });
-            charts.bulk.distribution.data.datasets[0].data = dist;
-            charts.bulk.distribution.update();
-
-            // Top 10
-            const top10 = [...userStats].sort((a,b) => b.totalCommits - a.totalCommits).slice(0, 10);
-            charts.bulk.top.data.labels = top10.map(u => u.name.split(' ')[0]);
-            charts.bulk.top.data.datasets[0].data = top10.map(u => u.totalCommits);
-            charts.bulk.top.update();
-
-            // Monthly
-            const monthlyCommits = {}, monthlyUsers = {};
-            Object.entries(allData.commits).forEach(([psid, uc]) => {
-                Object.entries(uc).forEach(([d,c]) => {
-                    const m = d.substring(0,7);
-                    monthlyCommits[m] = (monthlyCommits[m]||0) + c;
-                    if (!monthlyUsers[m]) monthlyUsers[m] = new Set();
-                    monthlyUsers[m].add(psid);
-                });
-            });
-            const months = Object.keys(monthlyCommits).sort();
-            charts.bulk.monthly.data.labels = months.map(m => { const [y,mo] = m.split('-'); return new Date(y,mo-1).toLocaleDateString('es-MX',{month:'short',year:'2-digit'}); });
-            charts.bulk.monthly.data.datasets[0].data = months.map(m => monthlyCommits[m]);
-            charts.bulk.monthly.data.datasets[1].data = months.map(m => monthlyUsers[m]?.size || 0);
-            charts.bulk.monthly.update();
-
-            // Weekly
-            const weekDays = [0,0,0,0,0,0,0];
-            Object.values(allData.commits).forEach(uc => {
-                Object.entries(uc).forEach(([d,c]) => weekDays[(new Date(d).getDay()+6)%7] += c);
-            });
-            charts.bulk.weekly.data.datasets[0].data = weekDays;
-            charts.bulk.weekly.update();
-
-            // Adoption
-            const adoptionLevels = [0,0,0];
-            userStats.forEach(u => {
-                if (u.adoption >= 70) adoptionLevels[0]++;
-                else if (u.adoption >= 30) adoptionLevels[1]++;
-                else adoptionLevels[2]++;
-            });
-            charts.bulk.adoption.data.datasets[0].data = adoptionLevels;
-            charts.bulk.adoption.update();
-
-            // By Role
-            const byRole = {};
-            userStats.forEach(u => { byRole[u.role] = (byRole[u.role]||0) + u.totalCommits; });
-            charts.bulk.role.data.labels = Object.keys(byRole);
-            charts.bulk.role.data.datasets[0].data = Object.values(byRole);
-            charts.bulk.role.update();
-
-            // Table
-            window.bulkUserStats = userStats;
-            renderBulkTable(userStats);
-        }
-
-        function renderBulkTable(data) {
-            const tbody = document.getElementById('bulkTableBody');
-            document.getElementById('tableCount').textContent = `${data.length} usuarios`;
-
-            if (!data.length) {
-                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>Sin datos</p></div></td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = data.map(u => `
-                <tr>
-                    <td>
-                        <div class="user-cell">
-                            <div class="user-avatar-sm">${u.name.split(' ').map(n=>n[0]).join('').substring(0,2)}</div>
-                            <div>
-                                <div class="user-name">${u.name}</div>
-                                <div class="user-email">${u.emailAddress}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td><span class="badge">${u.psid}</span></td>
-                    <td>${u.role}</td>
-                    <td><strong>${u.totalCommits.toLocaleString()}</strong></td>
-                    <td>${u.activeDays}/${u.totalDays}</td>
-                    <td>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width:${Math.round(u.adoption)}%"></div>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function filterTable() {
-            const search = document.getElementById('tableSearch').value.toLowerCase();
-            const filtered = window.bulkUserStats?.filter(u => 
-                u.name.toLowerCase().includes(search) || 
-                u.psid.includes(search) ||
-                u.role.toLowerCase().includes(search)
-            ) || [];
-            renderBulkTable(filtered);
-        }
-
-        function sortTable(key) {
-            if (!window.bulkUserStats) return;
-            if (sortConfig.key === key) sortConfig.dir = sortConfig.dir === 'asc' ? 'desc' : 'asc';
-            else { sortConfig.key = key; sortConfig.dir = 'desc'; }
-
-            const sorted = [...window.bulkUserStats].sort((a,b) => {
-                let va = key === 'commits' ? a.totalCommits : key === 'activeDays' ? a.activeDays : key === 'adoption' ? a.adoption : a[key];
-                let vb = key === 'commits' ? b.totalCommits : key === 'activeDays' ? b.activeDays : key === 'adoption' ? b.adoption : b[key];
-                if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
-                return sortConfig.dir === 'asc' ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
-            });
-            renderBulkTable(sorted);
-        }
-
-        // ==================== UTILITIES ====================
-        function showLoading(show, text = 'Cargando...') {
-            document.getElementById('loadingOverlay').classList.toggle('active', show);
-            document.getElementById('loadingText').textContent = text;
-        }
-
-        function showToast(msg, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span><span>${msg}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
-        }
-
-        function showTooltip(e, text) {
-            const tooltip = document.getElementById('tooltip');
-            tooltip.textContent = text;
-            tooltip.style.left = e.pageX + 12 + 'px';
-            tooltip.style.top = e.pageY - 28 + 'px';
-            tooltip.classList.add('active');
-        }
-
-        function hideTooltip() {
-            document.getElementById('tooltip').classList.remove('active');
-        }
-
-        function clearData() {
-            allData = { users: [], commits: {}, activity: {} };
-            document.getElementById('userProfile').style.display = 'none';
-            ['indCommits','indActiveDays','indAvgCommits','indBestDay'].forEach(id => document.getElementById(id).textContent = '—');
-            document.getElementById('indActivePercent').textContent = '';
-            document.getElementById('indBestDayDate').textContent = '';
-            document.getElementById('indHeatmap').innerHTML = '<div class="empty-state"><p>Carga un PSID</p></div>';
-            ['bulkTotalUsers','bulkTotalCommits','bulkAvgCommits','bulkActiveUsers','bulkTopCommits'].forEach(id => document.getElementById(id).textContent = '0');
-            document.getElementById('bulkAdoptionRate').textContent = '0%';
-            document.getElementById('bulkTableBody').innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>Sin datos</p></div></td></tr>';
-            Object.values(charts.ind).forEach(c => { c.data.labels = []; c.data.datasets.forEach(d => d.data = []); c.update(); });
-            Object.values(charts.bulk).forEach(c => { c.data.labels = []; c.data.datasets.forEach(d => d.data = []); c.update(); });
-            showToast('Datos limpiados');
-        }
-
-        function exportData() {
-            if (!allData.users.length) { showToast('No hay datos', 'error'); return; }
-            let csv = 'PSID,Nombre,Email,Rol,Commits,Días Activos,Adopción %\n';
-            allData.users.forEach(u => {
-                const commits = Object.values(allData.commits[u.psid]||{}).reduce((a,b)=>a+b,0);
-                const activity = allData.activity[u.psid]||{};
-                const active = Object.values(activity).filter(Boolean).length;
-                const total = Object.keys(activity).length;
-                csv += `${u.psid},"${u.name}",${u.emailAddress},${u.role},${commits},${active},${total?Math.round((active/total)*100):0}\n`;
-            });
-            const blob = new Blob([csv], {type:'text/csv'});
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `copilot-analytics-${new Date().toISOString().split('T')[0]}.csv`;
-            a.click();
-            showToast('CSV exportado');
-        }
-
-        // ==================== INIT ====================
-        document.addEventListener('DOMContentLoaded', () => {
-            loadTheme();
-            initCharts();
-        });
-    </script>
+<script>
+let currentView='individual',allData={users:[],commits:{},activity:{}},charts={ind:{},bulk:{}},sortConfig={key:'commits',dir:'desc'};
+function toggleTheme(){const h=document.documentElement,t=h.dataset.theme==='dark'?'light':'dark';h.dataset.theme=t;localStorage.setItem('theme',t);updateChartColors()}
+function loadTheme(){document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}
+function getChartColors(){const d=document.documentElement.dataset.theme==='dark';return{text:d?'#9898A6':'#5A5A72',grid:d?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)'}}
+function updateChartColors(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Object.values(charts.ind).forEach(x=>x?.update());Object.values(charts.bulk).forEach(x=>x?.update())}
+function switchView(v){currentView=v;document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v+'View'));document.getElementById('configIndividual').style.display=v==='individual'?'block':'none';document.getElementById('configBulk').style.display=v==='bulk'?'block':'none'}
+function initCharts(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Chart.defaults.font.family="'Outfit',sans-serif";Object.values(charts.ind).forEach(x=>x?.destroy());Object.values(charts.bulk).forEach(x=>x?.destroy());
+charts.ind.correlationTimeline=new Chart(document.getElementById('indCorrelationTimeline').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Con Copilot',data:[],backgroundColor:'rgba(219,0,17,0.85)',borderRadius:4},{label:'Sin Copilot',data:[],backgroundColor:'rgba(59,130,246,0.7)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end'}},scales:{x:{stacked:true,grid:{display:false},ticks:{maxTicksLimit:20}},y:{stacked:true,beginAtZero:true}},animation:{duration:1500}}});
+charts.ind.copilotVsCommits=new Chart(document.getElementById('indCopilotVsCommits').getContext('2d'),{type:'bar',data:{labels:['Con Copilot','Sin Copilot'],datasets:[{label:'Promedio Commits/día',data:[0,0],backgroundColor:['rgba(219,0,17,0.85)','rgba(59,130,246,0.7)'],borderRadius:8,barThickness:60}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true},y:{grid:{display:false}}}}});
+charts.ind.daysBreakdown=new Chart(document.getElementById('indDaysBreakdown').getContext('2d'),{type:'doughnut',data:{labels:['Copilot+Commits','Solo Copilot','Solo Commits','Inactivos'],datasets:[{data:[0,0,0,0],backgroundColor:['#DB0011','rgba(212,175,55,0.7)','#3B82F6','rgba(100,100,122,0.4)'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{padding:10,usePointStyle:true,font:{size:10}}}}}});
+charts.ind.weekly=new Chart(document.getElementById('indWeeklyChart').getContext('2d'),{type:'radar',data:{labels:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],datasets:[{label:'Commits',data:[0,0,0,0,0,0,0],borderColor:'#DB0011',backgroundColor:'rgba(219,0,17,0.2)',pointBackgroundColor:'#DB0011',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{beginAtZero:true,ticks:{display:false}}}}});
+charts.ind.monthlyCorrelation=new Chart(document.getElementById('indMonthlyCorrelation').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Commits',data:[],backgroundColor:'rgba(219,0,17,0.8)',borderRadius:6,yAxisID:'y'},{label:'Días Copilot',data:[],type:'line',borderColor:'#D4AF37',backgroundColor:'transparent',tension:0.4,pointRadius:5,borderWidth:3,yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end'}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,position:'left'},y1:{beginAtZero:true,position:'right',grid:{display:false}}}}});
+charts.ind.efficiencyCompare=new Chart(document.getElementById('indEfficiencyCompare').getContext('2d'),{type:'bar',data:{labels:['Total días','Días Copilot','Días Commits','Ambos'],datasets:[{data:[0,0,0,0],backgroundColor:['rgba(100,100,122,0.5)','rgba(219,0,17,0.7)','rgba(59,130,246,0.7)','rgba(34,197,94,0.7)'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
+charts.bulk.correlationTimeline=new Chart(document.getElementById('bulkCorrelationTimeline').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Con Copilot',data:[],backgroundColor:'rgba(219,0,17,0.85)',borderRadius:4},{label:'Sin Copilot',data:[],backgroundColor:'rgba(59,130,246,0.7)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end'}},scales:{x:{stacked:true,grid:{display:false},ticks:{maxTicksLimit:15}},y:{stacked:true,beginAtZero:true}}}});
+charts.bulk.userImpact=new Chart(document.getElementById('bulkUserImpact').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'% Incremento',data:[],backgroundColor:[],borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true},y:{grid:{display:false}}}}});
+charts.bulk.top=new Chart(document.getElementById('bulkTopChart').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Commits',data:[],backgroundColor:'rgba(219,0,17,0.8)',borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true},y:{grid:{display:false}}}}});
+charts.bulk.distribution=new Chart(document.getElementById('bulkDistributionChart').getContext('2d'),{type:'doughnut',data:{labels:['0','1-10','11-50','50+'],datasets:[{data:[0,0,0,0],backgroundColor:['#64647A','#3B82F6','#22C55E','#DB0011'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{padding:8,usePointStyle:true,font:{size:10}}}}}});
+charts.bulk.adoption=new Chart(document.getElementById('bulkAdoptionChart').getContext('2d'),{type:'pie',data:{labels:['Alta (>70%)','Media','Baja (<30%)'],datasets:[{data:[0,0,0],backgroundColor:['#22C55E','#F59E0B','#EF4444'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:8,usePointStyle:true,font:{size:10}}}}}});}
+function parsePSIDsSingle(){const i=document.getElementById('psidSingle').value.trim();return i&&/^\d+$/.test(i)?[i]:[]}
+function parsePSIDsBulk(){return[...new Set(document.getElementById('psidBulkInput').value.split(/[\n,\s]+/).map(x=>x.trim()).filter(x=>x&&/^\d+$/.test(x)))]}
+async function fetchUserData(p,d){return new Promise(r=>setTimeout(()=>{const s=parseInt(p)%1000,a={},t=new Date();for(let i=0;i<d;i++){const x=new Date(t);x.setDate(x.getDate()-i);a[x.toISOString().split('T')[0]]=Math.random()>0.4}const roles=['Full Stack','Backend','Frontend','DevOps','QA'],names=['Daniel González','María López','Carlos Rodríguez','Ana Martínez','Juan Hernández','Laura Sánchez','Pedro García','Sofia Torres','Miguel Flores','Claudia Reyes'];r({psid:p,name:names[s%names.length],emailAddress:`user${p.slice(-4)}@hsbc.com.mx`,role:roles[s%roles.length],lastActivityAt:t.toISOString(),activity:a})},50))}
+async function fetchCommitsData(p,s){return new Promise(r=>setTimeout(()=>{const c={},st=new Date(s),t=new Date(),se=parseInt(p)%100;for(let d=new Date(st);d<=t;d.setDate(d.getDate()+1))if(Math.random()>0.35)c[d.toISOString().split('T')[0]]=Math.floor(Math.random()*15)+1+(se%5);r({[p]:c})},50))}
+async function fetchIndividualData(){const ps=parsePSIDsSingle();if(!ps.length){showToast('Ingresa un PSID válido','error');return}const sd=document.getElementById('startDateInd').value,ad=parseInt(document.getElementById('activityDaysInd').value);showLoading(true,'Cargando usuario...');document.getElementById('fetchBtnInd').disabled=true;try{allData={users:[],commits:{},activity:{}};const[u,c]=await Promise.all([Promise.all(ps.map(x=>fetchUserData(x,ad))),Promise.all(ps.map(x=>fetchCommitsData(x,sd)))]);u.forEach(x=>{allData.users.push(x);allData.activity[x.psid]=x.activity});c.forEach(x=>Object.assign(allData.commits,x));updateIndividualView();showToast('Usuario cargado correctamente')}catch(e){showToast('Error: '+e.message,'error')}finally{showLoading(false);document.getElementById('fetchBtnInd').disabled=false}}
+async function fetchBulkData(){const ps=parsePSIDsBulk();if(!ps.length){showToast('Ingresa al menos un PSID','error');return}const sd=document.getElementById('startDateBulk').value,ad=parseInt(document.getElementById('activityDaysBulk').value);showLoading(true,`Cargando ${ps.length} usuarios...`);document.getElementById('fetchBtnBulk').disabled=true;try{allData={users:[],commits:{},activity:{}};for(let i=0;i<ps.length;i+=50){const b=ps.slice(i,i+50);showLoading(true,`Procesando ${Math.min(i+50,ps.length)} de ${ps.length}...`);const[u,c]=await Promise.all([Promise.all(b.map(x=>fetchUserData(x,ad))),Promise.all(b.map(x=>fetchCommitsData(x,sd)))]);u.forEach(x=>{allData.users.push(x);allData.activity[x.psid]=x.activity});c.forEach(x=>Object.assign(allData.commits,x))}updateBulkView();showToast(`${ps.length} usuarios cargados`)}catch(e){showToast('Error: '+e.message,'error')}finally{showLoading(false);document.getElementById('fetchBtnBulk').disabled=false}}
+function calculateCorrelation(cm,ac){let wc=[],wo=[],db=0,dc=0,do_=0,di=0;const ad=new Set([...Object.keys(cm),...Object.keys(ac)]);ad.forEach(d=>{const cp=ac[d]===true,c=cm[d]||0;if(cp&&c>0){wc.push(c);db++}else if(cp&&c===0){dc++}else if(!cp&&c>0){wo.push(c);do_++}else{di++}});const aw=wc.length?wc.reduce((a,b)=>a+b,0)/wc.length:0,ao=wo.length?wo.reduce((a,b)=>a+b,0)/wo.length:0,bo=ao>0?((aw-ao)/ao)*100:(aw>0?100:0);return{avgWithCopilot:aw,avgWithoutCopilot:ao,productivityBoost:bo,daysWithBoth:db,daysOnlyCopilot:dc,daysOnlyCommits:do_,daysInactive:di,totalDays:ad.size}}
+function updateIndividualView(){if(!allData.users.length)return;const u=allData.users[0],cm=allData.commits[u.psid]||{},ac=allData.activity[u.psid]||{};document.getElementById('userProfile').style.display='flex';document.getElementById('userAvatar').textContent=u.name.split(' ').map(n=>n[0]).join('').substring(0,2);document.getElementById('userName').textContent=u.name;document.getElementById('userEmail').textContent=u.emailAddress;document.getElementById('userRole').textContent=u.role;document.getElementById('userPsid').textContent=`PSID: ${u.psid}`;const cr=calculateCorrelation(cm,ac);document.getElementById('correlationInsight').style.display='flex';document.getElementById('avgWithCopilot').textContent=cr.avgWithCopilot.toFixed(1);document.getElementById('avgWithoutCopilot').textContent=cr.avgWithoutCopilot.toFixed(1);document.getElementById('productivityBoost').textContent=(cr.productivityBoost>=0?'+':'')+cr.productivityBoost.toFixed(0)+'%';const tc=Object.values(cm).reduce((a,b)=>a+b,0),cd=Object.values(ac).filter(Boolean).length,td=Object.keys(ac).length,cmd=Object.keys(cm).length,bd=Math.max(...Object.values(cm),0),bdd=Object.entries(cm).find(([,v])=>v===bd)?.[0]||'',ef=cmd>0?(tc/cmd).toFixed(1):0;document.getElementById('indCommits').textContent=tc.toLocaleString();document.getElementById('indCopilotDays').textContent=cd;document.getElementById('indCopilotPercent').textContent=`${Math.round((cd/td)*100)}% de ${td} días`;document.getElementById('indCommitDays').textContent=cmd;document.getElementById('indBestDay').textContent=bd;document.getElementById('indBestDayDate').textContent=bdd?new Date(bdd).toLocaleDateString('es-MX',{month:'short',day:'numeric'}):'';document.getElementById('indEfficiency').textContent=ef;const sd=[...new Set([...Object.keys(cm),...Object.keys(ac)])].sort(),wcd=[],wod=[];sd.forEach(d=>{const cp=ac[d]===true,c=cm[d]||0;if(cp){wcd.push(c);wod.push(0)}else{wcd.push(0);wod.push(c)}});charts.ind.correlationTimeline.data.labels=sd.map(d=>new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));charts.ind.correlationTimeline.data.datasets[0].data=wcd;charts.ind.correlationTimeline.data.datasets[1].data=wod;charts.ind.correlationTimeline.update();charts.ind.copilotVsCommits.data.datasets[0].data=[cr.avgWithCopilot,cr.avgWithoutCopilot];charts.ind.copilotVsCommits.update();charts.ind.daysBreakdown.data.datasets[0].data=[cr.daysWithBoth,cr.daysOnlyCopilot,cr.daysOnlyCommits,cr.daysInactive];charts.ind.daysBreakdown.update();const wd=[0,0,0,0,0,0,0];Object.entries(cm).forEach(([d,c])=>wd[(new Date(d).getDay()+6)%7]+=c);charts.ind.weekly.data.datasets[0].data=wd;charts.ind.weekly.update();const mc={},mcp={};Object.entries(cm).forEach(([d,c])=>{const m=d.substring(0,7);mc[m]=(mc[m]||0)+c});Object.entries(ac).forEach(([d,a])=>{if(a){const m=d.substring(0,7);mcp[m]=(mcp[m]||0)+1}});const ms=[...new Set([...Object.keys(mc),...Object.keys(mcp)])].sort();charts.ind.monthlyCorrelation.data.labels=ms.map(m=>{const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleDateString('es-MX',{month:'short'})});charts.ind.monthlyCorrelation.data.datasets[0].data=ms.map(m=>mc[m]||0);charts.ind.monthlyCorrelation.data.datasets[1].data=ms.map(m=>mcp[m]||0);charts.ind.monthlyCorrelation.update();charts.ind.efficiencyCompare.data.datasets[0].data=[td,cd,cmd,cr.daysWithBoth];charts.ind.efficiencyCompare.update();renderHeatmap(ac,cm)}
+function renderHeatmap(ac,cm){const ct=document.getElementById('indHeatmap'),ad=[...new Set([...Object.keys(ac),...Object.keys(cm)])].sort();if(!ad.length){ct.innerHTML='<div class="empty-state"><p>Sin datos</p></div>';return}const mx=Math.max(...Object.values(cm),1);let h=`<div class="heatmap-grid"><div class="heatmap-days"><span>L</span><span></span><span>M</span><span></span><span>V</span><span></span><span>D</span></div><div class="heatmap-cells">`;const ed=new Date(ad[ad.length-1]),st=new Date(ed);st.setDate(st.getDate()-90);const cu=new Date(st);cu.setDate(cu.getDate()-cu.getDay()+1);while(cu<=ed){const ds=cu.toISOString().split('T')[0],c=cm[ds]||0,cp=ac[ds]===true;let cc=cp?'copilot-yes':'copilot-no',cmc='';if(c>0){const r=c/mx;cmc=r>0.6?'commits-high':r>0.3?'commits-med':'commits-low'}else if(cp){cmc='commits-zero'}const tt=`${ds}: ${c} commits ${cp?'(Copilot ✓)':'(Sin Copilot)'}`;h+=`<div class="heatmap-cell ${cc} ${cmc}" data-tooltip="${tt}"></div>`;cu.setDate(cu.getDate()+1)}h+=`</div></div><div class="heatmap-legend"><div class="heatmap-legend-group"><div class="sample copilot-yes"></div><span>Con Copilot + Commits</span></div><div class="heatmap-legend-group"><div class="sample copilot-only"></div><span>Solo Copilot</span></div><div class="heatmap-legend-group"><div class="sample copilot-no"></div><span>Commits sin Copilot</span></div></div>`;ct.innerHTML=h;ct.querySelectorAll('.heatmap-cell[data-tooltip]').forEach(c=>{c.addEventListener('mouseenter',e=>showTooltip(e,e.target.dataset.tooltip));c.addEventListener('mouseleave',hideTooltip)})}
+function updateBulkView(){if(!allData.users.length)return;const us=allData.users.map(u=>{const cm=allData.commits[u.psid]||{},ac=allData.activity[u.psid]||{},cr=calculateCorrelation(cm,ac),tc=Object.values(cm).reduce((a,b)=>a+b,0),cd=Object.values(ac).filter(Boolean).length,td=Object.keys(ac).length;return{...u,totalCommits:tc,copilotDays:cd,totalDays:td,avgWithCopilot:cr.avgWithCopilot,avgWithoutCopilot:cr.avgWithoutCopilot,boost:cr.productivityBoost,adoption:td?(cd/td)*100:0}});const tc=us.reduce((a,u)=>a+u.totalCommits,0),aa=us.reduce((a,u)=>a+u.adoption,0)/us.length,ab=us.filter(u=>!isNaN(u.boost)).reduce((a,u)=>a+u.boost,0)/us.filter(u=>!isNaN(u.boost)).length,tp=Math.max(...us.map(u=>u.totalCommits)),taw=us.reduce((a,u)=>a+u.avgWithCopilot,0)/us.length,tawo=us.reduce((a,u)=>a+u.avgWithoutCopilot,0)/us.length;document.getElementById('bulkCorrelationInsight').style.display='flex';document.getElementById('bulkAvgWithCopilot').textContent=taw.toFixed(1);document.getElementById('bulkAvgWithoutCopilot').textContent=tawo.toFixed(1);document.getElementById('bulkProductivityBoost').textContent=(ab>=0?'+':'')+ab.toFixed(0)+'%';document.getElementById('bulkTotalUsers').textContent=us.length.toLocaleString();document.getElementById('bulkTotalCommits').textContent=tc.toLocaleString();document.getElementById('bulkAdoptionRate').textContent=Math.round(aa)+'%';document.getElementById('bulkAvgCommits').textContent=Math.round(tc/us.length).toLocaleString();document.getElementById('bulkTopCommits').textContent=tp.toLocaleString();const dwc={},dwo={};us.forEach(u=>{const cm=allData.commits[u.psid]||{},ac=allData.activity[u.psid]||{};Object.entries(cm).forEach(([d,c])=>{if(ac[d]===true)dwc[d]=(dwc[d]||0)+c;else dwo[d]=(dwo[d]||0)+c})});const ad=[...new Set([...Object.keys(dwc),...Object.keys(dwo)])].sort();charts.bulk.correlationTimeline.data.labels=ad.map(d=>new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));charts.bulk.correlationTimeline.data.datasets[0].data=ad.map(d=>dwc[d]||0);charts.bulk.correlationTimeline.data.datasets[1].data=ad.map(d=>dwo[d]||0);charts.bulk.correlationTimeline.update();const sbb=[...us].filter(u=>!isNaN(u.boost)&&isFinite(u.boost)).sort((a,b)=>b.boost-a.boost).slice(0,10);charts.bulk.userImpact.data.labels=sbb.map(u=>u.name.split(' ')[0]);charts.bulk.userImpact.data.datasets[0].data=sbb.map(u=>Math.round(u.boost));charts.bulk.userImpact.data.datasets[0].backgroundColor=sbb.map(u=>u.boost>=50?'rgba(34,197,94,0.8)':u.boost>=0?'rgba(245,158,11,0.8)':'rgba(239,68,68,0.8)');charts.bulk.userImpact.update();const t10=[...us].sort((a,b)=>b.totalCommits-a.totalCommits).slice(0,10);charts.bulk.top.data.labels=t10.map(u=>u.name.split(' ')[0]);charts.bulk.top.data.datasets[0].data=t10.map(u=>u.totalCommits);charts.bulk.top.update();const ds=[0,0,0,0];us.forEach(u=>{if(u.totalCommits===0)ds[0]++;else if(u.totalCommits<=10)ds[1]++;else if(u.totalCommits<=50)ds[2]++;else ds[3]++});charts.bulk.distribution.data.datasets[0].data=ds;charts.bulk.distribution.update();const al=[0,0,0];us.forEach(u=>{if(u.adoption>=70)al[0]++;else if(u.adoption>=30)al[1]++;else al[2]++});charts.bulk.adoption.data.datasets[0].data=al;charts.bulk.adoption.update();window.bulkUserStats=us;renderBulkTable(us)}
+function renderBulkTable(d){const tb=document.getElementById('bulkTableBody');document.getElementById('tableCount').textContent=`${d.length} usuarios`;if(!d.length){tb.innerHTML='<tr><td colspan="7"><div class="empty-state"><p>Sin datos</p></div></td></tr>';return}tb.innerHTML=d.map(u=>{const bc=u.boost>=30?'high':u.boost>=0?'med':'low',bs=u.boost>=0?'+':'';return`<tr><td><div class="user-cell"><div class="user-avatar-sm">${u.name.split(' ').map(n=>n[0]).join('').substring(0,2)}</div><div><div class="user-name">${u.name}</div><div class="user-email">${u.emailAddress}</div></div></div></td><td><span class="badge">${u.psid}</span></td><td><strong>${u.totalCommits.toLocaleString()}</strong></td><td>${u.copilotDays}/${u.totalDays} (${Math.round(u.adoption)}%)</td><td>${u.avgWithCopilot.toFixed(1)}</td><td>${u.avgWithoutCopilot.toFixed(1)}</td><td><span class="badge ${bc}">${bs}${u.boost.toFixed(0)}%</span></td></tr>`}).join('')}
+function filterTable(){const s=document.getElementById('tableSearch').value.toLowerCase(),f=window.bulkUserStats?.filter(u=>u.name.toLowerCase().includes(s)||u.psid.includes(s)||u.role.toLowerCase().includes(s))||[];renderBulkTable(f)}
+function sortTable(k){if(!window.bulkUserStats)return;if(sortConfig.key===k)sortConfig.dir=sortConfig.dir==='asc'?'desc':'asc';else{sortConfig.key=k;sortConfig.dir='desc'}const s=[...window.bulkUserStats].sort((a,b)=>{let va,vb;switch(k){case'commits':va=a.totalCommits;vb=b.totalCommits;break;case'copilotDays':va=a.copilotDays;vb=b.copilotDays;break;case'avgWithCopilot':va=a.avgWithCopilot;vb=b.avgWithCopilot;break;case'avgWithoutCopilot':va=a.avgWithoutCopilot;vb=b.avgWithoutCopilot;break;case'boost':va=a.boost;vb=b.boost;break;default:va=a[k];vb=b[k]}if(typeof va==='string'){va=va.toLowerCase();vb=vb.toLowerCase()}return sortConfig.dir==='asc'?(va>vb?1:-1):(va<vb?1:-1)});renderBulkTable(s)}
+function showLoading(s,t='Cargando...'){document.getElementById('loadingOverlay').classList.toggle('active',s);document.getElementById('loadingText').textContent=t}
+function showToast(m,t='success'){const c=document.getElementById('toastContainer'),e=document.createElement('div');e.className=`toast ${t}`;e.innerHTML=`<span>${t==='success'?'✓':'✕'}</span><span>${m}</span>`;c.appendChild(e);setTimeout(()=>e.remove(),3500)}
+function showTooltip(e,t){const tt=document.getElementById('tooltip');tt.textContent=t;tt.style.left=e.pageX+12+'px';tt.style.top=e.pageY-28+'px';tt.classList.add('active')}
+function hideTooltip(){document.getElementById('tooltip').classList.remove('active')}
+function clearData(){allData={users:[],commits:{},activity:{}};document.getElementById('userProfile').style.display='none';document.getElementById('correlationInsight').style.display='none';document.getElementById('bulkCorrelationInsight').style.display='none';['indCommits','indCopilotDays','indCommitDays','indBestDay','indEfficiency'].forEach(i=>document.getElementById(i).textContent='—');document.getElementById('indCopilotPercent').textContent='';document.getElementById('indBestDayDate').textContent='';document.getElementById('indHeatmap').innerHTML='<div class="empty-state"><p>Carga un PSID</p></div>';['bulkTotalUsers','bulkTotalCommits','bulkAvgCommits','bulkTopCommits'].forEach(i=>document.getElementById(i).textContent='0');document.getElementById('bulkAdoptionRate').textContent='0%';document.getElementById('bulkTableBody').innerHTML='<tr><td colspan="7"><div class="empty-state"><p>Sin datos</p></div></td></tr>';initCharts();showToast('Datos limpiados')}
+function exportData(){if(!allData.users.length){showToast('No hay datos','error');return}let csv='PSID,Nombre,Email,Rol,Total Commits,Días Copilot,Total Días,Avg CON Copilot,Avg SIN Copilot,Incremento %\n';allData.users.forEach(u=>{const cm=allData.commits[u.psid]||{},ac=allData.activity[u.psid]||{},cr=calculateCorrelation(cm,ac),tc=Object.values(cm).reduce((a,b)=>a+b,0),cd=Object.values(ac).filter(Boolean).length,td=Object.keys(ac).length;csv+=`${u.psid},"${u.name}",${u.emailAddress},${u.role},${tc},${cd},${td},${cr.avgWithCopilot.toFixed(2)},${cr.avgWithoutCopilot.toFixed(2)},${cr.productivityBoost.toFixed(1)}\n`});const b=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`copilot-correlation-${new Date().toISOString().split('T')[0]}.csv`;a.click();showToast('CSV exportado con datos de correlación')}
+document.addEventListener('DOMContentLoaded',()=>{loadTheme();initCharts()});
+</script>
 </body>
 </html>
