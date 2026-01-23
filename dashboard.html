@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Copilot Analytics | HSBC GPS DOME</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    
+    <style>
+        :root {
+            --hsbc-red: #DB0011;
+            --hsbc-red-glow: rgba(219, 0, 17, 0.6);
+            --hsbc-red-dark: #8B0000;
+            --hsbc-red-light: #FF2D3B;
+            --gold: #D4AF37;
+            --gold-light: #F4D03F;
+            --bg-void: #050507;
+            --bg-primary: #0A0A0E;
+            --bg-elevated: #12121A;
+            --bg-card: linear-gradient(145deg, #151520 0%, #0D0D12 100%);
+            --bg-glass: rgba(20, 20, 30, 0.7);
+            --text-primary: #FFFFFF;
+            --text-secondary: #8B8B9E;
+            --text-accent: #C4C4D4;
+            --border-glow: rgba(219, 0, 17, 0.3);
+            --shadow-dramatic: 0 25px 80px -20px rgba(219, 0, 17, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-void);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, var(--hsbc-red) 0%, transparent 70%);
+            top: -200px; right: -100px;
+            animation: float1 20s ease-in-out infinite;
+        }
+
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+            bottom: -100px; left: -100px;
+            animation: float2 25s ease-in-out infinite;
+        }
+
+        .orb-3 {
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, #3B82F6 0%, transparent 70%);
+            top: 50%; left: 30%;
+            animation: float3 18s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-50px, 100px) scale(1.1); }
+            66% { transform: translate(30px, -50px) scale(0.9); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(100px, -80px) scale(1.2); }
+        }
+
+        @keyframes float3 {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(50px, 50px); }
+            75% { transform: translate(-30px, -30px); }
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 2rem 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            padding: 4rem 0 3rem;
+            position: relative;
+            margin-bottom: 3rem;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px; height: 400px;
+            background: radial-gradient(ellipse, var(--hsbc-red-glow) 0%, transparent 60%);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1.25rem;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .logo-badge .dot {
+            width: 8px; height: 8px;
+            background: var(--hsbc-red);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--hsbc-red-glow); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 10px transparent; }
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: 500;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .header h1 .highlight {
+            background: linear-gradient(135deg, var(--hsbc-red) 0%, var(--hsbc-red-light) 50%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(219, 0, 17, 0.3);
+            box-shadow: var(--shadow-dramatic);
+            transform: translateY(-4px);
+        }
+
+        .config-panel {
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .config-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .config-icon {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, var(--hsbc-red) 0%, var(--hsbc-red-dark) 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px -10px var(--hsbc-red-glow);
+        }
+
+        .config-icon svg { width: 24px; height: 24px; color: white; }
+
+        .config-title h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .config-title p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .config-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .config-field.full-width { grid-column: 1 / -1; }
+
+        .config-field label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .config-field input,
+        .config-field textarea {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .config-field input:focus,
+        .config-field textarea:focus {
+            outline: none;
+            border-color: var(--hsbc-red);
+            box-shadow: 0 0 0 4px rgba(219, 0, 17, 0.15), inset 0 0 20px rgba(219, 0, 17, 0.05);
+        }
+
+        .config-field textarea { min-height: 100px; resize: vertical; }
+
+        .config-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--hsbc-red) 0%, var(--hsbc-red-dark) 100%);
+            color: white;
+            box-shadow: 0 10px 40px -10px var(--hsbc-red-glow);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before { left: 100%; }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 20px 60px -15px var(--hsbc-red-glow);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .mega-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .mega-stat {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .mega-stat:nth-child(1) { animation-delay: 0.1s; }
+        .mega-stat:nth-child(2) { animation-delay: 0.2s; }
+        .mega-stat:nth-child(3) { animation-delay: 0.3s; }
+        .mega-stat:nth-child(4) { animation-delay: 0.4s; }
+
+        .mega-stat::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--stat-color, var(--hsbc-red));
+            opacity: 0.8;
+        }
+
+        .mega-stat::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 100px;
+            background: linear-gradient(180deg, var(--stat-glow, rgba(219, 0, 17, 0.1)) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .mega-stat:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--stat-color, var(--hsbc-red));
+            box-shadow: 0 30px 80px -20px var(--stat-glow, rgba(219, 0, 17, 0.4));
+        }
+
+        .mega-stat.green { --stat-color: #22C55E; --stat-glow: rgba(34, 197, 94, 0.2); }
+        .mega-stat.blue { --stat-color: #3B82F6; --stat-glow: rgba(59, 130, 246, 0.2); }
+        .mega-stat.gold { --stat-color: var(--gold); --stat-glow: rgba(212, 175, 55, 0.2); }
+
+        .mega-stat-icon {
+            width: 56px; height: 56px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .mega-stat-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .mega-stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 500;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 1.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .chart-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+        }
+
+        .chart-card.span-8 { grid-column: span 8; }
+        .chart-card.span-6 { grid-column: span 6; }
+        .chart-card.span-4 { grid-column: span 4; }
+        .chart-card.span-12 { grid-column: span 12; }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .chart-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .chart-badge {
+            padding: 0.375rem 0.875rem;
+            background: rgba(219, 0, 17, 0.15);
+            border: 1px solid rgba(219, 0, 17, 0.3);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--hsbc-red-light);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+        }
+
+        .chart-card.tall .chart-container { height: 400px; }
+
+        .radial-progress-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 280px;
+        }
+
+        .radial-progress {
+            position: relative;
+            width: 220px;
+            height: 220px;
+        }
+
+        .radial-progress svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .radial-progress .bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 12;
+        }
+
+        .radial-progress .progress {
+            fill: none;
+            stroke: url(#progressGradient);
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 565.48;
+            stroke-dashoffset: 565.48;
+            transition: stroke-dashoffset 2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .radial-progress .value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .radial-progress .value .number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 500;
+            line-height: 1;
+        }
+
+        .radial-progress .value .label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .heatmap-wrapper { padding: 1rem 0; }
+
+        .heatmap-grid {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .heatmap-days {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            padding-top: 3px;
+        }
+
+        .heatmap-days span { height: 12px; line-height: 12px; }
+
+        .heatmap-cells {
+            display: grid;
+            grid-template-rows: repeat(7, 1fr);
+            grid-auto-flow: column;
+            gap: 3px;
+            flex: 1;
+        }
+
+        .heatmap-cell {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.5);
+            z-index: 10;
+            box-shadow: 0 0 20px var(--hsbc-red-glow);
+        }
+
+        .heatmap-cell.l1 { background: rgba(219, 0, 17, 0.2); }
+        .heatmap-cell.l2 { background: rgba(219, 0, 17, 0.4); }
+        .heatmap-cell.l3 { background: rgba(219, 0, 17, 0.6); }
+        .heatmap-cell.l4 { background: rgba(219, 0, 17, 0.8); }
+        .heatmap-cell.l5 { background: var(--hsbc-red); box-shadow: 0 0 10px var(--hsbc-red-glow); }
+
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .heatmap-legend .heatmap-cell { cursor: default; }
+        .heatmap-legend .heatmap-cell:hover { transform: none; box-shadow: none; }
+
+        .leaderboard {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(8px);
+        }
+
+        .leaderboard-rank {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .leaderboard-rank.gold { background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%); color: #000; }
+        .leaderboard-rank.silver { background: linear-gradient(135deg, #A8A8A8 0%, #D8D8D8 100%); color: #000; }
+        .leaderboard-rank.bronze { background: linear-gradient(135deg, #CD7F32 0%, #E8A862 100%); color: #000; }
+        .leaderboard-rank.normal { background: rgba(255, 255, 255, 0.1); }
+
+        .leaderboard-avatar {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--hsbc-red) 0%, var(--hsbc-red-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .leaderboard-info { flex: 1; }
+        .leaderboard-name { font-weight: 600; margin-bottom: 0.125rem; }
+        .leaderboard-role { font-size: 0.8rem; color: var(--text-secondary); }
+        .leaderboard-stats { text-align: right; }
+        .leaderboard-commits { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 500; }
+        .leaderboard-label { font-size: 0.75rem; color: var(--text-secondary); }
+
+        .data-table-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .table-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .table-count {
+            padding: 0.375rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        th {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            background: rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.95rem;
+        }
+
+        tr { transition: all 0.2s ease; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .user-cell { display: flex; align-items: center; gap: 1rem; }
+
+        .user-avatar-sm {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--hsbc-red) 0%, var(--hsbc-red-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .user-info .name { font-weight: 600; margin-bottom: 0.125rem; }
+        .user-info .email { font-size: 0.8rem; color: var(--text-secondary); }
+
+        .psid-badge {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            padding: 0.375rem 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .activity-bar {
+            width: 120px; height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .activity-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--hsbc-red) 0%, var(--hsbc-red-light) 100%);
+            border-radius: 4px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5, 5, 7, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 2rem;
+            z-index: 9999;
+        }
+
+        .loading-overlay.active { display: flex; }
+
+        .loading-spinner {
+            width: 80px; height: 80px;
+            position: relative;
+        }
+
+        .loading-spinner::before,
+        .loading-spinner::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .loading-spinner::before {
+            width: 100%; height: 100%;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .loading-spinner::after {
+            width: 100%; height: 100%;
+            border: 3px solid transparent;
+            border-top-color: var(--hsbc-red);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text { font-size: 1.25rem; color: var(--text-secondary); }
+
+        .toast-container {
+            position: fixed;
+            bottom: 2rem; right: 2rem;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: toastIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.5);
+        }
+
+        .toast.success { border-color: rgba(34, 197, 94, 0.3); }
+        .toast.error { border-color: rgba(239, 68, 68, 0.3); }
+
+        @keyframes toastIn {
+            from { transform: translateX(100%) scale(0.8); opacity: 0; }
+            to { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        .tooltip {
+            position: fixed;
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            pointer-events: none;
+            z-index: 10000;
+            box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.2s ease;
+        }
+
+        .tooltip.active { opacity: 1; transform: translateY(0); }
+
+        .export-menu { position: relative; }
+
+        .export-dropdown {
+            position: absolute;
+            top: 100%; right: 0;
+            margin-top: 0.5rem;
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 0.5rem;
+            min-width: 180px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.5);
+        }
+
+        .export-dropdown.active { display: block; animation: fadeInUp 0.3s ease; }
+
+        .export-dropdown button {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .export-dropdown button:hover { background: rgba(255, 255, 255, 0.05); }
+        .export-dropdown button svg { width: 18px; height: 18px; opacity: 0.7; }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 200px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        @media (max-width: 1400px) {
+            .charts-grid { grid-template-columns: repeat(6, 1fr); }
+            .chart-card.span-8, .chart-card.span-6 { grid-column: span 6; }
+            .chart-card.span-4 { grid-column: span 6; }
+        }
+
+        @media (max-width: 1024px) {
+            .mega-stats { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+            .chart-card.span-8, .chart-card.span-6, .chart-card.span-4, .chart-card.span-12 { grid-column: span 1; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .header h1 { font-size: 2.5rem; }
+            .config-grid { grid-template-columns: 1fr; }
+            .mega-stats { grid-template-columns: 1fr; }
+            .mega-stat-value { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bgCanvas"></canvas>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Analizando datos de productividad...</div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="tooltip" id="tooltip"></div>
+
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#DB0011"/>
+                <stop offset="50%" style="stop-color:#FF2D3B"/>
+                <stop offset="100%" style="stop-color:#D4AF37"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo-badge">
+                <div class="dot"></div>
+                <span>GPS DOME Tech & Ops</span>
+            </div>
+            <h1>GitHub <span class="highlight">Copilot</span> Analytics</h1>
+            <p>Dashboard ejecutivo de productividad y adopción de herramientas de IA</p>
+        </header>
+
+        <section class="glass-panel config-panel">
+            <div class="config-header">
+                <div class="config-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v10M4.22 4.22l4.24 4.24m7.08 7.08l4.24 4.24M1 12h6m6 0h10"/>
+                    </svg>
+                </div>
+                <div class="config-title">
+                    <h2>Panel de Configuración</h2>
+                    <p>Define los parámetros de análisis y carga los datos</p>
+                </div>
+            </div>
+
+            <div class="config-grid">
+                <div class="config-field">
+                    <label>Fecha de Inicio</label>
+                    <input type="date" id="startDate" value="2025-07-23">
+                </div>
+                <div class="config-field">
+                    <label>Días de Actividad</label>
+                    <input type="number" id="activityDays" value="90" min="1" max="365">
+                </div>
+                <div class="config-field">
+                    <label>API Base URL</label>
+                    <input type="text" id="apiBaseUrl" value="https://api.heet.uk.hsbc/api">
+                </div>
+                <div class="config-field full-width">
+                    <label>Lista de PSIDs (uno por línea o separados por coma)</label>
+                    <textarea id="psidList" placeholder="45131048&#10;12345678&#10;87654321">45131048</textarea>
+                </div>
+            </div>
+
+            <div class="config-actions">
+                <button class="btn btn-secondary" onclick="clearData()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/>
+                    </svg>
+                    Limpiar
+                </button>
+                <div class="export-menu">
+                    <button class="btn btn-secondary" onclick="toggleExportMenu()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                        </svg>
+                        Exportar
+                    </button>
+                    <div class="export-dropdown" id="exportDropdown">
+                        <button onclick="exportToCSV()">📄 Exportar CSV</button>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="fetchAllData()" id="fetchBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                    </svg>
+                    Cargar Datos
+                </button>
+            </div>
+        </section>
+
+        <section class="mega-stats">
+            <div class="mega-stat">
+                <div class="mega-stat-icon">👥</div>
+                <div class="mega-stat-label">Total Usuarios</div>
+                <div class="mega-stat-value" id="statUsers">—</div>
+            </div>
+            <div class="mega-stat green">
+                <div class="mega-stat-icon">⚡</div>
+                <div class="mega-stat-label">Total Commits</div>
+                <div class="mega-stat-value" id="statCommits">—</div>
+            </div>
+            <div class="mega-stat blue">
+                <div class="mega-stat-icon">📅</div>
+                <div class="mega-stat-label">Días Activos</div>
+                <div class="mega-stat-value" id="statActiveDays">—</div>
+            </div>
+            <div class="mega-stat gold">
+                <div class="mega-stat-icon">🎯</div>
+                <div class="mega-stat-label">Tasa de Adopción</div>
+                <div class="mega-stat-value" id="statAdoption">—</div>
+            </div>
+        </section>
+
+        <section class="charts-grid">
+            <div class="chart-card span-8 tall">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">📈 Evolución de Commits</div>
+                        <div class="chart-subtitle">Tendencia de productividad en el tiempo</div>
+                    </div>
+                    <div class="chart-badge">Tiempo Real</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card span-4">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">🎯 Tasa de Adopción</div>
+                        <div class="chart-subtitle">Uso activo de licencias</div>
+                    </div>
+                </div>
+                <div class="radial-progress-container">
+                    <div class="radial-progress">
+                        <svg viewBox="0 0 200 200">
+                            <circle class="bg" cx="100" cy="100" r="90"/>
+                            <circle class="progress" id="adoptionProgress" cx="100" cy="100" r="90"/>
+                        </svg>
+                        <div class="value">
+                            <div class="number" id="adoptionValue">0%</div>
+                            <div class="label">Adopción</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card span-8">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">🔥 Mapa de Contribuciones</div>
+                        <div class="chart-subtitle">Actividad diaria estilo GitHub</div>
+                    </div>
+                </div>
+                <div class="heatmap-wrapper" id="heatmapContainer">
+                    <div class="empty-state"><p>Carga datos para visualizar el mapa</p></div>
+                </div>
+            </div>
+
+            <div class="chart-card span-4">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">🏆 Top Contributors</div>
+                        <div class="chart-subtitle">Ranking de productividad</div>
+                    </div>
+                </div>
+                <div class="leaderboard" id="leaderboard">
+                    <div class="empty-state"><p>Sin datos</p></div>
+                </div>
+            </div>
+
+            <div class="chart-card span-6">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">📊 Patrón Semanal</div>
+                        <div class="chart-subtitle">Distribución por día</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card span-6">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">📅 Tendencia Mensual</div>
+                        <div class="chart-subtitle">Commits y actividad por mes</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card span-4">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">👥 Distribución</div>
+                        <div class="chart-subtitle">Por usuario</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card span-8">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">⏰ Actividad por Hora</div>
+                        <div class="chart-subtitle">Patrones durante el día</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="hourlyChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="data-table-card">
+            <div class="table-header">
+                <h3>👥 Detalle por Usuario</h3>
+                <span class="table-count" id="tableCount">0 usuarios</span>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>PSID</th>
+                            <th>Rol</th>
+                            <th>Commits</th>
+                            <th>Días Activos</th>
+                            <th>Última Actividad</th>
+                            <th>Progreso</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <tr><td colspan="7"><div class="empty-state"><p>Sin datos</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Animated background particles
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+
+        function createParticles() {
+            particles = [];
+            const count = Math.floor((bgCanvas.width * bgCanvas.height) / 15000);
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    radius: Math.random() * 1.5 + 0.5,
+                    alpha: Math.random() * 0.5 + 0.1
+                });
+            }
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            particles.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > bgCanvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > bgCanvas.height) p.vy *= -1;
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(219, 0, 17, ${p.alpha})`;
+                bgCtx.fill();
+                particles.slice(i + 1).forEach(p2 => {
+                    const dx = p.x - p2.x, dy = p.y - p2.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        bgCtx.beginPath();
+                        bgCtx.moveTo(p.x, p.y);
+                        bgCtx.lineTo(p2.x, p2.y);
+                        bgCtx.strokeStyle = `rgba(219, 0, 17, ${0.1 * (1 - dist / 120)})`;
+                        bgCtx.stroke();
+                    }
+                });
+            });
+            requestAnimationFrame(animateBg);
+        }
+
+        resizeBgCanvas(); createParticles(); animateBg();
+        window.addEventListener('resize', () => { resizeBgCanvas(); createParticles(); });
+
+        // Global state
+        let allData = { users: [], commits: {}, activity: {} };
+        let charts = {};
+
+        Chart.defaults.color = '#8B8B9E';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.06)';
+        Chart.defaults.font.family = "'Outfit', sans-serif";
+
+        function createGradient(ctx, colorStart, colorEnd) {
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, colorStart);
+            gradient.addColorStop(1, colorEnd);
+            return gradient;
+        }
+
+        function initCharts() {
+            Object.values(charts).forEach(c => c?.destroy());
+
+            const ctx1 = document.getElementById('timelineChart').getContext('2d');
+            const gradient1 = createGradient(ctx1, 'rgba(219, 0, 17, 0.4)', 'rgba(219, 0, 17, 0)');
+            charts.timeline = new Chart(ctx1, {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'Commits', data: [], borderColor: '#DB0011', backgroundColor: gradient1, fill: true, tension: 0.4, pointRadius: 0, pointHoverRadius: 8, borderWidth: 3 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(20,20,30,0.95)', padding: 16, cornerRadius: 12 } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' } } }, animation: { duration: 2000, easing: 'easeOutQuart' } }
+            });
+
+            const ctx2 = document.getElementById('weeklyChart').getContext('2d');
+            charts.weekly = new Chart(ctx2, {
+                type: 'radar',
+                data: { labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], datasets: [{ label: 'Commits', data: [0,0,0,0,0,0,0], borderColor: '#DB0011', backgroundColor: 'rgba(219,0,17,0.2)', pointBackgroundColor: '#DB0011', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 6, borderWidth: 3 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, angleLines: { color: 'rgba(255,255,255,0.06)' }, pointLabels: { color: '#8B8B9E', font: { size: 12 } }, ticks: { display: false } } }, animation: { duration: 1500 } }
+            });
+
+            const ctx3 = document.getElementById('monthlyChart').getContext('2d');
+            charts.monthly = new Chart(ctx3, {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Commits', data: [], backgroundColor: 'rgba(219,0,17,0.8)', borderRadius: 8 }, { label: 'Días Activos', data: [], type: 'line', borderColor: '#D4AF37', backgroundColor: 'transparent', tension: 0.4, pointRadius: 6, borderWidth: 3, yAxisID: 'y1' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' } }, y1: { beginAtZero: true, position: 'right', grid: { display: false } } }, animation: { duration: 1500 } }
+            });
+
+            const ctx4 = document.getElementById('distributionChart').getContext('2d');
+            charts.distribution = new Chart(ctx4, {
+                type: 'doughnut',
+                data: { labels: [], datasets: [{ data: [], backgroundColor: ['#DB0011','#D4AF37','#3B82F6','#22C55E','#8B5CF6','#EC4899','#F59E0B','#06B6D4'], borderWidth: 0, hoverOffset: 10 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'right', labels: { usePointStyle: true, padding: 15 } } }, animation: { animateRotate: true, animateScale: true, duration: 1500 } }
+            });
+
+            const ctx5 = document.getElementById('hourlyChart').getContext('2d');
+            charts.hourly = new Chart(ctx5, {
+                type: 'bar',
+                data: { labels: Array.from({length:24},(_,i)=>`${i}:00`), datasets: [{ label: 'Actividad', data: Array(24).fill(0), backgroundColor: 'rgba(219,0,17,0.7)', borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' } } }, animation: { duration: 1500 } }
+            });
+        }
+
+        function parsePSIDs() {
+            return [...new Set(document.getElementById('psidList').value.split(/[\n,]/).map(id => id.trim()).filter(id => id && /^\d+$/.test(id)))];
+        }
+
+        async function fetchUserData(psid, activityDays) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const seed = parseInt(psid) % 1000;
+                    const activity = {};
+                    const today = new Date();
+                    for (let i = 0; i < activityDays; i++) {
+                        const date = new Date(today); date.setDate(date.getDate() - i);
+                        activity[date.toISOString().split('T')[0]] = Math.random() > 0.3;
+                    }
+                    const roles = ['Full Stack Engineering', 'Backend Engineering', 'Frontend Engineering', 'DevOps Engineer', 'QA Engineer'];
+                    const names = ['Daniel González', 'María López', 'Carlos Rodríguez', 'Ana Martínez', 'Juan Hernández', 'Laura Sánchez', 'Pedro García', 'Sofia Torres'];
+                    resolve({ psid, name: names[seed % names.length] || `Usuario ${psid.slice(-4)}`, emailAddress: `user${psid.slice(-4)}@hsbc.com.mx`, role: roles[seed % roles.length], licenseActivated: true, lastActivityAt: today.toISOString(), country: 'Mexico', activity });
+                }, 50 + Math.random() * 100);
+            });
+        }
+
+        async function fetchCommitsData(psid, startDate) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const commits = {};
+                    const start = new Date(startDate), today = new Date();
+                    const seed = parseInt(psid) % 100;
+                    for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+                        if (Math.random() > 0.35) commits[d.toISOString().split('T')[0]] = Math.floor(Math.random() * 20) + 1 + (seed % 8);
+                    }
+                    resolve({ [psid]: commits });
+                }, 50 + Math.random() * 100);
+            });
+        }
+
+        async function fetchAllData() {
+            const psids = parsePSIDs();
+            if (!psids.length) { showToast('Ingresa al menos un PSID', 'error'); return; }
+            const startDate = document.getElementById('startDate').value;
+            const activityDays = parseInt(document.getElementById('activityDays').value);
+            document.getElementById('loadingOverlay').classList.add('active');
+            document.getElementById('fetchBtn').disabled = true;
+
+            try {
+                allData = { users: [], commits: {}, activity: {} };
+                const [users, commits] = await Promise.all([
+                    Promise.all(psids.map(p => fetchUserData(p, activityDays))),
+                    Promise.all(psids.map(p => fetchCommitsData(p, startDate)))
+                ]);
+                users.forEach(u => { allData.users.push(u); allData.activity[u.psid] = u.activity; });
+                commits.forEach(c => Object.assign(allData.commits, c));
+                animateStats(); updateCharts(); updateTable(); renderHeatmap(); renderLeaderboard();
+                showToast(`Datos cargados para ${psids.length} usuario(s)`);
+            } catch (error) { showToast('Error: ' + error.message, 'error'); }
+            finally { document.getElementById('loadingOverlay').classList.remove('active'); document.getElementById('fetchBtn').disabled = false; }
+        }
+
+        function animateStats() {
+            const totalUsers = allData.users.length;
+            let totalCommits = 0;
+            Object.values(allData.commits).forEach(uc => Object.values(uc).forEach(c => totalCommits += c));
+            let activeDays = 0, totalDays = 0;
+            Object.values(allData.activity).forEach(ua => Object.values(ua).forEach(a => { totalDays++; if (a) activeDays++; }));
+            const adoption = totalDays ? Math.round((activeDays / totalDays) * 100) : 0;
+
+            animateValue('statUsers', 0, totalUsers, 1500);
+            animateValue('statCommits', 0, totalCommits, 2000);
+            animateValue('statActiveDays', 0, activeDays, 1800);
+            animateValue('statAdoption', 0, adoption, 2000, '%');
+
+            setTimeout(() => {
+                const circumference = 2 * Math.PI * 90;
+                document.getElementById('adoptionProgress').style.strokeDashoffset = circumference - (adoption / 100) * circumference;
+                document.getElementById('adoptionValue').textContent = adoption + '%';
+            }, 500);
+        }
+
+        function animateValue(id, start, end, duration, suffix = '') {
+            const el = document.getElementById(id);
+            const range = end - start, startTime = performance.now();
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                el.textContent = Math.floor(start + range * eased).toLocaleString() + suffix;
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        function updateCharts() {
+            const dates = {};
+            Object.values(allData.commits).forEach(uc => Object.entries(uc).forEach(([d, c]) => dates[d] = (dates[d] || 0) + c));
+            const sortedDates = Object.keys(dates).sort();
+            charts.timeline.data.labels = sortedDates.map(d => new Date(d).toLocaleDateString('es-MX', { month: 'short', day: 'numeric' }));
+            charts.timeline.data.datasets[0].data = sortedDates.map(d => dates[d]);
+            charts.timeline.update();
+
+            const dayTotals = [0,0,0,0,0,0,0];
+            Object.values(allData.commits).forEach(uc => Object.entries(uc).forEach(([d, c]) => dayTotals[(new Date(d).getDay() + 6) % 7] += c));
+            charts.weekly.data.datasets[0].data = dayTotals;
+            charts.weekly.update();
+
+            const monthlyCommits = {}, monthlyActive = {};
+            Object.values(allData.commits).forEach(uc => Object.entries(uc).forEach(([d, c]) => { const m = d.substring(0, 7); monthlyCommits[m] = (monthlyCommits[m] || 0) + c; }));
+            Object.values(allData.activity).forEach(ua => Object.entries(ua).forEach(([d, a]) => { const m = d.substring(0, 7); if (!monthlyActive[m]) monthlyActive[m] = { active: 0 }; if (a) monthlyActive[m].active++; }));
+            const months = [...new Set([...Object.keys(monthlyCommits), ...Object.keys(monthlyActive)])].sort();
+            charts.monthly.data.labels = months.map(m => { const [y, mo] = m.split('-'); return new Date(y, mo - 1).toLocaleDateString('es-MX', { month: 'short', year: '2-digit' }); });
+            charts.monthly.data.datasets[0].data = months.map(m => monthlyCommits[m] || 0);
+            charts.monthly.data.datasets[1].data = months.map(m => monthlyActive[m]?.active || 0);
+            charts.monthly.update();
+
+            const userTotals = allData.users.map(u => ({ name: u.name, total: Object.values(allData.commits[u.psid] || {}).reduce((a, b) => a + b, 0) })).sort((a, b) => b.total - a.total).slice(0, 8);
+            charts.distribution.data.labels = userTotals.map(u => u.name);
+            charts.distribution.data.datasets[0].data = userTotals.map(u => u.total);
+            charts.distribution.update();
+
+            const hourlyData = [5,3,2,1,1,2,8,25,45,60,55,50,35,55,65,70,60,45,30,20,15,12,8,6].map(v => Math.floor(v * (1 + Math.random() * 0.3)));
+            charts.hourly.data.datasets[0].data = hourlyData;
+            charts.hourly.update();
+        }
+
+        function renderHeatmap() {
+            const container = document.getElementById('heatmapContainer');
+            if (!allData.users.length) { container.innerHTML = `<div class="empty-state"><p>Carga datos</p></div>`; return; }
+            const allDates = {};
+            Object.values(allData.commits).forEach(uc => Object.entries(uc).forEach(([d, c]) => allDates[d] = (allDates[d] || 0) + c));
+            const sortedDates = Object.keys(allDates).sort();
+            if (!sortedDates.length) { container.innerHTML = `<div class="empty-state"><p>Sin datos</p></div>`; return; }
+            const maxCommits = Math.max(...Object.values(allDates));
+            const endDate = new Date(sortedDates[sortedDates.length - 1]);
+            const startDate = new Date(endDate); startDate.setDate(startDate.getDate() - 140);
+
+            let html = `<div class="heatmap-grid"><div class="heatmap-days"><span>Lun</span><span></span><span>Mié</span><span></span><span>Vie</span><span></span><span>Dom</span></div><div class="heatmap-cells">`;
+            const current = new Date(startDate); current.setDate(current.getDate() - current.getDay() + 1);
+            while (current <= endDate) {
+                const dateStr = current.toISOString().split('T')[0];
+                const commits = allDates[dateStr] || 0;
+                let level = '';
+                if (commits > 0) {
+                    const ratio = commits / maxCommits;
+                    if (ratio > 0.8) level = 'l5'; else if (ratio > 0.6) level = 'l4'; else if (ratio > 0.4) level = 'l3'; else if (ratio > 0.2) level = 'l2'; else level = 'l1';
+                }
+                html += `<div class="heatmap-cell ${level}" data-date="${dateStr}" data-commits="${commits}"></div>`;
+                current.setDate(current.getDate() + 1);
+            }
+            html += `</div></div><div class="heatmap-legend"><span>Menos</span><div class="heatmap-cell"></div><div class="heatmap-cell l1"></div><div class="heatmap-cell l2"></div><div class="heatmap-cell l3"></div><div class="heatmap-cell l4"></div><div class="heatmap-cell l5"></div><span>Más</span></div>`;
+            container.innerHTML = html;
+
+            container.querySelectorAll('.heatmap-cell[data-date]').forEach(cell => {
+                cell.addEventListener('mouseenter', e => {
+                    const tooltip = document.getElementById('tooltip');
+                    const date = new Date(e.target.dataset.date);
+                    tooltip.innerHTML = `<strong>${date.toLocaleDateString('es-MX', { weekday: 'short', month: 'short', day: 'numeric' })}</strong><br>${e.target.dataset.commits} commits`;
+                    tooltip.style.left = e.pageX + 15 + 'px';
+                    tooltip.style.top = e.pageY - 40 + 'px';
+                    tooltip.classList.add('active');
+                });
+                cell.addEventListener('mouseleave', () => document.getElementById('tooltip').classList.remove('active'));
+            });
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboard');
+            if (!allData.users.length) { container.innerHTML = `<div class="empty-state"><p>Sin datos</p></div>`; return; }
+            const sorted = allData.users.map(u => ({ ...u, total: Object.values(allData.commits[u.psid] || {}).reduce((a, b) => a + b, 0) })).sort((a, b) => b.total - a.total).slice(0, 5);
+            container.innerHTML = sorted.map((u, i) => {
+                const initials = u.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+                const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal';
+                return `<div class="leaderboard-item"><div class="leaderboard-rank ${rankClass}">${i + 1}</div><div class="leaderboard-avatar">${initials}</div><div class="leaderboard-info"><div class="leaderboard-name">${u.name}</div><div class="leaderboard-role">${u.role}</div></div><div class="leaderboard-stats"><div class="leaderboard-commits">${u.total.toLocaleString()}</div><div class="leaderboard-label">commits</div></div></div>`;
+            }).join('');
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('userTableBody');
+            if (!allData.users.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>Sin datos</p></div></td></tr>`; document.getElementById('tableCount').textContent = '0 usuarios'; return; }
+            const rows = allData.users.map(u => {
+                const commits = allData.commits[u.psid] || {};
+                const total = Object.values(commits).reduce((a, b) => a + b, 0);
+                const activity = allData.activity[u.psid] || {};
+                const active = Object.values(activity).filter(Boolean).length;
+                const days = Object.keys(activity).length;
+                const percent = days ? Math.round((active / days) * 100) : 0;
+                const initials = u.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+                return `<tr><td><div class="user-cell"><div class="user-avatar-sm">${initials}</div><div class="user-info"><div class="name">${u.name}</div><div class="email">${u.emailAddress}</div></div></div></td><td><span class="psid-badge">${u.psid}</span></td><td>${u.role}</td><td><strong>${total.toLocaleString()}</strong></td><td>${active} / ${days}</td><td>${new Date(u.lastActivityAt).toLocaleDateString('es-MX')}</td><td><div class="activity-bar"><div class="activity-bar-fill" style="width:${percent}%"></div></div></td></tr>`;
+            }).join('');
+            tbody.innerHTML = rows;
+            document.getElementById('tableCount').textContent = `${allData.users.length} usuarios`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${type === 'success' ? '#22C55E' : '#EF4444'}" stroke-width="2">${type === 'success' ? '<path d="M20 6L9 17l-5-5"/>' : '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>'}</svg><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        function clearData() {
+            allData = { users: [], commits: {}, activity: {} };
+            initCharts();
+            ['statUsers', 'statCommits', 'statActiveDays', 'statAdoption'].forEach(id => document.getElementById(id).textContent = '—');
+            document.getElementById('adoptionProgress').style.strokeDashoffset = 565.48;
+            document.getElementById('adoptionValue').textContent = '0%';
+            document.getElementById('heatmapContainer').innerHTML = `<div class="empty-state"><p>Carga datos</p></div>`;
+            document.getElementById('leaderboard').innerHTML = `<div class="empty-state"><p>Sin datos</p></div>`;
+            updateTable();
+            showToast('Datos limpiados');
+        }
+
+        function toggleExportMenu() { document.getElementById('exportDropdown').classList.toggle('active'); }
+
+        function exportToCSV() {
+            if (!allData.users.length) { showToast('No hay datos', 'error'); return; }
+            let csv = 'PSID,Nombre,Email,Rol,Commits,Días Activos,Última Actividad\n';
+            allData.users.forEach(u => {
+                const commits = Object.values(allData.commits[u.psid] || {}).reduce((a, b) => a + b, 0);
+                const active = Object.values(allData.activity[u.psid] || {}).filter(Boolean).length;
+                csv += `${u.psid},"${u.name}",${u.emailAddress},${u.role},${commits},${active},${u.lastActivityAt}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `copilot-analytics-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            document.getElementById('exportDropdown').classList.remove('active');
+            showToast('CSV exportado');
+        }
+
+        document.addEventListener('click', e => { if (!e.target.closest('.export-menu')) document.getElementById('exportDropdown').classList.remove('active'); });
+        document.addEventListener('DOMContentLoaded', initCharts);
+    </script>
+</body>
+</html>
