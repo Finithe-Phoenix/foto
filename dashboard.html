@@ -155,7 +155,7 @@
                 <div class="logo">GC</div>
                 <div class="header-title">
                     <h1>GitHub Copilot Analytics</h1>
-                    <p>GPS DOME Tech & Ops — Correlación Commits vs Copilot</p>
+                    <p>HSBC MEXICO COPILOT</p>
                 </div>
             </div>
             <div class="header-actions">
@@ -332,20 +332,27 @@ async function fetchUserData(p,d){
     console.log('[fetchUserData] Llamando:', url);
     try{
         const res=await fetch(url);
-        console.log('[fetchUserData] Status:', res.status);
-        if(!res.ok)throw new Error(`Error ${res.status}`);
+        console.log('[fetchUserData] PSID:', p, 'Status:', res.status);
+        if(res.status===404){
+            console.warn('[fetchUserData] PSID no encontrado:', p);
+            return null;
+        }
+        if(!res.ok){
+            console.warn('[fetchUserData] Error HTTP para PSID:', p, 'Status:', res.status);
+            return null;
+        }
         const data=await res.json();
-        console.log('[fetchUserData] Respuesta:', data);
+        console.log('[fetchUserData] OK para', p);
         return{
-            psid:data.psid,
+            psid:data.psid||p,
             name:data.name||'Usuario '+p,
             role:data.role||'N/A',
             country:data.country||'',
             activity:data.activity||{}
         };
     }catch(e){
-        console.error('[fetchUserData] Error:', e);
-        throw e;
+        console.error('[fetchUserData] Error para PSID', p, ':', e.message);
+        return null;
     }
 }
 async function fetchCommitsData(p,s){
@@ -353,14 +360,21 @@ async function fetchCommitsData(p,s){
     console.log('[fetchCommitsData] Llamando:', url);
     try{
         const res=await fetch(url);
-        console.log('[fetchCommitsData] Status:', res.status);
-        if(!res.ok)throw new Error(`Error ${res.status}`);
+        console.log('[fetchCommitsData] PSID:', p, 'Status:', res.status);
+        if(res.status===404){
+            console.warn('[fetchCommitsData] Sin commits para PSID:', p);
+            return {[p]:{}};
+        }
+        if(!res.ok){
+            console.warn('[fetchCommitsData] Error HTTP para PSID:', p);
+            return {[p]:{}};
+        }
         const data=await res.json();
-        console.log('[fetchCommitsData] Respuesta:', data);
+        console.log('[fetchCommitsData] OK para', p);
         return data;
     }catch(e){
-        console.error('[fetchCommitsData] Error:', e);
-        throw e;
+        console.error('[fetchCommitsData] Error para PSID', p, ':', e.message);
+        return {[p]:{}};
     }
 }
 async function fetchIndividualData(){
@@ -381,12 +395,16 @@ async function fetchIndividualData(){
         ]);
         console.log('[fetchIndividualData] Usuarios recibidos:', u);
         console.log('[fetchIndividualData] Commits recibidos:', c);
-        u.forEach(x=>{
+        u.filter(x=>x!==null).forEach(x=>{
             allData.users.push(x);
             allData.activity[x.psid]=x.activity;
         });
         c.forEach(x=>Object.assign(allData.commits,x));
         console.log('[fetchIndividualData] allData final:', allData);
+        if(allData.users.length===0){
+            showToast('No se encontró el usuario','error');
+            return;
+        }
         updateIndividualView();
         showToast('Usuario cargado correctamente');
     }catch(e){
@@ -397,7 +415,87 @@ async function fetchIndividualData(){
         document.getElementById('fetchBtnInd').disabled=false;
     }
 }
-async function fetchBulkData(){const ps=parsePSIDsBulk();if(!ps.length){showToast('Ingresa al menos un PSID','error');return}const sd=document.getElementById('startDateBulk').value,ad=parseInt(document.getElementById('activityDaysBulk').value);showLoading(true,`Cargando ${ps.length} usuarios...`);document.getElementById('fetchBtnBulk').disabled=true;try{allData={users:[],commits:{},activity:{}};for(let i=0;i<ps.length;i+=50){const b=ps.slice(i,i+50);showLoading(true,`Procesando ${Math.min(i+50,ps.length)} de ${ps.length}...`);const[u,c]=await Promise.all([Promise.all(b.map(x=>fetchUserData(x,ad))),Promise.all(b.map(x=>fetchCommitsData(x,sd)))]);u.forEach(x=>{allData.users.push(x);allData.activity[x.psid]=x.activity});c.forEach(x=>Object.assign(allData.commits,x))}updateBulkView();showToast(`${ps.length} usuarios cargados`)}catch(e){showToast('Error: '+e.message,'error')}finally{showLoading(false);document.getElementById('fetchBtnBulk').disabled=false}}
+async function fetchBulkData(){
+    const ps=parsePSIDsBulk();
+    console.log('[fetchBulkData] PSIDs a procesar:', ps.length);
+    if(!ps.length){showToast('Ingresa al menos un PSID','error');return}
+    const sd=document.getElementById('startDateBulk').value;
+    const ad=parseInt(document.getElementById('activityDaysBulk').value);
+    showLoading(true,`Cargando ${ps.length} usuarios...`);
+    document.getElementById('fetchBtnBulk').disabled=true;
+    
+    let successCount=0, errorCount=0;
+    let failedPSIDs=[];
+    
+    try{
+        allData={users:[],commits:{},activity:{}};
+        const batchSize=20;
+        
+        for(let i=0;i<ps.length;i+=batchSize){
+            const batch=ps.slice(i,i+batchSize);
+            const progress=Math.min(i+batchSize,ps.length);
+            showLoading(true,`Procesando ${progress} de ${ps.length}... (${successCount} OK, ${errorCount} errores)`);
+            console.log('[fetchBulkData] Procesando batch:', i, '-', progress);
+            
+            const [users,commits]=await Promise.all([
+                Promise.all(batch.map(x=>fetchUserData(x,ad))),
+                Promise.all(batch.map(x=>fetchCommitsData(x,sd)))
+            ]);
+            
+            users.forEach((u,idx)=>{
+                if(u!==null){
+                    allData.users.push(u);
+                    allData.activity[u.psid]=u.activity;
+                    successCount++;
+                }else{
+                    errorCount++;
+                    failedPSIDs.push(batch[idx]);
+                    console.warn('[fetchBulkData] Usuario no encontrado:', batch[idx]);
+                }
+            });
+            
+            commits.forEach(c=>Object.assign(allData.commits,c));
+        }
+        
+        console.log('[fetchBulkData] Completado. Éxitos:', successCount, 'Errores:', errorCount);
+        console.log('[fetchBulkData] PSIDs fallidos:', failedPSIDs);
+        console.log('[fetchBulkData] allData:', allData);
+        
+        // Guardar PSIDs fallidos para mostrar en UI
+        window.failedPSIDs=failedPSIDs;
+        
+        if(allData.users.length===0){
+            showToast('No se encontraron usuarios válidos','error');
+            return;
+        }
+        
+        updateBulkView();
+        
+        if(errorCount>0){
+            showToast(`${successCount} usuarios cargados (${errorCount} no encontrados)`,'success');
+            // Mostrar modal o alerta con los PSIDs fallidos
+            setTimeout(()=>{
+                const showList=failedPSIDs.length<=20?failedPSIDs.join(', '):`${failedPSIDs.slice(0,20).join(', ')}... y ${failedPSIDs.length-20} más`;
+                if(confirm(`${errorCount} PSIDs no encontrados:\n\n${showList}\n\n¿Deseas copiar la lista completa al portapapeles?`)){
+                    navigator.clipboard.writeText(failedPSIDs.join('\n')).then(()=>{
+                        showToast('Lista de PSIDs fallidos copiada','success');
+                    }).catch(()=>{
+                        console.log('PSIDs fallidos:', failedPSIDs.join('\n'));
+                        showToast('Ver consola para lista completa','error');
+                    });
+                }
+            },500);
+        }else{
+            showToast(`${successCount} usuarios cargados correctamente`,'success');
+        }
+    }catch(e){
+        console.error('[fetchBulkData] Error:', e);
+        showToast('Error: '+e.message,'error');
+    }finally{
+        showLoading(false);
+        document.getElementById('fetchBtnBulk').disabled=false;
+    }
+}
 function calculateCorrelation(cm,ac){let wc=[],wo=[],db=0,dc=0,do_=0,di=0;const ad=new Set([...Object.keys(cm),...Object.keys(ac)]);ad.forEach(d=>{const cp=ac[d]===true,c=cm[d]||0;if(cp&&c>0){wc.push(c);db++}else if(cp&&c===0){dc++}else if(!cp&&c>0){wo.push(c);do_++}else{di++}});const aw=wc.length?wc.reduce((a,b)=>a+b,0)/wc.length:0,ao=wo.length?wo.reduce((a,b)=>a+b,0)/wo.length:0,bo=ao>0?((aw-ao)/ao)*100:(aw>0?100:0);return{avgWithCopilot:aw,avgWithoutCopilot:ao,productivityBoost:bo,daysWithBoth:db,daysOnlyCopilot:dc,daysOnlyCommits:do_,daysInactive:di,totalDays:ad.size}}
 function updateIndividualView(){
     console.log('[updateIndividualView] Iniciando con allData:', allData);
