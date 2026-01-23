@@ -329,10 +329,13 @@ function parsePSIDsSingle(){const i=document.getElementById('psidSingle').value.
 function parsePSIDsBulk(){return[...new Set(document.getElementById('psidBulkInput').value.split(/[\n,\s]+/).map(x=>x.trim()).filter(x=>x&&/^\d+$/.test(x)))]}
 async function fetchUserData(p,d){
     const url=`https://api.heet.uk.hsbc/api/code-assistants/copilot/v1/seats/${p}?activityDays=${d}`;
+    console.log('[fetchUserData] Llamando:', url);
     try{
         const res=await fetch(url);
+        console.log('[fetchUserData] Status:', res.status);
         if(!res.ok)throw new Error(`Error ${res.status}`);
         const data=await res.json();
+        console.log('[fetchUserData] Respuesta:', data);
         return{
             psid:data.psid,
             name:data.name||'Usuario '+p,
@@ -341,26 +344,148 @@ async function fetchUserData(p,d){
             activity:data.activity||{}
         };
     }catch(e){
-        console.error('Error fetchUserData:',e);
+        console.error('[fetchUserData] Error:', e);
         throw e;
     }
 }
 async function fetchCommitsData(p,s){
     const url=`https://api.heet.uk.hsbc/api/contributions/source-code/v1/calendars/commits?committedAfter=${s}&psids=${p}`;
+    console.log('[fetchCommitsData] Llamando:', url);
     try{
         const res=await fetch(url);
+        console.log('[fetchCommitsData] Status:', res.status);
         if(!res.ok)throw new Error(`Error ${res.status}`);
         const data=await res.json();
+        console.log('[fetchCommitsData] Respuesta:', data);
         return data;
     }catch(e){
-        console.error('Error fetchCommitsData:',e);
+        console.error('[fetchCommitsData] Error:', e);
         throw e;
     }
 }
-async function fetchIndividualData(){const ps=parsePSIDsSingle();if(!ps.length){showToast('Ingresa un PSID válido','error');return}const sd=document.getElementById('startDateInd').value,ad=parseInt(document.getElementById('activityDaysInd').value);showLoading(true,'Cargando usuario...');document.getElementById('fetchBtnInd').disabled=true;try{allData={users:[],commits:{},activity:{}};const[u,c]=await Promise.all([Promise.all(ps.map(x=>fetchUserData(x,ad))),Promise.all(ps.map(x=>fetchCommitsData(x,sd)))]);u.forEach(x=>{allData.users.push(x);allData.activity[x.psid]=x.activity});c.forEach(x=>Object.assign(allData.commits,x));updateIndividualView();showToast('Usuario cargado correctamente')}catch(e){showToast('Error: '+e.message,'error')}finally{showLoading(false);document.getElementById('fetchBtnInd').disabled=false}}
+async function fetchIndividualData(){
+    const ps=parsePSIDsSingle();
+    console.log('[fetchIndividualData] PSIDs:', ps);
+    if(!ps.length){showToast('Ingresa un PSID válido','error');return}
+    const sd=document.getElementById('startDateInd').value;
+    const ad=parseInt(document.getElementById('activityDaysInd').value);
+    console.log('[fetchIndividualData] Fecha inicio:', sd, 'Días actividad:', ad);
+    showLoading(true,'Cargando usuario...');
+    document.getElementById('fetchBtnInd').disabled=true;
+    try{
+        allData={users:[],commits:{},activity:{}};
+        console.log('[fetchIndividualData] Llamando APIs...');
+        const [u,c]=await Promise.all([
+            Promise.all(ps.map(x=>fetchUserData(x,ad))),
+            Promise.all(ps.map(x=>fetchCommitsData(x,sd)))
+        ]);
+        console.log('[fetchIndividualData] Usuarios recibidos:', u);
+        console.log('[fetchIndividualData] Commits recibidos:', c);
+        u.forEach(x=>{
+            allData.users.push(x);
+            allData.activity[x.psid]=x.activity;
+        });
+        c.forEach(x=>Object.assign(allData.commits,x));
+        console.log('[fetchIndividualData] allData final:', allData);
+        updateIndividualView();
+        showToast('Usuario cargado correctamente');
+    }catch(e){
+        console.error('[fetchIndividualData] Error:', e);
+        showToast('Error: '+e.message,'error');
+    }finally{
+        showLoading(false);
+        document.getElementById('fetchBtnInd').disabled=false;
+    }
+}
 async function fetchBulkData(){const ps=parsePSIDsBulk();if(!ps.length){showToast('Ingresa al menos un PSID','error');return}const sd=document.getElementById('startDateBulk').value,ad=parseInt(document.getElementById('activityDaysBulk').value);showLoading(true,`Cargando ${ps.length} usuarios...`);document.getElementById('fetchBtnBulk').disabled=true;try{allData={users:[],commits:{},activity:{}};for(let i=0;i<ps.length;i+=50){const b=ps.slice(i,i+50);showLoading(true,`Procesando ${Math.min(i+50,ps.length)} de ${ps.length}...`);const[u,c]=await Promise.all([Promise.all(b.map(x=>fetchUserData(x,ad))),Promise.all(b.map(x=>fetchCommitsData(x,sd)))]);u.forEach(x=>{allData.users.push(x);allData.activity[x.psid]=x.activity});c.forEach(x=>Object.assign(allData.commits,x))}updateBulkView();showToast(`${ps.length} usuarios cargados`)}catch(e){showToast('Error: '+e.message,'error')}finally{showLoading(false);document.getElementById('fetchBtnBulk').disabled=false}}
 function calculateCorrelation(cm,ac){let wc=[],wo=[],db=0,dc=0,do_=0,di=0;const ad=new Set([...Object.keys(cm),...Object.keys(ac)]);ad.forEach(d=>{const cp=ac[d]===true,c=cm[d]||0;if(cp&&c>0){wc.push(c);db++}else if(cp&&c===0){dc++}else if(!cp&&c>0){wo.push(c);do_++}else{di++}});const aw=wc.length?wc.reduce((a,b)=>a+b,0)/wc.length:0,ao=wo.length?wo.reduce((a,b)=>a+b,0)/wo.length:0,bo=ao>0?((aw-ao)/ao)*100:(aw>0?100:0);return{avgWithCopilot:aw,avgWithoutCopilot:ao,productivityBoost:bo,daysWithBoth:db,daysOnlyCopilot:dc,daysOnlyCommits:do_,daysInactive:di,totalDays:ad.size}}
-function updateIndividualView(){if(!allData.users.length)return;const u=allData.users[0],cm=allData.commits[u.psid]||{},ac=allData.activity[u.psid]||{};document.getElementById('userProfile').style.display='flex';document.getElementById('userAvatar').textContent=u.name.split(' ').map(n=>n[0]).join('').substring(0,2);document.getElementById('userName').textContent=u.name;document.getElementById('userEmail').textContent=u.emailAddress;document.getElementById('userRole').textContent=u.role;document.getElementById('userPsid').textContent=`PSID: ${u.psid}`;const cr=calculateCorrelation(cm,ac);document.getElementById('correlationInsight').style.display='flex';document.getElementById('avgWithCopilot').textContent=cr.avgWithCopilot.toFixed(1);document.getElementById('avgWithoutCopilot').textContent=cr.avgWithoutCopilot.toFixed(1);document.getElementById('productivityBoost').textContent=(cr.productivityBoost>=0?'+':'')+cr.productivityBoost.toFixed(0)+'%';const tc=Object.values(cm).reduce((a,b)=>a+b,0),cd=Object.values(ac).filter(Boolean).length,td=Object.keys(ac).length,cmd=Object.keys(cm).length,bd=Math.max(...Object.values(cm),0),bdd=Object.entries(cm).find(([,v])=>v===bd)?.[0]||'',ef=cmd>0?(tc/cmd).toFixed(1):0;document.getElementById('indCommits').textContent=tc.toLocaleString();document.getElementById('indCopilotDays').textContent=cd;document.getElementById('indCopilotPercent').textContent=`${Math.round((cd/td)*100)}% de ${td} días`;document.getElementById('indCommitDays').textContent=cmd;document.getElementById('indBestDay').textContent=bd;document.getElementById('indBestDayDate').textContent=bdd?new Date(bdd).toLocaleDateString('es-MX',{month:'short',day:'numeric'}):'';document.getElementById('indEfficiency').textContent=ef;const sd=[...new Set([...Object.keys(cm),...Object.keys(ac)])].sort(),wcd=[],wod=[];sd.forEach(d=>{const cp=ac[d]===true,c=cm[d]||0;if(cp){wcd.push(c);wod.push(0)}else{wcd.push(0);wod.push(c)}});charts.ind.correlationTimeline.data.labels=sd.map(d=>new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));charts.ind.correlationTimeline.data.datasets[0].data=wcd;charts.ind.correlationTimeline.data.datasets[1].data=wod;charts.ind.correlationTimeline.update();charts.ind.copilotVsCommits.data.datasets[0].data=[cr.avgWithCopilot,cr.avgWithoutCopilot];charts.ind.copilotVsCommits.update();charts.ind.daysBreakdown.data.datasets[0].data=[cr.daysWithBoth,cr.daysOnlyCopilot,cr.daysOnlyCommits,cr.daysInactive];charts.ind.daysBreakdown.update();const wd=[0,0,0,0,0,0,0];Object.entries(cm).forEach(([d,c])=>wd[(new Date(d).getDay()+6)%7]+=c);charts.ind.weekly.data.datasets[0].data=wd;charts.ind.weekly.update();const mc={},mcp={};Object.entries(cm).forEach(([d,c])=>{const m=d.substring(0,7);mc[m]=(mc[m]||0)+c});Object.entries(ac).forEach(([d,a])=>{if(a){const m=d.substring(0,7);mcp[m]=(mcp[m]||0)+1}});const ms=[...new Set([...Object.keys(mc),...Object.keys(mcp)])].sort();charts.ind.monthlyCorrelation.data.labels=ms.map(m=>{const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleDateString('es-MX',{month:'short'})});charts.ind.monthlyCorrelation.data.datasets[0].data=ms.map(m=>mc[m]||0);charts.ind.monthlyCorrelation.data.datasets[1].data=ms.map(m=>mcp[m]||0);charts.ind.monthlyCorrelation.update();charts.ind.efficiencyCompare.data.datasets[0].data=[td,cd,cmd,cr.daysWithBoth];charts.ind.efficiencyCompare.update();renderHeatmap(ac,cm)}
+function updateIndividualView(){
+    console.log('[updateIndividualView] Iniciando con allData:', allData);
+    if(!allData.users.length){console.log('[updateIndividualView] No hay usuarios');return}
+    const u=allData.users[0];
+    console.log('[updateIndividualView] Usuario:', u);
+    const cm=allData.commits[u.psid]||{};
+    const ac=allData.activity[u.psid]||{};
+    console.log('[updateIndividualView] Commits:', cm, 'Activity:', ac);
+    
+    try{
+        document.getElementById('userProfile').style.display='flex';
+        document.getElementById('userAvatar').textContent=(u.name||'').split(' ').map(n=>n[0]).join('').substring(0,2)||'--';
+        document.getElementById('userName').textContent=u.name||'-';
+        document.getElementById('userRole').textContent=u.role||'-';
+        document.getElementById('userPsid').textContent=`PSID: ${u.psid}`;
+        
+        const cr=calculateCorrelation(cm,ac);
+        console.log('[updateIndividualView] Correlación:', cr);
+        
+        document.getElementById('correlationInsight').style.display='flex';
+        document.getElementById('avgWithCopilot').textContent=cr.avgWithCopilot.toFixed(1);
+        document.getElementById('avgWithoutCopilot').textContent=cr.avgWithoutCopilot.toFixed(1);
+        document.getElementById('productivityBoost').textContent=(cr.productivityBoost>=0?'+':'')+cr.productivityBoost.toFixed(0)+'%';
+        
+        const tc=Object.values(cm).reduce((a,b)=>a+b,0);
+        const cd=Object.values(ac).filter(Boolean).length;
+        const td=Object.keys(ac).length;
+        const cmd=Object.keys(cm).length;
+        const bd=Math.max(...Object.values(cm),0);
+        const bdd=Object.entries(cm).find(([,v])=>v===bd)?.[0]||'';
+        const ef=cmd>0?(tc/cmd).toFixed(1):0;
+        
+        console.log('[updateIndividualView] Stats:', {tc,cd,td,cmd,bd,ef});
+        
+        document.getElementById('indCommits').textContent=tc.toLocaleString();
+        document.getElementById('indCopilotDays').textContent=cd;
+        document.getElementById('indCopilotPercent').textContent=td>0?`${Math.round((cd/td)*100)}% de ${td} días`:'';
+        document.getElementById('indCommitDays').textContent=cmd;
+        document.getElementById('indBestDay').textContent=bd;
+        document.getElementById('indBestDayDate').textContent=bdd?new Date(bdd).toLocaleDateString('es-MX',{month:'short',day:'numeric'}):'';
+        document.getElementById('indEfficiency').textContent=ef;
+        
+        const sd=[...new Set([...Object.keys(cm),...Object.keys(ac)])].sort();
+        const wcd=[],wod=[];
+        sd.forEach(d=>{const cp=ac[d]===true,c=cm[d]||0;if(cp){wcd.push(c);wod.push(0)}else{wcd.push(0);wod.push(c)}});
+        
+        console.log('[updateIndividualView] Actualizando gráficas...');
+        if(charts.ind.correlationTimeline){
+            charts.ind.correlationTimeline.data.labels=sd.map(d=>new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));
+            charts.ind.correlationTimeline.data.datasets[0].data=wcd;
+            charts.ind.correlationTimeline.data.datasets[1].data=wod;
+            charts.ind.correlationTimeline.update();
+        }
+        if(charts.ind.copilotVsCommits){
+            charts.ind.copilotVsCommits.data.datasets[0].data=[cr.avgWithCopilot,cr.avgWithoutCopilot];
+            charts.ind.copilotVsCommits.update();
+        }
+        if(charts.ind.daysBreakdown){
+            charts.ind.daysBreakdown.data.datasets[0].data=[cr.daysWithBoth,cr.daysOnlyCopilot,cr.daysOnlyCommits,cr.daysInactive];
+            charts.ind.daysBreakdown.update();
+        }
+        const wd=[0,0,0,0,0,0,0];
+        Object.entries(cm).forEach(([d,c])=>wd[(new Date(d).getDay()+6)%7]+=c);
+        if(charts.ind.weekly){
+            charts.ind.weekly.data.datasets[0].data=wd;
+            charts.ind.weekly.update();
+        }
+        const mc={},mcp={};
+        Object.entries(cm).forEach(([d,c])=>{const m=d.substring(0,7);mc[m]=(mc[m]||0)+c});
+        Object.entries(ac).forEach(([d,a])=>{if(a){const m=d.substring(0,7);mcp[m]=(mcp[m]||0)+1}});
+        const ms=[...new Set([...Object.keys(mc),...Object.keys(mcp)])].sort();
+        if(charts.ind.monthlyCorrelation){
+            charts.ind.monthlyCorrelation.data.labels=ms.map(m=>{const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleDateString('es-MX',{month:'short'})});
+            charts.ind.monthlyCorrelation.data.datasets[0].data=ms.map(m=>mc[m]||0);
+            charts.ind.monthlyCorrelation.data.datasets[1].data=ms.map(m=>mcp[m]||0);
+            charts.ind.monthlyCorrelation.update();
+        }
+        if(charts.ind.efficiencyCompare){
+            charts.ind.efficiencyCompare.data.datasets[0].data=[td,cd,cmd,cr.daysWithBoth];
+            charts.ind.efficiencyCompare.update();
+        }
+        renderHeatmap(ac,cm);
+        console.log('[updateIndividualView] Completado!');
+    }catch(e){
+        console.error('[updateIndividualView] Error:', e);
+    }
+}
 function renderHeatmap(ac,cm){const ct=document.getElementById('indHeatmap'),ad=[...new Set([...Object.keys(ac),...Object.keys(cm)])].sort();if(!ad.length){ct.innerHTML='<div class="empty-state"><p>Sin datos</p></div>';return}const mx=Math.max(...Object.values(cm),1);let h=`<div class="heatmap-grid"><div class="heatmap-days"><span>L</span><span></span><span>M</span><span></span><span>V</span><span></span><span>D</span></div><div class="heatmap-cells">`;const ed=new Date(ad[ad.length-1]),st=new Date(ed);st.setDate(st.getDate()-90);const cu=new Date(st);cu.setDate(cu.getDate()-cu.getDay()+1);while(cu<=ed){const ds=cu.toISOString().split('T')[0],c=cm[ds]||0,cp=ac[ds]===true;let cc=cp?'copilot-yes':'copilot-no',cmc='';if(c>0){const r=c/mx;cmc=r>0.6?'commits-high':r>0.3?'commits-med':'commits-low'}else if(cp){cmc='commits-zero'}const tt=`${ds}: ${c} commits ${cp?'(Copilot ✓)':'(Sin Copilot)'}`;h+=`<div class="heatmap-cell ${cc} ${cmc}" data-tooltip="${tt}"></div>`;cu.setDate(cu.getDate()+1)}h+=`</div></div><div class="heatmap-legend"><div class="heatmap-legend-group"><div class="sample copilot-yes"></div><span>Con Copilot + Commits</span></div><div class="heatmap-legend-group"><div class="sample copilot-only"></div><span>Solo Copilot</span></div><div class="heatmap-legend-group"><div class="sample copilot-no"></div><span>Commits sin Copilot</span></div></div>`;ct.innerHTML=h;ct.querySelectorAll('.heatmap-cell[data-tooltip]').forEach(c=>{c.addEventListener('mouseenter',e=>showTooltip(e,e.target.dataset.tooltip));c.addEventListener('mouseleave',hideTooltip)})}
 function updateBulkView(){if(!allData.users.length)return;const us=allData.users.map(u=>{const cm=allData.commits[u.psid]||{},ac=allData.activity[u.psid]||{},cr=calculateCorrelation(cm,ac),tc=Object.values(cm).reduce((a,b)=>a+b,0),cd=Object.values(ac).filter(Boolean).length,td=Object.keys(ac).length;return{...u,totalCommits:tc,copilotDays:cd,totalDays:td,avgWithCopilot:cr.avgWithCopilot,avgWithoutCopilot:cr.avgWithoutCopilot,boost:cr.productivityBoost,adoption:td?(cd/td)*100:0}});const tc=us.reduce((a,u)=>a+u.totalCommits,0),aa=us.reduce((a,u)=>a+u.adoption,0)/us.length,ab=us.filter(u=>!isNaN(u.boost)).reduce((a,u)=>a+u.boost,0)/us.filter(u=>!isNaN(u.boost)).length,tp=Math.max(...us.map(u=>u.totalCommits)),taw=us.reduce((a,u)=>a+u.avgWithCopilot,0)/us.length,tawo=us.reduce((a,u)=>a+u.avgWithoutCopilot,0)/us.length;document.getElementById('bulkCorrelationInsight').style.display='flex';document.getElementById('bulkAvgWithCopilot').textContent=taw.toFixed(1);document.getElementById('bulkAvgWithoutCopilot').textContent=tawo.toFixed(1);document.getElementById('bulkProductivityBoost').textContent=(ab>=0?'+':'')+ab.toFixed(0)+'%';document.getElementById('bulkTotalUsers').textContent=us.length.toLocaleString();document.getElementById('bulkTotalCommits').textContent=tc.toLocaleString();document.getElementById('bulkAdoptionRate').textContent=Math.round(aa)+'%';document.getElementById('bulkAvgCommits').textContent=Math.round(tc/us.length).toLocaleString();document.getElementById('bulkTopCommits').textContent=tp.toLocaleString();const dwc={},dwo={};us.forEach(u=>{const cm=allData.commits[u.psid]||{},ac=allData.activity[u.psid]||{};Object.entries(cm).forEach(([d,c])=>{if(ac[d]===true)dwc[d]=(dwc[d]||0)+c;else dwo[d]=(dwo[d]||0)+c})});const ad=[...new Set([...Object.keys(dwc),...Object.keys(dwo)])].sort();charts.bulk.correlationTimeline.data.labels=ad.map(d=>new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));charts.bulk.correlationTimeline.data.datasets[0].data=ad.map(d=>dwc[d]||0);charts.bulk.correlationTimeline.data.datasets[1].data=ad.map(d=>dwo[d]||0);charts.bulk.correlationTimeline.update();const sbb=[...us].filter(u=>!isNaN(u.boost)&&isFinite(u.boost)).sort((a,b)=>b.boost-a.boost).slice(0,10);charts.bulk.userImpact.data.labels=sbb.map(u=>u.name.split(' ')[0]);charts.bulk.userImpact.data.datasets[0].data=sbb.map(u=>Math.round(u.boost));charts.bulk.userImpact.data.datasets[0].backgroundColor=sbb.map(u=>u.boost>=50?'rgba(34,197,94,0.8)':u.boost>=0?'rgba(245,158,11,0.8)':'rgba(239,68,68,0.8)');charts.bulk.userImpact.update();const t10=[...us].sort((a,b)=>b.totalCommits-a.totalCommits).slice(0,10);charts.bulk.top.data.labels=t10.map(u=>u.name.split(' ')[0]);charts.bulk.top.data.datasets[0].data=t10.map(u=>u.totalCommits);charts.bulk.top.update();const ds=[0,0,0,0];us.forEach(u=>{if(u.totalCommits===0)ds[0]++;else if(u.totalCommits<=10)ds[1]++;else if(u.totalCommits<=50)ds[2]++;else ds[3]++});charts.bulk.distribution.data.datasets[0].data=ds;charts.bulk.distribution.update();const al=[0,0,0];us.forEach(u=>{if(u.adoption>=70)al[0]++;else if(u.adoption>=30)al[1]++;else al[2]++});charts.bulk.adoption.data.datasets[0].data=al;charts.bulk.adoption.update();window.bulkUserStats=us;renderBulkTable(us)}
 function renderBulkTable(d){const tb=document.getElementById('bulkTableBody');document.getElementById('tableCount').textContent=`${d.length} usuarios`;if(!d.length){tb.innerHTML='<tr><td colspan="7"><div class="empty-state"><p>Sin datos</p></div></td></tr>';return}tb.innerHTML=d.map(u=>{const bc=u.boost>=30?'high':u.boost>=0?'med':'low',bs=u.boost>=0?'+':'';return`<tr><td><div class="user-cell"><div class="user-avatar-sm">${u.name.split(' ').map(n=>n[0]).join('').substring(0,2)}</div><div><div class="user-name">${u.name}</div></div></div></td><td><span class="badge">${u.psid}</span></td><td><strong>${u.totalCommits.toLocaleString()}</strong></td><td>${u.copilotDays}/${u.totalDays} (${Math.round(u.adoption)}%)</td><td>${u.avgWithCopilot.toFixed(1)}</td><td>${u.avgWithoutCopilot.toFixed(1)}</td><td><span class="badge ${bc}">${bs}${u.boost.toFixed(0)}%</span></td></tr>`}).join('')}
