@@ -82,6 +82,52 @@
         .metric-explanation{background:var(--bg-input);border-radius:10px;padding:0.875rem;margin-top:0.75rem;font-size:0.7rem;color:var(--text-secondary);line-height:1.5}
         .metric-explanation strong{color:var(--text-primary)}
         .chart-card.with-explanation .chart-container{height:240px}
+        
+        /* PERFIL EXPANDIDO */
+        .user-profile-expanded{background:linear-gradient(135deg,var(--bg-card),rgba(219,0,17,0.08));border:1px solid var(--border-color);border-radius:20px;padding:1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow-card)}
+        .profile-header{display:flex;align-items:center;gap:1.5rem}
+        .profile-avatar{width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:white;box-shadow:0 8px 24px var(--hsbc-red-glow)}
+        .profile-info{flex:1}
+        .profile-info h2{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:500;margin-bottom:0.5rem}
+        .profile-meta{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+        .profile-badge{background:var(--hsbc-red);color:white;padding:0.25rem 0.75rem;border-radius:20px;font-size:0.8rem;font-weight:600}
+        .profile-psid{font-size:0.9rem;color:var(--text-secondary)}
+        .profile-psid strong{color:var(--text-primary)}
+        .profile-country{font-size:0.9rem;color:var(--text-muted)}
+        .profile-level{text-align:center;padding:1rem;background:var(--bg-input);border-radius:12px;min-width:120px}
+        .level-badge{font-size:1.5rem;font-weight:700;color:var(--hsbc-red);margin-bottom:0.25rem}
+        .profile-level span{font-size:0.75rem;color:var(--text-muted)}
+        
+        /* IMPACTO PERSONAL BOX */
+        .personal-impact-box{background:linear-gradient(135deg,rgba(219,0,17,0.12),rgba(212,175,55,0.08));border:2px solid rgba(219,0,17,0.25);border-radius:20px;padding:1.5rem;margin-bottom:1.5rem}
+        .impact-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+        .impact-icon{font-size:2.5rem}
+        .impact-title h3{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:0.25rem}
+        .impact-title p{font-size:0.85rem;color:var(--text-secondary)}
+        .impact-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+        .impact-metric{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:1rem;text-align:center;transition:all 0.3s}
+        .impact-metric:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+        .impact-metric.highlight{border-color:var(--hsbc-red);background:linear-gradient(135deg,var(--bg-card),rgba(219,0,17,0.05))}
+        .impact-metric .metric-value{font-family:'Playfair Display',serif;font-size:2rem;font-weight:500;color:var(--hsbc-red);line-height:1}
+        .impact-metric.highlight .metric-value{font-size:2.5rem}
+        .impact-metric .metric-label{font-size:0.8rem;font-weight:600;color:var(--text-primary);margin-top:0.5rem}
+        .impact-metric .metric-detail{font-size:0.7rem;color:var(--text-muted);margin-top:0.25rem}
+        
+        /* HEATMAP LEGEND */
+        .heatmap-legend{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;padding:1rem 0;border-top:1px solid var(--border-color);margin-top:1rem}
+        .legend-item{display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;color:var(--text-secondary)}
+        .legend-color{width:14px;height:14px;border-radius:3px}
+        
+        /* INSIGHTS GRID */
+        .insights-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+        .insight-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;display:flex;gap:1rem;transition:all 0.3s}
+        .insight-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+        .insight-card.positive{border-left:4px solid var(--green)}
+        .insight-card.improvement{border-left:4px solid var(--amber)}
+        .insight-card.tip{border-left:4px solid var(--blue)}
+        .insight-icon{font-size:1.5rem}
+        .insight-content h4{font-size:0.9rem;font-weight:600;margin-bottom:0.5rem;color:var(--text-primary)}
+        .insight-content p{font-size:0.8rem;color:var(--text-secondary);line-height:1.5}
         .charts-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-bottom:1.5rem}
         .chart-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;box-shadow:var(--shadow-card);transition:all 0.3s}
         .chart-card:hover{box-shadow:var(--shadow-hover)}
@@ -160,6 +206,22 @@
         .tooltip{position:fixed;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:0.5rem 0.75rem;font-size:0.8rem;pointer-events:none;z-index:10000;box-shadow:var(--shadow-hover);opacity:0;transition:opacity 0.15s;max-width:250px}
         .tooltip.active{opacity:1}
         .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem;color:var(--text-secondary);text-align:center}
+        
+        /* DATE RANGE FILTER */
+        .date-filter-bar{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:0.75rem 1rem;margin-bottom:1rem;display:none;align-items:center;gap:1rem;flex-wrap:wrap}
+        .date-filter-bar.active{display:flex}
+        .date-filter-group{display:flex;align-items:center;gap:0.5rem}
+        .date-filter-group label{font-size:0.8rem;color:var(--text-secondary);font-weight:500}
+        .date-filter-group input[type="date"]{background:var(--bg-input);border:1px solid var(--border-color);border-radius:8px;padding:0.5rem 0.75rem;color:var(--text-primary);font-family:inherit;font-size:0.85rem}
+        .date-filter-group input[type="date"]:focus{outline:none;border-color:var(--hsbc-red)}
+        .date-presets{display:flex;gap:0.5rem}
+        .date-preset-btn{padding:0.4rem 0.75rem;border-radius:6px;font-size:0.75rem;font-weight:500;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-secondary);cursor:pointer;transition:all 0.2s}
+        .date-preset-btn:hover{border-color:var(--hsbc-red);color:var(--hsbc-red)}
+        .date-preset-btn.active{background:var(--hsbc-red);border-color:var(--hsbc-red);color:white}
+        .date-filter-apply{padding:0.5rem 1rem;border-radius:8px;font-size:0.8rem;font-weight:600;border:none;background:var(--hsbc-red);color:white;cursor:pointer;transition:all 0.2s}
+        .date-filter-apply:hover{background:var(--hsbc-red-dark)}
+        .date-filter-info{font-size:0.75rem;color:var(--text-muted);margin-left:auto}
+        
         @media (max-width:1400px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
         @media (max-width:1200px){.stats-grid{grid-template-columns:repeat(2,1fr)}.charts-grid{grid-template-columns:repeat(6,1fr)}.chart-card.span-8,.chart-card.span-6{grid-column:span 6}.chart-card.span-4,.chart-card.span-3{grid-column:span 6}.correlation-insight{flex-direction:column;text-align:center}.correlation-insight .metrics{margin-left:0;margin-top:1rem}}
         @media (max-width:768px){.container{padding:1rem}.header{flex-direction:column;gap:1rem;align-items:flex-start}.header-actions{width:100%;justify-content:space-between}.config-row{flex-direction:column}.config-field{min-width:100%}.stats-grid{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.chart-card.span-12,.chart-card.span-8,.chart-card.span-6,.chart-card.span-4,.chart-card.span-3{grid-column:span 1}}
@@ -192,15 +254,17 @@
                     <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
                 </button>
                 <button class="btn btn-secondary" onclick="exportData()">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Exportar
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>CSV
+                </button>
+                <button class="btn btn-primary" onclick="generatePPTX()" id="pptxBtn" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Generar PPTX
                 </button>
             </div>
         </header>
         <section class="config-panel" id="configIndividual">
             <div class="config-row">
                 <div class="config-field"><label>PSID del Usuario</label><input type="text" id="psidSingle" placeholder="45131048"></div>
-                <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDateInd" value="2025-07-23"></div>
-                <div class="config-field"><label>Días Actividad</label><input type="number" id="activityDaysInd" value="90" min="1" max="365"></div>
+                <div class="config-field"><label>📅 Fecha Inicio (datos desde esta fecha hasta hoy)</label><input type="date" id="startDateInd" value="2024-10-01"></div>
                 <div class="config-actions">
                     <button class="btn btn-secondary" onclick="clearData()">Limpiar</button>
                     <button class="btn btn-primary" id="fetchBtnInd" onclick="fetchIndividualData()">
@@ -211,8 +275,7 @@
         </section>
         <section class="config-panel" id="configBulk" style="display:none;">
             <div class="config-row">
-                <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDateBulk" value="2025-07-23"></div>
-                <div class="config-field"><label>Días Actividad</label><input type="number" id="activityDaysBulk" value="90" min="1" max="365"></div>
+                <div class="config-field"><label>📅 Fecha Inicio (datos desde esta fecha hasta hoy)</label><input type="date" id="startDateBulk" value="2024-10-01"></div>
                 <div class="config-field large"><label>Lista de PSIDs (separados por coma, espacio o línea)</label><textarea id="psidBulkInput" placeholder="45131048, 12345678, 87654321..." rows="2"></textarea></div>
                 <div class="config-actions">
                     <button class="btn btn-secondary" onclick="clearData()">Limpiar</button>
@@ -222,56 +285,322 @@
                 </div>
             </div>
         </section>
+        
+        <!-- FILTRO DE RANGO DE FECHAS -->
+        <div class="date-filter-bar" id="dateFilterBar">
+            <div class="date-filter-group">
+                <label>📅 Desde:</label>
+                <input type="date" id="filterDateFrom">
+            </div>
+            <div class="date-filter-group">
+                <label>Hasta:</label>
+                <input type="date" id="filterDateTo">
+            </div>
+            <div class="date-presets">
+                <button class="date-preset-btn" onclick="setDatePreset(7)">7 días</button>
+                <button class="date-preset-btn" onclick="setDatePreset(14)">14 días</button>
+                <button class="date-preset-btn" onclick="setDatePreset(30)">30 días</button>
+                <button class="date-preset-btn active" onclick="setDatePreset(90)">90 días</button>
+                <button class="date-preset-btn" onclick="setDatePreset(180)">6 meses</button>
+                <button class="date-preset-btn" onclick="setDatePreset(0)">Todo</button>
+            </div>
+            <button class="date-filter-apply" onclick="applyDateFilter()">Aplicar Filtro</button>
+            <span class="date-filter-info" id="dateFilterInfo">Mostrando todos los datos</span>
+        </div>
+        
         <!-- INDIVIDUAL VIEW -->
         <div id="individualView" class="view active">
-            <div class="user-profile" id="userProfile" style="display:none;">
-                <div class="user-avatar" id="userAvatar">--</div>
-                <div class="user-info"><h3 id="userName">-</h3><div class="user-meta"><span id="userRole">-</span><span id="userPsid">-</span></div></div>
-            </div>
-            <div class="correlation-insight" id="correlationInsight" style="display:none;">
-                <div class="icon">📊</div>
-                <div class="content"><h3>Impacto de GitHub Copilot en Productividad</h3><p>Análisis de correlación entre el uso de Copilot y la cantidad de commits realizados</p></div>
-                <div class="metrics">
-                    <div class="metric"><div class="value" id="avgWithCopilot">—</div><div class="label">Commits/día CON Copilot</div></div>
-                    <div class="metric"><div class="value" id="avgWithoutCopilot">—</div><div class="label">Commits/día SIN Copilot</div></div>
-                    <div class="metric"><div class="value" id="productivityBoost">—</div><div class="label">Incremento %</div></div>
+            <!-- PERFIL DEL USUARIO EXPANDIDO -->
+            <div class="user-profile-expanded" id="userProfile" style="display:none;">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="userAvatar">--</div>
+                    <div class="profile-info">
+                        <h2 id="userName">-</h2>
+                        <div class="profile-meta">
+                            <span class="profile-badge" id="userRole">-</span>
+                            <span class="profile-psid">PSID: <strong id="userPsid">-</strong></span>
+                            <span class="profile-country" id="userCountry"></span>
+                        </div>
+                    </div>
+                    <div class="profile-level" id="userLevel">
+                        <div class="level-badge">-</div>
+                        <span>Nivel de Uso</span>
+                    </div>
                 </div>
             </div>
-            <section class="stats-grid">
-                <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-label">Total Commits</div><div class="stat-value" id="indCommits">—</div></div>
-                <div class="stat-card green"><div class="stat-icon">🤖</div><div class="stat-label">Días con Copilot</div><div class="stat-value" id="indCopilotDays">—</div><div class="stat-subtitle" id="indCopilotPercent"></div></div>
-                <div class="stat-card blue"><div class="stat-icon">📅</div><div class="stat-label">Días con Commits</div><div class="stat-value" id="indCommitDays">—</div></div>
-                <div class="stat-card gold"><div class="stat-icon">🔥</div><div class="stat-label">Mejor Día</div><div class="stat-value" id="indBestDay">—</div><div class="stat-subtitle" id="indBestDayDate"></div></div>
-                <div class="stat-card purple"><div class="stat-icon">⚡</div><div class="stat-label">Eficiencia</div><div class="stat-value" id="indEfficiency">—</div><div class="stat-subtitle">commits por día activo</div></div>
+
+            <!-- RESUMEN DE IMPACTO PERSONAL -->
+            <div class="personal-impact-box" id="personalImpact" style="display:none;">
+                <div class="impact-header">
+                    <div class="impact-icon">🚀</div>
+                    <div class="impact-title">
+                        <h3>Impacto Personal de GitHub Copilot</h3>
+                        <p>Tu análisis de productividad con la herramienta de IA</p>
+                    </div>
+                </div>
+                <div class="impact-metrics">
+                    <div class="impact-metric highlight">
+                        <div class="metric-value" id="impactBoost">+0%</div>
+                        <div class="metric-label">Incremento de Productividad</div>
+                        <div class="metric-detail">Más commits cuando usas Copilot</div>
+                    </div>
+                    <div class="impact-metric">
+                        <div class="metric-value" id="impactAvgWith">0</div>
+                        <div class="metric-label">Commits/Día CON Copilot</div>
+                        <div class="metric-detail">Promedio en días activos</div>
+                    </div>
+                    <div class="impact-metric">
+                        <div class="metric-value" id="impactAvgWithout">0</div>
+                        <div class="metric-label">Commits/Día SIN Copilot</div>
+                        <div class="metric-detail">Base de comparación</div>
+                    </div>
+                    <div class="impact-metric">
+                        <div class="metric-value" id="impactAdoption">0%</div>
+                        <div class="metric-label">Tasa de Adopción</div>
+                        <div class="metric-detail">Días usando Copilot</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN: MÉTRICAS CLAVE -->
+            <div class="section-divider" id="indSectionMetrics" style="display:none;">
+                <h2>📊 Métricas de Actividad <span class="section-badge">RESUMEN PERSONAL</span></h2>
+            </div>
+            <section class="stats-grid" id="indStatsGrid" style="display:none;">
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-label">Total Commits</div>
+                    <div class="stat-value" id="indCommits">—</div>
+                    <div class="stat-detail">Contribuciones de código en el período</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">🤖</div>
+                    <div class="stat-label">Días con Copilot</div>
+                    <div class="stat-value" id="indCopilotDays">—</div>
+                    <div class="stat-subtitle" id="indCopilotPercent"></div>
+                    <div class="stat-detail">Días que activaste la herramienta</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-label">Días con Commits</div>
+                    <div class="stat-value" id="indCommitDays">—</div>
+                    <div class="stat-detail">Días que contribuiste código</div>
+                </div>
+                <div class="stat-card gold">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-label">Mejor Día</div>
+                    <div class="stat-value" id="indBestDay">—</div>
+                    <div class="stat-subtitle" id="indBestDayDate"></div>
+                    <div class="stat-detail">Tu día más productivo</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-label">Eficiencia</div>
+                    <div class="stat-value" id="indEfficiency">—</div>
+                    <div class="stat-subtitle">commits por día activo</div>
+                    <div class="stat-detail">Productividad promedio</div>
+                </div>
+                <div class="stat-card cyan">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-label">Días Copilot+Commits</div>
+                    <div class="stat-value" id="indDaysBoth">—</div>
+                    <div class="stat-detail">Días productivos con Copilot</div>
+                </div>
+                <div class="stat-card amber">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-label">Racha Máxima</div>
+                    <div class="stat-value" id="indStreak">—</div>
+                    <div class="stat-subtitle">días consecutivos</div>
+                    <div class="stat-detail">Mayor racha de commits</div>
+                </div>
+                <div class="stat-card pink">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-label">Commits CON Copilot</div>
+                    <div class="stat-value" id="indCommitsWithCopilot">—</div>
+                    <div class="stat-subtitle" id="indCommitsWithPercent"></div>
+                    <div class="stat-detail">Total en días con Copilot activo</div>
+                </div>
             </section>
-            <section class="charts-grid">
-                <div class="chart-card span-12 tall highlight">
-                    <div class="chart-header"><div><div class="chart-title">📈 Timeline de Commits con Uso de Copilot</div><div class="chart-subtitle">Barras rojas = días CON Copilot | Barras azules = días SIN Copilot</div></div><span class="chart-badge">Correlación</span></div>
+
+            <!-- SECCIÓN: ANÁLISIS DE CORRELACIÓN -->
+            <div class="section-divider" id="indSectionCorrelation" style="display:none;">
+                <h2>📈 Análisis de Correlación <span class="section-badge">COPILOT vs PRODUCTIVIDAD</span></h2>
+            </div>
+            <section class="charts-grid" id="indChartsGrid1" style="display:none;">
+                <!-- Timeline Principal -->
+                <div class="chart-card span-12 tall highlight with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">📈 Timeline de Commits con Uso de Copilot</div>
+                            <div class="chart-subtitle">Barras rojas = días CON Copilot activo | Barras azules = días SIN Copilot</div>
+                        </div>
+                        <span class="chart-badge">Principal</span>
+                    </div>
                     <div class="chart-container"><canvas id="indCorrelationTimeline"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>¿Cómo leer este gráfico?</strong> Cada barra representa los commits de un día. El color indica si tenías Copilot activo (rojo) o no (azul). Si las barras rojas son consistentemente más altas, Copilot está impactando positivamente tu productividad.
+                    </div>
                 </div>
-                <div class="chart-card span-6 highlight">
-                    <div class="chart-header"><div><div class="chart-title">🎯 Distribución: Copilot vs Commits</div><div class="chart-subtitle">Comparativa de productividad según uso de Copilot</div></div><span class="chart-badge">Análisis</span></div>
+
+                <!-- Comparativa CON vs SIN -->
+                <div class="chart-card span-6 highlight with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">🎯 Comparativa: CON vs SIN Copilot</div>
+                            <div class="chart-subtitle">Promedio de commits por día según uso</div>
+                        </div>
+                        <span class="chart-badge">Clave</span>
+                    </div>
                     <div class="chart-container"><canvas id="indCopilotVsCommits"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Métrica clave:</strong> La diferencia entre estas barras muestra el valor real que Copilot agrega a tu productividad diaria.
+                    </div>
                 </div>
-                <div class="chart-card span-3">
-                    <div class="chart-header"><div><div class="chart-title">🔄 Clasificación de Días</div><div class="chart-subtitle">Por tipo de actividad</div></div></div>
+
+                <!-- Distribución de Días -->
+                <div class="chart-card span-6 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">🔄 Distribución de Días por Tipo</div>
+                            <div class="chart-subtitle">Clasificación según actividad</div>
+                        </div>
+                    </div>
                     <div class="chart-container"><canvas id="indDaysBreakdown"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Categorías:</strong> Copilot+Commits (productivo con IA) | Solo Copilot (sin commits) | Solo Commits (sin IA) | Inactivo (sin actividad)
+                    </div>
                 </div>
-                <div class="chart-card span-3">
-                    <div class="chart-header"><div><div class="chart-title">📊 Patrón Semanal</div><div class="chart-subtitle">Actividad por día</div></div></div>
+            </section>
+
+            <!-- SECCIÓN: PATRONES Y TENDENCIAS -->
+            <div class="section-divider" id="indSectionPatterns" style="display:none;">
+                <h2>🔍 Patrones y Tendencias <span class="section-badge">ANÁLISIS TEMPORAL</span></h2>
+            </div>
+            <section class="charts-grid" id="indChartsGrid2" style="display:none;">
+                <!-- Patrón Semanal -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">📊 Patrón Semanal</div>
+                            <div class="chart-subtitle">Tu actividad por día de la semana</div>
+                        </div>
+                    </div>
                     <div class="chart-container"><canvas id="indWeeklyChart"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Insight:</strong> Identifica qué días eres más productivo para optimizar tu planificación.
+                    </div>
                 </div>
-                <div class="chart-card span-12">
-                    <div class="chart-header"><div><div class="chart-title">🔥 Mapa de Actividad Correlacionado</div><div class="chart-subtitle">Intensidad de commits + indicador de uso de Copilot</div></div></div>
-                    <div class="heatmap-container" id="indHeatmap"><div class="empty-state"><p>Carga un PSID para ver la actividad correlacionada</p></div></div>
-                </div>
-                <div class="chart-card span-8">
-                    <div class="chart-header"><div><div class="chart-title">📅 Tendencia Mensual Correlacionada</div><div class="chart-subtitle">Commits (barras) vs Días con Copilot (línea)</div></div></div>
+
+                <!-- Tendencia Mensual -->
+                <div class="chart-card span-8 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">📅 Tendencia Mensual Correlacionada</div>
+                            <div class="chart-subtitle">Commits (barras) vs Días con Copilot (línea dorada)</div>
+                        </div>
+                    </div>
                     <div class="chart-container"><canvas id="indMonthlyCorrelation"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Análisis:</strong> Observa si tu adopción de Copilot (línea) correlaciona con mayor productividad (barras).
+                    </div>
                 </div>
-                <div class="chart-card span-4">
-                    <div class="chart-header"><div><div class="chart-title">⚡ Resumen de Actividad</div><div class="chart-subtitle">Desglose por tipo</div></div></div>
+
+                <!-- Distribución de Commits por Rango -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">📊 Distribución de Productividad</div>
+                            <div class="chart-subtitle">Días por rango de commits</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indCommitDistribution"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Rangos:</strong> Cuántos días tuviste 0, 1-3, 4-6, o 7+ commits.
+                    </div>
+                </div>
+
+                <!-- Comparativa de Eficiencia -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">⚡ Eficiencia CON vs SIN</div>
+                            <div class="chart-subtitle">Impacto detallado de Copilot</div>
+                        </div>
+                    </div>
                     <div class="chart-container"><canvas id="indEfficiencyCompare"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Métricas:</strong> Comparativa directa de tu rendimiento con y sin la herramienta.
+                    </div>
+                </div>
+
+                <!-- Horas más productivas (simulado por patrones) -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">🎯 Concentración de Actividad</div>
+                            <div class="chart-subtitle">Commits por semana del período</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indWeeklyTrend"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Tendencia:</strong> Evolución semanal de tu productividad en el período.
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: MAPA DE CALOR -->
+            <div class="section-divider" id="indSectionHeatmap" style="display:none;">
+                <h2>🔥 Mapa de Actividad <span class="section-badge">VISUALIZACIÓN DETALLADA</span></h2>
+            </div>
+            <section class="charts-grid" id="indChartsGrid3" style="display:none;">
+                <div class="chart-card span-12 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">🔥 Mapa de Calor Correlacionado</div>
+                            <div class="chart-subtitle">Intensidad de commits + indicador de uso de Copilot por día</div>
+                        </div>
+                    </div>
+                    <div class="heatmap-container" id="indHeatmap">
+                        <div class="empty-state"><p>Carga un PSID para ver la actividad correlacionada</p></div>
+                    </div>
+                    <div class="heatmap-legend">
+                        <div class="legend-item"><span class="legend-color" style="background:var(--hsbc-red);"></span> CON Copilot + Commits altos</div>
+                        <div class="legend-item"><span class="legend-color" style="background:rgba(219,0,17,0.5);"></span> CON Copilot + Commits medios</div>
+                        <div class="legend-item"><span class="legend-color" style="background:rgba(212,175,55,0.5);"></span> CON Copilot + Sin commits</div>
+                        <div class="legend-item"><span class="legend-color" style="background:var(--blue);"></span> SIN Copilot + Commits</div>
+                        <div class="legend-item"><span class="legend-color" style="background:var(--bg-input);"></span> Sin actividad</div>
+                    </div>
+                    <div class="metric-explanation">
+                        <strong>¿Cómo leer el mapa?</strong> Cada celda es un día. El color indica si usaste Copilot (rojos/dorado) o no (azules). La intensidad muestra la cantidad de commits. Pasa el cursor para ver detalles.
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: INSIGHTS Y RECOMENDACIONES -->
+            <div class="section-divider" id="indSectionInsights" style="display:none;">
+                <h2>💡 Insights Personalizados <span class="section-badge">RECOMENDACIONES</span></h2>
+            </div>
+            <section class="insights-grid" id="indInsightsGrid" style="display:none;">
+                <div class="insight-card positive" id="insightPositive">
+                    <div class="insight-icon">✅</div>
+                    <div class="insight-content">
+                        <h4>Fortalezas</h4>
+                        <p id="insightPositiveText">Cargando análisis...</p>
+                    </div>
+                </div>
+                <div class="insight-card improvement" id="insightImprovement">
+                    <div class="insight-icon">📈</div>
+                    <div class="insight-content">
+                        <h4>Oportunidades de Mejora</h4>
+                        <p id="insightImprovementText">Cargando análisis...</p>
+                    </div>
+                </div>
+                <div class="insight-card tip" id="insightTip">
+                    <div class="insight-icon">💡</div>
+                    <div class="insight-content">
+                        <h4>Recomendación</h4>
+                        <p id="insightTipText">Cargando análisis...</p>
+                    </div>
                 </div>
             </section>
         </div>
@@ -544,7 +873,9 @@ charts.ind.copilotVsCommits=new Chart(document.getElementById('indCopilotVsCommi
 charts.ind.daysBreakdown=new Chart(document.getElementById('indDaysBreakdown').getContext('2d'),{type:'doughnut',data:{labels:['Copilot+Commits','Solo Copilot','Solo Commits','Inactivos'],datasets:[{data:[0,0,0,0],backgroundColor:['#DB0011','rgba(212,175,55,0.7)','#3B82F6','rgba(100,100,122,0.4)'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{padding:10,usePointStyle:true,font:{size:10}}}}}});
 charts.ind.weekly=new Chart(document.getElementById('indWeeklyChart').getContext('2d'),{type:'radar',data:{labels:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],datasets:[{label:'Commits',data:[0,0,0,0,0,0,0],borderColor:'#DB0011',backgroundColor:'rgba(219,0,17,0.2)',pointBackgroundColor:'#DB0011',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{beginAtZero:true,ticks:{display:false}}}}});
 charts.ind.monthlyCorrelation=new Chart(document.getElementById('indMonthlyCorrelation').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Commits',data:[],backgroundColor:'rgba(219,0,17,0.8)',borderRadius:6,yAxisID:'y'},{label:'Días Copilot',data:[],type:'line',borderColor:'#D4AF37',backgroundColor:'transparent',tension:0.4,pointRadius:5,borderWidth:3,yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end'}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,position:'left'},y1:{beginAtZero:true,position:'right',grid:{display:false}}}}});
-charts.ind.efficiencyCompare=new Chart(document.getElementById('indEfficiencyCompare').getContext('2d'),{type:'bar',data:{labels:['Total días','Días Copilot','Días Commits','Ambos'],datasets:[{data:[0,0,0,0],backgroundColor:['rgba(100,100,122,0.5)','rgba(219,0,17,0.7)','rgba(59,130,246,0.7)','rgba(34,197,94,0.7)'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
+charts.ind.efficiencyCompare=new Chart(document.getElementById('indEfficiencyCompare').getContext('2d'),{type:'bar',data:{labels:['CON Copilot','SIN Copilot'],datasets:[{label:'Avg Commits/Día',data:[0,0],backgroundColor:['rgba(219,0,17,0.7)','rgba(59,130,246,0.7)'],borderRadius:6},{label:'Días',data:[0,0],backgroundColor:['rgba(219,0,17,0.3)','rgba(59,130,246,0.3)'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
+charts.ind.commitDistribution=new Chart(document.getElementById('indCommitDistribution').getContext('2d'),{type:'doughnut',data:{labels:['0 commits','1-3 commits','4-6 commits','7+ commits'],datasets:[{data:[0,0,0,0],backgroundColor:['rgba(100,100,122,0.5)','rgba(59,130,246,0.7)','rgba(34,197,94,0.7)','rgba(219,0,17,0.8)'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{padding:8,usePointStyle:true,font:{size:9}}}}}});
+charts.ind.weeklyTrend=new Chart(document.getElementById('indWeeklyTrend').getContext('2d'),{type:'line',data:{labels:[],datasets:[{label:'Commits',data:[],borderColor:'#DB0011',backgroundColor:'rgba(219,0,17,0.1)',fill:true,tension:0.4,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
 charts.bulk.correlationTimeline=new Chart(document.getElementById('bulkCorrelationTimeline').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Con Copilot',data:[],backgroundColor:'rgba(219,0,17,0.85)',borderRadius:4},{label:'Sin Copilot',data:[],backgroundColor:'rgba(59,130,246,0.7)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end'}},scales:{x:{stacked:true,grid:{display:false},ticks:{maxTicksLimit:15}},y:{stacked:true,beginAtZero:true}}}});
 charts.bulk.comparison=new Chart(document.getElementById('bulkComparisonChart').getContext('2d'),{type:'bar',data:{labels:['Con Copilot','Sin Copilot'],datasets:[{data:[0,0],backgroundColor:['rgba(219,0,17,0.85)','rgba(59,130,246,0.7)'],borderRadius:8,barThickness:60}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true},y:{grid:{display:false}}}}});
 charts.bulk.adoptionLevels=new Chart(document.getElementById('bulkAdoptionLevels').getContext('2d'),{type:'doughnut',data:{labels:['Power Users','Regulares','Ocasionales','Inactivos'],datasets:[{data:[0,0,0,0],backgroundColor:['#22C55E','#3B82F6','#D4AF37','#64647A'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right'}}}});
@@ -609,9 +940,15 @@ async function fetchIndividualData(){
     console.log('[fetchIndividualData] PSIDs:', ps);
     if(!ps.length){showToast('Ingresa un PSID válido','error');return}
     const sd=document.getElementById('startDateInd').value;
-    const ad=parseInt(document.getElementById('activityDaysInd').value);
-    console.log('[fetchIndividualData] Fecha inicio:', sd, 'Días actividad:', ad);
-    showLoading(true,'Cargando usuario...');
+    if(!sd){showToast('Selecciona una fecha de inicio','error');return}
+    // Calcular días desde fecha inicio hasta hoy
+    const startDate=new Date(sd);
+    const today=new Date();
+    const ad=Math.ceil((today-startDate)/(1000*60*60*24));
+    if(ad<=0){showToast('La fecha debe ser anterior a hoy','error');return}
+    if(ad>365){showToast('Máximo 365 días de consulta','error');return}
+    console.log('[fetchIndividualData] Fecha inicio:', sd, 'Días calculados:', ad);
+    showLoading(true,`Cargando ${ad} días de datos...`);
     document.getElementById('fetchBtnInd').disabled=true;
     try{
         allData={users:[],commits:{},activity:{}};
@@ -632,8 +969,13 @@ async function fetchIndividualData(){
             showToast('No se encontró el usuario','error');
             return;
         }
+        // Reset filtro y guardar datos originales
+        dateFilterActive=false;
+        originalData.commits=JSON.parse(JSON.stringify(allData.commits));
+        originalData.activity=JSON.parse(JSON.stringify(allData.activity));
+        showDateFilter();
         updateIndividualView();
-        showToast('Usuario cargado correctamente');
+        showToast(`Usuario cargado (${ad} días)`);
     }catch(e){
         console.error('[fetchIndividualData] Error:', e);
         showToast('Error: '+e.message,'error');
@@ -647,8 +989,15 @@ async function fetchBulkData(){
     console.log('[fetchBulkData] PSIDs a procesar:', ps.length);
     if(!ps.length){showToast('Ingresa al menos un PSID','error');return}
     const sd=document.getElementById('startDateBulk').value;
-    const ad=parseInt(document.getElementById('activityDaysBulk').value);
-    showLoading(true,`Cargando ${ps.length} usuarios...`);
+    if(!sd){showToast('Selecciona una fecha de inicio','error');return}
+    // Calcular días desde fecha inicio hasta hoy
+    const startDate=new Date(sd);
+    const today=new Date();
+    const ad=Math.ceil((today-startDate)/(1000*60*60*24));
+    if(ad<=0){showToast('La fecha debe ser anterior a hoy','error');return}
+    if(ad>365){showToast('Máximo 365 días de consulta','error');return}
+    console.log('[fetchBulkData] Fecha inicio:', sd, 'Días calculados:', ad);
+    showLoading(true,`Cargando ${ps.length} usuarios (${ad} días)...`);
     document.getElementById('fetchBtnBulk').disabled=true;
     
     let successCount=0, errorCount=0;
@@ -696,6 +1045,11 @@ async function fetchBulkData(){
             return;
         }
         
+        // Reset filtro y guardar datos originales
+        dateFilterActive=false;
+        originalData.commits=JSON.parse(JSON.stringify(allData.commits));
+        originalData.activity=JSON.parse(JSON.stringify(allData.activity));
+        showDateFilter();
         updateBulkView();
         
         if(errorCount>0){
@@ -734,19 +1088,23 @@ function updateIndividualView(){
     console.log('[updateIndividualView] Commits:', cm, 'Activity:', ac);
     
     try{
-        document.getElementById('userProfile').style.display='flex';
+        // Mostrar todas las secciones
+        ['userProfile','personalImpact','indSectionMetrics','indStatsGrid','indSectionCorrelation','indChartsGrid1','indSectionPatterns','indChartsGrid2','indSectionHeatmap','indChartsGrid3','indSectionInsights','indInsightsGrid'].forEach(id=>{
+            const el=document.getElementById(id);
+            if(el) el.style.display='';
+        });
+        
+        // === PERFIL DE USUARIO ===
         document.getElementById('userAvatar').textContent=(u.name||'').split(' ').map(n=>n[0]).join('').substring(0,2)||'--';
         document.getElementById('userName').textContent=u.name||'-';
         document.getElementById('userRole').textContent=u.role||'-';
-        document.getElementById('userPsid').textContent=`PSID: ${u.psid}`;
+        document.getElementById('userPsid').textContent=u.psid;
+        const countryEl=document.getElementById('userCountry');
+        if(countryEl && u.country) countryEl.textContent='📍 '+u.country;
         
+        // === CALCULAR MÉTRICAS ===
         const cr=calculateCorrelation(cm,ac);
         console.log('[updateIndividualView] Correlación:', cr);
-        
-        document.getElementById('correlationInsight').style.display='flex';
-        document.getElementById('avgWithCopilot').textContent=cr.avgWithCopilot.toFixed(1);
-        document.getElementById('avgWithoutCopilot').textContent=cr.avgWithoutCopilot.toFixed(1);
-        document.getElementById('productivityBoost').textContent=(cr.productivityBoost>=0?'+':'')+cr.productivityBoost.toFixed(0)+'%';
         
         const tc=Object.values(cm).reduce((a,b)=>a+b,0);
         const cd=Object.values(ac).filter(Boolean).length;
@@ -755,42 +1113,93 @@ function updateIndividualView(){
         const bd=Math.max(...Object.values(cm),0);
         const bdd=Object.entries(cm).find(([,v])=>v===bd)?.[0]||'';
         const ef=cmd>0?(tc/cmd).toFixed(1):0;
+        const adoption=td>0?Math.round((cd/td)*100):0;
         
-        console.log('[updateIndividualView] Stats:', {tc,cd,td,cmd,bd,ef});
+        // Calcular racha máxima
+        const sortedDates=Object.keys(cm).sort();
+        let maxStreak=0,currentStreak=0,prevDate=null;
+        sortedDates.forEach(d=>{
+            if(prevDate){
+                const diff=(new Date(d)-new Date(prevDate))/(1000*60*60*24);
+                if(diff===1){currentStreak++}else{currentStreak=1}
+            }else{currentStreak=1}
+            maxStreak=Math.max(maxStreak,currentStreak);
+            prevDate=d;
+        });
         
+        // Commits con y sin copilot
+        let commitsWithCopilot=0,commitsWithoutCopilot=0;
+        Object.entries(cm).forEach(([d,c])=>{
+            if(ac[d]===true)commitsWithCopilot+=c;
+            else commitsWithoutCopilot+=c;
+        });
+        
+        // Determinar nivel
+        let level='Inactivo';
+        if(adoption>=70)level='Power User';
+        else if(adoption>=30)level='Regular';
+        else if(adoption>0)level='Ocasional';
+        
+        // === ACTUALIZAR PERFIL ===
+        const levelEl=document.getElementById('userLevel');
+        if(levelEl){
+            levelEl.querySelector('.level-badge').textContent=level;
+            levelEl.querySelector('.level-badge').style.color=level==='Power User'?'var(--green)':level==='Regular'?'var(--blue)':level==='Ocasional'?'var(--amber)':'var(--text-muted)';
+        }
+        
+        // === ACTUALIZAR IMPACTO PERSONAL ===
+        document.getElementById('impactBoost').textContent=(cr.productivityBoost>=0?'+':'')+cr.productivityBoost.toFixed(0)+'%';
+        document.getElementById('impactAvgWith').textContent=cr.avgWithCopilot.toFixed(1);
+        document.getElementById('impactAvgWithout').textContent=cr.avgWithoutCopilot.toFixed(1);
+        document.getElementById('impactAdoption').textContent=adoption+'%';
+        
+        // === ACTUALIZAR STATS ===
         document.getElementById('indCommits').textContent=tc.toLocaleString();
         document.getElementById('indCopilotDays').textContent=cd;
-        document.getElementById('indCopilotPercent').textContent=td>0?`${Math.round((cd/td)*100)}% de ${td} días`:'';
+        document.getElementById('indCopilotPercent').textContent=td>0?`${adoption}% de ${td} días`:'';
         document.getElementById('indCommitDays').textContent=cmd;
         document.getElementById('indBestDay').textContent=bd;
         document.getElementById('indBestDayDate').textContent=bdd?new Date(bdd).toLocaleDateString('es-MX',{month:'short',day:'numeric'}):'';
         document.getElementById('indEfficiency').textContent=ef;
+        document.getElementById('indDaysBoth').textContent=cr.daysWithBoth;
+        document.getElementById('indStreak').textContent=maxStreak;
+        document.getElementById('indCommitsWithCopilot').textContent=commitsWithCopilot;
+        document.getElementById('indCommitsWithPercent').textContent=tc>0?Math.round((commitsWithCopilot/tc)*100)+'% del total':'';
         
+        // === GRÁFICOS ===
         const sd=[...new Set([...Object.keys(cm),...Object.keys(ac)])].sort();
         const wcd=[],wod=[];
         sd.forEach(d=>{const cp=ac[d]===true,c=cm[d]||0;if(cp){wcd.push(c);wod.push(0)}else{wcd.push(0);wod.push(c)}});
         
-        console.log('[updateIndividualView] Actualizando gráficas...');
+        // Timeline
         if(charts.ind.correlationTimeline){
             charts.ind.correlationTimeline.data.labels=sd.map(d=>new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));
             charts.ind.correlationTimeline.data.datasets[0].data=wcd;
             charts.ind.correlationTimeline.data.datasets[1].data=wod;
             charts.ind.correlationTimeline.update();
         }
+        
+        // Comparativa CON vs SIN
         if(charts.ind.copilotVsCommits){
             charts.ind.copilotVsCommits.data.datasets[0].data=[cr.avgWithCopilot,cr.avgWithoutCopilot];
             charts.ind.copilotVsCommits.update();
         }
+        
+        // Days breakdown
         if(charts.ind.daysBreakdown){
             charts.ind.daysBreakdown.data.datasets[0].data=[cr.daysWithBoth,cr.daysOnlyCopilot,cr.daysOnlyCommits,cr.daysInactive];
             charts.ind.daysBreakdown.update();
         }
+        
+        // Patrón semanal
         const wd=[0,0,0,0,0,0,0];
         Object.entries(cm).forEach(([d,c])=>wd[(new Date(d).getDay()+6)%7]+=c);
         if(charts.ind.weekly){
             charts.ind.weekly.data.datasets[0].data=wd;
             charts.ind.weekly.update();
         }
+        
+        // Tendencia mensual
         const mc={},mcp={};
         Object.entries(cm).forEach(([d,c])=>{const m=d.substring(0,7);mc[m]=(mc[m]||0)+c});
         Object.entries(ac).forEach(([d,a])=>{if(a){const m=d.substring(0,7);mcp[m]=(mcp[m]||0)+1}});
@@ -801,15 +1210,100 @@ function updateIndividualView(){
             charts.ind.monthlyCorrelation.data.datasets[1].data=ms.map(m=>mcp[m]||0);
             charts.ind.monthlyCorrelation.update();
         }
+        
+        // Distribución de commits por rango
+        if(charts.ind.commitDistribution){
+            const dist=[0,0,0,0];
+            Object.values(cm).forEach(c=>{
+                if(c===0)dist[0]++;
+                else if(c<=3)dist[1]++;
+                else if(c<=6)dist[2]++;
+                else dist[3]++;
+            });
+            // También contar días sin commits
+            dist[0]=td-cmd;
+            charts.ind.commitDistribution.data.datasets[0].data=dist;
+            charts.ind.commitDistribution.update();
+        }
+        
+        // Eficiencia compare
         if(charts.ind.efficiencyCompare){
-            charts.ind.efficiencyCompare.data.datasets[0].data=[td,cd,cmd,cr.daysWithBoth];
+            charts.ind.efficiencyCompare.data.datasets[0].data=[cr.avgWithCopilot,cr.avgWithoutCopilot];
+            charts.ind.efficiencyCompare.data.datasets[1].data=[cr.daysWithBoth,cr.daysOnlyCommits];
             charts.ind.efficiencyCompare.update();
         }
+        
+        // Weekly trend
+        if(charts.ind.weeklyTrend){
+            const weeklyData={};
+            Object.entries(cm).forEach(([d,c])=>{
+                const date=new Date(d);
+                const weekStart=new Date(date);
+                weekStart.setDate(date.getDate()-date.getDay());
+                const key=weekStart.toISOString().split('T')[0];
+                weeklyData[key]=(weeklyData[key]||0)+c;
+            });
+            const weeks=Object.keys(weeklyData).sort().slice(-12);
+            charts.ind.weeklyTrend.data.labels=weeks.map(w=>new Date(w).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));
+            charts.ind.weeklyTrend.data.datasets[0].data=weeks.map(w=>weeklyData[w]||0);
+            charts.ind.weeklyTrend.update();
+        }
+        
+        // Heatmap
         renderHeatmap(ac,cm);
+        
+        // === INSIGHTS PERSONALIZADOS ===
+        generateInsights(u,cr,tc,cd,td,cmd,adoption,maxStreak,commitsWithCopilot);
+        
         console.log('[updateIndividualView] Completado!');
     }catch(e){
         console.error('[updateIndividualView] Error:', e);
     }
+}
+
+function generateInsights(user,cr,totalCommits,copilotDays,totalDays,commitDays,adoption,streak,commitsWithCopilot){
+    // Insight positivo
+    let positiveText='';
+    if(cr.productivityBoost>30){
+        positiveText=`¡Excelente! Muestras un ${cr.productivityBoost.toFixed(0)}% más de productividad cuando usas Copilot. Esto demuestra que la herramienta está teniendo un impacto significativo en tu trabajo.`;
+    }else if(adoption>=70){
+        positiveText=`Eres un Power User de Copilot con ${adoption}% de adopción. Tu consistencia en el uso de la herramienta es ejemplar.`;
+    }else if(streak>=5){
+        positiveText=`Tu racha máxima de ${streak} días consecutivos de commits muestra un excelente compromiso con el desarrollo continuo.`;
+    }else if(totalCommits>0){
+        positiveText=`Has contribuido ${totalCommits} commits en el período, lo cual demuestra tu participación activa en el desarrollo.`;
+    }else{
+        positiveText='Cargando análisis de fortalezas...';
+    }
+    document.getElementById('insightPositiveText').textContent=positiveText;
+    
+    // Insight de mejora
+    let improvementText='';
+    if(adoption<30 && copilotDays>0){
+        improvementText=`Tu adopción de Copilot es del ${adoption}%. Considera usar la herramienta más frecuentemente para maximizar tu productividad.`;
+    }else if(copilotDays===0){
+        improvementText='No se detectó uso de Copilot en el período. Activar la herramienta podría incrementar significativamente tu productividad.';
+    }else if(cr.daysOnlyCopilot>cr.daysWithBoth){
+        improvementText=`Tienes ${cr.daysOnlyCopilot} días donde activaste Copilot pero no hiciste commits. Intenta aprovechar esos días para contribuir código.`;
+    }else if(cr.productivityBoost<10){
+        improvementText='Tu diferencia de productividad CON vs SIN Copilot es pequeña. Explora las funciones avanzadas de Copilot como autocompletado y chat.';
+    }else{
+        improvementText='Mantén tu ritmo actual y considera documentar tus mejores prácticas para compartir con el equipo.';
+    }
+    document.getElementById('insightImprovementText').textContent=improvementText;
+    
+    // Tip/Recomendación
+    let tipText='';
+    if(adoption>=70 && cr.productivityBoost>20){
+        tipText='🌟 Considera ser mentor de otros desarrolladores para compartir tus técnicas de uso de Copilot.';
+    }else if(adoption<50){
+        tipText='💡 Intenta activar Copilot durante toda tu jornada laboral. Los datos muestran mejor productividad con uso consistente.';
+    }else if(cr.daysOnlyCommits>cr.daysWithBoth){
+        tipText='🔧 Muchos de tus commits fueron sin Copilot. Verifica que la extensión esté correctamente configurada en tu IDE.';
+    }else{
+        tipText='📊 Revisa este dashboard semanalmente para monitorear tu progreso y ajustar tu uso de Copilot.';
+    }
+    document.getElementById('insightTipText').textContent=tipText;
 }
 function renderHeatmap(ac,cm){const ct=document.getElementById('indHeatmap'),ad=[...new Set([...Object.keys(ac),...Object.keys(cm)])].sort();if(!ad.length){ct.innerHTML='<div class="empty-state"><p>Sin datos</p></div>';return}const mx=Math.max(...Object.values(cm),1);let h=`<div class="heatmap-grid"><div class="heatmap-days"><span>L</span><span></span><span>M</span><span></span><span>V</span><span></span><span>D</span></div><div class="heatmap-cells">`;const ed=new Date(ad[ad.length-1]),st=new Date(ed);st.setDate(st.getDate()-90);const cu=new Date(st);cu.setDate(cu.getDate()-cu.getDay()+1);while(cu<=ed){const ds=cu.toISOString().split('T')[0],c=cm[ds]||0,cp=ac[ds]===true;let cc=cp?'copilot-yes':'copilot-no',cmc='';if(c>0){const r=c/mx;cmc=r>0.6?'commits-high':r>0.3?'commits-med':'commits-low'}else if(cp){cmc='commits-zero'}const tt=`${ds}: ${c} commits ${cp?'(Copilot ✓)':'(Sin Copilot)'}`;h+=`<div class="heatmap-cell ${cc} ${cmc}" data-tooltip="${tt}"></div>`;cu.setDate(cu.getDate()+1)}h+=`</div></div><div class="heatmap-legend"><div class="heatmap-legend-group"><div class="sample copilot-yes"></div><span>Con Copilot + Commits</span></div><div class="heatmap-legend-group"><div class="sample copilot-only"></div><span>Solo Copilot</span></div><div class="heatmap-legend-group"><div class="sample copilot-no"></div><span>Commits sin Copilot</span></div></div>`;ct.innerHTML=h;ct.querySelectorAll('.heatmap-cell[data-tooltip]').forEach(c=>{c.addEventListener('mouseenter',e=>showTooltip(e,e.target.dataset.tooltip));c.addEventListener('mouseleave',hideTooltip)})}
 function updateBulkView(){
@@ -857,6 +1351,10 @@ function updateBulkView(){
         const el=document.getElementById(id);
         if(el) el.style.display='';
     });
+    
+    // Mostrar botón PPTX
+    const pptxBtn=document.getElementById('pptxBtn');
+    if(pptxBtn) pptxBtn.style.display='inline-flex';
     
     // === RESUMEN EJECUTIVO ===
     const total=us.length;
@@ -1058,8 +1556,392 @@ function showLoading(s,t='Cargando...'){document.getElementById('loadingOverlay'
 function showToast(m,t='success'){const c=document.getElementById('toastContainer'),e=document.createElement('div');e.className=`toast ${t}`;e.innerHTML=`<span>${t==='success'?'✓':'✕'}</span><span>${m}</span>`;c.appendChild(e);setTimeout(()=>e.remove(),3500)}
 function showTooltip(e,t){const tt=document.getElementById('tooltip');tt.textContent=t;tt.style.left=e.pageX+12+'px';tt.style.top=e.pageY-28+'px';tt.classList.add('active')}
 function hideTooltip(){document.getElementById('tooltip').classList.remove('active')}
-function clearData(){allData={users:[],commits:{},activity:{}};document.getElementById('userProfile').style.display='none';document.getElementById('correlationInsight').style.display='none';document.getElementById('bulkCorrelationInsight').style.display='none';['indCommits','indCopilotDays','indCommitDays','indBestDay','indEfficiency'].forEach(i=>document.getElementById(i).textContent='—');document.getElementById('indCopilotPercent').textContent='';document.getElementById('indBestDayDate').textContent='';document.getElementById('indHeatmap').innerHTML='<div class="empty-state"><p>Carga un PSID</p></div>';['bulkTotalUsers','bulkTotalCommits','bulkAvgCommits','bulkTopCommits'].forEach(i=>document.getElementById(i).textContent='0');document.getElementById('bulkAdoptionRate').textContent='0%';document.getElementById('bulkTableBody').innerHTML='<tr><td colspan="7"><div class="empty-state"><p>Sin datos</p></div></td></tr>';initCharts();showToast('Datos limpiados')}
+function clearData(){allData={users:[],commits:{},activity:{}};originalData={commits:{},activity:{}};dateFilterActive=false;hideDateFilter();document.getElementById('userProfile').style.display='none';['personalImpact','indSectionMetrics','indStatsGrid','indSectionCorrelation','indChartsGrid1','indSectionPatterns','indChartsGrid2','indSectionHeatmap','indChartsGrid3','indSectionInsights','indInsightsGrid'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});['bulkExecutiveBox','sectionAdoption','adoptionStatsGrid','sectionProductivity','productivityStatsGrid','sectionCharts','bulkChartsGrid','sectionTable','bulkTableSection'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});const pptxBtn=document.getElementById('pptxBtn');if(pptxBtn)pptxBtn.style.display='none';document.getElementById('indHeatmap').innerHTML='<div class="empty-state"><p>Carga un PSID</p></div>';document.getElementById('bulkTableBody').innerHTML='<tr><td colspan="10"><div class="empty-state"><p>Sin datos</p></div></td></tr>';initCharts();showToast('Datos limpiados')}
 function exportData(){if(!allData.users.length){showToast('No hay datos','error');return}let csv='PSID,Nombre,Rol,Total Commits,Días Copilot,Total Días,Avg CON Copilot,Avg SIN Copilot,Incremento %\n';allData.users.forEach(u=>{const cm=allData.commits[u.psid]||{},ac=allData.activity[u.psid]||{},cr=calculateCorrelation(cm,ac),tc=Object.values(cm).reduce((a,b)=>a+b,0),cd=Object.values(ac).filter(Boolean).length,td=Object.keys(ac).length;csv+=`${u.psid},"${u.name}",${u.role},${tc},${cd},${td},${cr.avgWithCopilot.toFixed(2)},${cr.avgWithoutCopilot.toFixed(2)},${cr.productivityBoost.toFixed(1)}\n`});const b=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`copilot-correlation-${new Date().toISOString().split('T')[0]}.csv`;a.click();showToast('CSV exportado con datos de correlación')}
+
+// === GENERADOR DE PPTX ===
+async function generatePPTX(){
+    if(!window.bulkUserStats||!window.bulkUserStats.length){
+        showToast('Primero carga datos del equipo','error');
+        return;
+    }
+    
+    showLoading(true,'Generando presentación PowerPoint...');
+    
+    try{
+        // Cargar PptxGenJS dinámicamente
+        if(!window.PptxGenJS){
+            await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+        }
+        
+        const pptx=new PptxGenJS();
+        pptx.layout='LAYOUT_16x9';
+        pptx.title='GitHub Copilot Analytics - HSBC México';
+        pptx.author='GPS DOME Tech & Ops';
+        pptx.subject='Análisis de Productividad con GitHub Copilot';
+        
+        const us=window.bulkUserStats;
+        const colors={red:'DB0011',blue:'3B82F6',green:'22C55E',gold:'D4AF37',purple:'8B5CF6',dark:'1A1A2E',gray:'64647A',white:'FFFFFF'};
+        
+        // Calcular métricas
+        const total=us.length;
+        const activeUsers=us.filter(u=>u.copilotDays>0).length;
+        const totalCommits=us.reduce((a,u)=>a+u.totalCommits,0);
+        const avgBoost=us.filter(u=>isFinite(u.boost)).reduce((a,u)=>a+u.boost,0)/(us.filter(u=>isFinite(u.boost)).length||1);
+        const avgWithCopilot=us.reduce((a,u)=>a+u.avgWithCopilot,0)/total;
+        const avgWithoutCopilot=us.reduce((a,u)=>a+u.avgWithoutCopilot,0)/total;
+        const powerUsers=us.filter(u=>u.adoption>=70).length;
+        const regularUsers=us.filter(u=>u.adoption>=30&&u.adoption<70).length;
+        const commitsWithCopilot=us.reduce((a,u)=>a+u.commitsWithCopilot,0);
+        const commitsWithoutCopilot=us.reduce((a,u)=>a+u.commitsWithoutCopilot,0);
+        const topPerformer=[...us].sort((a,b)=>b.totalCommits-a.totalCommits)[0];
+        const bestImprovement=[...us].filter(u=>isFinite(u.boost)&&u.boost>0).sort((a,b)=>b.boost-a.boost)[0];
+        const adoptionRate=Math.round((activeUsers/total)*100);
+        const roi=(avgBoost>0?(1+avgBoost/100):1).toFixed(1);
+        const today=new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
+        
+        // === SLIDE 1: PORTADA ===
+        let slide=pptx.addSlide();
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:'100%',fill:{color:colors.dark}});
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:4.8,w:'100%',h:0.7,fill:{color:colors.red}});
+        slide.addText('GitHub Copilot Analytics',{x:0.5,y:1.8,w:9,h:1,fontSize:44,bold:true,color:colors.white,fontFace:'Arial'});
+        slide.addText('HSBC MÉXICO',{x:0.5,y:2.7,w:9,h:0.6,fontSize:28,color:colors.gold,fontFace:'Arial'});
+        slide.addText('Análisis de Productividad y Adopción',{x:0.5,y:3.4,w:9,h:0.5,fontSize:18,color:colors.gray,fontFace:'Arial'});
+        slide.addText(today,{x:0.5,y:5,w:4,h:0.4,fontSize:14,color:colors.white,fontFace:'Arial'});
+        slide.addText('GPS DOME Tech & Ops',{x:5.5,y:5,w:4,h:0.4,fontSize:14,color:colors.white,fontFace:'Arial',align:'right'});
+        
+        // === SLIDE 2: RESUMEN EJECUTIVO ===
+        slide=pptx.addSlide();
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:1,fill:{color:colors.red}});
+        slide.addText('📊 Resumen Ejecutivo',{x:0.5,y:0.25,w:9,h:0.5,fontSize:28,bold:true,color:colors.white,fontFace:'Arial'});
+        slide.addText('Métricas clave de adopción y productividad de GitHub Copilot',{x:0.5,y:1.2,w:9,h:0.4,fontSize:14,color:colors.gray,fontFace:'Arial'});
+        
+        const execMetrics=[
+            {label:'Usuarios\nAnalizados',value:total.toString(),color:colors.red},
+            {label:'Tasa de\nAdopción',value:adoptionRate+'%',color:colors.green},
+            {label:'Total\nCommits',value:totalCommits.toLocaleString(),color:colors.blue},
+            {label:'Incremento\nProductividad',value:(avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'%',color:colors.gold},
+            {label:'Commits/Día\nCON Copilot',value:avgWithCopilot.toFixed(1),color:colors.purple},
+            {label:'ROI\nEstimado',value:roi+'x',color:colors.red}
+        ];
+        
+        execMetrics.forEach((m,i)=>{
+            const x=0.3+i*1.6;
+            slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x,y:1.8,w:1.5,h:1.6,fill:{color:'F5F5F5'},line:{color:'E0E0E0'}});
+            slide.addText(m.value,{x,y:1.95,w:1.5,h:0.7,fontSize:28,bold:true,color:m.color,align:'center',fontFace:'Arial'});
+            slide.addText(m.label,{x,y:2.7,w:1.5,h:0.6,fontSize:10,color:colors.gray,align:'center',fontFace:'Arial'});
+        });
+        
+        // Insights principales
+        slide.addText('💡 Insights Principales:',{x:0.5,y:3.6,w:9,h:0.4,fontSize:16,bold:true,color:colors.dark,fontFace:'Arial'});
+        const insights=[
+            `${activeUsers} de ${total} usuarios (${adoptionRate}%) están usando activamente GitHub Copilot`,
+            `Los desarrolladores son ${avgBoost.toFixed(0)}% más productivos cuando usan Copilot`,
+            `${powerUsers} Power Users (>70% uso) lideran la adopción en el equipo`,
+            topPerformer?`Top Performer: ${topPerformer.name.split(' ')[0]} con ${topPerformer.totalCommits} commits`:''
+        ].filter(Boolean);
+        insights.forEach((ins,i)=>{
+            slide.addText('•  '+ins,{x:0.7,y:4.1+i*0.35,w:8.5,h:0.35,fontSize:12,color:colors.dark,fontFace:'Arial'});
+        });
+        
+        // === SLIDE 3: MÉTRICAS DE ADOPCIÓN ===
+        slide=pptx.addSlide();
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:1,fill:{color:colors.green}});
+        slide.addText('🎯 Métricas de Adopción',{x:0.5,y:0.25,w:9,h:0.5,fontSize:28,bold:true,color:colors.white,fontFace:'Arial'});
+        
+        // Gráfico de dona: Niveles de adopción
+        const levels={power:powerUsers,regular:regularUsers,occasional:us.filter(u=>u.adoption>0&&u.adoption<30).length,inactive:us.filter(u=>u.adoption===0).length};
+        slide.addChart(pptx.charts.DOUGHNUT,[{
+            name:'Adopción',
+            labels:['Power Users (>70%)','Regulares (30-70%)','Ocasionales (<30%)','Inactivos (0%)'],
+            values:[levels.power,levels.regular,levels.occasional,levels.inactive]
+        }],{x:0.5,y:1.3,w:4.5,h:3.5,showPercent:true,showLegend:true,legendPos:'b',chartColors:[colors.green,colors.blue,colors.gold,colors.gray],holeSize:50});
+        
+        // Stats de adopción
+        const adoptionStats=[
+            {label:'Usuarios Activos',value:activeUsers,sub:`${adoptionRate}% del total`,color:colors.green},
+            {label:'Usuarios Inactivos',value:total-activeUsers,sub:`${100-adoptionRate}% del total`,color:colors.gray},
+            {label:'Power Users',value:powerUsers,sub:'>70% días activos',color:colors.purple},
+            {label:'Promedio Días Uso',value:Math.round(us.reduce((a,u)=>a+u.copilotDays,0)/total),sub:'días por usuario',color:colors.blue}
+        ];
+        adoptionStats.forEach((s,i)=>{
+            const y=1.4+i*0.9;
+            slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:5.3,y,w:4,h:0.8,fill:{color:'FAFAFA'},line:{color:'E8E8E8'}});
+            slide.addText(s.value.toString(),{x:5.5,y:y+0.1,w:1.2,h:0.6,fontSize:24,bold:true,color:s.color,fontFace:'Arial'});
+            slide.addText(s.label,{x:6.7,y:y+0.1,w:2.5,h:0.35,fontSize:12,bold:true,color:colors.dark,fontFace:'Arial'});
+            slide.addText(s.sub,{x:6.7,y:y+0.4,w:2.5,h:0.3,fontSize:10,color:colors.gray,fontFace:'Arial'});
+        });
+        
+        // === SLIDE 4: MÉTRICAS DE PRODUCTIVIDAD ===
+        slide=pptx.addSlide();
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:1,fill:{color:colors.blue}});
+        slide.addText('⚡ Métricas de Productividad',{x:0.5,y:0.25,w:9,h:0.5,fontSize:28,bold:true,color:colors.white,fontFace:'Arial'});
+        
+        // Gráfico de barras: CON vs SIN Copilot
+        slide.addChart(pptx.charts.BAR,[{
+            name:'Promedio Commits/Día',
+            labels:['CON Copilot','SIN Copilot'],
+            values:[avgWithCopilot,avgWithoutCopilot]
+        }],{x:0.5,y:1.3,w:4.5,h:2.5,showValue:true,barDir:'bar',chartColors:[colors.red,colors.blue],showLegend:false,valAxisMinVal:0});
+        
+        // Interpretación
+        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:0.5,y:4,w:4.5,h:1,fill:{color:'FFF5F5'},line:{color:colors.red}});
+        slide.addText('📈 Interpretación:',{x:0.7,y:4.1,w:4,h:0.3,fontSize:11,bold:true,color:colors.red,fontFace:'Arial'});
+        slide.addText(`Los desarrolladores producen ${avgBoost.toFixed(0)}% más commits cuando usan Copilot. Esto representa un incremento significativo en la velocidad de desarrollo.`,{x:0.7,y:4.4,w:4.1,h:0.5,fontSize:9,color:colors.dark,fontFace:'Arial'});
+        
+        // Stats de productividad
+        const prodStats=[
+            {label:'Total Commits',value:totalCommits.toLocaleString(),color:colors.dark},
+            {label:'Commits CON Copilot',value:commitsWithCopilot.toLocaleString(),sub:Math.round((commitsWithCopilot/totalCommits)*100)+'% del total',color:colors.red},
+            {label:'Commits SIN Copilot',value:commitsWithoutCopilot.toLocaleString(),sub:Math.round((commitsWithoutCopilot/totalCommits)*100)+'% del total',color:colors.blue},
+            {label:'Incremento',value:(avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'%',sub:'productividad',color:colors.gold}
+        ];
+        prodStats.forEach((s,i)=>{
+            const y=1.3+i*0.85;
+            slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:5.3,y,w:4,h:0.75,fill:{color:'FAFAFA'},line:{color:'E8E8E8'}});
+            slide.addText(s.value,{x:5.5,y:y+0.15,w:1.5,h:0.45,fontSize:18,bold:true,color:s.color,fontFace:'Arial'});
+            slide.addText(s.label,{x:7,y:y+0.1,w:2.2,h:0.3,fontSize:11,bold:true,color:colors.dark,fontFace:'Arial'});
+            if(s.sub)slide.addText(s.sub,{x:7,y:y+0.4,w:2.2,h:0.25,fontSize:9,color:colors.gray,fontFace:'Arial'});
+        });
+        
+        // === SLIDE 5: TOP PERFORMERS ===
+        slide=pptx.addSlide();
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:1,fill:{color:colors.gold}});
+        slide.addText('🏆 Top 10 Contributors',{x:0.5,y:0.25,w:9,h:0.5,fontSize:28,bold:true,color:colors.white,fontFace:'Arial'});
+        
+        const top10=[...us].sort((a,b)=>b.totalCommits-a.totalCommits).slice(0,10);
+        slide.addChart(pptx.charts.BAR,[{
+            name:'Commits',
+            labels:top10.map(u=>u.name.split(' ')[0]),
+            values:top10.map(u=>u.totalCommits)
+        }],{x:0.5,y:1.2,w:5,h:3.8,showValue:true,barDir:'bar',chartColors:[colors.red],showLegend:false});
+        
+        // Top 3 destacados
+        slide.addText('🥇 Top 3 Destacados:',{x:5.8,y:1.3,w:3.5,h:0.4,fontSize:14,bold:true,color:colors.dark,fontFace:'Arial'});
+        top10.slice(0,3).forEach((u,i)=>{
+            const medals=['🥇','🥈','🥉'];
+            slide.addText(`${medals[i]} ${u.name.split(' ')[0]}`,{x:5.8,y:1.8+i*0.7,w:3.5,h:0.35,fontSize:13,bold:true,color:colors.dark,fontFace:'Arial'});
+            slide.addText(`${u.totalCommits} commits | ${Math.round(u.adoption)}% adopción`,{x:5.8,y:2.1+i*0.7,w:3.5,h:0.3,fontSize:10,color:colors.gray,fontFace:'Arial'});
+        });
+        
+        // === SLIDE 6: MAYOR IMPACTO ===
+        slide=pptx.addSlide();
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:1,fill:{color:colors.purple}});
+        slide.addText('⭐ Mayor Impacto de Copilot',{x:0.5,y:0.25,w:9,h:0.5,fontSize:28,bold:true,color:colors.white,fontFace:'Arial'});
+        slide.addText('Usuarios que muestran el mayor incremento de productividad con Copilot',{x:0.5,y:1.1,w:9,h:0.3,fontSize:12,color:colors.gray,fontFace:'Arial'});
+        
+        const topImpact=[...us].filter(u=>isFinite(u.boost)&&u.boost>0).sort((a,b)=>b.boost-a.boost).slice(0,10);
+        slide.addChart(pptx.charts.BAR,[{
+            name:'Incremento %',
+            labels:topImpact.map(u=>u.name.split(' ')[0]),
+            values:topImpact.map(u=>Math.round(u.boost))
+        }],{x:0.5,y:1.5,w:5,h:3.5,showValue:true,barDir:'bar',chartColors:[colors.purple],showLegend:false});
+        
+        // Interpretación
+        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:5.8,y:1.5,w:3.7,h:2,fill:{color:'F8F5FF'},line:{color:colors.purple}});
+        slide.addText('💡 Casos de Éxito',{x:6,y:1.6,w:3.3,h:0.35,fontSize:13,bold:true,color:colors.purple,fontFace:'Arial'});
+        slide.addText('Estos usuarios demuestran el mayor beneficio de Copilot. Analizar sus patrones de uso puede revelar mejores prácticas para el resto del equipo.',{x:6,y:2,w:3.3,h:0.8,fontSize:10,color:colors.dark,fontFace:'Arial'});
+        if(bestImprovement){
+            slide.addText(`🌟 Líder: ${bestImprovement.name.split(' ')[0]}`,{x:6,y:2.85,w:3.3,h:0.3,fontSize:11,bold:true,color:colors.dark,fontFace:'Arial'});
+            slide.addText(`+${bestImprovement.boost.toFixed(0)}% de incremento`,{x:6,y:3.15,w:3.3,h:0.25,fontSize:10,color:colors.purple,fontFace:'Arial'});
+        }
+        
+        // === SLIDE 7: CONCLUSIONES ===
+        slide=pptx.addSlide();
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:'100%',fill:{color:colors.dark}});
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:1.2,fill:{color:colors.red}});
+        slide.addText('📋 Conclusiones y Recomendaciones',{x:0.5,y:0.35,w:9,h:0.5,fontSize:28,bold:true,color:colors.white,fontFace:'Arial'});
+        
+        const conclusions=[
+            {icon:'✅',text:`Adopción positiva: ${adoptionRate}% de usuarios activos con Copilot`},
+            {icon:'📈',text:`Productividad incrementada en ${avgBoost.toFixed(0)}% con uso de la herramienta`},
+            {icon:'🏆',text:`${powerUsers} Power Users liderando con >70% de uso diario`},
+            {icon:'💰',text:`ROI estimado de ${roi}x sobre la inversión en licencias`}
+        ];
+        conclusions.forEach((c,i)=>{
+            slide.addText(`${c.icon}  ${c.text}`,{x:0.5,y:1.5+i*0.55,w:9,h:0.5,fontSize:14,color:colors.white,fontFace:'Arial'});
+        });
+        
+        slide.addText('🎯 Próximos Pasos:',{x:0.5,y:3.8,w:9,h:0.4,fontSize:16,bold:true,color:colors.gold,fontFace:'Arial'});
+        const nextSteps=[
+            'Capacitar a usuarios inactivos para aumentar adopción',
+            'Documentar mejores prácticas de Power Users',
+            'Establecer métricas de seguimiento trimestral'
+        ];
+        nextSteps.forEach((s,i)=>{
+            slide.addText(`${i+1}. ${s}`,{x:0.7,y:4.25+i*0.4,w:8.5,h:0.4,fontSize:12,color:colors.white,fontFace:'Arial'});
+        });
+        
+        // Guardar
+        const filename=`Copilot-Analytics-HSBC-${new Date().toISOString().split('T')[0]}.pptx`;
+        await pptx.writeFile({fileName:filename});
+        showToast('Presentación PPTX generada exitosamente');
+        
+    }catch(e){
+        console.error('Error generando PPTX:',e);
+        showToast('Error generando presentación: '+e.message,'error');
+    }finally{
+        showLoading(false);
+    }
+}
+
+// === FILTRO DE FECHAS ===
+let originalData={commits:{},activity:{}};
+let dateFilterActive=false;
+
+function showDateFilter(){
+    const bar=document.getElementById('dateFilterBar');
+    if(bar) bar.classList.add('active');
+    
+    // Establecer fechas por defecto basadas en los datos
+    const allDates=[];
+    Object.values(allData.commits).forEach(cm=>allDates.push(...Object.keys(cm)));
+    Object.values(allData.activity).forEach(ac=>allDates.push(...Object.keys(ac)));
+    
+    if(allDates.length){
+        const sorted=[...new Set(allDates)].sort();
+        document.getElementById('filterDateFrom').value=sorted[0];
+        document.getElementById('filterDateTo').value=sorted[sorted.length-1];
+        updateDateFilterInfo(sorted[0],sorted[sorted.length-1],sorted.length);
+    }
+}
+
+function hideDateFilter(){
+    const bar=document.getElementById('dateFilterBar');
+    if(bar) bar.classList.remove('active');
+}
+
+function setDatePreset(days){
+    // Actualizar botones activos
+    document.querySelectorAll('.date-preset-btn').forEach(b=>b.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    if(days===0){
+        // Mostrar todo - restaurar datos originales
+        resetDateFilter();
+        return;
+    }
+    
+    // Calcular fechas basadas en los datos disponibles
+    const allDates=[];
+    Object.values(originalData.commits).forEach(cm=>allDates.push(...Object.keys(cm)));
+    Object.values(originalData.activity).forEach(ac=>allDates.push(...Object.keys(ac)));
+    
+    if(!allDates.length) return;
+    
+    const sorted=[...new Set(allDates)].sort();
+    const maxDate=sorted[sorted.length-1];
+    const minDate=new Date(maxDate);
+    minDate.setDate(minDate.getDate()-days+1);
+    
+    document.getElementById('filterDateTo').value=maxDate;
+    document.getElementById('filterDateFrom').value=minDate.toISOString().split('T')[0];
+    
+    applyDateFilter();
+}
+
+function applyDateFilter(){
+    const fromDate=document.getElementById('filterDateFrom').value;
+    const toDate=document.getElementById('filterDateTo').value;
+    
+    if(!fromDate || !toDate){
+        showToast('Selecciona ambas fechas','error');
+        return;
+    }
+    
+    // Guardar datos originales si no están guardados
+    if(!dateFilterActive){
+        originalData.commits=JSON.parse(JSON.stringify(allData.commits));
+        originalData.activity=JSON.parse(JSON.stringify(allData.activity));
+        dateFilterActive=true;
+    }
+    
+    // Filtrar commits
+    const filteredCommits={};
+    Object.entries(originalData.commits).forEach(([psid,dates])=>{
+        filteredCommits[psid]={};
+        Object.entries(dates).forEach(([date,count])=>{
+            if(date>=fromDate && date<=toDate){
+                filteredCommits[psid][date]=count;
+            }
+        });
+    });
+    
+    // Filtrar activity
+    const filteredActivity={};
+    Object.entries(originalData.activity).forEach(([psid,dates])=>{
+        filteredActivity[psid]={};
+        Object.entries(dates).forEach(([date,active])=>{
+            if(date>=fromDate && date<=toDate){
+                filteredActivity[psid][date]=active;
+            }
+        });
+    });
+    
+    allData.commits=filteredCommits;
+    allData.activity=filteredActivity;
+    
+    // Contar días en el rango
+    const daysInRange=Math.ceil((new Date(toDate)-new Date(fromDate))/(1000*60*60*24))+1;
+    updateDateFilterInfo(fromDate,toDate,daysInRange);
+    
+    // Actualizar vistas
+    if(currentView==='individual'){
+        updateIndividualView();
+    }else{
+        updateBulkView();
+    }
+    
+    showToast(`Filtro aplicado: ${daysInRange} días`);
+}
+
+function resetDateFilter(){
+    if(dateFilterActive){
+        allData.commits=JSON.parse(JSON.stringify(originalData.commits));
+        allData.activity=JSON.parse(JSON.stringify(originalData.activity));
+        dateFilterActive=false;
+        
+        // Actualizar info
+        const allDates=[];
+        Object.values(allData.commits).forEach(cm=>allDates.push(...Object.keys(cm)));
+        const sorted=[...new Set(allDates)].sort();
+        
+        if(sorted.length){
+            document.getElementById('filterDateFrom').value=sorted[0];
+            document.getElementById('filterDateTo').value=sorted[sorted.length-1];
+            updateDateFilterInfo(sorted[0],sorted[sorted.length-1],sorted.length);
+        }
+        
+        // Actualizar vistas
+        if(currentView==='individual'){
+            updateIndividualView();
+        }else{
+            updateBulkView();
+        }
+        
+        showToast('Mostrando todos los datos');
+    }
+}
+
+function updateDateFilterInfo(from,to,days){
+    const info=document.getElementById('dateFilterInfo');
+    if(info){
+        const fromStr=new Date(from).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+        const toStr=new Date(to).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
+        info.textContent=`📊 ${fromStr} - ${toStr} (${days} días)`;
+    }
+}
+
+function loadScript(src){
+    return new Promise((resolve,reject)=>{
+        const s=document.createElement('script');
+        s.src=src;
+        s.onload=resolve;
+        s.onerror=reject;
+        document.head.appendChild(s);
+    });
+}
+
 document.addEventListener('DOMContentLoaded',()=>{loadTheme();initCharts()});
 </script>
 </body>
