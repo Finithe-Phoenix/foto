@@ -231,6 +231,11 @@
         .calendar-legend-item .dot.copilot-or{background:#D4AF37}
         .calendar-legend-item .dot.copilot-and{background:#0D9488}
         
+        /* BOTONES PRESET */
+        .preset-btn{padding:0.35rem 0.75rem;font-size:0.75rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:6px;color:var(--text-secondary);cursor:pointer;transition:all 0.2s}
+        .preset-btn:hover{border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover)}
+        .predefined-lists{padding:0.5rem 0;border-top:1px dashed var(--border-color)}
+        
         .data-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
         .table-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border-color)}
         .table-header h3{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
@@ -253,11 +258,11 @@
         .badge.low{background:rgba(239,68,68,0.2);color:#EF4444}
         .badge.neutral{background:var(--bg-input);color:var(--text-muted)}
         .view{display:none}.view.active{display:block}
-        .loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1rem;z-index:9999}
+        .loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.5rem;z-index:9999}
         .loading-overlay.active{display:flex}
-        .spinner{width:48px;height:48px;border:3px solid var(--border-color);border-top-color:var(--hsbc-red);border-radius:50%;animation:spin 0.8s linear infinite}
+        .spinner{width:56px;height:56px;border:3px solid rgba(255,255,255,0.2);border-top-color:var(--hsbc-red);border-radius:50%;animation:spin 0.8s linear infinite}
         @keyframes spin{to{transform:rotate(360deg)}}
-        .loading-text{color:white;font-size:1rem}
+        .loading-text{color:white;font-size:0.95rem;text-align:center;white-space:pre-line;line-height:1.8;font-family:'SF Mono','Fira Code',monospace;background:rgba(0,0,0,0.5);padding:1.25rem 2rem;border-radius:12px;max-width:450px;min-width:320px}
         .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:10000;display:flex;flex-direction:column;gap:0.5rem}
         .toast{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:0.875rem 1.25rem;display:flex;align-items:center;gap:0.75rem;box-shadow:var(--shadow-hover);animation:slideIn 0.3s ease}
         .toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--hsbc-red)}
@@ -479,13 +484,30 @@
         <section class="config-panel" id="configCountry" style="display:none;">
             <div class="config-row">
                 <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDateCountry" value="2024-10-01"></div>
-                <div class="config-field large"><label>Lista de PSIDs del País/Región</label><textarea id="psidCountryInput" placeholder="Ingrese todos los PSIDs del país..." rows="2"></textarea></div>
-                <div class="config-actions">
+                <div class="config-field large">
+                    <label>Lista de PSIDs del País/Región</label>
+                    <textarea id="psidCountryInput" placeholder="Ingrese todos los PSIDs del país..." rows="2"></textarea>
+                </div>
+                <div class="config-actions" style="flex-wrap:wrap;gap:0.5rem;">
+                    <button class="btn btn-secondary" onclick="loadPredefinedList('mexico')" title="Cargar lista predefinida de México">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>México
+                    </button>
+                    <label class="btn btn-secondary" style="cursor:pointer;">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>CSV
+                        <input type="file" accept=".csv,.txt" onchange="loadCSVFile(this,'country')" style="display:none;">
+                    </label>
                     <button class="btn btn-secondary" onclick="clearCountryData()">Limpiar</button>
                     <button class="btn btn-primary" id="fetchBtnCountry" onclick="fetchCountryData()">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>Cargar País
                     </button>
                 </div>
+            </div>
+            <div class="predefined-lists" style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <span style="font-size:0.75rem;color:var(--text-muted);">Listas guardadas:</span>
+                <button class="preset-btn" onclick="loadPredefinedList('gps_dome')">GPS DOME</button>
+                <button class="preset-btn" onclick="loadPredefinedList('spei')">SPEI Team</button>
+                <button class="preset-btn" onclick="loadPredefinedList('custom')" id="customListBtn" style="display:none;">Mi Lista</button>
+                <button class="preset-btn" onclick="saveCurrentList('country')" style="background:var(--green);color:white;">+ Guardar Lista</button>
             </div>
         </section>
         
@@ -495,6 +517,9 @@
                 <div class="config-field"><label>PSID del Usuario</label><input type="text" id="psidPersonal" placeholder="45131048"></div>
                 <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDatePersonal" value="2024-10-01"></div>
                 <div class="config-actions">
+                    <button class="btn btn-secondary" onclick="loadPredefinedList('personal')" title="Cargar usuario favorito">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Favorito
+                    </button>
                     <button class="btn btn-secondary" onclick="clearPersonalData()">Limpiar</button>
                     <button class="btn btn-primary" id="fetchBtnPersonal" onclick="fetchPersonalData()">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Cargar Calendario
@@ -1418,11 +1443,12 @@ async function fetchBulkData(){
     const ad=Math.ceil((today-startDate)/(1000*60*60*24));
     if(ad<=0){showToast('La fecha debe ser anterior a hoy','error');return}
     console.log('[fetchBulkData] Fecha inicio:', sd, 'Días calculados:', ad);
-    showLoading(true,`Cargando ${ps.length} usuarios (${ad} días)...`);
+    showLoading(true,`Iniciando carga de ${ps.length} usuarios...\n${ad} días de datos por usuario`);
     document.getElementById('fetchBtnBulk').disabled=true;
     
     let successCount=0, errorCount=0;
     let failedPSIDs=[];
+    const fetchStartTime = Date.now();
     
     try{
         allData={users:[],commits:{},activity:{}};
@@ -1431,7 +1457,20 @@ async function fetchBulkData(){
         for(let i=0;i<ps.length;i+=batchSize){
             const batch=ps.slice(i,i+batchSize);
             const progress=Math.min(i+batchSize,ps.length);
-            showLoading(true,`Procesando ${progress} de ${ps.length}... (${successCount} OK, ${errorCount} errores)`);
+            
+            // Calcular ETA
+            const elapsed = (Date.now() - fetchStartTime) / 1000;
+            const rate = progress / elapsed;
+            const remaining = ps.length - progress;
+            const eta = remaining > 0 && rate > 0 ? Math.ceil(remaining / rate) : 0;
+            const percent = Math.round((progress / ps.length) * 100);
+            const progressBar = '█'.repeat(Math.floor(percent / 5)) + '░'.repeat(20 - Math.floor(percent / 5));
+            
+            showLoading(true,
+                `[${progressBar}] ${percent}%\n` +
+                `${progress}/${ps.length} usuarios | ETA: ${formatETA(eta)}\n` +
+                `✓ ${successCount} OK | ✗ ${errorCount} errores`
+            );
             console.log('[fetchBulkData] Procesando batch:', i, '-', progress);
             
             const [users,commits]=await Promise.all([
@@ -1454,9 +1493,9 @@ async function fetchBulkData(){
             commits.forEach(c=>Object.assign(allData.commits,c));
         }
         
-        console.log('[fetchBulkData] Completado. Éxitos:', successCount, 'Errores:', errorCount);
+        const totalTime = ((Date.now() - fetchStartTime) / 1000).toFixed(1);
+        console.log('[fetchBulkData] Completado en', totalTime, 's. Éxitos:', successCount, 'Errores:', errorCount);
         console.log('[fetchBulkData] PSIDs fallidos:', failedPSIDs);
-        console.log('[fetchBulkData] allData:', allData);
         
         // Guardar PSIDs fallidos para mostrar en UI
         window.failedPSIDs=failedPSIDs;
@@ -1474,7 +1513,7 @@ async function fetchBulkData(){
         updateBulkView();
         
         if(errorCount>0){
-            showToast(`${successCount} usuarios cargados (${errorCount} no encontrados)`,'success');
+            showToast(`✅ ${successCount} usuarios en ${totalTime}s (${errorCount} no encontrados)`,'success');
             // Mostrar modal o alerta con los PSIDs fallidos
             setTimeout(()=>{
                 const showList=failedPSIDs.length<=20?failedPSIDs.join(', '):`${failedPSIDs.slice(0,20).join(', ')}... y ${failedPSIDs.length-20} más`;
@@ -1488,7 +1527,7 @@ async function fetchBulkData(){
                 }
             },500);
         }else{
-            showToast(`${successCount} usuarios cargados correctamente`,'success');
+            showToast(`✅ ${successCount} usuarios cargados en ${totalTime}s`,'success');
         }
     }catch(e){
         console.error('[fetchBulkData] Error:', e);
@@ -2991,6 +3030,192 @@ let personalData={user:null,commits:{},activity:{}};
 let showCountryWeekends=false;
 let showPersonalWeekends=false;
 
+// ═══════════════════════════════════════════════════════════════
+// LISTAS PREDEFINIDAS - EDITA AQUÍ TUS PSIDs
+// ═══════════════════════════════════════════════════════════════
+const PREDEFINED_LISTS = {
+    // Lista completa de México - AGREGA TUS PSIDs AQUÍ
+    mexico: [
+        // Ejemplo: '45131048', '12345678', '87654321'
+        // Pega aquí todos los PSIDs de México separados por comas
+    ],
+    
+    // Equipo GPS DOME
+    gps_dome: [
+        // PSIDs del equipo GPS DOME
+    ],
+    
+    // Equipo SPEI
+    spei: [
+        // PSIDs del equipo SPEI
+    ],
+    
+    // Usuario favorito para vista Personal
+    personal_favorite: ''  // Tu PSID favorito
+};
+
+// Cargar lista predefinida
+function loadPredefinedList(listName) {
+    if (listName === 'personal') {
+        const favPsid = PREDEFINED_LISTS.personal_favorite || localStorage.getItem('favorite_psid');
+        if (favPsid) {
+            document.getElementById('psidPersonal').value = favPsid;
+            showToast('Usuario favorito cargado');
+        } else {
+            showToast('No hay usuario favorito guardado', 'error');
+        }
+        return;
+    }
+    
+    if (listName === 'custom') {
+        const customList = localStorage.getItem('custom_psid_list');
+        if (customList) {
+            document.getElementById('psidCountryInput').value = customList;
+            showToast('Lista personalizada cargada');
+        }
+        return;
+    }
+    
+    const list = PREDEFINED_LISTS[listName];
+    if (list && list.length > 0) {
+        document.getElementById('psidCountryInput').value = list.join(', ');
+        showToast(`Lista "${listName}" cargada: ${list.length} usuarios`);
+    } else {
+        // Intentar cargar desde localStorage
+        const savedList = localStorage.getItem(`psid_list_${listName}`);
+        if (savedList) {
+            document.getElementById('psidCountryInput').value = savedList;
+            showToast(`Lista "${listName}" cargada desde almacenamiento`);
+        } else {
+            showToast(`Lista "${listName}" está vacía. Edita PREDEFINED_LISTS en el código.`, 'error');
+        }
+    }
+}
+
+// Guardar lista actual
+function saveCurrentList(type) {
+    if (type === 'country') {
+        const psids = document.getElementById('psidCountryInput').value.trim();
+        if (!psids) {
+            showToast('No hay PSIDs para guardar', 'error');
+            return;
+        }
+        
+        const listName = prompt('Nombre para la lista:', 'Mi Lista');
+        if (listName) {
+            localStorage.setItem(`psid_list_${listName.toLowerCase().replace(/\s+/g, '_')}`, psids);
+            localStorage.setItem('custom_psid_list', psids);
+            document.getElementById('customListBtn').style.display = 'inline-flex';
+            showToast(`Lista "${listName}" guardada con éxito`);
+        }
+    } else if (type === 'personal') {
+        const psid = document.getElementById('psidPersonal').value.trim();
+        if (psid) {
+            localStorage.setItem('favorite_psid', psid);
+            showToast('Usuario favorito guardado');
+        }
+    }
+}
+
+// Cargar archivo CSV
+function loadCSVFile(input, target) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const content = e.target.result;
+        // Extraer PSIDs del CSV (asume que hay una columna con números de 8 dígitos)
+        const psidPattern = /\b\d{8}\b/g;
+        const psids = content.match(psidPattern) || [];
+        const uniquePsids = [...new Set(psids)];
+        
+        if (uniquePsids.length > 0) {
+            if (target === 'country') {
+                document.getElementById('psidCountryInput').value = uniquePsids.join(', ');
+            } else if (target === 'bulk') {
+                document.getElementById('psidBulkInput').value = uniquePsids.join(', ');
+            }
+            showToast(`CSV cargado: ${uniquePsids.length} PSIDs encontrados`);
+        } else {
+            showToast('No se encontraron PSIDs válidos en el archivo', 'error');
+        }
+    };
+    reader.readAsText(file);
+    input.value = ''; // Reset para permitir cargar el mismo archivo de nuevo
+}
+
+// Cargar listas guardadas al iniciar
+function loadSavedLists() {
+    if (localStorage.getItem('custom_psid_list')) {
+        document.getElementById('customListBtn').style.display = 'inline-flex';
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FETCH OPTIMIZADO CON CONSULTAS EN PARALELO
+// ═══════════════════════════════════════════════════════════════
+
+// Configuración de concurrencia
+const CONCURRENCY_LIMIT = 15; // Consultas simultáneas (ajustar según API)
+const BATCH_DELAY = 100; // ms entre batches para no saturar
+
+// Función para procesar en batches con concurrencia limitada
+async function fetchInParallel(items, fetchFn, onProgress) {
+    const results = [];
+    const total = items.length;
+    let completed = 0;
+    const startTime = Date.now();
+    
+    // Dividir en chunks
+    for (let i = 0; i < items.length; i += CONCURRENCY_LIMIT) {
+        const batch = items.slice(i, i + CONCURRENCY_LIMIT);
+        
+        // Ejecutar batch en paralelo
+        const batchResults = await Promise.all(
+            batch.map(async (item) => {
+                try {
+                    const result = await fetchFn(item);
+                    completed++;
+                    
+                    // Calcular ETA
+                    const elapsed = (Date.now() - startTime) / 1000;
+                    const rate = completed / elapsed;
+                    const remaining = total - completed;
+                    const eta = remaining > 0 ? Math.ceil(remaining / rate) : 0;
+                    
+                    if (onProgress) {
+                        onProgress(completed, total, eta, item);
+                    }
+                    
+                    return result;
+                } catch (e) {
+                    completed++;
+                    console.warn(`Error fetching ${item}:`, e);
+                    return null;
+                }
+            })
+        );
+        
+        results.push(...batchResults);
+        
+        // Pequeña pausa entre batches para no saturar la API
+        if (i + CONCURRENCY_LIMIT < items.length) {
+            await new Promise(r => setTimeout(r, BATCH_DELAY));
+        }
+    }
+    
+    return results;
+}
+
+// Formatear segundos a mm:ss
+function formatETA(seconds) {
+    if (seconds < 60) return `${seconds}s`;
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}m ${secs}s`;
+}
+
 async function fetchCountryData(){
     const psidsText=document.getElementById('psidCountryInput').value;
     const startDate=document.getElementById('startDateCountry').value;
@@ -2999,26 +3224,62 @@ async function fetchCountryData(){
     const psids=psidsText.split(/[\s,\n]+/).map(p=>p.trim()).filter(p=>p&&/^\d+$/.test(p));
     if(!psids.length){showToast('No se encontraron PSIDs válidos','error');return}
     
-    showLoading(true,`Cargando ${psids.length} usuarios del país...`);
+    // Calcular días desde startDate
+    const daysDiff = Math.ceil((new Date() - new Date(startDate)) / (1000 * 60 * 60 * 24));
+    
+    showLoading(true,`Iniciando carga de ${psids.length} usuarios (${CONCURRENCY_LIMIT} en paralelo)...`);
     countryData={users:[],commits:{},activity:{}};
     
+    const startTime = Date.now();
+    
     try{
-        for(let i=0;i<psids.length;i++){
-            const psid=psids[i];
-            showLoading(true,`Cargando ${i+1}/${psids.length}: ${psid}`);
-            try{
-                const [user,commits,activity]=await Promise.all([
-                    fetch(`https://api.github.com/user/${psid}`).then(r=>r.ok?r.json():null).catch(()=>null),
-                    fetch(`https://copilot-metrics-api.com/commits/${psid}?from=${startDate}`).then(r=>r.ok?r.json():{}).catch(()=>({})),
-                    fetch(`https://copilot-metrics-api.com/activity/${psid}?from=${startDate}`).then(r=>r.ok?r.json():{}).catch(()=>({}))
-                ]);
-                if(user)countryData.users.push({psid,name:user.name||psid,role:user.role||'Developer'});
-                countryData.commits[psid]=commits;
-                countryData.activity[psid]=activity;
-            }catch(e){console.warn(`Error loading ${psid}`,e)}
-        }
+        // Función de fetch para cada PSID usando las APIs correctas de HSBC
+        const fetchPsidData = async (psid) => {
+            const [userData, commitsData] = await Promise.all([
+                fetchUserData(psid, daysDiff),
+                fetchCommitsData(psid, startDate)
+            ]);
+            return { psid, userData, commitsData };
+        };
+        
+        // Callback de progreso
+        const onProgress = (completed, total, eta, currentPsid) => {
+            const percent = Math.round((completed / total) * 100);
+            const progressBar = '█'.repeat(Math.floor(percent / 5)) + '░'.repeat(20 - Math.floor(percent / 5));
+            showLoading(true, 
+                `[${progressBar}] ${percent}%\n` +
+                `${completed}/${total} usuarios | ETA: ${formatETA(eta)}\n` +
+                `Procesando: ${currentPsid}`
+            );
+        };
+        
+        // Ejecutar todas las consultas en paralelo con límite de concurrencia
+        const results = await fetchInParallel(psids, fetchPsidData, onProgress);
+        
+        // Procesar resultados
+        results.forEach(result => {
+            if (result) {
+                const { psid, userData, commitsData } = result;
+                if (userData) {
+                    countryData.users.push({ 
+                        psid, 
+                        name: userData.name || psid, 
+                        role: userData.role || 'Developer',
+                        country: userData.country || 'México'
+                    });
+                    countryData.activity[psid] = userData.activity || {};
+                } else {
+                    countryData.users.push({ psid, name: psid, role: 'Developer', country: 'México' });
+                    countryData.activity[psid] = {};
+                }
+                countryData.commits[psid] = commitsData?.[psid] || {};
+            }
+        });
+        
+        const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
         updateCountryView();
-        showToast(`Datos de ${countryData.users.length} usuarios cargados`);
+        showToast(`✅ ${countryData.users.length} usuarios cargados en ${totalTime}s`);
+        
     }catch(e){
         showToast('Error al cargar datos: '+e.message,'error');
     }finally{
@@ -3103,16 +3364,38 @@ async function fetchPersonalData(){
     const startDate=document.getElementById('startDatePersonal').value;
     if(!psid){showToast('Ingrese un PSID','error');return}
     
+    // Calcular días desde startDate
+    const daysDiff = Math.ceil((new Date() - new Date(startDate)) / (1000 * 60 * 60 * 24));
+    
     showLoading(true,'Cargando datos personales...');
     
     try{
-        const [user,commits,activity]=await Promise.all([
-            fetch(`https://api.github.com/user/${psid}`).then(r=>r.ok?r.json():{name:psid,role:'Developer'}).catch(()=>({name:psid})),
-            fetch(`https://copilot-metrics-api.com/commits/${psid}?from=${startDate}`).then(r=>r.ok?r.json():{}).catch(()=>({})),
-            fetch(`https://copilot-metrics-api.com/activity/${psid}?from=${startDate}`).then(r=>r.ok?r.json():{}).catch(()=>({}))
+        // Usar las APIs correctas de HSBC
+        const [userData, commitsData] = await Promise.all([
+            fetchUserData(psid, daysDiff),
+            fetchCommitsData(psid, startDate)
         ]);
         
-        personalData={user:{...user,psid},commits,activity};
+        if(userData){
+            personalData={
+                user:{
+                    psid: userData.psid || psid,
+                    name: userData.name || psid,
+                    role: userData.role || 'Developer',
+                    country: userData.country || 'México'
+                },
+                commits: commitsData?.[psid] || {},
+                activity: userData.activity || {}
+            };
+        } else {
+            // Usuario no encontrado pero intentar con commits
+            personalData={
+                user:{psid, name: psid, role: 'Developer', country: 'México'},
+                commits: commitsData?.[psid] || {},
+                activity: {}
+            };
+        }
+        
         updatePersonalView();
         showToast('Datos personales cargados');
     }catch(e){
@@ -3468,7 +3751,7 @@ function loadScript(src){
     });
 }
 
-document.addEventListener('DOMContentLoaded',()=>{loadTheme();initCharts()});
+document.addEventListener('DOMContentLoaded',()=>{loadTheme();initCharts();loadSavedLists()});
 </script>
 </body>
 </html>
