@@ -2337,7 +2337,7 @@ async function generatePPTX(){
     }
 }
 
-// === GENERADOR PPTX EJECUTIVO - 1 SLIDE, 3 GRÁFICAS ===
+// === GENERADOR PPTX EJECUTIVO - 1 SLIDE, ALTO IMPACTO ===
 async function generateExecutivePPTX(){
     if(!window.bulkUserStats||!window.bulkUserStats.length){
         showToast('Primero carga datos del equipo','error');
@@ -2358,14 +2358,15 @@ async function generateExecutivePPTX(){
         
         const us=window.bulkUserStats;
         
-        // Colores HSBC
+        // Colores HSBC Premium
         const C={
-            red:'DB0011',redLight:'FFEAEC',
-            blue:'0047AB',blueLight:'E8F0FB',
-            green:'00847F',greenLight:'E6F5F4',
-            gold:'B8860B',goldLight:'FDF6E3',
-            dark:'1A1A2E',gray:'6B7280',
-            lightGray:'F8F9FA',white:'FFFFFF'
+            red:'DB0011',redDark:'A3000D',redLight:'FFE5E7',
+            blue:'0A3D6A',blueMed:'1E5A8A',blueLight:'E8F4FC',
+            green:'00805C',greenLight:'E5F5F0',
+            gold:'C49A00',goldLight:'FFF8E1',
+            dark:'0D1B2A',darkMed:'1B263B',
+            gray:'6B7280',grayLight:'F1F5F9',
+            white:'FFFFFF'
         };
         
         // === CALCULAR MÉTRICAS ===
@@ -2381,168 +2382,212 @@ async function generateExecutivePPTX(){
         const regularUsers=us.filter(u=>u.adoption>=30&&u.adoption<70).length;
         const occasionalUsers=us.filter(u=>u.adoption>0&&u.adoption<30).length;
         const commitsWithCopilot=us.reduce((a,u)=>a+u.commitsWithCopilot,0);
+        const commitsWithoutCopilot=us.reduce((a,u)=>a+u.commitsWithoutCopilot,0);
         const adoptionRate=Math.round((activeUsers/total)*100);
-        const roi=(avgBoost>0?(1+avgBoost/100):1).toFixed(2);
+        const roi=(avgBoost>0?(1+avgBoost/100):1).toFixed(1);
         const today=new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
         
-        // Calcular evolución mensual para el gráfico de tendencia
-        const monthlyData={};
+        // Calcular evolución trimestral (más limpio que mensual)
+        const quarterlyData={};
         us.forEach(u=>{
             const commits=allData.commits[u.psid]||{};
-            const activity=allData.activity[u.psid]||{};
             Object.entries(commits).forEach(([date,count])=>{
-                const month=date.substring(0,7);
-                if(!monthlyData[month])monthlyData[month]={commits:0,copilotDays:0,totalDays:0};
-                monthlyData[month].commits+=count;
-            });
-            Object.entries(activity).forEach(([date,active])=>{
-                const month=date.substring(0,7);
-                if(!monthlyData[month])monthlyData[month]={commits:0,copilotDays:0,totalDays:0};
-                monthlyData[month].totalDays++;
-                if(active)monthlyData[month].copilotDays++;
+                const d=new Date(date);
+                const q=`Q${Math.ceil((d.getMonth()+1)/3)} ${d.getFullYear()}`;
+                if(!quarterlyData[q])quarterlyData[q]={commits:0,users:new Set()};
+                quarterlyData[q].commits+=count;
+                quarterlyData[q].users.add(u.psid);
             });
         });
-        const months=Object.keys(monthlyData).sort();
-        const monthLabels=months.map(m=>{
-            const[y,mo]=m.split('-');
-            return new Date(y,mo-1).toLocaleDateString('es-MX',{month:'short',year:'2-digit'});
-        });
-        const monthlyCommits=months.map(m=>monthlyData[m].commits);
-        const monthlyAdoption=months.map(m=>monthlyData[m].totalDays>0?Math.round((monthlyData[m].copilotDays/monthlyData[m].totalDays)*100):0);
+        const quarters=Object.keys(quarterlyData).sort((a,b)=>{
+            const [qa,ya]=a.split(' ');
+            const [qb,yb]=b.split(' ');
+            return (ya+qa).localeCompare(yb+qb);
+        }).slice(-4); // Últimos 4 trimestres
         
         // ═══════════════════════════════════════════════════════════════
-        // SLIDE ÚNICO: DASHBOARD EJECUTIVO
+        // SLIDE ÚNICO: DASHBOARD EJECUTIVO DE ALTO IMPACTO
         // ═══════════════════════════════════════════════════════════════
         let slide=pptx.addSlide();
         
-        // Fondo
+        // Fondo degradado simulado
         slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:'100%',fill:{color:C.white}});
         
-        // Header con branding HSBC
-        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:0.75,fill:{color:C.red}});
-        slide.addText('GitHub Copilot',{x:0.3,y:0.15,w:3,h:0.45,fontSize:22,bold:true,color:C.white,fontFace:'Arial'});
-        slide.addText('Dashboard Ejecutivo',{x:3.3,y:0.2,w:2.5,h:0.35,fontSize:14,color:'FFCCCC',fontFace:'Arial'});
-        slide.addText('HSBC México | GPS DOME',{x:7,y:0.2,w:2.7,h:0.35,fontSize:11,color:C.white,fontFace:'Arial',align:'right'});
+        // === HEADER PREMIUM ===
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:0,w:'100%',h:1.1,fill:{color:C.dark}});
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:1.1,w:'100%',h:0.08,fill:{color:C.red}});
         
-        // KPIs en la parte superior
+        // Logo área
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0.3,y:0.25,w:0.12,h:0.6,fill:{color:C.red}});
+        slide.addText('GitHub Copilot',{x:0.55,y:0.3,w:2.8,h:0.5,fontSize:24,bold:true,color:C.white,fontFace:'Arial'});
+        
+        // Título central
+        slide.addText('IMPACTO EN PRODUCTIVIDAD',{x:3.5,y:0.25,w:3.5,h:0.3,fontSize:12,color:C.gray,fontFace:'Arial',align:'center'});
+        slide.addText('Dashboard Ejecutivo',{x:3.5,y:0.5,w:3.5,h:0.4,fontSize:16,bold:true,color:C.white,fontFace:'Arial',align:'center'});
+        
+        // Info derecha
+        slide.addText('HSBC México',{x:7.5,y:0.3,w:2.2,h:0.25,fontSize:11,bold:true,color:C.white,fontFace:'Arial',align:'right'});
+        slide.addText('GPS DOME Tech & Ops',{x:7.5,y:0.55,w:2.2,h:0.25,fontSize:10,color:C.gray,fontFace:'Arial',align:'right'});
+        
+        // === KPIs DESTACADOS (Grandes y con impacto) ===
+        const kpiY=1.35;
         const kpis=[
-            {value:total.toString(),label:'Desarrolladores',color:C.dark},
-            {value:adoptionRate+'%',label:'Adopción',color:C.green},
-            {value:totalCommits.toLocaleString(),label:'Commits',color:C.blue},
-            {value:(avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'%',label:'Productividad',color:C.red},
-            {value:roi+'x',label:'ROI',color:C.gold}
+            {value:total.toString(),label:'DESARROLLADORES',sublabel:'analizados',color:C.dark,bg:C.grayLight},
+            {value:adoptionRate+'%',label:'ADOPCIÓN',sublabel:'usuarios activos',color:C.green,bg:C.greenLight},
+            {value:(avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'%',label:'PRODUCTIVIDAD',sublabel:'incremento promedio',color:C.red,bg:C.redLight},
+            {value:roi+'x',label:'ROI',sublabel:'retorno inversión',color:C.gold,bg:C.goldLight}
         ];
         
         kpis.forEach((k,i)=>{
-            const x=0.3+i*1.94;
-            slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x,y:0.9,w:1.8,h:0.75,fill:{color:C.lightGray},line:{color:'E5E5E5'}});
-            slide.addText(k.value,{x,y:0.92,w:1.8,h:0.42,fontSize:18,bold:true,color:k.color,align:'center',fontFace:'Arial'});
-            slide.addText(k.label,{x,y:1.32,w:1.8,h:0.28,fontSize:9,color:C.gray,align:'center',fontFace:'Arial'});
+            const x=0.3+i*2.45;
+            slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x,y:kpiY,w:2.3,h:1.05,fill:{color:k.bg},line:{color:k.color,pt:1.5}});
+            slide.addText(k.value,{x,y:kpiY+0.08,w:2.3,h:0.55,fontSize:28,bold:true,color:k.color,align:'center',fontFace:'Arial'});
+            slide.addText(k.label,{x,y:kpiY+0.58,w:2.3,h:0.22,fontSize:9,bold:true,color:C.dark,align:'center',fontFace:'Arial'});
+            slide.addText(k.sublabel,{x,y:kpiY+0.78,w:2.3,h:0.18,fontSize:8,color:C.gray,align:'center',fontFace:'Arial'});
+        });
+        
+        // === SECCIÓN DE GRÁFICAS ===
+        const chartY=2.6;
+        
+        // Títulos de sección con estilo
+        const sectionTitles=[
+            {x:0.3,text:'DISTRIBUCIÓN DE USUARIOS',icon:'●'},
+            {x:3.55,text:'EVOLUCIÓN TRIMESTRAL',icon:'●'},
+            {x:6.8,text:'EFICIENCIA COMPARATIVA',icon:'●'}
+        ];
+        sectionTitles.forEach(s=>{
+            slide.addText(s.icon,{x:s.x,y:chartY,w:0.2,h:0.25,fontSize:8,color:C.red,fontFace:'Arial'});
+            slide.addText(s.text,{x:s.x+0.2,y:chartY,w:2.8,h:0.25,fontSize:9,bold:true,color:C.dark,fontFace:'Arial'});
         });
         
         // ═══════════════════════════════════════════════════════════════
-        // GRÁFICA 1: USO DE COPILOT (Dona - Adopción)
+        // GRÁFICA 1: DISTRIBUCIÓN DE USUARIOS (Barras horizontales apiladas)
         // ═══════════════════════════════════════════════════════════════
         
-        // Título de sección
-        slide.addText('1. USO DE COPILOT',{x:0.3,y:1.8,w:3,h:0.3,fontSize:11,bold:true,color:C.dark,fontFace:'Arial'});
+        // Barra de progreso visual en lugar de dona
+        const barY=chartY+0.4;
+        const barH=0.45;
+        const barW=2.9;
+        const totalForBar=powerUsers+regularUsers+occasionalUsers+inactiveUsers;
         
-        // Gráfico de dona
-        slide.addChart(pptx.charts.DOUGHNUT,[{
-            name:'Adopción',
-            labels:['Power Users >70%','Regulares 30-70%','Ocasionales <30%','Sin uso'],
-            values:[powerUsers,regularUsers,occasionalUsers,inactiveUsers]
-        }],{
-            x:0.2,y:2.1,w:3.1,h:2.4,
-            showPercent:true,
-            showLegend:true,
-            legendPos:'b',
-            chartColors:[C.green,C.blue,C.gold,C.gray],
-            holeSize:55,
-            dataLabelFontSize:9,
-            dataLabelFontBold:true
+        // Fondo de la barra
+        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:0.3,y:barY,w:barW,h:barH,fill:{color:'E5E5E5'}});
+        
+        // Segmentos de la barra
+        let currentX=0.3;
+        const segments=[
+            {value:powerUsers,color:C.green,label:'Power Users'},
+            {value:regularUsers,color:C.blue,label:'Regulares'},
+            {value:occasionalUsers,color:C.gold,label:'Ocasionales'},
+            {value:inactiveUsers,color:C.gray,label:'Sin uso'}
+        ];
+        
+        segments.forEach((seg,i)=>{
+            const segW=(seg.value/totalForBar)*barW;
+            if(segW>0.05){
+                slide.addShape(pptx.shapes.RECTANGLE,{x:currentX,y:barY,w:segW,h:barH,fill:{color:seg.color}});
+            }
+            currentX+=segW;
         });
         
-        // Métricas de uso al lado
-        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:0.3,y:4.55,w:3,h:0.5,fill:{color:C.greenLight}});
-        slide.addText(`${activeUsers} usuarios activos (${adoptionRate}%)`,{x:0.4,y:4.62,w:2.8,h:0.35,fontSize:10,color:C.dark,fontFace:'Arial'});
+        // Leyenda debajo con números
+        const legendY=barY+0.6;
+        segments.forEach((seg,i)=>{
+            const lx=0.3+i*0.8;
+            const pct=Math.round((seg.value/totalForBar)*100);
+            slide.addShape(pptx.shapes.RECTANGLE,{x:lx,y:legendY,w:0.12,h:0.12,fill:{color:seg.color}});
+            slide.addText(`${seg.value}`,{x:lx+0.15,y:legendY-0.02,w:0.4,h:0.16,fontSize:9,bold:true,color:C.dark,fontFace:'Arial'});
+        });
+        
+        // Labels de leyenda
+        slide.addText('Power',{x:0.3,y:legendY+0.18,w:0.7,h:0.14,fontSize:7,color:C.gray,fontFace:'Arial'});
+        slide.addText('Regular',{x:1.1,y:legendY+0.18,w:0.7,h:0.14,fontSize:7,color:C.gray,fontFace:'Arial'});
+        slide.addText('Ocasional',{x:1.9,y:legendY+0.18,w:0.7,h:0.14,fontSize:7,color:C.gray,fontFace:'Arial'});
+        slide.addText('Inactivo',{x:2.7,y:legendY+0.18,w:0.6,h:0.14,fontSize:7,color:C.gray,fontFace:'Arial'});
+        
+        // Insight de adopción
+        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:0.3,y:legendY+0.45,w:2.9,h:0.5,fill:{color:C.greenLight},line:{color:C.green}});
+        slide.addText(`${activeUsers} de ${total} activos`,{x:0.45,y:legendY+0.52,w:2.6,h:0.18,fontSize:10,bold:true,color:C.green,fontFace:'Arial'});
+        slide.addText(`${powerUsers} Power Users liderando`,{x:0.45,y:legendY+0.72,w:2.6,h:0.16,fontSize:8,color:C.dark,fontFace:'Arial'});
         
         // ═══════════════════════════════════════════════════════════════
-        // GRÁFICA 2: EVOLUCIÓN TEMPORAL (Línea + Barras)
+        // GRÁFICA 2: EVOLUCIÓN TRIMESTRAL (Barras con tendencia)
         // ═══════════════════════════════════════════════════════════════
         
-        // Título de sección
-        slide.addText('2. EVOLUCIÓN EN EL TIEMPO',{x:3.5,y:1.8,w:3.2,h:0.3,fontSize:11,bold:true,color:C.dark,fontFace:'Arial'});
-        
-        // Gráfico combinado: Barras (commits) + Línea (adopción)
-        if(months.length>0){
-            slide.addChart(pptx.charts.BAR,[{
-                name:'Commits',
-                labels:monthLabels,
-                values:monthlyCommits
-            }],{
-                x:3.4,y:2.1,w:3.3,h:2.4,
-                showValue:false,
-                barDir:'col',
-                chartColors:[C.red],
-                showLegend:true,
-                legendPos:'t',
-                valAxisMinVal:0,
-                catAxisLabelFontSize:8,
-                valAxisLabelFontSize:8,
-                dataLabelFontSize:7
+        if(quarters.length>0){
+            const qChartY=chartY+0.35;
+            const qBarMaxH=1.4;
+            const qBarW=0.55;
+            const maxCommits=Math.max(...quarters.map(q=>quarterlyData[q].commits));
+            
+            quarters.forEach((q,i)=>{
+                const qx=3.55+i*0.75;
+                const commits=quarterlyData[q].commits;
+                const barH=(commits/maxCommits)*qBarMaxH;
+                const barY=qChartY+qBarMaxH-barH;
+                
+                // Barra
+                slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:qx,y:barY,w:qBarW,h:barH,fill:{color:i===quarters.length-1?C.red:C.blueMed}});
+                
+                // Valor encima
+                slide.addText((commits/1000).toFixed(1)+'K',{x:qx-0.1,y:barY-0.22,w:qBarW+0.2,h:0.2,fontSize:8,bold:true,color:C.dark,align:'center',fontFace:'Arial'});
+                
+                // Etiqueta debajo
+                slide.addText(q.replace(' 20',`'`),{x:qx-0.1,y:qChartY+qBarMaxH+0.05,w:qBarW+0.2,h:0.18,fontSize:7,color:C.gray,align:'center',fontFace:'Arial'});
             });
+            
+            // Calcular tendencia
+            const firstQ=quarterlyData[quarters[0]]?.commits||0;
+            const lastQ=quarterlyData[quarters[quarters.length-1]]?.commits||0;
+            const trend=firstQ>0?Math.round(((lastQ-firstQ)/firstQ)*100):0;
+            const trendText=trend>=0?`+${trend}%`:`${trend}%`;
+            const trendColor=trend>=0?C.green:C.red;
+            
+            // Insight de tendencia
+            slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:3.55,y:legendY+0.45,w:2.9,h:0.5,fill:{color:trend>=0?C.greenLight:C.redLight},line:{color:trendColor}});
+            slide.addText(`Tendencia: ${trendText}`,{x:3.7,y:legendY+0.52,w:2.6,h:0.18,fontSize:10,bold:true,color:trendColor,fontFace:'Arial'});
+            slide.addText(`${totalCommits.toLocaleString()} commits totales`,{x:3.7,y:legendY+0.72,w:2.6,h:0.16,fontSize:8,color:C.dark,fontFace:'Arial'});
         }
         
-        // Insight de evolución
-        const firstMonth=monthlyCommits[0]||0;
-        const lastMonth=monthlyCommits[monthlyCommits.length-1]||0;
-        const growth=firstMonth>0?Math.round(((lastMonth-firstMonth)/firstMonth)*100):0;
-        const growthText=growth>=0?`+${growth}% crecimiento`:`${growth}% variación`;
-        
-        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:3.5,y:4.55,w:3.1,h:0.5,fill:{color:C.blueLight}});
-        slide.addText(`Tendencia: ${growthText} en commits`,{x:3.6,y:4.62,w:2.9,h:0.35,fontSize:10,color:C.dark,fontFace:'Arial'});
-        
         // ═══════════════════════════════════════════════════════════════
-        // GRÁFICA 3: EFICIENCIA (Barras comparativas)
+        // GRÁFICA 3: EFICIENCIA (Visual de alto impacto)
         // ═══════════════════════════════════════════════════════════════
         
-        // Título de sección
-        slide.addText('3. INCREMENTO DE EFICIENCIA',{x:6.9,y:1.8,w:2.9,h:0.3,fontSize:11,bold:true,color:C.dark,fontFace:'Arial'});
+        const effY=chartY+0.35;
         
-        // Gráfico de barras: CON vs SIN Copilot
-        slide.addChart(pptx.charts.BAR,[{
-            name:'Commits/Día',
-            labels:['CON Copilot','SIN Copilot'],
-            values:[avgWithCopilot,avgWithoutCopilot]
-        }],{
-            x:6.8,y:2.1,w:2.9,h:1.8,
-            showValue:true,
-            barDir:'bar',
-            chartColors:[C.red,C.blue],
-            showLegend:false,
-            valAxisMinVal:0,
-            dataLabelFontSize:11,
-            dataLabelFontBold:true,
-            catAxisLabelFontSize:10
-        });
+        // Comparativa visual grande
+        const effBoxW=1.3;
+        const effBoxH=1.1;
         
-        // Box destacado con el incremento
-        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:6.9,y:4,w:2.7,h:1.05,fill:{color:C.redLight},line:{color:C.red,pt:2}});
-        slide.addText((avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'%',{x:6.9,y:4.05,w:2.7,h:0.55,fontSize:28,bold:true,color:C.red,align:'center',fontFace:'Arial'});
-        slide.addText('más productivos',{x:6.9,y:4.55,w:2.7,h:0.22,fontSize:10,color:C.dark,align:'center',fontFace:'Arial'});
-        slide.addText('con Copilot',{x:6.9,y:4.77,w:2.7,h:0.22,fontSize:10,color:C.dark,align:'center',fontFace:'Arial'});
+        // Box CON Copilot (destacado)
+        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:6.8,y:effY,w:effBoxW,h:effBoxH,fill:{color:C.redLight},line:{color:C.red,pt:2}});
+        slide.addText('CON',{x:6.8,y:effY+0.1,w:effBoxW,h:0.2,fontSize:9,color:C.red,align:'center',fontFace:'Arial'});
+        slide.addText(avgWithCopilot.toFixed(1),{x:6.8,y:effY+0.3,w:effBoxW,h:0.45,fontSize:32,bold:true,color:C.red,align:'center',fontFace:'Arial'});
+        slide.addText('commits/día',{x:6.8,y:effY+0.78,w:effBoxW,h:0.2,fontSize:8,color:C.gray,align:'center',fontFace:'Arial'});
         
-        // ═══════════════════════════════════════════════════════════════
-        // FOOTER
-        // ═══════════════════════════════════════════════════════════════
-        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:5.15,w:'100%',h:0.22,fill:{color:C.dark}});
-        slide.addText(`${today} | Datos de ${total} desarrolladores | Confidencial`,{x:0.3,y:5.17,w:9.4,h:0.18,fontSize:8,color:C.white,fontFace:'Arial',align:'center'});
+        // VS
+        slide.addText('vs',{x:8.15,y:effY+0.4,w:0.4,h:0.3,fontSize:11,color:C.gray,align:'center',fontFace:'Arial'});
+        
+        // Box SIN Copilot
+        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:8.4,y:effY,w:effBoxW,h:effBoxH,fill:{color:C.grayLight},line:{color:C.gray}});
+        slide.addText('SIN',{x:8.4,y:effY+0.1,w:effBoxW,h:0.2,fontSize:9,color:C.gray,align:'center',fontFace:'Arial'});
+        slide.addText(avgWithoutCopilot.toFixed(1),{x:8.4,y:effY+0.3,w:effBoxW,h:0.45,fontSize:32,bold:true,color:C.dark,align:'center',fontFace:'Arial'});
+        slide.addText('commits/día',{x:8.4,y:effY+0.78,w:effBoxW,h:0.2,fontSize:8,color:C.gray,align:'center',fontFace:'Arial'});
+        
+        // Gran indicador de incremento
+        slide.addShape(pptx.shapes.ROUNDED_RECTANGLE,{x:6.8,y:legendY+0.45,w:2.9,h:0.5,fill:{color:C.red}});
+        slide.addText((avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'% MÁS PRODUCTIVOS',{x:6.9,y:legendY+0.55,w:2.7,h:0.35,fontSize:12,bold:true,color:C.white,align:'center',fontFace:'Arial'});
+        
+        // === FOOTER ===
+        slide.addShape(pptx.shapes.RECTANGLE,{x:0,y:5.05,w:'100%',h:0.32,fill:{color:C.dark}});
+        slide.addText(today,{x:0.3,y:5.12,w:2.5,h:0.18,fontSize:8,color:C.gray,fontFace:'Arial'});
+        slide.addText(`Análisis de ${total} desarrolladores | Período completo de actividad`,{x:3,y:5.12,w:4.5,h:0.18,fontSize:8,color:C.gray,fontFace:'Arial',align:'center'});
+        slide.addText('Confidencial',{x:7.8,y:5.12,w:1.9,h:0.18,fontSize:8,color:C.red,fontFace:'Arial',align:'right'});
         
         // === GUARDAR ===
         const filename=`Copilot-Ejecutivo-HSBC-${new Date().toISOString().split('T')[0]}.pptx`;
         await pptx.writeFile({fileName:filename});
-        showToast('Presentación ejecutiva generada (1 slide)');
+        showToast('Presentación ejecutiva generada');
         
     }catch(e){
         console.error('Error generando PPTX Ejecutivo:',e);
