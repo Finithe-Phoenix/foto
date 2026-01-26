@@ -252,6 +252,27 @@
         .period-today{padding:0.5rem 1rem;border:1px solid var(--hsbc-red);background:transparent;color:var(--hsbc-red);font-size:0.85rem;font-weight:500;border-radius:6px;cursor:pointer;transition:all 0.2s}
         .period-today:hover{background:var(--hsbc-red);color:white}
         
+        /* TOP USERS SECTION */
+        .top-users-section{margin-top:1.5rem}
+        .top-users-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:1rem}
+        @media(max-width:1200px){.top-users-grid{grid-template-columns:repeat(3,1fr)}}
+        @media(max-width:768px){.top-users-grid{grid-template-columns:repeat(2,1fr)}}
+        .top-user-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:1rem;display:flex;flex-direction:column;align-items:center;text-align:center;transition:all 0.2s}
+        .top-user-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+        .top-user-card.rank-1{border-color:var(--gold);background:linear-gradient(135deg,rgba(212,175,55,0.1),transparent)}
+        .top-user-card.rank-2{border-color:#C0C0C0;background:linear-gradient(135deg,rgba(192,192,192,0.1),transparent)}
+        .top-user-card.rank-3{border-color:#CD7F32;background:linear-gradient(135deg,rgba(205,127,50,0.1),transparent)}
+        .top-user-rank{width:28px;height:28px;border-radius:50%;background:var(--hsbc-red);color:white;font-size:0.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:0.5rem}
+        .top-user-card.rank-1 .top-user-rank{background:var(--gold)}
+        .top-user-card.rank-2 .top-user-rank{background:#C0C0C0;color:#333}
+        .top-user-card.rank-3 .top-user-rank{background:#CD7F32}
+        .top-user-avatar{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));color:white;font-size:1rem;font-weight:600;display:flex;align-items:center;justify-content:center;margin-bottom:0.5rem}
+        .top-user-name{font-size:0.85rem;font-weight:600;color:var(--text-primary);margin-bottom:0.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+        .top-user-stats{display:flex;flex-direction:column;gap:0.25rem;width:100%}
+        .top-user-stat{display:flex;justify-content:space-between;font-size:0.75rem}
+        .top-user-stat-label{color:var(--text-muted)}
+        .top-user-stat-value{color:var(--text-primary);font-weight:600}
+        
         .data-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
         .table-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border-color)}
         .table-header h3{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
@@ -520,8 +541,7 @@
         <!-- CONFIG PERSONAL -->
         <section class="config-panel" id="configPersonal" style="display:none;">
             <div class="config-row">
-                <div class="config-field"><label>PSID del Usuario</label><input type="text" id="psidPersonal" placeholder="45131048"></div>
-                <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDatePersonal" value="2024-10-01"></div>
+                <div class="config-field" style="max-width:250px;"><label>PSID del Usuario</label><input type="text" id="psidPersonal" placeholder="45131048" onkeypress="if(event.key==='Enter')fetchPersonalData()"></div>
                 <div class="config-actions">
                     <button class="btn btn-secondary" onclick="clearPersonalData()">Limpiar</button>
                     <button class="btn btn-primary" id="fetchBtnPersonal" onclick="fetchPersonalData()">
@@ -1181,8 +1201,8 @@
                 <h2>Vista País - México <span class="section-badge">CONSOLIDADO NACIONAL</span></h2>
             </div>
             
-            <!-- KPIs del País (sin productividad) -->
-            <div class="stats-grid" id="countryStatsGrid" style="display:none;grid-template-columns:repeat(3,1fr);">
+            <!-- KPIs del País -->
+            <div class="stats-grid" id="countryStatsGrid" style="display:none;grid-template-columns:repeat(4,1fr);">
                 <div class="stat-card">
                     <div class="stat-icon"></div>
                     <div class="stat-info"><div class="stat-value" id="countryTotalUsers">0</div><div class="stat-label">Total Desarrolladores</div></div>
@@ -1190,6 +1210,10 @@
                 <div class="stat-card">
                     <div class="stat-icon"></div>
                     <div class="stat-info"><div class="stat-value" id="countryActiveUsers">0</div><div class="stat-label">Usuarios Activos</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"></div>
+                    <div class="stat-info"><div class="stat-value" id="countryTotalCommits">0</div><div class="stat-label">Total Commits</div></div>
                 </div>
                 <div class="stat-card highlight">
                     <div class="stat-icon"></div>
@@ -1203,8 +1227,8 @@
                     <span class="period-nav-label">Período de visualización:</span>
                     <div class="period-nav-buttons">
                         <button class="period-btn" data-period="year" onclick="setCountryPeriod('year')">Año</button>
-                        <button class="period-btn" data-period="month" onclick="setCountryPeriod('month')">Mes</button>
-                        <button class="period-btn active" data-period="week" onclick="setCountryPeriod('week')">Semana</button>
+                        <button class="period-btn active" data-period="month" onclick="setCountryPeriod('month')">Mes</button>
+                        <button class="period-btn" data-period="week" onclick="setCountryPeriod('week')">Semana</button>
                         <button class="period-btn" data-period="day" onclick="setCountryPeriod('day')">Día</button>
                     </div>
                 </div>
@@ -1246,6 +1270,50 @@
                         <div class="calendar-legend-item"><div class="dot copilot-and"></div><span>Copilot and Commits</span><span id="countryCopilotAnd">0 Weekdays</span></div>
                     </div>
                 </div>
+            </div>
+            
+            <!-- Gráficas del País -->
+            <div class="charts-grid" id="countryChartsGrid" style="display:none;">
+                <!-- Distribución por Nivel -->
+                <div class="chart-card span-3">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Distribución por Nivel de Adopción</div>
+                            <div class="chart-subtitle">Clasificación de usuarios según uso de Copilot</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="countryAdoptionLevels"></canvas></div>
+                </div>
+                
+                <!-- Actividad por Día de la Semana -->
+                <div class="chart-card span-3">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Actividad por Día de la Semana</div>
+                            <div class="chart-subtitle">Commits promedio por día</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="countryWeeklyPattern"></canvas></div>
+                </div>
+                
+                <!-- Tendencia Mensual -->
+                <div class="chart-card span-6">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Tendencia de Adopción</div>
+                            <div class="chart-subtitle">Evolución mensual de usuarios activos y commits</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="countryMonthlyTrend"></canvas></div>
+                </div>
+            </div>
+            
+            <!-- Top 10 Usuarios -->
+            <div class="top-users-section" id="countryTopUsers" style="display:none;">
+                <div class="section-divider">
+                    <h2>Top 10 Usuarios Más Activos <span class="section-badge">PERÍODO SELECCIONADO</span></h2>
+                </div>
+                <div class="top-users-grid" id="countryTopUsersGrid"></div>
             </div>
         </div>
         
@@ -3333,24 +3401,37 @@ function updateCountryView(){
     document.getElementById('countryHeader').style.display='block';
     document.getElementById('countryStatsGrid').style.display='grid';
     document.getElementById('countryCalendars').style.display='grid';
+    document.getElementById('countryChartsGrid').style.display='grid';
+    document.getElementById('countryTopUsers').style.display='block';
     
     // Consolidar datos
     const allDates=new Set();
     const dailyData={};
     
+    // Datos por usuario para Top 10
+    const userStats = {};
+    
     Object.entries(countryData.commits).forEach(([psid,commits])=>{
+        if (!userStats[psid]) userStats[psid] = { commits: 0, copilotDays: 0, activeDays: 0 };
         Object.entries(commits).forEach(([date,count])=>{
             allDates.add(date);
-            if(!dailyData[date])dailyData[date]={commits:0,copilot:false,users:0};
+            if(!dailyData[date])dailyData[date]={commits:0,copilot:false,users:0,userCommits:{}};
             dailyData[date].commits+=count;
+            dailyData[date].userCommits[psid] = (dailyData[date].userCommits[psid] || 0) + count;
+            userStats[psid].commits += count;
+            userStats[psid].activeDays++;
         });
     });
     
     Object.entries(countryData.activity).forEach(([psid,activity])=>{
+        if (!userStats[psid]) userStats[psid] = { commits: 0, copilotDays: 0, activeDays: 0 };
         Object.entries(activity).forEach(([date,active])=>{
             allDates.add(date);
-            if(!dailyData[date])dailyData[date]={commits:0,copilot:false,users:0};
-            if(active)dailyData[date].copilot=true;
+            if(!dailyData[date])dailyData[date]={commits:0,copilot:false,users:0,userCommits:{}};
+            if(active){
+                dailyData[date].copilot=true;
+                userStats[psid].copilotDays++;
+            }
         });
     });
     
@@ -3364,21 +3445,50 @@ function updateCountryView(){
     let totalCommits=0,daysWithCopilot=0,daysWithCommits=0,daysWithBoth=0,totalDays=0;
     const sortedDates=[...allDates].sort();
     
+    // Datos por día de la semana
+    const weekdayCommits = [0,0,0,0,0,0,0];
+    const weekdayCounts = [0,0,0,0,0,0,0];
+    
+    // Datos mensuales para tendencia
+    const monthlyData = {};
+    
     sortedDates.forEach(date=>{
         const d=dailyData[date];
-        const isWeekend=new Date(date).getDay()%6===0;
+        const dateObj = new Date(date);
+        const dayOfWeek = dateObj.getDay();
+        const isWeekend = dayOfWeek % 6 === 0;
+        const monthKey = date.substring(0, 7);
+        
+        if (!monthlyData[monthKey]) monthlyData[monthKey] = { commits: 0, activeUsers: new Set(), copilotDays: 0 };
+        monthlyData[monthKey].commits += d.commits;
+        if (d.copilot) monthlyData[monthKey].copilotDays++;
+        Object.keys(d.userCommits || {}).forEach(psid => monthlyData[monthKey].activeUsers.add(psid));
+        
         if(!isWeekend){
             totalDays++;
             totalCommits+=d.commits;
+            weekdayCommits[dayOfWeek] += d.commits;
+            weekdayCounts[dayOfWeek]++;
             if(d.copilot)daysWithCopilot++;
             if(d.commits>0)daysWithCommits++;
             if(d.copilot&&d.commits>0)daysWithBoth++;
         }
     });
     
+    // Calcular niveles de adopción
+    const adoptionLevels = { power: 0, regular: 0, occasional: 0, inactive: 0 };
+    Object.entries(userStats).forEach(([psid, stats]) => {
+        const rate = totalDays > 0 ? (stats.copilotDays / totalDays) * 100 : 0;
+        if (rate >= 70) adoptionLevels.power++;
+        else if (rate >= 30) adoptionLevels.regular++;
+        else if (rate > 0) adoptionLevels.occasional++;
+        else adoptionLevels.inactive++;
+    });
+    
     // Actualizar KPIs
     document.getElementById('countryTotalUsers').textContent=totalUsers;
     document.getElementById('countryActiveUsers').textContent=activeUsers.size;
+    document.getElementById('countryTotalCommits').textContent=totalCommits.toLocaleString();
     document.getElementById('countryAdoptionRate').textContent=Math.round((activeUsers.size/totalUsers)*100)+'%';
     
     // Mostrar navegación de período
@@ -3387,16 +3497,21 @@ function updateCountryView(){
     // Guardar datos para navegación
     window.countryDailyData = dailyData;
     window.countrySortedDates = sortedDates;
+    window.countryUserStats = userStats;
+    window.countryMonthlyData = monthlyData;
     
-    // Inicializar período actual
+    // Inicializar período actual (mes por defecto)
     if (!window.countryCurrentDate) {
         window.countryCurrentDate = new Date();
     }
     if (!window.countryPeriodType) {
-        window.countryPeriodType = 'week';
+        window.countryPeriodType = 'month';
     }
     
-    // Renderizar calendarios con el período actual
+    // Inicializar gráficas si no existen
+    initCountryCharts();
+    
+    // Renderizar calendarios y actualizar gráficas con el período actual
     renderCountryCalendarsByPeriod();
     
     // Stats del calendario
@@ -3408,13 +3523,233 @@ function updateCountryView(){
     document.getElementById('countryCopilotAnd').textContent=`${daysWithBoth} Weekdays`;
 }
 
+// Inicializar gráficas de País
+let countryCharts = {};
+function initCountryCharts() {
+    if (countryCharts.adoptionLevels) return; // Ya inicializadas
+    
+    const colRed='#DB0011';const colBlue='#2563EB';const colGreen='#16A34A';const colGold='#CA8A04';const colGray='#6B7280';
+    
+    // Distribución por nivel
+    const ctx1 = document.getElementById('countryAdoptionLevels');
+    if (ctx1) {
+        countryCharts.adoptionLevels = new Chart(ctx1.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Power Users (>70%)', 'Regulares (30-70%)', 'Ocasionales (<30%)', 'Inactivos (0%)'],
+                datasets: [{
+                    data: [0, 0, 0, 0],
+                    backgroundColor: [colGreen, colBlue, colGold, colGray],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { boxWidth: 12, padding: 15 } }
+                }
+            }
+        });
+    }
+    
+    // Actividad por día
+    const ctx2 = document.getElementById('countryWeeklyPattern');
+    if (ctx2) {
+        countryCharts.weeklyPattern = new Chart(ctx2.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                datasets: [{
+                    label: 'Commits promedio',
+                    data: [0, 0, 0, 0, 0, 0, 0],
+                    backgroundColor: [colRed, colRed, colRed, colRed, colRed, colGray, colGray],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+                }
+            }
+        });
+    }
+    
+    // Tendencia mensual
+    const ctx3 = document.getElementById('countryMonthlyTrend');
+    if (ctx3) {
+        countryCharts.monthlyTrend = new Chart(ctx3.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Commits', data: [], backgroundColor: colRed, borderRadius: 6, yAxisID: 'y' },
+                    { label: 'Usuarios Activos', data: [], type: 'line', borderColor: colGold, backgroundColor: 'transparent', tension: 0.4, pointRadius: 5, pointBackgroundColor: colGold, borderWidth: 3, yAxisID: 'y1' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top', labels: { boxWidth: 12, padding: 15 } } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    y1: { position: 'right', beginAtZero: true, grid: { display: false } }
+                }
+            }
+        });
+    }
+}
+
+// Actualizar gráficas según el período
+function updateCountryCharts(periodDates) {
+    const dailyData = window.countryDailyData || {};
+    const userStats = window.countryUserStats || {};
+    const monthlyData = window.countryMonthlyData || {};
+    
+    // Filtrar datos por período
+    let periodCommits = 0;
+    const weekdayCommits = [0,0,0,0,0,0,0];
+    const weekdayCounts = [0,0,0,0,0,0,0];
+    const periodUserStats = {};
+    
+    periodDates.forEach(date => {
+        const d = dailyData[date];
+        if (!d) return;
+        
+        const dayOfWeek = new Date(date).getDay();
+        const isWeekend = dayOfWeek % 6 === 0;
+        
+        periodCommits += d.commits;
+        weekdayCommits[dayOfWeek] += d.commits;
+        weekdayCounts[dayOfWeek]++;
+        
+        // Acumular stats por usuario en el período
+        Object.entries(d.userCommits || {}).forEach(([psid, commits]) => {
+            if (!periodUserStats[psid]) periodUserStats[psid] = { commits: 0, copilotDays: 0, name: '' };
+            periodUserStats[psid].commits += commits;
+        });
+    });
+    
+    // Agregar datos de copilot por usuario
+    Object.entries(countryData.activity).forEach(([psid, activity]) => {
+        periodDates.forEach(date => {
+            if (activity[date]) {
+                if (!periodUserStats[psid]) periodUserStats[psid] = { commits: 0, copilotDays: 0, name: '' };
+                periodUserStats[psid].copilotDays++;
+            }
+        });
+    });
+    
+    // Asignar nombres
+    countryData.users.forEach(u => {
+        if (periodUserStats[u.psid]) periodUserStats[u.psid].name = u.name;
+    });
+    
+    // Calcular niveles de adopción del período
+    const totalPeriodDays = periodDates.filter(d => new Date(d).getDay() % 6 !== 0).length;
+    const adoptionLevels = { power: 0, regular: 0, occasional: 0, inactive: 0 };
+    
+    Object.values(periodUserStats).forEach(stats => {
+        const rate = totalPeriodDays > 0 ? (stats.copilotDays / totalPeriodDays) * 100 : 0;
+        if (rate >= 70) adoptionLevels.power++;
+        else if (rate >= 30) adoptionLevels.regular++;
+        else if (rate > 0) adoptionLevels.occasional++;
+        else adoptionLevels.inactive++;
+    });
+    
+    // Usuarios sin actividad en período
+    const activeInPeriod = Object.keys(periodUserStats);
+    const inactiveCount = countryData.users.length - activeInPeriod.length;
+    adoptionLevels.inactive += inactiveCount;
+    
+    // Actualizar gráfica de niveles
+    if (countryCharts.adoptionLevels) {
+        countryCharts.adoptionLevels.data.datasets[0].data = [
+            adoptionLevels.power, adoptionLevels.regular, adoptionLevels.occasional, adoptionLevels.inactive
+        ];
+        countryCharts.adoptionLevels.update();
+    }
+    
+    // Actualizar gráfica de días de la semana
+    if (countryCharts.weeklyPattern) {
+        const avgCommits = weekdayCounts.map((count, i) => count > 0 ? Math.round(weekdayCommits[i] / count) : 0);
+        countryCharts.weeklyPattern.data.datasets[0].data = avgCommits;
+        countryCharts.weeklyPattern.update();
+    }
+    
+    // Actualizar gráfica de tendencia mensual
+    if (countryCharts.monthlyTrend) {
+        const sortedMonths = Object.keys(monthlyData).sort().slice(-12);
+        const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        
+        countryCharts.monthlyTrend.data.labels = sortedMonths.map(m => {
+            const [year, month] = m.split('-');
+            return `${monthNames[parseInt(month) - 1]} ${year.slice(2)}`;
+        });
+        countryCharts.monthlyTrend.data.datasets[0].data = sortedMonths.map(m => monthlyData[m]?.commits || 0);
+        countryCharts.monthlyTrend.data.datasets[1].data = sortedMonths.map(m => monthlyData[m]?.activeUsers?.size || 0);
+        countryCharts.monthlyTrend.update();
+    }
+    
+    // Actualizar KPI de commits del período
+    document.getElementById('countryTotalCommits').textContent = periodCommits.toLocaleString();
+    
+    // Renderizar Top 10
+    renderCountryTopUsers(periodUserStats);
+}
+
+// Renderizar Top 10 usuarios
+function renderCountryTopUsers(periodUserStats) {
+    const container = document.getElementById('countryTopUsersGrid');
+    if (!container) return;
+    
+    // Ordenar por commits
+    const sorted = Object.entries(periodUserStats)
+        .map(([psid, stats]) => ({ psid, ...stats }))
+        .sort((a, b) => b.commits - a.commits)
+        .slice(0, 10);
+    
+    if (sorted.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);grid-column:1/-1;text-align:center;">No hay datos para el período seleccionado</p>';
+        return;
+    }
+    
+    container.innerHTML = sorted.map((user, i) => {
+        const initials = (user.name || user.psid).split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        const rankClass = i < 3 ? `rank-${i + 1}` : '';
+        
+        return `
+            <div class="top-user-card ${rankClass}">
+                <div class="top-user-rank">${i + 1}</div>
+                <div class="top-user-avatar">${initials}</div>
+                <div class="top-user-name" title="${user.name || user.psid}">${user.name || user.psid}</div>
+                <div class="top-user-stats">
+                    <div class="top-user-stat">
+                        <span class="top-user-stat-label">Commits</span>
+                        <span class="top-user-stat-value">${user.commits}</span>
+                    </div>
+                    <div class="top-user-stat">
+                        <span class="top-user-stat-label">Días Copilot</span>
+                        <span class="top-user-stat-value">${user.copilotDays}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
 // Navegación por período
 function setCountryPeriod(period) {
     window.countryPeriodType = period;
     document.querySelectorAll('#countryPeriodNav .period-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.period === period);
     });
-    renderCountryCalendarsByPeriod();
+    checkAndLoadCountryData();
 }
 
 function navigateCountryPeriod(direction) {
@@ -3436,17 +3771,137 @@ function navigateCountryPeriod(direction) {
             break;
     }
     
-    renderCountryCalendarsByPeriod();
+    checkAndLoadCountryData();
 }
 
 function goToCountryToday() {
     window.countryCurrentDate = new Date();
-    renderCountryCalendarsByPeriod();
+    checkAndLoadCountryData();
+}
+
+// Verificar si hay datos para el período y cargar si es necesario
+async function checkAndLoadCountryData() {
+    const dailyData = window.countryDailyData || {};
+    const period = window.countryPeriodType || 'month';
+    const currentDate = window.countryCurrentDate || new Date();
+    
+    // Calcular rango de fechas del período actual
+    let startDate, endDate;
+    switch(period) {
+        case 'year':
+            startDate = new Date(currentDate.getFullYear(), 0, 1);
+            endDate = new Date(currentDate.getFullYear(), 11, 31);
+            break;
+        case 'month':
+            startDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            endDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            break;
+        case 'week':
+            const dayOfWeek = currentDate.getDay();
+            const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            startDate = new Date(currentDate);
+            startDate.setDate(currentDate.getDate() + mondayOffset);
+            endDate = new Date(startDate);
+            endDate.setDate(startDate.getDate() + 6);
+            break;
+        case 'day':
+            startDate = new Date(currentDate);
+            endDate = new Date(currentDate);
+            break;
+    }
+    
+    const startStr = startDate.toISOString().split('T')[0];
+    const endStr = endDate.toISOString().split('T')[0];
+    
+    // Verificar si tenemos datos para este período
+    const existingDates = Object.keys(dailyData);
+    const needsData = !existingDates.some(d => d >= startStr && d <= endStr);
+    
+    if (needsData && countryData.users.length > 0) {
+        // Cargar datos para este período
+        await fetchCountryDataForPeriod(startStr, endStr);
+    } else {
+        renderCountryCalendarsByPeriod();
+    }
+}
+
+// Cargar datos adicionales para un período específico
+async function fetchCountryDataForPeriod(startDate, endDate) {
+    if (!countryData.users.length) return;
+    
+    showLoading(true, 'Cargando datos del período...');
+    
+    try {
+        const psids = countryData.users.map(u => u.psid);
+        const daysDiff = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)) + 30;
+        
+        // Cargar datos en paralelo
+        const fetchPsidData = async (psid) => {
+            const [userData, commitsData] = await Promise.all([
+                fetchUserData(psid, daysDiff),
+                fetchCommitsData(psid, startDate)
+            ]);
+            return { psid, userData, commitsData };
+        };
+        
+        const results = await fetchInParallel(psids, fetchPsidData, (completed, total) => {
+            showLoading(true, `Cargando período: ${completed}/${total}`);
+        });
+        
+        // Merge con datos existentes
+        results.forEach(result => {
+            if (result) {
+                const { psid, userData, commitsData } = result;
+                if (userData && userData.activity) {
+                    countryData.activity[psid] = { ...countryData.activity[psid], ...userData.activity };
+                }
+                if (commitsData && commitsData[psid]) {
+                    countryData.commits[psid] = { ...countryData.commits[psid], ...commitsData[psid] };
+                }
+            }
+        });
+        
+        // Recalcular datos consolidados
+        updateCountryConsolidatedData();
+        renderCountryCalendarsByPeriod();
+        
+    } catch (e) {
+        console.error('Error cargando período:', e);
+        showToast('Error al cargar datos del período', 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Actualizar datos consolidados sin reiniciar la vista
+function updateCountryConsolidatedData() {
+    const allDates = new Set();
+    const dailyData = {};
+    
+    Object.entries(countryData.commits).forEach(([psid, commits]) => {
+        Object.entries(commits).forEach(([date, count]) => {
+            allDates.add(date);
+            if (!dailyData[date]) dailyData[date] = { commits: 0, copilot: false, users: 0, userCommits: {} };
+            dailyData[date].commits += count;
+            dailyData[date].userCommits[psid] = (dailyData[date].userCommits[psid] || 0) + count;
+        });
+    });
+    
+    Object.entries(countryData.activity).forEach(([psid, activity]) => {
+        Object.entries(activity).forEach(([date, active]) => {
+            allDates.add(date);
+            if (!dailyData[date]) dailyData[date] = { commits: 0, copilot: false, users: 0, userCommits: {} };
+            if (active) dailyData[date].copilot = true;
+        });
+    });
+    
+    window.countryDailyData = dailyData;
+    window.countrySortedDates = [...allDates].sort();
 }
 
 function renderCountryCalendarsByPeriod() {
     const dailyData = window.countryDailyData || {};
-    const period = window.countryPeriodType || 'week';
+    const period = window.countryPeriodType || 'month';
     const currentDate = window.countryCurrentDate || new Date();
     
     // Calcular rango de fechas según período
@@ -3498,6 +3953,9 @@ function renderCountryCalendarsByPeriod() {
     // Renderizar calendarios
     renderCalendarGridByPeriod('countryCopilotCalendar', dailyData, periodDates, 'copilot', showCountryWeekends, period);
     renderCalendarGridByPeriod('countryCommitCalendar', dailyData, periodDates, 'combined', showCountryWeekends, period);
+    
+    // Actualizar gráficas y Top 10 con los datos del período
+    updateCountryCharts(periodDates);
 }
 
 function renderCalendarGridByPeriod(containerId, dailyData, dates, mode, showWeekends, period) {
@@ -3637,13 +4095,27 @@ function renderCountryCalendars(dailyData,dates){
     renderCalendarGrid('countryCommitCalendar',dailyData,last10Weeks,'combined',showCountryWeekends);
 }
 
-async function fetchPersonalData(){
-    const psid=document.getElementById('psidPersonal').value.trim();
-    const startDate=document.getElementById('startDatePersonal').value;
+async function fetchPersonalData(customStartDate = null, customEndDate = null){
+    const psid = document.getElementById('psidPersonal').value.trim();
     if(!psid){showToast('Ingrese un PSID','error');return}
     
-    // Calcular días desde startDate
-    const daysDiff = Math.ceil((new Date() - new Date(startDate)) / (1000 * 60 * 60 * 24));
+    // Guardar PSID para búsquedas posteriores
+    window.personalPsid = psid;
+    
+    // Si no hay fechas custom, cargar último mes
+    let startDate, endDate;
+    if (customStartDate && customEndDate) {
+        startDate = customStartDate;
+        endDate = customEndDate;
+    } else {
+        // Por defecto: último mes (desde el día 1 del mes actual)
+        const now = new Date();
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+        endDate = now.toISOString().split('T')[0];
+    }
+    
+    // Calcular días
+    const daysDiff = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)) + 30; // +30 para tener margen
     
     showLoading(true,'Cargando datos personales...');
     
@@ -3674,6 +4146,10 @@ async function fetchPersonalData(){
             };
         }
         
+        // Inicializar fecha actual al mes actual
+        window.personalCurrentDate = new Date();
+        window.personalPeriodType = 'month';
+        
         updatePersonalView();
         showToast('Datos personales cargados');
     }catch(e){
@@ -3681,6 +4157,67 @@ async function fetchPersonalData(){
     }finally{
         showLoading(false);
     }
+}
+
+// Función para cargar datos cuando se navega a un período diferente
+async function fetchPersonalDataForPeriod(startDate, endDate) {
+    const psid = window.personalPsid;
+    if (!psid) return;
+    
+    showLoading(true, 'Cargando período...');
+    
+    try {
+        const [userData, commitsData] = await Promise.all([
+            fetchUserData(psid, 365), // Cargar hasta 1 año de actividad
+            fetchCommitsData(psid, startDate)
+        ]);
+        
+        // Merge con datos existentes
+        if (userData && userData.activity) {
+            personalData.activity = { ...personalData.activity, ...userData.activity };
+        }
+        if (commitsData && commitsData[psid]) {
+            personalData.commits = { ...personalData.commits, ...commitsData[psid] };
+        }
+        
+        updatePersonalViewData();
+        renderPersonalCalendarsByPeriod();
+    } catch (e) {
+        console.error('Error cargando período:', e);
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Actualizar solo los datos sin reiniciar la vista
+function updatePersonalViewData() {
+    const { commits, activity } = personalData;
+    
+    const allDates = [...new Set([...Object.keys(commits), ...Object.keys(activity)])].sort();
+    let totalCommits = 0, copilotDays = 0, totalWeekdays = 0;
+    
+    const dailyData = {};
+    allDates.forEach(date => {
+        const c = commits[date] || 0;
+        const a = activity[date] || false;
+        dailyData[date] = { commits: c, copilot: a };
+        
+        const isWeekend = new Date(date).getDay() % 6 === 0;
+        if (!isWeekend) {
+            totalWeekdays++;
+            totalCommits += c;
+            if (a) copilotDays++;
+        }
+    });
+    
+    const adoption = totalWeekdays > 0 ? Math.round((copilotDays / totalWeekdays) * 100) : 0;
+    
+    document.getElementById('personalTotalCommits').textContent = totalCommits;
+    document.getElementById('personalCopilotDays').textContent = copilotDays;
+    document.getElementById('personalAdoption').textContent = adoption + '%';
+    
+    window.personalDailyData = dailyData;
+    window.personalSortedDates = allDates;
 }
 
 function updatePersonalView(){
@@ -3768,7 +4305,7 @@ function setPersonalPeriod(period) {
     document.querySelectorAll('#personalPeriodNav .period-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.period === period);
     });
-    renderPersonalCalendarsByPeriod();
+    checkAndLoadPersonalData();
 }
 
 function navigatePersonalPeriod(direction) {
@@ -3790,12 +4327,58 @@ function navigatePersonalPeriod(direction) {
             break;
     }
     
-    renderPersonalCalendarsByPeriod();
+    checkAndLoadPersonalData();
 }
 
 function goToPersonalToday() {
     window.personalCurrentDate = new Date();
-    renderPersonalCalendarsByPeriod();
+    checkAndLoadPersonalData();
+}
+
+// Verificar si hay datos para el período y cargar si es necesario
+async function checkAndLoadPersonalData() {
+    const dailyData = window.personalDailyData || {};
+    const period = window.personalPeriodType || 'month';
+    const currentDate = window.personalCurrentDate || new Date();
+    
+    // Calcular rango de fechas del período actual
+    let startDate, endDate;
+    switch(period) {
+        case 'year':
+            startDate = new Date(currentDate.getFullYear(), 0, 1);
+            endDate = new Date(currentDate.getFullYear(), 11, 31);
+            break;
+        case 'month':
+            startDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            endDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            break;
+        case 'week':
+            const dayOfWeek = currentDate.getDay();
+            const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            startDate = new Date(currentDate);
+            startDate.setDate(currentDate.getDate() + mondayOffset);
+            endDate = new Date(startDate);
+            endDate.setDate(startDate.getDate() + 6);
+            break;
+        case 'day':
+            startDate = new Date(currentDate);
+            endDate = new Date(currentDate);
+            break;
+    }
+    
+    const startStr = startDate.toISOString().split('T')[0];
+    const endStr = endDate.toISOString().split('T')[0];
+    
+    // Verificar si tenemos datos para este período
+    const existingDates = Object.keys(dailyData);
+    const needsData = !existingDates.some(d => d >= startStr && d <= endStr);
+    
+    if (needsData && window.personalPsid) {
+        // Cargar datos para este período
+        await fetchPersonalDataForPeriod(startStr, endStr);
+    } else {
+        renderPersonalCalendarsByPeriod();
+    }
 }
 
 function renderPersonalCalendarsByPeriod() {
@@ -3939,10 +4522,18 @@ function clearCountryData(){
     window.countryDailyData = null;
     window.countrySortedDates = null;
     window.countryCurrentDate = null;
+    window.countryUserStats = null;
+    window.countryMonthlyData = null;
     document.getElementById('countryHeader').style.display='none';
     document.getElementById('countryStatsGrid').style.display='none';
     document.getElementById('countryPeriodNav').style.display='none';
     document.getElementById('countryCalendars').style.display='none';
+    document.getElementById('countryChartsGrid').style.display='none';
+    document.getElementById('countryTopUsers').style.display='none';
+    // Destruir gráficas
+    if (countryCharts.adoptionLevels) { countryCharts.adoptionLevels.destroy(); countryCharts.adoptionLevels = null; }
+    if (countryCharts.weeklyPattern) { countryCharts.weeklyPattern.destroy(); countryCharts.weeklyPattern = null; }
+    if (countryCharts.monthlyTrend) { countryCharts.monthlyTrend.destroy(); countryCharts.monthlyTrend = null; }
     showToast('Datos de país limpiados');
 }
 
