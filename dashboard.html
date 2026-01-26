@@ -3607,6 +3607,9 @@ function initCountryCharts() {
 
 // Actualizar gráficas según el período
 function updateCountryCharts(periodDates) {
+    // Verificar que estamos en vista País y tenemos datos
+    if (!countryData || !countryData.users || countryData.users.length === 0) return;
+    
     const dailyData = window.countryDailyData || {};
     const userStats = window.countryUserStats || {};
     const monthlyData = window.countryMonthlyData || {};
@@ -3672,14 +3675,20 @@ function updateCountryCharts(periodDates) {
         countryCharts.adoptionLevels.data.datasets[0].data = [
             adoptionLevels.power, adoptionLevels.regular, adoptionLevels.occasional, adoptionLevels.inactive
         ];
-        countryCharts.adoptionLevels.update();
+        countryCharts.adoptionLevels.update('none');
     }
+    
+    // Reordenar datos para que empiecen en Lunes
+    // weekdayCommits actual: [Dom, Lun, Mar, Mié, Jue, Vie, Sáb]
+    // Queremos: [Lun, Mar, Mié, Jue, Vie, Sáb, Dom]
+    const reorderedCommits = [weekdayCommits[1], weekdayCommits[2], weekdayCommits[3], weekdayCommits[4], weekdayCommits[5], weekdayCommits[6], weekdayCommits[0]];
+    const reorderedCounts = [weekdayCounts[1], weekdayCounts[2], weekdayCounts[3], weekdayCounts[4], weekdayCounts[5], weekdayCounts[6], weekdayCounts[0]];
     
     // Actualizar gráfica de días de la semana
     if (countryCharts.weeklyPattern) {
-        const avgCommits = weekdayCounts.map((count, i) => count > 0 ? Math.round(weekdayCommits[i] / count) : 0);
+        const avgCommits = reorderedCounts.map((count, i) => count > 0 ? Math.round(reorderedCommits[i] / count) : 0);
         countryCharts.weeklyPattern.data.datasets[0].data = avgCommits;
-        countryCharts.weeklyPattern.update();
+        countryCharts.weeklyPattern.update('none');
     }
     
     // Actualizar gráfica de tendencia mensual
@@ -3693,11 +3702,12 @@ function updateCountryCharts(periodDates) {
         });
         countryCharts.monthlyTrend.data.datasets[0].data = sortedMonths.map(m => monthlyData[m]?.commits || 0);
         countryCharts.monthlyTrend.data.datasets[1].data = sortedMonths.map(m => monthlyData[m]?.activeUsers?.size || 0);
-        countryCharts.monthlyTrend.update();
+        countryCharts.monthlyTrend.update('none');
     }
     
     // Actualizar KPI de commits del período
-    document.getElementById('countryTotalCommits').textContent = periodCommits.toLocaleString();
+    const totalCommitsEl = document.getElementById('countryTotalCommits');
+    if (totalCommitsEl) totalCommitsEl.textContent = periodCommits.toLocaleString();
     
     // Renderizar Top 10
     renderCountryTopUsers(periodUserStats);
@@ -3940,7 +3950,8 @@ function renderCountryCalendarsByPeriod() {
     }
     
     // Actualizar label
-    document.getElementById('countryCurrentPeriod').textContent = periodLabel;
+    const countryPeriodEl = document.getElementById('countryCurrentPeriod');
+    if (countryPeriodEl) countryPeriodEl.textContent = periodLabel;
     
     // Generar array de fechas del período
     const periodDates = [];
@@ -3954,8 +3965,10 @@ function renderCountryCalendarsByPeriod() {
     renderCalendarGridByPeriod('countryCopilotCalendar', dailyData, periodDates, 'copilot', showCountryWeekends, period);
     renderCalendarGridByPeriod('countryCommitCalendar', dailyData, periodDates, 'combined', showCountryWeekends, period);
     
-    // Actualizar gráficas y Top 10 con los datos del período
-    updateCountryCharts(periodDates);
+    // Actualizar gráficas y Top 10 con los datos del período (solo si estamos en vista País)
+    if (currentView === 'country') {
+        updateCountryCharts(periodDates);
+    }
 }
 
 function renderCalendarGridByPeriod(containerId, dailyData, dates, mode, showWeekends, period) {
@@ -4422,7 +4435,8 @@ function renderPersonalCalendarsByPeriod() {
     }
     
     // Actualizar label
-    document.getElementById('personalCurrentPeriod').textContent = periodLabel;
+    const periodLabelEl = document.getElementById('personalCurrentPeriod');
+    if (periodLabelEl) periodLabelEl.textContent = periodLabel;
     
     // Generar array de fechas del período
     const periodDates = [];
