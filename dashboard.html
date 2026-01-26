@@ -220,6 +220,7 @@
         .calendar-day.copilot-inactive{background:#DC2626;color:white}
         .calendar-day.future{background:var(--bg-input);color:var(--text-muted);opacity:0.5}
         .calendar-day.weekend{opacity:0.6}
+        .calendar-day.today{box-shadow:0 0 0 3px var(--hsbc-red);z-index:5}
         .calendar-stats{display:flex;flex-direction:column;gap:0.75rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border-color)}
         .calendar-stat{display:flex;justify-content:space-between;align-items:center}
         .calendar-stat-label{font-size:0.85rem;color:var(--text-secondary)}
@@ -235,6 +236,21 @@
         .preset-btn{padding:0.35rem 0.75rem;font-size:0.75rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:6px;color:var(--text-secondary);cursor:pointer;transition:all 0.2s}
         .preset-btn:hover{border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover)}
         .predefined-lists{padding:0.5rem 0;border-top:1px dashed var(--border-color)}
+        
+        /* NAVEGACIÓN DE PERÍODO */
+        .period-navigation{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem}
+        .period-nav-header{display:flex;align-items:center;gap:1rem}
+        .period-nav-label{font-size:0.85rem;color:var(--text-secondary);font-weight:500}
+        .period-nav-buttons{display:flex;background:var(--bg-input);border-radius:8px;padding:3px;border:1px solid var(--border-color)}
+        .period-btn{padding:0.5rem 1rem;border:none;background:transparent;color:var(--text-secondary);font-size:0.85rem;font-weight:500;cursor:pointer;border-radius:6px;transition:all 0.2s}
+        .period-btn:hover{color:var(--text-primary)}
+        .period-btn.active{background:var(--hsbc-red);color:white}
+        .period-nav-controls{display:flex;align-items:center;gap:0.75rem}
+        .period-arrow{width:36px;height:36px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .period-arrow:hover{border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover)}
+        .period-current{font-size:1rem;font-weight:600;color:var(--text-primary);min-width:180px;text-align:center}
+        .period-today{padding:0.5rem 1rem;border:1px solid var(--hsbc-red);background:transparent;color:var(--hsbc-red);font-size:0.85rem;font-weight:500;border-radius:6px;cursor:pointer;transition:all 0.2s}
+        .period-today:hover{background:var(--hsbc-red);color:white}
         
         .data-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
         .table-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border-color)}
@@ -417,7 +433,7 @@
             <div class="header-actions">
                 <div class="view-toggle-groups">
                     <div class="view-group">
-                        <span class="view-group-label">📊 Analíticas</span>
+                        <span class="view-group-label">Analíticas</span>
                         <div class="view-toggle">
                             <button class="active" data-view="individual" onclick="switchView('individual')">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Individual
@@ -489,11 +505,8 @@
                     <textarea id="psidCountryInput" placeholder="Ingrese todos los PSIDs del país..." rows="2"></textarea>
                 </div>
                 <div class="config-actions" style="flex-wrap:wrap;gap:0.5rem;">
-                    <button class="btn btn-secondary" onclick="loadPredefinedList('mexico')" title="Cargar lista predefinida de México">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>México
-                    </button>
                     <label class="btn btn-secondary" style="cursor:pointer;">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>CSV
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Cargar CSV
                         <input type="file" accept=".csv,.txt" onchange="loadCSVFile(this,'country')" style="display:none;">
                     </label>
                     <button class="btn btn-secondary" onclick="clearCountryData()">Limpiar</button>
@@ -501,13 +514,6 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>Cargar País
                     </button>
                 </div>
-            </div>
-            <div class="predefined-lists" style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-                <span style="font-size:0.75rem;color:var(--text-muted);">Listas guardadas:</span>
-                <button class="preset-btn" onclick="loadPredefinedList('gps_dome')">GPS DOME</button>
-                <button class="preset-btn" onclick="loadPredefinedList('spei')">SPEI Team</button>
-                <button class="preset-btn" onclick="loadPredefinedList('custom')" id="customListBtn" style="display:none;">Mi Lista</button>
-                <button class="preset-btn" onclick="saveCurrentList('country')" style="background:var(--green);color:white;">+ Guardar Lista</button>
             </div>
         </section>
         
@@ -517,9 +523,6 @@
                 <div class="config-field"><label>PSID del Usuario</label><input type="text" id="psidPersonal" placeholder="45131048"></div>
                 <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDatePersonal" value="2024-10-01"></div>
                 <div class="config-actions">
-                    <button class="btn btn-secondary" onclick="loadPredefinedList('personal')" title="Cargar usuario favorito">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Favorito
-                    </button>
                     <button class="btn btn-secondary" onclick="clearPersonalData()">Limpiar</button>
                     <button class="btn btn-primary" id="fetchBtnPersonal" onclick="fetchPersonalData()">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Cargar Calendario
@@ -1178,8 +1181,8 @@
                 <h2>Vista País - México <span class="section-badge">CONSOLIDADO NACIONAL</span></h2>
             </div>
             
-            <!-- KPIs del País -->
-            <div class="stats-grid" id="countryStatsGrid" style="display:none;">
+            <!-- KPIs del País (sin productividad) -->
+            <div class="stats-grid" id="countryStatsGrid" style="display:none;grid-template-columns:repeat(3,1fr);">
                 <div class="stat-card">
                     <div class="stat-icon"></div>
                     <div class="stat-info"><div class="stat-value" id="countryTotalUsers">0</div><div class="stat-label">Total Desarrolladores</div></div>
@@ -1188,13 +1191,32 @@
                     <div class="stat-icon"></div>
                     <div class="stat-info"><div class="stat-value" id="countryActiveUsers">0</div><div class="stat-label">Usuarios Activos</div></div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card highlight">
                     <div class="stat-icon"></div>
                     <div class="stat-info"><div class="stat-value" id="countryAdoptionRate">0%</div><div class="stat-label">Tasa de Adopción</div></div>
                 </div>
-                <div class="stat-card highlight">
-                    <div class="stat-icon"></div>
-                    <div class="stat-info"><div class="stat-value" id="countryProductivity">+0%</div><div class="stat-label">Incremento Productividad</div></div>
+            </div>
+            
+            <!-- Navegación por Período -->
+            <div class="period-navigation" id="countryPeriodNav" style="display:none;">
+                <div class="period-nav-header">
+                    <span class="period-nav-label">Período de visualización:</span>
+                    <div class="period-nav-buttons">
+                        <button class="period-btn" data-period="year" onclick="setCountryPeriod('year')">Año</button>
+                        <button class="period-btn" data-period="month" onclick="setCountryPeriod('month')">Mes</button>
+                        <button class="period-btn active" data-period="week" onclick="setCountryPeriod('week')">Semana</button>
+                        <button class="period-btn" data-period="day" onclick="setCountryPeriod('day')">Día</button>
+                    </div>
+                </div>
+                <div class="period-nav-controls">
+                    <button class="period-arrow" onclick="navigateCountryPeriod(-1)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <span class="period-current" id="countryCurrentPeriod">Enero 2026</span>
+                    <button class="period-arrow" onclick="navigateCountryPeriod(1)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                    <button class="period-today" onclick="goToCountryToday()">Hoy</button>
                 </div>
             </div>
             
@@ -1513,7 +1535,7 @@ async function fetchBulkData(){
         updateBulkView();
         
         if(errorCount>0){
-            showToast(`✅ ${successCount} usuarios en ${totalTime}s (${errorCount} no encontrados)`,'success');
+            showToast(`${successCount} usuarios en ${totalTime}s (${errorCount} no encontrados)`,'success');
             // Mostrar modal o alerta con los PSIDs fallidos
             setTimeout(()=>{
                 const showList=failedPSIDs.length<=20?failedPSIDs.join(', '):`${failedPSIDs.slice(0,20).join(', ')}... y ${failedPSIDs.length-20} más`;
@@ -1527,7 +1549,7 @@ async function fetchBulkData(){
                 }
             },500);
         }else{
-            showToast(`✅ ${successCount} usuarios cargados en ${totalTime}s`,'success');
+            showToast(`${successCount} usuarios cargados en ${totalTime}s`,'success');
         }
     }catch(e){
         console.error('[fetchBulkData] Error:', e);
@@ -3278,7 +3300,7 @@ async function fetchCountryData(){
         
         const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
         updateCountryView();
-        showToast(`✅ ${countryData.users.length} usuarios cargados en ${totalTime}s`);
+        showToast(`${countryData.users.length} usuarios cargados en ${totalTime}s`);
         
     }catch(e){
         showToast('Error al cargar datos: '+e.message,'error');
@@ -3339,10 +3361,24 @@ function updateCountryView(){
     document.getElementById('countryTotalUsers').textContent=totalUsers;
     document.getElementById('countryActiveUsers').textContent=activeUsers.size;
     document.getElementById('countryAdoptionRate').textContent=Math.round((activeUsers.size/totalUsers)*100)+'%';
-    document.getElementById('countryProductivity').textContent='+'+Math.round((daysWithCopilot/totalDays)*100)+'%';
     
-    // Renderizar calendarios
-    renderCountryCalendars(dailyData,sortedDates);
+    // Mostrar navegación de período
+    document.getElementById('countryPeriodNav').style.display='flex';
+    
+    // Guardar datos para navegación
+    window.countryDailyData = dailyData;
+    window.countrySortedDates = sortedDates;
+    
+    // Inicializar período actual
+    if (!window.countryCurrentDate) {
+        window.countryCurrentDate = new Date();
+    }
+    if (!window.countryPeriodType) {
+        window.countryPeriodType = 'week';
+    }
+    
+    // Renderizar calendarios con el período actual
+    renderCountryCalendarsByPeriod();
     
     // Stats del calendario
     document.getElementById('countryDaysActive').textContent=`${daysWithCopilot} / ${totalDays} Weekdays`;
@@ -3351,6 +3387,229 @@ function updateCountryView(){
     document.getElementById('countryNoActivity').textContent=`${totalDays-daysWithCopilot-daysWithCommits+daysWithBoth} Weekdays`;
     document.getElementById('countryCopilotOr').textContent=`${daysWithCopilot+daysWithCommits-daysWithBoth} Weekdays`;
     document.getElementById('countryCopilotAnd').textContent=`${daysWithBoth} Weekdays`;
+}
+
+// Navegación por período
+function setCountryPeriod(period) {
+    window.countryPeriodType = period;
+    document.querySelectorAll('#countryPeriodNav .period-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === period);
+    });
+    renderCountryCalendarsByPeriod();
+}
+
+function navigateCountryPeriod(direction) {
+    const date = window.countryCurrentDate;
+    const period = window.countryPeriodType;
+    
+    switch(period) {
+        case 'year':
+            date.setFullYear(date.getFullYear() + direction);
+            break;
+        case 'month':
+            date.setMonth(date.getMonth() + direction);
+            break;
+        case 'week':
+            date.setDate(date.getDate() + (direction * 7));
+            break;
+        case 'day':
+            date.setDate(date.getDate() + direction);
+            break;
+    }
+    
+    renderCountryCalendarsByPeriod();
+}
+
+function goToCountryToday() {
+    window.countryCurrentDate = new Date();
+    renderCountryCalendarsByPeriod();
+}
+
+function renderCountryCalendarsByPeriod() {
+    const dailyData = window.countryDailyData || {};
+    const period = window.countryPeriodType || 'week';
+    const currentDate = window.countryCurrentDate || new Date();
+    
+    // Calcular rango de fechas según período
+    let startDate, endDate, periodLabel;
+    const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    
+    switch(period) {
+        case 'year':
+            startDate = new Date(currentDate.getFullYear(), 0, 1);
+            endDate = new Date(currentDate.getFullYear(), 11, 31);
+            periodLabel = currentDate.getFullYear().toString();
+            break;
+        case 'month':
+            startDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            endDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            periodLabel = `${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            break;
+        case 'week':
+            const dayOfWeek = currentDate.getDay();
+            const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            startDate = new Date(currentDate);
+            startDate.setDate(currentDate.getDate() + mondayOffset);
+            endDate = new Date(startDate);
+            endDate.setDate(startDate.getDate() + 6);
+            const startDay = startDate.getDate();
+            const endDay = endDate.getDate();
+            const startMonth = months[startDate.getMonth()].substring(0, 3);
+            const endMonth = months[endDate.getMonth()].substring(0, 3);
+            periodLabel = `${startDay} ${startMonth} - ${endDay} ${endMonth} ${endDate.getFullYear()}`;
+            break;
+        case 'day':
+            startDate = new Date(currentDate);
+            endDate = new Date(currentDate);
+            periodLabel = `${currentDate.getDate()} ${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            break;
+    }
+    
+    // Actualizar label
+    document.getElementById('countryCurrentPeriod').textContent = periodLabel;
+    
+    // Generar array de fechas del período
+    const periodDates = [];
+    const tempDate = new Date(startDate);
+    while (tempDate <= endDate) {
+        periodDates.push(tempDate.toISOString().split('T')[0]);
+        tempDate.setDate(tempDate.getDate() + 1);
+    }
+    
+    // Renderizar calendarios
+    renderCalendarGridByPeriod('countryCopilotCalendar', dailyData, periodDates, 'copilot', showCountryWeekends, period);
+    renderCalendarGridByPeriod('countryCommitCalendar', dailyData, periodDates, 'combined', showCountryWeekends, period);
+}
+
+function renderCalendarGridByPeriod(containerId, dailyData, dates, mode, showWeekends, period) {
+    const container = document.getElementById(containerId);
+    if (!container || !dates.length) return;
+    
+    // Filtrar fechas según showWeekends
+    let filteredDates = dates;
+    if (!showWeekends) {
+        filteredDates = dates.filter(d => {
+            const day = new Date(d).getDay();
+            return day !== 0 && day !== 6;
+        });
+    }
+    
+    // Calcular columnas según período
+    let cols;
+    switch(period) {
+        case 'year': cols = 12; break; // 12 meses
+        case 'month': cols = 7; break; // 7 días por semana
+        case 'week': cols = showWeekends ? 7 : 5; break;
+        case 'day': cols = 1; break;
+    }
+    
+    // Para año, agrupar por mes
+    if (period === 'year') {
+        renderYearCalendar(container, dailyData, dates, mode);
+        return;
+    }
+    
+    // Calcular filas
+    const rows = Math.ceil(filteredDates.length / cols);
+    
+    let html = '<div class="calendar-week-header" style="grid-template-columns:repeat(' + cols + ',1fr)">';
+    
+    if (period === 'month' || period === 'week') {
+        const dayNames = showWeekends ? ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] : ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
+        dayNames.forEach(d => html += `<span>${d}</span>`);
+    } else if (period === 'day') {
+        const date = new Date(dates[0]);
+        const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        html += `<span>${dayNames[date.getDay()]}</span>`;
+    }
+    
+    html += '</div><div class="calendar-grid" style="grid-template-columns:repeat(' + cols + ',1fr)">';
+    
+    // Para mes, agregar celdas vacías al inicio
+    if (period === 'month' && filteredDates.length > 0) {
+        const firstDate = new Date(filteredDates[0]);
+        let firstDayOfWeek = firstDate.getDay();
+        firstDayOfWeek = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1; // Ajustar a lunes=0
+        if (!showWeekends && firstDayOfWeek > 4) firstDayOfWeek = 0;
+        for (let i = 0; i < firstDayOfWeek; i++) {
+            html += '<div class="calendar-day future" style="opacity:0.3"></div>';
+        }
+    }
+    
+    filteredDates.forEach(dateStr => {
+        const data = dailyData[dateStr] || { commits: 0, copilot: false };
+        const date = new Date(dateStr);
+        const isWeekend = date.getDay() % 6 === 0;
+        const isToday = dateStr === new Date().toISOString().split('T')[0];
+        const isFuture = new Date(dateStr) > new Date();
+        
+        let cellClass = 'calendar-day';
+        if (isFuture) {
+            cellClass += ' future';
+        } else if (mode === 'copilot') {
+            cellClass += data.copilot ? ' copilot-active' : ' copilot-inactive';
+        } else {
+            if (data.copilot && data.commits > 0) cellClass += ' copilot-and-commits';
+            else if (data.copilot || data.commits > 0) cellClass += ' copilot-or-commits';
+            else cellClass += ' no-activity';
+        }
+        if (isWeekend) cellClass += ' weekend';
+        if (isToday) cellClass += ' today';
+        
+        const dayNum = date.getDate();
+        const monthStr = date.toLocaleDateString('es-MX', { month: 'short' }).substring(0, 3);
+        const tooltip = `${dateStr}: ${data.commits || 0} commits, Copilot: ${data.copilot ? 'Sí' : 'No'}`;
+        
+        html += `<div class="${cellClass}" title="${tooltip}"><span class="day-num">${dayNum}</span><span class="day-month">${monthStr}</span></div>`;
+    });
+    
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function renderYearCalendar(container, dailyData, dates, mode) {
+    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    
+    // Agrupar por mes
+    const monthlyData = {};
+    dates.forEach(dateStr => {
+        const month = dateStr.substring(0, 7);
+        if (!monthlyData[month]) monthlyData[month] = { total: 0, active: 0, commits: 0, copilotDays: 0 };
+        const data = dailyData[dateStr] || { commits: 0, copilot: false };
+        const isWeekend = new Date(dateStr).getDay() % 6 === 0;
+        if (!isWeekend) {
+            monthlyData[month].total++;
+            if (data.copilot || data.commits > 0) monthlyData[month].active++;
+            if (data.copilot) monthlyData[month].copilotDays++;
+            monthlyData[month].commits += data.commits || 0;
+        }
+    });
+    
+    let html = '<div class="calendar-grid" style="grid-template-columns:repeat(4,1fr);gap:8px">';
+    
+    Object.keys(monthlyData).sort().forEach(month => {
+        const m = monthlyData[month];
+        const rate = m.total > 0 ? Math.round((m.active / m.total) * 100) : 0;
+        let cellClass = 'calendar-day';
+        
+        if (mode === 'copilot') {
+            cellClass += rate > 70 ? ' copilot-active' : rate > 30 ? ' copilot-or-commits' : ' copilot-inactive';
+        } else {
+            cellClass += rate > 70 ? ' copilot-and-commits' : rate > 30 ? ' copilot-or-commits' : ' no-activity';
+        }
+        
+        const [year, mon] = month.split('-');
+        const monthName = months[parseInt(mon) - 1];
+        const tooltip = `${monthName} ${year}: ${m.commits} commits, ${m.copilotDays} días con Copilot, ${rate}% actividad`;
+        
+        html += `<div class="${cellClass}" title="${tooltip}" style="padding:1rem;aspect-ratio:auto;">
+            <span class="day-num" style="font-size:1rem">${monthName}</span>
+            <span class="day-month" style="font-size:0.7rem">${rate}%</span>
+        </div>`;
+    });
+    
+    html += '</div>';
+    container.innerHTML = html;
 }
 
 function renderCountryCalendars(dailyData,dates){
@@ -3539,7 +3798,7 @@ function toggleCountryWeekends(cal){
     showCountryWeekends=!showCountryWeekends;
     document.getElementById('countryToggleWeekends1').classList.toggle('active',showCountryWeekends);
     document.getElementById('countryToggleWeekends2').classList.toggle('active',showCountryWeekends);
-    if(Object.keys(countryData.commits).length>0)updateCountryView();
+    if(window.countryDailyData) renderCountryCalendarsByPeriod();
 }
 
 function togglePersonalWeekends(cal){
@@ -3551,8 +3810,12 @@ function togglePersonalWeekends(cal){
 
 function clearCountryData(){
     countryData={users:[],commits:{},activity:{}};
+    window.countryDailyData = null;
+    window.countrySortedDates = null;
+    window.countryCurrentDate = null;
     document.getElementById('countryHeader').style.display='none';
     document.getElementById('countryStatsGrid').style.display='none';
+    document.getElementById('countryPeriodNav').style.display='none';
     document.getElementById('countryCalendars').style.display='none';
     showToast('Datos de país limpiados');
 }
