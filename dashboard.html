@@ -1271,7 +1271,7 @@
             </div>
             
             <!-- KPIs Personales -->
-            <div class="stats-grid" id="personalStatsGrid" style="display:none;">
+            <div class="stats-grid" id="personalStatsGrid" style="display:none;grid-template-columns:repeat(3,1fr);">
                 <div class="stat-card">
                     <div class="stat-icon"></div>
                     <div class="stat-info"><div class="stat-value" id="personalTotalCommits">0</div><div class="stat-label">Total Commits</div></div>
@@ -1280,13 +1280,32 @@
                     <div class="stat-icon"></div>
                     <div class="stat-info"><div class="stat-value" id="personalCopilotDays">0</div><div class="stat-label">Días con Copilot</div></div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card highlight">
                     <div class="stat-icon"></div>
                     <div class="stat-info"><div class="stat-value" id="personalAdoption">0%</div><div class="stat-label">Tasa de Adopción</div></div>
                 </div>
-                <div class="stat-card highlight">
-                    <div class="stat-icon"></div>
-                    <div class="stat-info"><div class="stat-value" id="personalBoost">+0%</div><div class="stat-label">Incremento Productividad</div></div>
+            </div>
+            
+            <!-- Navegación por Período Personal -->
+            <div class="period-navigation" id="personalPeriodNav" style="display:none;">
+                <div class="period-nav-header">
+                    <span class="period-nav-label">Período de visualización:</span>
+                    <div class="period-nav-buttons">
+                        <button class="period-btn" data-period="year" onclick="setPersonalPeriod('year')">Año</button>
+                        <button class="period-btn active" data-period="month" onclick="setPersonalPeriod('month')">Mes</button>
+                        <button class="period-btn" data-period="week" onclick="setPersonalPeriod('week')">Semana</button>
+                        <button class="period-btn" data-period="day" onclick="setPersonalPeriod('day')">Día</button>
+                    </div>
+                </div>
+                <div class="period-nav-controls">
+                    <button class="period-arrow" onclick="navigatePersonalPeriod(-1)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <span class="period-current" id="personalCurrentPeriod">Enero 2026</span>
+                    <button class="period-arrow" onclick="navigatePersonalPeriod(1)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                    <button class="period-today" onclick="goToPersonalToday()">Hoy</button>
                 </div>
             </div>
             
@@ -3673,6 +3692,9 @@ function updatePersonalView(){
     document.getElementById('personalStatsGrid').style.display='grid';
     document.getElementById('personalCalendars').style.display='grid';
     
+    // Mostrar navegación de período
+    document.getElementById('personalPeriodNav').style.display='flex';
+    
     // Perfil
     document.getElementById('personalAvatar').textContent=(user.name||'').split(' ').map(n=>n[0]).join('').substring(0,2)||'--';
     document.getElementById('personalName').textContent=user.name||user.psid;
@@ -3714,8 +3736,20 @@ function updatePersonalView(){
     document.getElementById('personalAdoption').textContent=adoption+'%';
     document.getElementById('personalBoost').textContent=(boost>=0?'+':'')+boost+'%';
     
-    // Renderizar calendarios
-    renderPersonalCalendars(dailyData,allDates);
+    // Guardar datos para navegación
+    window.personalDailyData = dailyData;
+    window.personalSortedDates = allDates;
+    
+    // Inicializar período actual (mes por defecto)
+    if (!window.personalCurrentDate) {
+        window.personalCurrentDate = new Date();
+    }
+    if (!window.personalPeriodType) {
+        window.personalPeriodType = 'month'; // MES POR DEFECTO
+    }
+    
+    // Renderizar calendarios con el período actual
+    renderPersonalCalendarsByPeriod();
     
     // Stats
     document.getElementById('personalDaysActive').textContent=`${daysWithCopilot} / ${totalWeekdays} Weekdays`;
@@ -3726,6 +3760,98 @@ function updatePersonalView(){
     document.getElementById('personalNoActivity').textContent=`${daysNoActivity} Weekdays`;
     document.getElementById('personalCopilotOr').textContent=`${daysWithCopilot+daysWithCommits-daysWithBoth} Weekdays`;
     document.getElementById('personalCopilotAnd').textContent=`${daysWithBoth} Weekdays`;
+}
+
+// Navegación por período Personal
+function setPersonalPeriod(period) {
+    window.personalPeriodType = period;
+    document.querySelectorAll('#personalPeriodNav .period-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === period);
+    });
+    renderPersonalCalendarsByPeriod();
+}
+
+function navigatePersonalPeriod(direction) {
+    const date = window.personalCurrentDate;
+    const period = window.personalPeriodType;
+    
+    switch(period) {
+        case 'year':
+            date.setFullYear(date.getFullYear() + direction);
+            break;
+        case 'month':
+            date.setMonth(date.getMonth() + direction);
+            break;
+        case 'week':
+            date.setDate(date.getDate() + (direction * 7));
+            break;
+        case 'day':
+            date.setDate(date.getDate() + direction);
+            break;
+    }
+    
+    renderPersonalCalendarsByPeriod();
+}
+
+function goToPersonalToday() {
+    window.personalCurrentDate = new Date();
+    renderPersonalCalendarsByPeriod();
+}
+
+function renderPersonalCalendarsByPeriod() {
+    const dailyData = window.personalDailyData || {};
+    const period = window.personalPeriodType || 'month';
+    const currentDate = window.personalCurrentDate || new Date();
+    
+    // Calcular rango de fechas según período
+    let startDate, endDate, periodLabel;
+    const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    
+    switch(period) {
+        case 'year':
+            startDate = new Date(currentDate.getFullYear(), 0, 1);
+            endDate = new Date(currentDate.getFullYear(), 11, 31);
+            periodLabel = currentDate.getFullYear().toString();
+            break;
+        case 'month':
+            startDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            endDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            periodLabel = `${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            break;
+        case 'week':
+            const dayOfWeek = currentDate.getDay();
+            const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            startDate = new Date(currentDate);
+            startDate.setDate(currentDate.getDate() + mondayOffset);
+            endDate = new Date(startDate);
+            endDate.setDate(startDate.getDate() + 6);
+            const startDay = startDate.getDate();
+            const endDay = endDate.getDate();
+            const startMonth = months[startDate.getMonth()].substring(0, 3);
+            const endMonth = months[endDate.getMonth()].substring(0, 3);
+            periodLabel = `${startDay} ${startMonth} - ${endDay} ${endMonth} ${endDate.getFullYear()}`;
+            break;
+        case 'day':
+            startDate = new Date(currentDate);
+            endDate = new Date(currentDate);
+            periodLabel = `${currentDate.getDate()} ${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            break;
+    }
+    
+    // Actualizar label
+    document.getElementById('personalCurrentPeriod').textContent = periodLabel;
+    
+    // Generar array de fechas del período
+    const periodDates = [];
+    const tempDate = new Date(startDate);
+    while (tempDate <= endDate) {
+        periodDates.push(tempDate.toISOString().split('T')[0]);
+        tempDate.setDate(tempDate.getDate() + 1);
+    }
+    
+    // Renderizar calendarios
+    renderCalendarGridByPeriod('personalCopilotCalendar', dailyData, periodDates, 'copilot', showPersonalWeekends, period);
+    renderCalendarGridByPeriod('personalCommitCalendar', dailyData, periodDates, 'combined', showPersonalWeekends, period);
 }
 
 function renderPersonalCalendars(dailyData,dates){
@@ -3805,7 +3931,7 @@ function togglePersonalWeekends(cal){
     showPersonalWeekends=!showPersonalWeekends;
     document.getElementById('personalToggleWeekends1').classList.toggle('active',showPersonalWeekends);
     document.getElementById('personalToggleWeekends2').classList.toggle('active',showPersonalWeekends);
-    if(personalData.user)updatePersonalView();
+    if(window.personalDailyData) renderPersonalCalendarsByPeriod();
 }
 
 function clearCountryData(){
@@ -3822,9 +3948,14 @@ function clearCountryData(){
 
 function clearPersonalData(){
     personalData={user:null,commits:{},activity:{}};
+    window.personalDailyData = null;
+    window.personalSortedDates = null;
+    window.personalCurrentDate = null;
+    window.personalPeriodType = null;
     document.getElementById('personalHeader').style.display='none';
     document.getElementById('personalProfile').style.display='none';
     document.getElementById('personalStatsGrid').style.display='none';
+    document.getElementById('personalPeriodNav').style.display='none';
     document.getElementById('personalCalendars').style.display='none';
     showToast('Datos personales limpiados');
 }
