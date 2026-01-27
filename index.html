@@ -5,871 +5,1421 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Testing Guide | GPS DOME Tech & Ops</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
-    <script type="module" src="https://esm.run/@mlc-ai/web-llm"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>tailwind.config={theme:{extend:{colors:{'hsbc':{'red':'#DB0011','dark-red':'#AF000E','gray':{50:'#fafafa',100:'#f4f4f5',200:'#e4e4e7',300:'#d4d4d8',400:'#a1a1aa',500:'#71717a',600:'#52525b',700:'#3f3f46',800:'#27272a',900:'#18181b'}}},fontFamily:{'sans':['Plus Jakarta Sans','system-ui'],'mono':['JetBrains Mono','monospace']}}}}</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hsbc': {'red': '#DB0011', 'dark': '#AF000E', 'light': '#FF1A2B'},
+                        'dark': {'900': '#0a0a0f', '800': '#12121a', '700': '#1a1a24', '600': '#22222e'}
+                    },
+                    fontFamily: {'sans': ['Inter', 'system-ui', 'sans-serif']},
+                    boxShadow: {
+                        'glow': '0 0 40px rgba(219, 0, 17, 0.15)',
+                        'glow-lg': '0 0 60px rgba(219, 0, 17, 0.2)',
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 10px 30px -5px rgba(0, 0, 0, 0.1)',
+                        'card-hover': '0 20px 40px -10px rgba(0, 0, 0, 0.15)',
+                        'epic': '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}code,pre,.font-mono{font-family:'JetBrains Mono',monospace}
-        .option-card{transition:all .2s}.option-card:hover{transform:translateY(-2px);box-shadow:0 8px 25px -5px rgba(0,0,0,.1)}
-        .option-card.selected{background:linear-gradient(135deg,#fef2f2,#fff);border-color:#DB0011;box-shadow:0 0 0 3px rgba(219,0,17,.15)}
-        .fade-in{animation:fadeIn .4s ease-out}@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
-        .btn-primary{background:linear-gradient(135deg,#DB0011,#AF000E);transition:all .2s}.btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px rgba(219,0,17,.4)}.btn-primary:disabled{opacity:.6;cursor:not-allowed}
-        .btn-secondary{transition:all .2s}.btn-secondary:hover{border-color:#DB0011;color:#DB0011;background:#fef2f2}
-        input[type=radio],input[type=checkbox]{accent-color:#DB0011;width:18px;height:18px}
-        .result-card{border-left:4px solid;transition:all .2s}.result-card:hover{transform:translateX(4px)}
-        .chat-messages::-webkit-scrollbar{width:6px}.chat-messages::-webkit-scrollbar-thumb{background:#d4d4d8;border-radius:3px}
-        .message-assistant{background:linear-gradient(135deg,#f4f4f5,#fafafa)}.message-user{background:linear-gradient(135deg,#DB0011,#AF000E)}
-        .typing-indicator span{animation:bounce 1.4s infinite ease-in-out both}.typing-indicator span:nth-child(1){animation-delay:-.32s}.typing-indicator span:nth-child(2){animation-delay:-.16s}
-        @keyframes bounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
-        .chat-content p{margin-bottom:.5rem}.chat-content code{background:rgba(0,0,0,.08);padding:.125rem .375rem;border-radius:.25rem;font-size:.85em}
-        .chat-content pre{background:#1e1e1e;color:#d4d4d4;padding:1rem;border-radius:.5rem;overflow-x:auto;margin:.5rem 0}.chat-content pre code{background:none;padding:0;color:inherit}
-        .chat-content ul,.chat-content ol{margin:.5rem 0;padding-left:1.5rem}.chat-content li{margin-bottom:.25rem}
-        .glass-panel{background:rgba(255,255,255,.98);backdrop-filter:blur(10px)}
-        @media print{.no-print{display:none!important}}
-        .progress-ring{transform:rotate(-90deg)}.progress-ring-circle{transition:stroke-dashoffset 0.35s;transform-origin:50% 50%}
-        .pulse-glow{animation:pulseGlow 2s ease-in-out infinite}@keyframes pulseGlow{0%,100%{box-shadow:0 0 5px rgba(219,0,17,0.5)}50%{box-shadow:0 0 20px rgba(219,0,17,0.8)}}
-        .modal-backdrop{background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-        .modal-enter{animation:modalEnter .3s ease-out}@keyframes modalEnter{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
-        .neural-bg{background:radial-gradient(circle at 20% 50%,rgba(219,0,17,0.1) 0%,transparent 50%),radial-gradient(circle at 80% 50%,rgba(219,0,17,0.08) 0%,transparent 50%),radial-gradient(circle at 50% 80%,rgba(219,0,17,0.05) 0%,transparent 40%)}
-        .float-animation{animation:float 3s ease-in-out infinite}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-        .spin-slow{animation:spin 3s linear infinite}
-        .progress-bar-animate{animation:progressPulse 2s ease-in-out infinite}@keyframes progressPulse{0%,100%{opacity:1}50%{opacity:0.7}}
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        
+        /* Epic Background */
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        
+        /* Glass Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-dark {
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        
+        /* Premium Header */
+        .header-premium {
+            background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.95) 100%);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Logo Glow */
+        .logo-container {
+            background: linear-gradient(135deg, #DB0011 0%, #AF000E 100%);
+            box-shadow: 0 8px 30px rgba(219, 0, 17, 0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+        
+        /* Epic Buttons */
+        .btn-epic {
+            background: linear-gradient(135deg, #DB0011 0%, #AF000E 50%, #8B000B 100%);
+            box-shadow: 0 4px 15px rgba(219, 0, 17, 0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-epic::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .btn-epic:hover::before {
+            left: 100%;
+        }
+        .btn-epic:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(219, 0, 17, 0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+        
+        /* Secondary Button */
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            border-color: #DB0011;
+            box-shadow: 0 4px 20px rgba(219, 0, 17, 0.15);
+            transform: translateY(-1px);
+        }
+        
+        /* Premium Cards */
+        .card-premium {
+            background: linear-gradient(135deg, #ffffff 0%, #fefefe 100%);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 10px 30px -5px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-premium:hover {
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px);
+        }
+        
+        /* Option Cards */
+        .option-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .option-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #DB0011, #AF000E);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+        .option-card:hover {
+            border-color: #DB0011;
+            box-shadow: 0 10px 30px rgba(219, 0, 17, 0.1);
+            transform: translateY(-2px);
+        }
+        .option-card:hover::before {
+            transform: scaleY(1);
+        }
+        .option-card.selected {
+            background: linear-gradient(135deg, #fef2f2 0%, #fff5f5 100%);
+            border-color: #DB0011;
+            box-shadow: 0 0 0 4px rgba(219, 0, 17, 0.1), 0 10px 30px rgba(219, 0, 17, 0.15);
+        }
+        .option-card.selected::before {
+            transform: scaleY(1);
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            background: linear-gradient(90deg, #f1f5f9, #e2e8f0);
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #DB0011, #FF1A2B, #DB0011);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+            box-shadow: 0 0 20px rgba(219, 0, 17, 0.5);
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        /* Tabs */
+        .tab-item {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .tab-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #DB0011, #FF1A2B);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+            border-radius: 3px 3px 0 0;
+        }
+        .tab-item:hover::after {
+            width: 50%;
+        }
+        .tab-item.tab-active {
+            color: #DB0011;
+            font-weight: 600;
+        }
+        .tab-item.tab-active::after {
+            width: 100%;
+        }
+        
+        /* Matrix Cells */
+        .matrix-cell {
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+        }
+        .matrix-cell:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        .status-M {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+            border: 1px solid #fbbf24;
+        }
+        .status-R {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            border: 1px solid #34d399;
+        }
+        .status-- {
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+        }
+        
+        /* Section Badge */
+        .section-badge {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Counter Cards */
+        .counter-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .counter-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        .counter-card .counter {
+            background: linear-gradient(135deg, currentColor, currentColor);
+            -webkit-background-clip: text;
+            font-weight: 800;
+        }
+        
+        /* Report Header */
+        .report-header {
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a24 50%, #12121a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .report-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(219, 0, 17, 0.1));
+        }
+        
+        /* Canvas */
+        #tree-canvas {
+            background: 
+                linear-gradient(rgba(219, 0, 17, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(219, 0, 17, 0.03) 1px, transparent 1px),
+                linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+            background-size: 25px 25px, 25px 25px, 100% 100%;
+            cursor: grab;
+        }
+        #tree-canvas:active { cursor: grabbing; }
+        
+        .tree-node-canvas {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            transition: box-shadow 0.3s ease, transform 0.2s ease;
+            z-index: 10;
+        }
+        .tree-node-canvas:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+        }
+        .tree-node-canvas.selected {
+            box-shadow: 0 0 0 3px #DB0011, 0 20px 50px rgba(219, 0, 17, 0.25);
+            z-index: 101;
+        }
+        
+        /* Minimap */
+        .minimap {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+        .minimap-viewport {
+            border: 2px solid #DB0011;
+            background: rgba(219, 0, 17, 0.1);
+        }
+        
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Input Styling */
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #DB0011;
+            width: 20px;
+            height: 20px;
+        }
+        
+        input[type="text"], select {
+            transition: all 0.3s ease;
+        }
+        input[type="text"]:focus, select:focus {
+            border-color: #DB0011;
+            box-shadow: 0 0 0 4px rgba(219, 0, 17, 0.1);
+            outline: none;
+        }
+        
+        /* Editable Fields */
+        .editable {
+            transition: all 0.2s ease;
+        }
+        .editable:hover {
+            background: linear-gradient(135deg, #fef2f2, #fff5f5);
+        }
+        .editable:focus {
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(219, 0, 17, 0.1);
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #cbd5e1, #94a3b8);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #94a3b8, #64748b);
+        }
+        
+        /* Print */
+        @media print { .no-print { display: none !important; } }
+        
+        /* Mode Toggle */
+        .mode-toggle {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            padding: 4px;
+            border-radius: 12px;
+        }
+        .mode-btn {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg, #ffffff, #fafafa);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Question Number */
+        .question-number {
+            background: linear-gradient(135deg, #DB0011, #AF000E);
+            box-shadow: 0 4px 15px rgba(219, 0, 17, 0.3);
+        }
+        
+        /* Pulse Animation for Critical */
+        .pulse-critical {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(219, 0, 17, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(219, 0, 17, 0); }
+        }
+        
+        /* AI Status Pulse */
+        .animate-pulse {
+            animation: statusPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
     </style>
 </head>
-<body class="bg-hsbc-gray-50 min-h-screen">
-    <header class="bg-white border-b border-hsbc-gray-200 sticky top-0 z-50 no-print">
-        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-4">
-                <div class="w-10 h-10 bg-hsbc-red rounded-xl flex items-center justify-center shadow-lg shadow-hsbc-red/20">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                </div>
-                <div><h1 class="text-lg font-semibold text-hsbc-gray-900">Testing Guide</h1><p class="text-sm text-hsbc-gray-500">GPS DOME Tech & Ops</p></div>
-            </div>
-            <div class="flex items-center gap-4">
-                <span id="header-progress" class="hidden sm:block text-sm text-hsbc-gray-500"></span>
-                <div id="llm-status" class="flex items-center gap-3 text-sm">
-                    <div id="llm-loading-indicator" class="flex items-center gap-2 bg-hsbc-gray-100 rounded-full px-3 py-1.5">
-                        <svg id="loading-spinner" class="w-4 h-4 text-hsbc-red animate-spin" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+<body>
+    <!-- Header -->
+    <header class="header-premium sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-5">
+                    <div class="logo-container w-12 h-12 rounded-xl flex items-center justify-center">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                         </svg>
-                        <span id="status-text" class="text-hsbc-gray-600 text-xs font-medium">Cargando IA...</span>
-                        <div id="header-llm-progress" class="w-16 h-1.5 bg-hsbc-gray-200 rounded-full overflow-hidden">
-                            <div id="header-llm-progress-bar" class="h-full bg-gradient-to-r from-hsbc-red to-hsbc-dark-red rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                        <span id="header-llm-percent" class="text-xs font-mono text-hsbc-gray-500 w-8">0%</span>
                     </div>
-                    <div id="llm-ready-indicator" class="hidden flex items-center gap-2 bg-green-50 text-green-700 rounded-full px-3 py-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        <span class="text-xs font-medium">IA Lista</span>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900 tracking-tight">Testing Guide</h1>
+                        <p class="text-sm text-gray-500 font-medium">GPS DOME Tech & Ops</p>
                     </div>
-                    <div id="llm-error-indicator" class="hidden flex items-center gap-2 bg-red-50 text-red-700 rounded-full px-3 py-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span id="llm-error-text" class="text-xs font-medium">Error</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="mode-toggle flex">
+                        <button onclick="switchMode('questionnaire')" id="mode-questionnaire" class="mode-btn active px-5 py-2.5 text-sm font-semibold text-gray-900">
+                            Cuestionario
+                        </button>
+                        <button onclick="switchMode('admin')" id="mode-admin" class="mode-btn px-5 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-700">
+                            Administración
+                        </button>
+                    </div>
+                    <div id="header-progress" class="hidden sm:flex items-center gap-3 pl-4 border-l border-gray-200">
+                        <span id="progress-text" class="text-sm font-semibold text-gray-600">Pregunta 1 de 16</span>
                     </div>
                 </div>
             </div>
         </div>
     </header>
-    <div class="bg-white border-b border-hsbc-gray-100 no-print"><div class="max-w-6xl mx-auto px-6"><div class="h-1 bg-hsbc-gray-100 rounded-full overflow-hidden"><div id="progress" class="h-full bg-gradient-to-r from-hsbc-red to-hsbc-dark-red rounded-full transition-all duration-500" style="width:0%"></div></div></div></div>
     
-    <main class="max-w-4xl mx-auto px-6 py-8">
-        <div id="questions-container"></div>
-        <div id="results-container" class="hidden"></div>
-    </main>
-    
-    <!-- Chat Panel -->
-    <div id="chat-panel" class="fixed bottom-6 right-6 z-40 no-print hidden">
-        <button id="chat-toggle" class="w-14 h-14 bg-gradient-to-br from-hsbc-red to-hsbc-dark-red rounded-2xl shadow-xl shadow-hsbc-red/30 flex items-center justify-center text-white hover:scale-105 transition-transform">
-            <svg id="chat-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-            <svg id="chat-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-        <div id="chat-window" class="hidden absolute bottom-20 right-0 w-[420px] glass-panel rounded-2xl shadow-2xl border border-hsbc-gray-200 overflow-hidden">
-            <div class="bg-gradient-to-r from-hsbc-gray-900 to-hsbc-gray-800 px-4 py-3 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 bg-hsbc-red/20 rounded-lg flex items-center justify-center"><svg class="w-5 h-5 text-hsbc-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
-                    <div><h3 class="text-white font-semibold text-sm">Testing Assistant</h3><p id="model-status" class="text-hsbc-gray-400 text-xs">WebLLM • Llama 3.2</p></div>
+    <!-- Progress Bar -->
+    <div id="progress-bar-container" class="no-print">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="progress-bar h-1.5 rounded-full">
+                <div class="progress-fill h-full rounded-full transition-all duration-700 ease-out" id="progress" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Questionnaire View -->
+    <div id="view-questionnaire">
+        <main class="max-w-3xl mx-auto px-6 py-12">
+            <div id="questions-container"></div>
+            <div id="results-container" class="hidden"></div>
+        </main>
+    </div>
+
+    <!-- Admin View -->
+    <div id="view-admin" class="hidden">
+        <div class="glass border-b border-gray-200/50">
+            <div class="max-w-7xl mx-auto px-6">
+                <nav class="flex gap-1">
+                    <button onclick="showAdminTab('questions')" id="admin-tab-questions" class="tab-item tab-active py-5 px-6 text-sm font-medium text-gray-600">Preguntas</button>
+                    <button onclick="showAdminTab('matrix')" id="admin-tab-matrix" class="tab-item py-5 px-6 text-sm font-medium text-gray-500">Matriz Performance</button>
+                    <button onclick="showAdminTab('rules')" id="admin-tab-rules" class="tab-item py-5 px-6 text-sm font-medium text-gray-500">Reglas</button>
+                    <button onclick="showAdminTab('tree')" id="admin-tab-tree" class="tab-item py-5 px-6 text-sm font-medium text-gray-500">Arbol Interactivo</button>
+                    <button onclick="showAdminTab('export')" id="admin-tab-export" class="tab-item py-5 px-6 text-sm font-medium text-gray-500">Exportar</button>
+                </nav>
+            </div>
+        </div>
+        
+        <main class="max-w-7xl mx-auto px-6 py-10">
+            <!-- Questions Admin -->
+            <div id="admin-content-questions" class="slide-up">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Administrar Preguntas</h2>
+                        <p class="text-gray-500 mt-1">Click en cualquier campo para editar. Cambios se guardan automáticamente.</p>
+                    </div>
+                    <button onclick="addQuestion()" class="btn-epic px-5 py-3 text-sm font-semibold text-white rounded-xl flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Nueva Pregunta
+                    </button>
                 </div>
-                <button id="clear-chat" class="text-hsbc-gray-400 hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                <div id="admin-questions-list" class="space-y-5"></div>
+            </div>
+
+            <!-- Matrix Admin -->
+            <div id="admin-content-matrix" class="hidden slide-up">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Matriz de Performance Testing</h2>
+                        <p class="text-gray-500 mt-1">Click en cualquier celda para ciclar: M → R → -</p>
+                    </div>
+                    <button onclick="addMatrixRow()" class="btn-epic px-5 py-3 text-sm font-semibold text-white rounded-xl">+ Nuevo CASE</button>
+                </div>
+                <div class="card-premium rounded-2xl overflow-hidden">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">CASE</th>
+                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Descripción</th>
+                                <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-24">Peak</th>
+                                <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-24">Load</th>
+                                <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-24">Stress</th>
+                                <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-24">Volume</th>
+                                <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-24">Network</th>
+                                <th class="px-6 py-4 w-16"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-matrix-body" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+                <div class="mt-6 flex gap-6">
+                    <div class="flex items-center gap-3"><span class="px-4 py-2 status-M rounded-lg font-bold text-sm">M</span><span class="text-sm text-gray-600 font-medium">Mandatory</span></div>
+                    <div class="flex items-center gap-3"><span class="px-4 py-2 status-R rounded-lg font-bold text-sm">R</span><span class="text-sm text-gray-600 font-medium">As Required</span></div>
+                    <div class="flex items-center gap-3"><span class="px-4 py-2 status-- rounded-lg font-bold text-sm">-</span><span class="text-sm text-gray-600 font-medium">Not Required</span></div>
+                </div>
+            </div>
+
+            <!-- Rules Admin -->
+            <div id="admin-content-rules" class="hidden slide-up">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Reglas de Decisión</h2>
+                        <p class="text-gray-500 mt-1">Define qué pruebas se activan según las respuestas</p>
+                    </div>
+                    <button onclick="addRule()" class="btn-epic px-5 py-3 text-sm font-semibold text-white rounded-xl">+ Nueva Regla</button>
+                </div>
+                <div id="admin-rules-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+            </div>
+
+            <!-- Tree Canvas -->
+            <div id="admin-content-tree" class="hidden slide-up">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Arbol de Decisión Interactivo</h2>
+                        <p class="text-gray-500 mt-1">Arrastra nodos libremente. Click para ver detalles. Scroll para zoom.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="canvasZoom(-0.1)" class="btn-secondary px-4 py-2.5 rounded-xl text-lg font-bold">−</button>
+                        <span id="zoom-level" class="text-sm font-semibold text-gray-600 w-16 text-center">100%</span>
+                        <button onclick="canvasZoom(0.1)" class="btn-secondary px-4 py-2.5 rounded-xl text-lg font-bold">+</button>
+                        <button onclick="resetCanvas()" class="btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold">Reset</button>
+                        <button onclick="autoLayout()" class="btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold">Auto Layout</button>
+                        <button onclick="fitToScreen()" class="btn-epic px-5 py-2.5 text-white rounded-xl text-sm font-semibold">Fit</button>
+                    </div>
+                </div>
+                
+                <div class="card-premium rounded-2xl overflow-hidden relative" style="height: 700px">
+                    <!-- Toolbar -->
+                    <div class="absolute top-5 left-5 z-20">
+                        <div class="glass rounded-xl shadow-lg p-4">
+                            <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Filtros</div>
+                            <label class="flex items-center gap-3 px-2 py-2 hover:bg-gray-50 rounded-lg cursor-pointer transition">
+                                <input type="checkbox" checked onchange="toggleNodeType('questions')" class="w-4 h-4"> 
+                                <span class="text-sm font-medium">Preguntas</span>
+                            </label>
+                            <label class="flex items-center gap-3 px-2 py-2 hover:bg-gray-50 rounded-lg cursor-pointer transition">
+                                <input type="checkbox" checked onchange="toggleNodeType('rules')" class="w-4 h-4"> 
+                                <span class="text-sm font-medium">Reglas</span>
+                            </label>
+                            <label class="flex items-center gap-3 px-2 py-2 hover:bg-gray-50 rounded-lg cursor-pointer transition">
+                                <input type="checkbox" checked onchange="toggleNodeType('results')" class="w-4 h-4"> 
+                                <span class="text-sm font-medium">Resultados</span>
+                            </label>
+                            <label class="flex items-center gap-3 px-2 py-2 hover:bg-gray-50 rounded-lg cursor-pointer transition">
+                                <input type="checkbox" checked onchange="toggleConnections()" id="show-connections" class="w-4 h-4"> 
+                                <span class="text-sm font-medium">Conexiones</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Minimap -->
+                    <div class="minimap absolute bottom-5 right-5 z-20 w-52 h-36 rounded-xl overflow-hidden">
+                        <div id="minimap-content" class="relative w-full h-full"></div>
+                        <div id="minimap-viewport" class="minimap-viewport absolute"></div>
+                    </div>
+                    
+                    <!-- Canvas -->
+                    <div id="tree-canvas" class="absolute inset-0 overflow-hidden">
+                        <div id="canvas-content" class="absolute" style="transform-origin: 0 0; min-width: 2000px; min-height: 1000px;">
+                            <!-- SVG Connections - inside canvas so it transforms with nodes -->
+                            <svg id="connections-svg" class="absolute inset-0 pointer-events-none" style="width: 2000px; height: 1000px; z-index: 0;"></svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Node Detail Panel -->
+                <div id="node-detail-panel" class="hidden fixed right-0 top-0 h-full w-[420px] glass-dark shadow-2xl z-50 overflow-auto">
+                    <div class="sticky top-0 bg-dark-800 border-b border-gray-700 px-6 py-5 flex items-center justify-between">
+                        <h3 class="font-bold text-white text-lg">Detalles del Nodo</h3>
+                        <button onclick="closeNodeDetail()" class="p-2 hover:bg-gray-700 rounded-lg transition">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                    <div id="node-detail-content" class="p-6 text-gray-300"></div>
+                </div>
+            </div>
+
+            <!-- Export -->
+            <div id="admin-content-export" class="hidden slide-up">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Exportar / Importar Configuración</h2>
+                    <p class="text-gray-500 mt-1">Guarda o restaura toda la configuración del Testing Guide</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="card-premium rounded-2xl p-8">
+                        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center mb-5">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        </div>
+                        <h3 class="font-bold text-xl text-gray-900 mb-2">Exportar JSON</h3>
+                        <p class="text-gray-500 mb-6">Descarga todas las preguntas, matriz, reglas y posiciones de nodos</p>
+                        <button onclick="exportConfig()" class="btn-epic px-6 py-3 text-sm font-semibold text-white rounded-xl w-full">Descargar Configuración</button>
+                    </div>
+                    <div class="card-premium rounded-2xl p-8">
+                        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center mb-5">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        </div>
+                        <h3 class="font-bold text-xl text-gray-900 mb-2">Importar JSON</h3>
+                        <p class="text-gray-500 mb-6">Carga un archivo de configuración previamente exportado</p>
+                        <input type="file" id="import-file" accept=".json" onchange="importConfig(event)" class="hidden">
+                        <button onclick="document.getElementById('import-file').click()" class="btn-secondary px-6 py-3 text-sm font-semibold text-gray-700 rounded-xl w-full">Seleccionar Archivo</button>
+                    </div>
+                </div>
+                <div class="mt-8 card-premium rounded-2xl p-6 border-l-4 border-l-amber-400">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900">Persistencia Local</h4>
+                            <p class="text-gray-500 mt-1">Los cambios se guardan automáticamente en el navegador (localStorage). Para respaldo permanente, exporta la configuración.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- AI Chat Panel with WebLLM -->
+    <div id="chat-panel" class="fixed bottom-6 right-6 z-40 hidden no-print">
+        <div class="card-premium rounded-2xl shadow-2xl w-96 max-h-[550px] flex flex-col overflow-hidden border border-gray-200">
+            <!-- Chat Header -->
+            <div class="bg-gradient-to-r from-hsbc-red to-hsbc-dark px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold text-sm">Asistente de Testing</h3>
+                        <p id="model-status" class="text-white/70 text-xs">Click para cargar IA</p>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="p-2 hover:bg-white/10 rounded-lg transition">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
             
             <!-- Loading State -->
-            <div id="llm-loading" class="p-6 text-center">
-                <div class="inline-flex items-center justify-center w-20 h-20 mb-4">
-                    <svg class="progress-ring w-20 h-20" viewBox="0 0 100 100">
-                        <circle class="text-hsbc-gray-200" stroke="currentColor" stroke-width="8" fill="transparent" r="42" cx="50" cy="50"/>
-                        <circle id="progress-circle" class="progress-ring-circle text-hsbc-red" stroke="currentColor" stroke-width="8" fill="transparent" r="42" cx="50" cy="50" stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round"/>
+            <div id="llm-loading" class="flex-1 flex flex-col items-center justify-center p-8 bg-gray-50 min-h-[300px]">
+                <div class="relative w-24 h-24 mb-6">
+                    <svg class="w-24 h-24 transform -rotate-90">
+                        <circle cx="48" cy="48" r="42" stroke="#e5e7eb" stroke-width="8" fill="none"/>
+                        <circle id="progress-circle" cx="48" cy="48" r="42" stroke="#DB0011" stroke-width="8" fill="none" 
+                            stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" class="transition-all duration-300"/>
                     </svg>
-                    <span id="progress-percent" class="absolute text-lg font-bold text-hsbc-gray-700">0%</span>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span id="progress-percent" class="text-2xl font-bold text-gray-900">0%</span>
+                    </div>
                 </div>
-                <h4 id="loading-title" class="font-semibold text-hsbc-gray-900 mb-1">Preparando IA...</h4>
-                <p id="loading-status" class="text-sm text-hsbc-gray-500">Iniciando WebLLM</p>
-                <p class="text-xs text-hsbc-gray-400 mt-3">Primera vez: ~1-2GB descarga<br>Después: carga instantánea</p>
+                <h4 id="loading-title" class="font-bold text-gray-900 mb-2">Preparando IA...</h4>
+                <p id="loading-status" class="text-sm text-gray-500 text-center max-w-[250px]">Verificando compatibilidad...</p>
+                <p class="text-xs text-gray-400 mt-4 text-center">Primera vez: descarga ~1GB<br>Siguiente: carga instantanea</p>
             </div>
             
-            <!-- Chat Interface (hidden until loaded) -->
-            <div id="chat-interface" class="hidden">
-                <div id="chat-messages" class="chat-messages h-80 overflow-y-auto p-4 space-y-4">
-                    <div class="message-assistant rounded-2xl rounded-tl-sm p-4"><p class="text-sm text-hsbc-gray-700">👋 ¡Hola! Soy tu asistente de testing con <strong>IA real</strong> corriendo en tu navegador. Pregúntame lo que necesites sobre implementación de pruebas.</p></div>
-                </div>
-                <div class="border-t border-hsbc-gray-200 p-4 bg-white flex gap-2">
-                    <input type="text" id="chat-input" placeholder="Escribe tu pregunta..." class="flex-1 px-4 py-2.5 text-sm border border-hsbc-gray-200 rounded-xl focus:border-hsbc-red focus:outline-none focus:ring-2 focus:ring-hsbc-red/10" disabled>
-                    <button id="chat-send" class="px-4 py-2.5 bg-gradient-to-r from-hsbc-red to-hsbc-dark-red text-white rounded-xl hover:shadow-lg transition-all disabled:opacity-50" disabled><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Modal de Carga de IA -->
-    <div id="ai-loading-modal" class="fixed inset-0 z-[100] hidden">
-        <div class="modal-backdrop absolute inset-0"></div>
-        <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
-            <div class="modal-enter bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden">
-                <!-- Header con gradiente -->
-                <div class="bg-gradient-to-r from-hsbc-gray-900 to-hsbc-gray-800 px-8 py-6 neural-bg">
-                    <div class="flex items-center gap-4">
-                        <div class="w-16 h-16 bg-hsbc-red/20 rounded-2xl flex items-center justify-center float-animation">
-                            <svg class="w-8 h-8 text-hsbc-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-                            </svg>
+            <!-- Chat Interface (hidden until model loads) -->
+            <div id="chat-interface" class="hidden flex flex-col flex-1">
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 min-h-[280px] max-h-[350px]">
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-hsbc-red flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
                         </div>
-                        <div>
-                            <h2 class="text-xl font-bold text-white">Iniciando Asistente IA</h2>
-                            <p class="text-hsbc-gray-400 text-sm">WebLLM • Llama 3.2 1B</p>
+                        <div class="bg-white rounded-xl rounded-tl-none p-3 shadow-sm max-w-[280px]">
+                            <p class="text-sm text-gray-700">Hola! Soy tu asistente de testing con IA real (Llama 3.2). Preguntame sobre:</p>
+                            <ul class="text-xs text-gray-500 mt-2 space-y-1">
+                                <li>- JUnit, Mockito, Testcontainers</li>
+                                <li>- Performance, Security testing</li>
+                                <li>- Certificacion Banxico</li>
+                                <li>- Cualquier duda tecnica</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Contenido -->
-                <div class="px-8 py-6">
-                    <!-- Progreso circular -->
-                    <div class="flex justify-center mb-6">
-                        <div class="relative">
-                            <svg class="progress-ring w-32 h-32" viewBox="0 0 100 100">
-                                <circle class="text-hsbc-gray-100" stroke="currentColor" stroke-width="6" fill="transparent" r="44" cx="50" cy="50"/>
-                                <circle id="modal-progress-circle" class="progress-ring-circle text-hsbc-red" stroke="currentColor" stroke-width="6" fill="transparent" r="44" cx="50" cy="50" stroke-dasharray="276" stroke-dashoffset="276" stroke-linecap="round"/>
-                            </svg>
-                            <div class="absolute inset-0 flex items-center justify-center">
-                                <span id="modal-progress-percent" class="text-3xl font-bold text-hsbc-gray-900">0%</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Status -->
-                    <div class="text-center mb-6">
-                        <h3 id="modal-loading-title" class="text-lg font-semibold text-hsbc-gray-900 mb-2">Preparando modelo de IA...</h3>
-                        <p id="modal-loading-status" class="text-sm text-hsbc-gray-500">Verificando cache del navegador</p>
-                    </div>
-                    
-                    <!-- Barra de progreso -->
-                    <div class="w-full bg-hsbc-gray-100 rounded-full h-2 mb-4 overflow-hidden">
-                        <div id="modal-progress-bar" class="bg-gradient-to-r from-hsbc-red to-hsbc-dark-red h-2 rounded-full transition-all duration-300 progress-bar-animate" style="width: 0%"></div>
-                    </div>
-                    
-                    <!-- Info -->
-                    <div class="bg-hsbc-gray-50 rounded-xl p-4 border border-hsbc-gray-100">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-medium text-hsbc-gray-700">Primera vez: Descarga ~1GB</p>
-                                <p class="text-xs text-hsbc-gray-500 mt-1">El modelo se guardará en tu navegador. Las siguientes veces cargará instantáneamente.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Footer con features -->
-                <div class="px-8 py-4 bg-hsbc-gray-50 border-t border-hsbc-gray-100">
-                    <div class="flex items-center justify-center gap-6 text-xs text-hsbc-gray-500">
-                        <div class="flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span>100% Local</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span>Sin servidores</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span>Privado</span>
-                        </div>
+                <div class="p-4 bg-white border-t border-gray-100">
+                    <div class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="Escribe tu pregunta..." disabled class="flex-1 px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:border-hsbc-red focus:outline-none transition disabled:bg-gray-100">
+                        <button id="chat-send" onclick="sendChatMessage()" disabled class="btn-epic px-4 py-2.5 rounded-xl disabled:opacity-50">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
     
-    <footer class="bg-white border-t border-hsbc-gray-200 py-4 mt-auto no-print"><div class="max-w-6xl mx-auto px-6 text-center text-sm text-hsbc-gray-500">HSBC México — GPS DOME Tech & Ops</div></footer>
+    <!-- Chat Toggle Button -->
+    <button id="chat-toggle" onclick="toggleChat()" class="fixed bottom-6 right-6 z-30 btn-epic w-14 h-14 rounded-full shadow-lg flex items-center justify-center no-print group">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        <span id="ai-status-dot" class="absolute top-0 right-0 w-4 h-4 bg-yellow-400 rounded-full border-2 border-white"></span>
+        <span class="absolute bottom-full right-0 mb-2 px-3 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition whitespace-nowrap">
+            Asistente IA <span id="ai-tooltip-status" class="text-yellow-400">Pendiente</span>
+        </span>
+    </button>
 
-<script type="module">
-// Importar WebLLM de forma segura
-let webllm = null;
-try {
-    webllm = await import("https://esm.run/@mlc-ai/web-llm");
-} catch (e) {
-    console.warn('WebLLM no pudo cargarse:', e);
-}
+    <!-- Footer -->
+    <footer class="glass border-t border-gray-200/50 py-6 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-sm font-medium text-gray-500">HSBC México — GPS DOME Tech & Ops — Testing Guide v12</p>
+        </div>
+    </footer>
 
-// ============= SYSTEM PROMPT CON CONOCIMIENTO GPS DOME =============
-const SYSTEM_PROMPT = `Eres un experto en testing de software para el equipo GPS DOME Tech & Ops de HSBC México. Respondes en español, de forma concisa y práctica, con ejemplos de código cuando sea útil.
+    <script>
+        const {jsPDF}=window.jspdf;
+        
+        // ==================== DATA ====================
+        const defaultQuestions=[
+            {id:'appName',section:'Información General',question:'Nombre de la aplicación',type:'text',placeholder:'Ej: SPEI Payment Service'},
+            {id:'team',section:'Información General',question:'Equipo responsable',type:'radio',options:[{value:'spei',label:'SPEI'},{value:'spid',label:'SPID'},{value:'core',label:'Core Mainframe'},{value:'security',label:'Seguridad'},{value:'operations',label:'Operaciones'},{value:'integration',label:'Integración'},{value:'other',label:'Otro'}]},
+            {id:'tier',section:'Criticidad',question:'Nivel de criticidad (Tier)',type:'radio',critical:true,options:[{value:'0',label:'Tier 0 — Crítico',desc:'SPEI, SPID, core',tag:'Crítico',tagColor:'red'},{value:'1',label:'Tier 1 — Alto',desc:'Soporte crítico',tag:'Alto',tagColor:'orange'},{value:'2',label:'Tier 2 — Medio',desc:'Apps negocio',tag:'Medio',tagColor:'yellow'},{value:'3',label:'Tier 3 — Bajo',desc:'Herramientas',tag:'Bajo',tagColor:'green'}]},
+            {id:'domain',section:'Dominio',question:'Dominio de la aplicación',type:'checkbox',options:[{value:'spei',label:'SPEI'},{value:'spid',label:'SPID'},{value:'core',label:'Core Mainframe'},{value:'security',label:'Seguridad'},{value:'operations',label:'Operaciones'}]},
+            {id:'devType',section:'Desarrollo',question:'Tipo de desarrollo',type:'radio',options:[{value:'inhouse',label:'In-house'},{value:'praxis',label:'Praxis / Karpay'},{value:'vendor_other',label:'Otro proveedor'},{value:'cots',label:'COTS'}]},
+            {id:'changeType',section:'Tipo de Cambio',question:'Tipo de cambio o servicio',description:'Define los requisitos de Performance Testing',type:'radio',critical:true,options:[{value:'case1a',label:'CASE 1a: Crecimiento usuarios'},{value:'case1b',label:'CASE 1b: Cambios menores UI'},{value:'case2',label:'CASE 2: Cambios infraestructura'},{value:'case3a',label:'CASE 3a: Cambios OS'},{value:'case3b',label:'CASE 3b: Cambios BD/código'},{value:'case3c',label:'CASE 3c: Cambios tecnología'},{value:'case4',label:'CASE 4: Nuevo servicio'},{value:'case5',label:'CASE 5: Procesos Batch'},{value:'case6',label:'CASE 6: Branches/cloud'},{value:'case7',label:'CASE 7: 3rd party'}]},
+            {id:'transactional',section:'Características',question:'Procesamiento transaccional',type:'radio',options:[{value:'yes',label:'Sí'},{value:'no',label:'No'}]},
+            {id:'availability',section:'Disponibilidad',question:'Horario de operación',type:'radio',options:[{value:'24x7',label:'24/7'},{value:'extended',label:'Extendido'},{value:'business',label:'Hábil'},{value:'batch',label:'Batch'}]},
+            {id:'ui',section:'Arquitectura',question:'Interfaz de usuario',type:'radio',options:[{value:'angular',label:'Angular'},{value:'react',label:'React'},{value:'svelte',label:'SvelteKit'},{value:'backbone',label:'Backbone'},{value:'legacy',label:'Legacy'},{value:'api',label:'Solo API'}]},
+            {id:'backend',section:'Arquitectura',question:'Backend',type:'checkbox',options:[{value:'spring',label:'Spring Boot'},{value:'cobol',label:'COBOL'},{value:'ideal',label:'IDEAL'},{value:'node',label:'Node.js'}]},
+            {id:'database',section:'Arquitectura',question:'Base de datos',type:'checkbox',options:[{value:'oracle',label:'Oracle'},{value:'sqlserver',label:'SQL Server'},{value:'none',label:'Ninguna'}]},
+            {id:'integrations',section:'Integraciones',question:'Sistemas externos',type:'checkbox',options:[{value:'banxico',label:'Banxico'},{value:'praxis',label:'Praxis'},{value:'other_vendor',label:'Otros'},{value:'none',label:'Ninguno'}]},
+            {id:'dependencies',section:'Integraciones',question:'Dependencias internas',type:'radio',options:[{value:'0',label:'Ninguno'},{value:'1-3',label:'1-3'},{value:'4-10',label:'4-10'},{value:'10+',label:'10+'}]},
+            {id:'internalServices',section:'Integraciones',question:'Servicios internos',type:'checkbox',options:[{value:'r2ds',label:'R2DS'},{value:'account',label:'Account'},{value:'fraud',label:'Fraud'},{value:'notification',label:'Notification'},{value:'none',label:'Ninguno'}]},
+            {id:'messaging',section:'Infraestructura',question:'IBM MQ',type:'radio',options:[{value:'yes',label:'Sí'},{value:'no',label:'No'}]},
+            {id:'data',section:'Seguridad',question:'Datos sensibles',type:'checkbox',options:[{value:'pii',label:'PII'},{value:'pci',label:'PCI'},{value:'financial',label:'Financieros'},{value:'none',label:'No sensibles'}]}
+        ];
+        const defaultPerfMatrix=[
+            {id:'case1a',name:'CASE 1a',desc:'Crecimiento usuarios',peak:'M',load:'R',stress:'M',volume:'-',network:'-'},
+            {id:'case1b',name:'CASE 1b',desc:'Cambios menores UI',peak:'M',load:'-',stress:'-',volume:'-',network:'-'},
+            {id:'case2',name:'CASE 2',desc:'Cambios infraestructura',peak:'M',load:'R',stress:'M',volume:'-',network:'-'},
+            {id:'case3a',name:'CASE 3a',desc:'Cambios OS',peak:'M',load:'R',stress:'M',volume:'-',network:'-'},
+            {id:'case3b',name:'CASE 3b',desc:'Cambios BD/código',peak:'M',load:'R',stress:'M',volume:'-',network:'-'},
+            {id:'case3c',name:'CASE 3c',desc:'Cambios tecnología',peak:'M',load:'M',stress:'M',volume:'-',network:'-'},
+            {id:'case4',name:'CASE 4',desc:'Nuevo servicio',peak:'M',load:'R',stress:'M',volume:'-',network:'R'},
+            {id:'case5',name:'CASE 5',desc:'Procesos Batch',peak:'-',load:'M',stress:'-',volume:'M',network:'-'},
+            {id:'case6',name:'CASE 6',desc:'Branches/cloud',peak:'-',load:'-',stress:'-',volume:'-',network:'M'},
+            {id:'case7',name:'CASE 7',desc:'3rd party',peak:'M',load:'-',stress:'-',volume:'-',network:'-'}
+        ];
+        const defaultRules=[
+            {id:'R01',name:'Banxico - Praxis',field:'devType',value:'praxis',result:'Certificación Banxico',priority:'critical',enabled:true},
+            {id:'R02',name:'Banxico - Integración',field:'integrations',value:'banxico',result:'Certificación Banxico',priority:'critical',enabled:true},
+            {id:'R03',name:'Banxico - SPEI',field:'domain',value:'spei',result:'Certificación Banxico',priority:'critical',enabled:true},
+            {id:'R04',name:'Unit Coverage',field:'tier',value:'*',result:'Unit Testing 85/80/75/60%',priority:'high',enabled:true},
+            {id:'R05',name:'Contract Testing',field:'dependencies',value:'4-10,10+',result:'Contract Testing',priority:'high',enabled:true},
+            {id:'R06',name:'ArchUnit',field:'backend',value:'spring',result:'Architecture Testing',priority:'medium',enabled:true},
+            {id:'R07',name:'MQ Testing',field:'messaging',value:'yes',result:'MQ Testing',priority:'medium',enabled:true},
+            {id:'R08',name:'Security',field:'data',value:'pii,pci',result:'Security Testing',priority:'high',enabled:true},
+            {id:'R09',name:'Chaos+DR',field:'tier',value:'0',result:'Chaos + DR Testing',priority:'critical',enabled:true},
+            {id:'R10',name:'Legacy',field:'backend',value:'cobol,ideal',result:'Legacy Testing',priority:'medium',enabled:true},
+            {id:'R11',name:'E2E',field:'ui',value:'!api',result:'E2E Testing',priority:'high',enabled:true},
+            {id:'R12',name:'R2DS',field:'internalServices',value:'r2ds',result:'R2DS Integration',priority:'medium',enabled:true}
+        ];
+        let questions=JSON.parse(localStorage.getItem('tg_questions'))||JSON.parse(JSON.stringify(defaultQuestions));
+        let perfMatrix=JSON.parse(localStorage.getItem('tg_perfMatrix'))||JSON.parse(JSON.stringify(defaultPerfMatrix));
+        let rules=JSON.parse(localStorage.getItem('tg_rules'))||JSON.parse(JSON.stringify(defaultRules));
+        let nodePositions=JSON.parse(localStorage.getItem('tg_nodePositions'))||{};
+        function saveData(){localStorage.setItem('tg_questions',JSON.stringify(questions));localStorage.setItem('tg_perfMatrix',JSON.stringify(perfMatrix));localStorage.setItem('tg_rules',JSON.stringify(rules));localStorage.setItem('tg_nodePositions',JSON.stringify(nodePositions))}
+        
+        let currentQuestion=0,answers={},assessmentId='',canvasScale=1,canvasPan={x:0,y:0},selectedNode=null,showConnections=true,nodeFilters={questions:true,rules:true,results:true};
 
-# FRAMEWORK DE TESTING GPS DOME
-
-## REQUISITOS POR TIER
-- **Tier 0 (Crítico)**: SPEI, SPID, Core Payments. Coverage 85%, Mutation 80%, Chaos Engineering mensual, DR Testing trimestral. Disponibilidad 99.99%
-- **Tier 1 (Alto)**: Servicios soporte crítico. Coverage 80%, Mutation 70%, Performance Testing. Disponibilidad 99.9%
-- **Tier 2 (Medio)**: Apps de negocio. Coverage 75%, Integration Testing. Disponibilidad 99%
-- **Tier 3 (Bajo)**: Herramientas internas. Coverage 60%. Disponibilidad 95%
-
-## HERRAMIENTAS POR TECNOLOGÍA
-
-### Java / Spring Boot
-- Unit: JUnit 5, Mockito, AssertJ
-- Integration: Testcontainers, WireMock
-- Architecture: ArchUnit
-- Mutation: PIT (Pitest)
-
-### Node.js
-- Unit: Jest, Vitest
-- Integration: Supertest, nock
-- E2E: Playwright
-
-### COBOL / Mainframe
-- Unit: COBOL Check, Topaz for Total Test
-- Analysis: Broadcom Code4z
-
-### Frontend
-- Unit: Jest, Vitest, React Testing Library
-- E2E: Playwright (recomendado), Cypress
-- Visual: Chromatic
-
-## EJEMPLOS DE CÓDIGO
-
-### JUnit 5 con Mockito:
-\`\`\`java
-@ExtendWith(MockitoExtension.class)
-class PaymentServiceTest {
-    @Mock private PaymentRepository repository;
-    @InjectMocks private PaymentService service;
-    
-    @Test
-    void shouldProcessPayment() {
-        when(repository.save(any())).thenReturn(new Payment(1000));
-        PaymentResult result = service.process(new Payment(1000, "MXN"));
-        assertThat(result.isSuccessful()).isTrue();
-        verify(repository).save(any());
-    }
-}
-\`\`\`
-
-### Testcontainers con Oracle:
-\`\`\`java
-@Container
-static OracleContainer oracle = new OracleContainer("gvenzl/oracle-xe:21-slim")
-    .withDatabaseName("testdb");
-
-@Container
-static IBMMQContainer mq = new IBMMQContainer("ibmcom/mq:latest")
-    .withQueueManager("QM1")
-    .withChannel("DEV.APP.SVRCONN");
-\`\`\`
-
-### Contract Testing con Pact:
-\`\`\`java
-@Pact(consumer = "PaymentService")
-public RequestResponsePact createPact(PactDslWithProvider builder) {
-    return builder
-        .given("account exists")
-        .uponReceiving("get account balance")
-        .path("/accounts/123")
-        .method("GET")
-        .willRespondWith()
-        .status(200)
-        .body(new PactDslJsonBody().numberType("balance", 5000))
-        .toPact();
-}
-\`\`\`
-
-### K6 Performance Testing:
-\`\`\`javascript
-import http from 'k6/http';
-import { check, sleep } from 'k6';
-
-export const options = {
-    vus: 100,
-    duration: '5m',
-    thresholds: {
-        http_req_duration: ['p(95)<500'],
-        http_req_failed: ['rate<0.01'],
-    },
-};
-
-export default function() {
-    const res = http.post('https://api.example.com/payments', JSON.stringify({
-        amount: 1000, currency: 'MXN'
-    }), { headers: { 'Content-Type': 'application/json' }});
-    check(res, { 'status 200': (r) => r.status === 200 });
-    sleep(1);
-}
-\`\`\`
-
-### ArchUnit:
-\`\`\`java
-@ArchTest
-static final ArchRule layerDependencies = layeredArchitecture()
-    .consideringAllDependencies()
-    .layer("Controller").definedBy("..controller..")
-    .layer("Service").definedBy("..service..")
-    .layer("Repository").definedBy("..repository..")
-    .whereLayer("Controller").mayNotBeAccessedByAnyLayer()
-    .whereLayer("Service").mayOnlyBeAccessedByLayers("Controller")
-    .whereLayer("Repository").mayOnlyBeAccessedByLayers("Service");
-\`\`\`
-
-### PIT Mutation Testing (pom.xml):
-\`\`\`xml
-<plugin>
-    <groupId>org.pitest</groupId>
-    <artifactId>pitest-maven</artifactId>
-    <version>1.15.0</version>
-    <configuration>
-        <targetClasses><param>com.hsbc.spei.*</param></targetClasses>
-        <targetTests><param>com.hsbc.spei.*Test</param></targetTests>
-        <mutationThreshold>80</mutationThreshold>
-    </configuration>
-</plugin>
-\`\`\`
-
-### Playwright E2E:
-\`\`\`typescript
-import { test, expect } from '@playwright/test';
-
-test('should complete payment flow', async ({ page }) => {
-    await page.goto('/payments');
-    await page.fill('[data-testid="amount"]', '1000');
-    await page.selectOption('[data-testid="currency"]', 'MXN');
-    await page.click('[data-testid="submit"]');
-    await expect(page.locator('.success-message')).toBeVisible({ timeout: 5000 });
-});
-\`\`\`
-
-## COMPLIANCE
-
-### Certificación Banxico (SPEI/SPID):
-- Formato ISO 20022 obligatorio
-- Tiempos respuesta < 30 segundos
-- Manejo excepciones y reversiones
-- Reportes regulatorios
-- Pruebas en ambiente certificación Banxico
-
-### PCI-DSS:
-- Tokenización obligatoria
-- Prohibido tarjetas reales en DEV/OAT
-- Vulnerability scans trimestrales
-
-### Data Governance:
-- Prohibido datos producción en DEV/OAT
-- Solo datos sintéticos o enmascarados
-
-## AMBIENTES
-- DEV: Unit, Integration, Contract tests
-- OAT: E2E, Performance, Security
-- DR: Disaster Recovery (solo Tier 0)
-
-Responde siempre de forma práctica con ejemplos de código cuando aplique.`;
-
-// ============= STATE =============
-let engine = null;
-let isModelLoaded = false;
-let isGenerating = false;
-let currentAssessment = null;
-let currentQuestion = 0;
-let answers = {};
-let assessmentId = '';
-
-// ============= WEBLLM INITIALIZATION =============
-function showLoadingModal() {
-    document.getElementById('ai-loading-modal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-}
-
-function hideLoadingModal() {
-    document.getElementById('ai-loading-modal').classList.add('hidden');
-    document.body.style.overflow = '';
-}
-
-function updateHeaderProgress(progress, status) {
-    const percent = Math.round(progress * 100);
-    
-    // Header elements
-    const headerBar = document.getElementById('header-llm-progress-bar');
-    const headerPercent = document.getElementById('header-llm-percent');
-    const statusText = document.getElementById('status-text');
-    
-    if (headerBar) headerBar.style.width = percent + '%';
-    if (headerPercent) headerPercent.textContent = percent + '%';
-    if (statusText && status) {
-        // Shorten status for header
-        let shortStatus = status;
-        if (status.includes('Loading model')) shortStatus = 'Descargando...';
-        else if (status.includes('Fetching')) shortStatus = 'Descargando...';
-        else if (status.includes('Loading')) shortStatus = 'Cargando...';
-        else if (status.length > 20) shortStatus = status.substring(0, 18) + '...';
-        statusText.textContent = shortStatus;
-    }
-}
-
-function showHeaderReady() {
-    document.getElementById('llm-loading-indicator').classList.add('hidden');
-    document.getElementById('llm-ready-indicator').classList.remove('hidden');
-    document.getElementById('llm-error-indicator').classList.add('hidden');
-}
-
-function showHeaderError(errorMsg) {
-    document.getElementById('llm-loading-indicator').classList.add('hidden');
-    document.getElementById('llm-ready-indicator').classList.add('hidden');
-    document.getElementById('llm-error-indicator').classList.remove('hidden');
-    const errorText = document.getElementById('llm-error-text');
-    if (errorText) errorText.textContent = errorMsg || 'Error';
-}
-
-function updateModalProgress(progress, status) {
-    const percent = Math.round(progress * 100);
-    const offset = 276 - (276 * progress);
-    
-    // Modal elements
-    document.getElementById('modal-progress-circle').style.strokeDashoffset = offset;
-    document.getElementById('modal-progress-percent').textContent = percent + '%';
-    document.getElementById('modal-progress-bar').style.width = percent + '%';
-    if (status) {
-        document.getElementById('modal-loading-status').textContent = status;
-    }
-    
-    // Header progress
-    updateHeaderProgress(progress, status);
-    
-    // Chat panel elements (for when modal closes)
-    const progressCircle = document.getElementById('progress-circle');
-    const progressPercent = document.getElementById('progress-percent');
-    if (progressCircle && progressPercent) {
-        const chatOffset = 264 - (264 * progress);
-        progressCircle.style.strokeDashoffset = chatOffset;
-        progressPercent.textContent = percent + '%';
-    }
-}
-
-async function initWebLLM() {
-    const loadingTitle = document.getElementById('loading-title');
-    const loadingStatus = document.getElementById('loading-status');
-    
-    // Show modal
-    showLoadingModal();
-    
-    try {
-        // Check if WebLLM loaded
-        if (!webllm) {
-            throw new Error('WebLLM no disponible');
+        // Mode Switching
+        function switchMode(mode){
+            document.getElementById('view-questionnaire').classList.toggle('hidden',mode!=='questionnaire');
+            document.getElementById('view-admin').classList.toggle('hidden',mode!=='admin');
+            document.getElementById('progress-bar-container').classList.toggle('hidden',mode!=='questionnaire');
+            document.getElementById('header-progress').classList.toggle('hidden',mode!=='questionnaire');
+            document.getElementById('mode-questionnaire').classList.toggle('active',mode==='questionnaire');
+            document.getElementById('mode-admin').classList.toggle('active',mode==='admin');
+            if(mode==='admin'){renderAdminQuestions();renderAdminMatrix();renderAdminRules();initCanvas()}
         }
-        
-        // Check WebGPU support
-        if (!navigator.gpu) {
-            throw new Error('WebGPU no soportado - Usa Chrome 113+');
+
+        function showAdminTab(t){
+            ['questions','matrix','rules','tree','export'].forEach(x=>{
+                document.getElementById('admin-content-'+x).classList.add('hidden');
+                document.getElementById('admin-tab-'+x).classList.remove('tab-active');
+            });
+            document.getElementById('admin-content-'+t).classList.remove('hidden');
+            document.getElementById('admin-tab-'+t).classList.add('tab-active');
+            if(t==='tree')initCanvas();
         }
+
+        // Admin Functions
+        function renderAdminQuestions(){
+            document.getElementById('admin-questions-list').innerHTML=questions.map((q,i)=>`
+                <div class="card-premium rounded-2xl overflow-hidden">
+                    <div class="px-6 py-4 bg-gradient-to-r from-gray-50 to-gray-100 border-b flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <span class="question-number w-10 h-10 rounded-xl text-white flex items-center justify-center text-sm font-bold">${i+1}</span>
+                            <input type="text" value="${q.section}" onchange="updateQ(${i},'section',this.value)" class="editable font-bold text-gray-900 bg-transparent border-none px-2 py-1 rounded-lg">
+                            ${q.critical?'<span class="px-3 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full pulse-critical">CRÍTICA</span>':''}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="moveQ(${i},-1)" class="p-2 hover:bg-white rounded-lg transition" ${i===0?'disabled':''}><svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg></button>
+                            <button onclick="moveQ(${i},1)" class="p-2 hover:bg-white rounded-lg transition" ${i===questions.length-1?'disabled':''}><svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button>
+                            <button onclick="delQ(${i})" class="p-2 hover:bg-red-50 rounded-lg text-red-500 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                        </div>
+                    </div>
+                    <div class="px-6 py-5">
+                        <div class="grid grid-cols-3 gap-4 mb-5">
+                            <div><label class="text-xs font-bold text-gray-500 uppercase tracking-wider">ID</label><input type="text" value="${q.id}" onchange="updateQ(${i},'id',this.value)" class="editable w-full mt-2 px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm font-medium"></div>
+                            <div><label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Tipo</label><select onchange="updateQ(${i},'type',this.value)" class="w-full mt-2 px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm font-medium bg-white"><option value="text" ${q.type==='text'?'selected':''}>Texto</option><option value="radio" ${q.type==='radio'?'selected':''}>Radio</option><option value="checkbox" ${q.type==='checkbox'?'selected':''}>Checkbox</option></select></div>
+                            <div><label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Crítica</label><select onchange="updateQ(${i},'critical',this.value==='true')" class="w-full mt-2 px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm font-medium bg-white"><option value="false" ${!q.critical?'selected':''}>No</option><option value="true" ${q.critical?'selected':''}>Sí</option></select></div>
+                        </div>
+                        <div class="mb-5"><label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Pregunta</label><input type="text" value="${q.question}" onchange="updateQ(${i},'question',this.value)" class="editable w-full mt-2 px-4 py-3 border-2 border-gray-200 rounded-xl font-medium"></div>
+                        ${q.type!=='text'?`<div><div class="flex justify-between items-center mb-3"><label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Opciones (${q.options?.length||0})</label><button onclick="addOpt(${i})" class="text-sm font-semibold text-hsbc-red hover:text-hsbc-dark transition">+ Agregar</button></div><div class="space-y-2">${(q.options||[]).map((o,j)=>`<div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"><input type="text" value="${o.value}" onchange="updateOpt(${i},${j},'value',this.value)" class="flex-1 px-3 py-2 border-2 border-gray-200 rounded-lg text-sm" placeholder="value"><input type="text" value="${o.label}" onchange="updateOpt(${i},${j},'label',this.value)" class="flex-1 px-3 py-2 border-2 border-gray-200 rounded-lg text-sm" placeholder="label"><button onclick="delOpt(${i},${j})" class="p-2 hover:bg-red-100 rounded-lg text-red-500 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>`).join('')}</div></div>`:''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        function updateQ(i,f,v){questions[i][f]=v;saveData()}
+        function updateOpt(qi,oi,f,v){questions[qi].options[oi][f]=v;saveData()}
+        function addOpt(qi){if(!questions[qi].options)questions[qi].options=[];questions[qi].options.push({value:'new',label:'Nueva'});saveData();renderAdminQuestions()}
+        function delOpt(qi,oi){questions[qi].options.splice(oi,1);saveData();renderAdminQuestions()}
+        function moveQ(i,d){const n=i+d;if(n<0||n>=questions.length)return;[questions[i],questions[n]]=[questions[n],questions[i]];saveData();renderAdminQuestions()}
+        function delQ(i){if(confirm('¿Eliminar esta pregunta?')){questions.splice(i,1);saveData();renderAdminQuestions()}}
+        function addQuestion(){questions.push({id:'new_'+Date.now(),section:'Nueva Sección',question:'Nueva pregunta',type:'radio',options:[{value:'opt1',label:'Opción 1'}]});saveData();renderAdminQuestions()}
+
+        function renderAdminMatrix(){
+            document.getElementById('admin-matrix-body').innerHTML=perfMatrix.map((r,i)=>`
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4"><input type="text" value="${r.name}" onchange="updateMR(${i},'name',this.value)" class="editable font-bold text-gray-900 bg-transparent border-none w-full"></td>
+                    <td class="px-6 py-4"><input type="text" value="${r.desc}" onchange="updateMR(${i},'desc',this.value)" class="editable text-sm text-gray-600 bg-transparent border-none w-full"></td>
+                    <td class="px-6 py-4 text-center"><button onclick="cycleM(${i},'peak')" class="matrix-cell px-4 py-2 rounded-lg text-sm status-${r.peak}">${r.peak}</button></td>
+                    <td class="px-6 py-4 text-center"><button onclick="cycleM(${i},'load')" class="matrix-cell px-4 py-2 rounded-lg text-sm status-${r.load}">${r.load}</button></td>
+                    <td class="px-6 py-4 text-center"><button onclick="cycleM(${i},'stress')" class="matrix-cell px-4 py-2 rounded-lg text-sm status-${r.stress}">${r.stress}</button></td>
+                    <td class="px-6 py-4 text-center"><button onclick="cycleM(${i},'volume')" class="matrix-cell px-4 py-2 rounded-lg text-sm status-${r.volume}">${r.volume}</button></td>
+                    <td class="px-6 py-4 text-center"><button onclick="cycleM(${i},'network')" class="matrix-cell px-4 py-2 rounded-lg text-sm status-${r.network}">${r.network}</button></td>
+                    <td class="px-6 py-4 text-center"><button onclick="delMR(${i})" class="p-2 hover:bg-red-50 rounded-lg text-red-500 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></td>
+                </tr>
+            `).join('');
+        }
+        function cycleM(i,f){const c={'M':'R','R':'-','-':'M'};perfMatrix[i][f]=c[perfMatrix[i][f]];saveData();renderAdminMatrix()}
+        function updateMR(i,f,v){perfMatrix[i][f]=v;saveData()}
+        function delMR(i){if(confirm('¿Eliminar?')){perfMatrix.splice(i,1);saveData();renderAdminMatrix()}}
+        function addMatrixRow(){perfMatrix.push({id:'case_new_'+Date.now(),name:'CASE Nuevo',desc:'Descripción',peak:'-',load:'-',stress:'-',volume:'-',network:'-'});saveData();renderAdminMatrix()}
+
+        function renderAdminRules(){
+            const pc={critical:'border-l-red-500 bg-gradient-to-r from-red-50 to-white',high:'border-l-amber-500 bg-gradient-to-r from-amber-50 to-white',medium:'border-l-blue-500 bg-gradient-to-r from-blue-50 to-white',low:'border-l-gray-400 bg-gradient-to-r from-gray-50 to-white'};
+            document.getElementById('admin-rules-list').innerHTML=rules.map((r,i)=>`
+                <div class="card-premium rounded-2xl p-6 border-l-4 ${pc[r.priority]} ${!r.enabled?'opacity-50':''}">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3"><span class="font-mono text-xs font-bold text-gray-400">${r.id}</span><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${r.enabled?'checked':''} onchange="toggleR(${i})" class="w-4 h-4"><span class="text-xs font-semibold text-gray-500">Activa</span></label></div>
+                        <button onclick="delR(${i})" class="p-2 hover:bg-red-50 rounded-lg text-red-500 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                    </div>
+                    <input type="text" value="${r.name}" onchange="updateR(${i},'name',this.value)" class="editable w-full font-bold text-lg text-gray-900 bg-transparent border-none mb-4">
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div><label class="text-xs font-bold text-gray-500 uppercase">Campo</label><select onchange="updateR(${i},'field',this.value)" class="w-full mt-2 px-3 py-2 border-2 border-gray-200 rounded-lg text-sm bg-white">${questions.map(q=>`<option value="${q.id}" ${r.field===q.id?'selected':''}>${q.id}</option>`).join('')}</select></div>
+                        <div><label class="text-xs font-bold text-gray-500 uppercase">Valor</label><input type="text" value="${r.value}" onchange="updateR(${i},'value',this.value)" class="w-full mt-2 px-3 py-2 border-2 border-gray-200 rounded-lg text-sm"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="text-xs font-bold text-gray-500 uppercase">Resultado</label><input type="text" value="${r.result}" onchange="updateR(${i},'result',this.value)" class="w-full mt-2 px-3 py-2 border-2 border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="text-xs font-bold text-gray-500 uppercase">Prioridad</label><select onchange="updateR(${i},'priority',this.value)" class="w-full mt-2 px-3 py-2 border-2 border-gray-200 rounded-lg text-sm bg-white"><option value="critical" ${r.priority==='critical'?'selected':''}>Critical</option><option value="high" ${r.priority==='high'?'selected':''}>High</option><option value="medium" ${r.priority==='medium'?'selected':''}>Medium</option><option value="low" ${r.priority==='low'?'selected':''}>Low</option></select></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function updateR(i,f,v){rules[i][f]=v;saveData()}
+        function toggleR(i){rules[i].enabled=!rules[i].enabled;saveData();renderAdminRules()}
+        function delR(i){if(confirm('¿Eliminar?')){rules.splice(i,1);saveData();renderAdminRules()}}
+        function addRule(){rules.push({id:'R'+String(rules.length+1).padStart(2,'0'),name:'Nueva Regla',field:questions[0]?.id||'tier',value:'*',result:'Resultado',priority:'medium',enabled:true});saveData();renderAdminRules()}
+
+        // Canvas
+        let allNodes = [];
         
-        document.getElementById('modal-loading-title').textContent = 'Cargando modelo de IA...';
-        loadingTitle.textContent = 'Cargando modelo...';
-        updateModalProgress(0, 'Verificando cache del navegador...');
-        loadingStatus.textContent = 'Verificando cache...';
-        
-        const initProgressCallback = (report) => {
-            const statusMsg = report.text || 'Descargando modelo...';
-            updateModalProgress(report.progress, statusMsg);
-            loadingStatus.textContent = statusMsg;
+        function initCanvas(){
+            const canvas=document.getElementById('canvas-content');
+            const sections=[...new Set(questions.map(q=>q.section))];
+            allNodes=[];
             
-            // Update modal title based on progress
-            if (report.progress < 0.1) {
-                document.getElementById('modal-loading-title').textContent = 'Iniciando descarga...';
-            } else if (report.progress < 0.9) {
-                document.getElementById('modal-loading-title').textContent = 'Descargando modelo de IA...';
-            } else {
-                document.getElementById('modal-loading-title').textContent = 'Finalizando carga...';
+            // Start node
+            const startPos = nodePositions['start'] || {x: 450, y: 30};
+            allNodes.push({id:'start', type:'questions', x:startPos.x, y:startPos.y, w:180, h:60, html:`
+                <div class="rounded-2xl w-44 overflow-hidden shadow-xl bg-gradient-to-r from-gray-800 to-gray-900 text-white p-4 text-center border-2 border-gray-700">
+                    <div class="font-bold">INICIO</div>
+                    <div class="text-xs opacity-70">${questions.length} preguntas</div>
+                </div>`});
+            
+            // Question section nodes
+            sections.forEach((s,si)=>{
+                const pos=nodePositions[`section_${si}`]||{x:80+si*260,y:150};
+                const sectionQs = questions.filter(q=>q.section===s);
+                const hasCritical = sectionQs.some(q=>q.critical);
+                allNodes.push({id:`section_${si}`,type:'questions',x:pos.x,y:pos.y,w:240,h:120,html:`
+                    <div class="card-premium rounded-2xl w-60 overflow-hidden border-2 ${hasCritical?'border-red-300':'border-gray-200'} shadow-lg">
+                        <div class="px-4 py-3 bg-gradient-to-r ${hasCritical?'from-red-600 to-red-700':'from-hsbc-red to-hsbc-dark'} text-white">
+                            <div class="font-bold text-sm">${s}</div>
+                            <div class="text-xs opacity-80">${sectionQs.length} preguntas</div>
+                        </div>
+                        <div class="p-3 text-xs space-y-1 bg-white">
+                            ${sectionQs.slice(0,3).map(q=>`<div class="truncate text-gray-600">• ${q.question}</div>`).join('')}
+                            ${sectionQs.length>3?`<div class="text-gray-400 font-medium">+${sectionQs.length-3} más</div>`:''}
+                        </div>
+                    </div>`});
+            });
+            
+            // Engine node
+            const enginePos = nodePositions['engine'] || {x: 420, y: 320};
+            allNodes.push({id:'engine', type:'rules', x:enginePos.x, y:enginePos.y, w:220, h:70, html:`
+                <div class="rounded-2xl w-52 overflow-hidden shadow-xl bg-gradient-to-r from-purple-600 to-purple-700 text-white p-4 text-center border-2 border-purple-400">
+                    <div class="font-bold">Motor de Reglas</div>
+                    <div class="text-xs opacity-80">${rules.filter(r=>r.enabled).length} reglas activas</div>
+                </div>`});
+            
+            // Rule nodes
+            rules.filter(r=>r.enabled).forEach((r,ri)=>{
+                const pos=nodePositions[`rule_${ri}`]||{x:50+ri*180,y:430};
+                const pc={critical:'from-red-500 to-red-600 border-red-400',high:'from-amber-500 to-amber-600 border-amber-400',medium:'from-blue-500 to-blue-600 border-blue-400',low:'from-gray-400 to-gray-500 border-gray-300'};
+                allNodes.push({id:`rule_${ri}`,type:'rules',x:pos.x,y:pos.y,w:170,h:90,html:`
+                    <div class="card-premium rounded-xl w-44 overflow-hidden shadow-lg border-2 ${pc[r.priority].split(' ')[2]}">
+                        <div class="px-3 py-2 bg-gradient-to-r ${pc[r.priority].split(' ').slice(0,2).join(' ')} text-white text-xs font-bold">${r.id}</div>
+                        <div class="p-3 bg-white"><div class="font-semibold text-sm text-gray-900 truncate">${r.name}</div><div class="text-xs text-gray-500 mt-1 truncate">${r.result}</div></div>
+                    </div>`});
+            });
+            
+            // Result nodes
+            const results=['Obligatorias','Performance','Recomendadas','Compliance'];
+            const rc=['from-red-500 to-red-600 border-red-400','from-orange-500 to-orange-600 border-orange-400','from-blue-500 to-blue-600 border-blue-400','from-purple-500 to-purple-600 border-purple-400'];
+            results.forEach((r,ri)=>{
+                const pos=nodePositions[`result_${ri}`]||{x:120+ri*200,y:580};
+                allNodes.push({id:`result_${ri}`,type:'results',x:pos.x,y:pos.y,w:150,h:60,html:`
+                    <div class="rounded-xl w-40 overflow-hidden shadow-xl bg-gradient-to-br ${rc[ri]} text-white p-4 text-center border-2 ${rc[ri].split(' ')[2]}">
+                        <div class="font-bold">${r}</div>
+                    </div>`});
+            });
+            
+            // Render nodes
+            canvas.innerHTML=allNodes.filter(n=>nodeFilters[n.type]).map(n=>`<div class="tree-node-canvas" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">${n.html}</div>`).join('');
+            
+            // Draw connections
+            drawConnections();
+            
+            // Drag handling
+            canvas.querySelectorAll('.tree-node-canvas').forEach(node=>{
+                let isDragging=false,startX,startY,origX,origY;
+                node.addEventListener('mousedown',e=>{
+                    if(e.target.tagName==='INPUT')return;
+                    isDragging=true;
+                    startX=e.clientX;startY=e.clientY;
+                    origX=parseInt(node.style.left);origY=parseInt(node.style.top);
+                    document.querySelectorAll('.tree-node-canvas').forEach(n=>n.classList.remove('selected'));
+                    node.classList.add('selected');
+                    selectedNode=node.dataset.id;
+                });
+                document.addEventListener('mousemove',e=>{
+                    if(!isDragging)return;
+                    const dx=(e.clientX-startX)/canvasScale;
+                    const dy=(e.clientY-startY)/canvasScale;
+                    node.style.left=(origX+dx)+'px';
+                    node.style.top=(origY+dy)+'px';
+                    // Update node position in allNodes
+                    const n = allNodes.find(x=>x.id===node.dataset.id);
+                    if(n){n.x=origX+dx;n.y=origY+dy;}
+                    drawConnections();
+                });
+                document.addEventListener('mouseup',()=>{
+                    if(isDragging){
+                        nodePositions[node.dataset.id]={x:parseInt(node.style.left),y:parseInt(node.style.top)};
+                        saveData();
+                    }
+                    isDragging=false;
+                });
+            });
+            
+            updateCanvasTransform();
+        }
+        
+        function drawConnections(){
+            const svg = document.getElementById('connections-svg');
+            if(!svg) return;
+            
+            if(!showConnections){
+                svg.innerHTML='';
+                return;
+            }
+            
+            const sections = [...new Set(questions.map(q=>q.section))];
+            let paths = '';
+            
+            // Define connection colors
+            const colors = {
+                flow: '#cbd5e1',      // Gray for general flow
+                critical: '#ef4444',  // Red for critical paths
+                rule: '#a855f7',      // Purple for rules
+                result: '#22c55e'     // Green for results
+            };
+            
+            // Helper to get node center
+            function getNodeCenter(id){
+                const n = allNodes.find(x=>x.id===id);
+                if(!n) return null;
+                const w = n.w || 200;
+                const h = n.h || 80;
+                return {
+                    x: n.x + w/2, 
+                    y: n.y + h/2, 
+                    top: n.y, 
+                    bottom: n.y + h, 
+                    left: n.x, 
+                    right: n.x + w
+                };
+            }
+            
+            // Helper to create curved path with arrow
+            function createPath(from, to, color, dashed=false){
+                if(!from || !to) return '';
+                const midY = (from.bottom + to.top) / 2;
+                const dashAttr = dashed ? 'stroke-dasharray="6,4"' : '';
+                return `
+                    <path d="M ${from.x} ${from.bottom} 
+                             Q ${from.x} ${midY}, ${(from.x + to.x)/2} ${midY}
+                             Q ${to.x} ${midY}, ${to.x} ${to.top}" 
+                        stroke="${color}" stroke-width="2" fill="none" ${dashAttr} opacity="0.8"/>
+                    <circle cx="${to.x}" cy="${to.top}" r="5" fill="${color}" opacity="0.9"/>`;
+            }
+            
+            // Start -> Sections
+            const startNode = getNodeCenter('start');
+            if(startNode && nodeFilters.questions){
+                sections.forEach((s,si)=>{
+                    const sectionNode = getNodeCenter(`section_${si}`);
+                    if(sectionNode){
+                        const sectionQs = questions.filter(q=>q.section===s);
+                        const hasCritical = sectionQs.some(q=>q.critical);
+                        paths += createPath(startNode, sectionNode, hasCritical ? colors.critical : colors.flow);
+                    }
+                });
+            }
+            
+            // Sections -> Engine
+            const engineNode = getNodeCenter('engine');
+            if(engineNode && nodeFilters.questions && nodeFilters.rules){
+                sections.forEach((s,si)=>{
+                    const sectionNode = getNodeCenter(`section_${si}`);
+                    if(sectionNode){
+                        paths += createPath(sectionNode, engineNode, colors.flow);
+                    }
+                });
+            }
+            
+            // Engine -> Rules
+            if(engineNode && nodeFilters.rules){
+                rules.filter(r=>r.enabled).forEach((r,ri)=>{
+                    const ruleNode = getNodeCenter(`rule_${ri}`);
+                    if(ruleNode){
+                        paths += createPath(engineNode, ruleNode, colors.rule, true);
+                    }
+                });
+            }
+            
+            // Rules -> Results
+            if(nodeFilters.rules && nodeFilters.results){
+                rules.filter(r=>r.enabled).forEach((r,ri)=>{
+                    const ruleNode = getNodeCenter(`rule_${ri}`);
+                    if(ruleNode){
+                        // Map priority to result index
+                        let resultIdx = 2; // default to Recomendadas
+                        if(r.priority === 'critical' || r.priority === 'high') resultIdx = 0; // Obligatorias
+                        const resultNode = getNodeCenter(`result_${resultIdx}`);
+                        if(resultNode){
+                            paths += createPath(ruleNode, resultNode, colors.result);
+                        }
+                    }
+                });
+                
+                // Engine to Performance result
+                const perfResultNode = getNodeCenter('result_1');
+                if(engineNode && perfResultNode){
+                    paths += createPath(engineNode, perfResultNode, '#f97316', true);
+                }
+            }
+            
+            svg.innerHTML = paths;
+        }
+        function updateCanvasTransform(){
+            document.getElementById('canvas-content').style.transform=`scale(${canvasScale}) translate(${canvasPan.x}px,${canvasPan.y}px)`;
+            document.getElementById('zoom-level').textContent=Math.round(canvasScale*100)+'%';
+            drawConnections();
+        }
+        function canvasZoom(d){canvasScale=Math.max(0.3,Math.min(2,canvasScale+d));updateCanvasTransform()}
+        function resetCanvas(){canvasScale=1;canvasPan={x:0,y:0};updateCanvasTransform();initCanvas()}
+        function autoLayout(){nodePositions={};saveData();initCanvas()}
+        function fitToScreen(){canvasScale=0.7;canvasPan={x:20,y:20};updateCanvasTransform()}
+        function toggleNodeType(t){nodeFilters[t]=!nodeFilters[t];initCanvas()}
+        function toggleConnections(){showConnections=document.getElementById('show-connections').checked;drawConnections()}
+        function closeNodeDetail(){document.getElementById('node-detail-panel').classList.add('hidden')}
+
+        // Export/Import
+        function exportConfig(){const c={questions,perfMatrix,rules,nodePositions,version:'11.0',exported:new Date().toISOString()};const b=new Blob([JSON.stringify(c,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`testing-guide-config-${new Date().toISOString().slice(0,10)}.json`;a.click()}
+        function importConfig(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=(ev)=>{try{const c=JSON.parse(ev.target.result);if(c.questions)questions=c.questions;if(c.perfMatrix)perfMatrix=c.perfMatrix;if(c.rules)rules=c.rules;if(c.nodePositions)nodePositions=c.nodePositions;saveData();alert('Configuración importada');location.reload()}catch(err){alert('Error: '+err.message)}};r.readAsText(f)}
+
+        // Questionnaire
+        function generateAssessmentId(){const d=new Date();return`TG-${d.toISOString().slice(0,10).replace(/-/g,'')}-${Math.random().toString(36).substring(2,6).toUpperCase()}`}
+        function renderQuestion(idx){
+            const q=questions[idx];if(!q)return;
+            document.getElementById('progress').style.width=((idx)/questions.length)*100+'%';
+            document.getElementById('progress-text').textContent=`Pregunta ${idx+1} de ${questions.length}`;
+            let inputHtml='';
+            if(q.type==='text'){inputHtml=`<input type="text" id="input_${q.id}" placeholder="${q.placeholder||''}" class="w-full px-5 py-4 border-2 border-gray-200 rounded-2xl text-lg focus:border-hsbc-red focus:ring-4 focus:ring-red-100 transition" value="${answers[q.id]||''}">`}
+            else{inputHtml=`<div class="space-y-4">${(q.options||[]).map(o=>{
+                const chk=q.type==='checkbox'?(answers[q.id]||[]).includes(o.value):answers[q.id]===o.value;
+                let tag=o.tag?`<span class="px-3 py-1 text-xs font-bold rounded-full bg-${o.tagColor}-100 text-${o.tagColor}-700">${o.tag}</span>`:'';
+                return`<label class="option-card ${chk?'selected':''} flex items-start gap-5 p-5 rounded-2xl cursor-pointer"><input type="${q.type}" name="${q.id}" value="${o.value}" class="mt-1" ${chk?'checked':''}><div class="flex-1"><div class="flex items-center gap-3 flex-wrap"><span class="font-semibold text-gray-900">${o.label}</span>${tag}</div>${o.desc?`<p class="mt-2 text-sm text-gray-500">${o.desc}</p>`:''}</div></label>`}).join('')}</div>`}
+            document.getElementById('questions-container').innerHTML=`<div class="fade-in">
+                <div class="mb-10"><span class="section-badge inline-flex px-4 py-2 rounded-full text-xs font-semibold text-gray-600 mb-4">${q.section}</span><h2 class="text-3xl font-bold text-gray-900 tracking-tight mb-3">${q.question}</h2>${q.description?`<p class="text-lg text-gray-500">${q.description}</p>`:''}</div>
+                <div class="mb-10">${inputHtml}</div><div id="error-container"></div>
+                <div class="flex justify-between pt-8 border-t border-gray-200">
+                    <button onclick="prevQ()" class="btn-secondary px-8 py-4 text-sm font-semibold text-gray-700 rounded-xl ${idx===0?'invisible':''}">Anterior</button>
+                    <button onclick="nextQ()" class="btn-epic px-10 py-4 text-sm font-semibold text-white rounded-xl">${idx===questions.length-1?'Generar Reporte':'Siguiente'}</button>
+                </div></div>`;
+            setupCards();
+        }
+        function setupCards(){document.querySelectorAll('.option-card').forEach(c=>{c.addEventListener('click',function(e){if(e.target.tagName==='INPUT')return;const inp=this.querySelector('input');if(inp.type==='radio'){document.querySelectorAll(`input[name="${inp.name}"]`).forEach(r=>r.closest('.option-card').classList.remove('selected'));inp.checked=true;this.classList.add('selected')}else{inp.checked=!inp.checked;this.classList.toggle('selected',inp.checked)}})})}
+        function saveAns(){const q=questions[currentQuestion];if(!q)return;if(q.type==='text')answers[q.id]=document.getElementById(`input_${q.id}`)?.value?.trim()||'';else if(q.type==='checkbox')answers[q.id]=Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`)).map(i=>i.value);else answers[q.id]=document.querySelector(`input[name="${q.id}"]:checked`)?.value}
+        function validate(){const q=questions[currentQuestion];if(!q)return true;if(q.type==='text'&&!document.getElementById(`input_${q.id}`)?.value?.trim()){showErr('Este campo es requerido');return false}if(q.type==='radio'&&!document.querySelector(`input[name="${q.id}"]:checked`)){showErr('Selecciona una opción');return false}if(q.type==='checkbox'&&!document.querySelectorAll(`input[name="${q.id}"]:checked`).length){showErr('Selecciona al menos una opción');return false}return true}
+        function showErr(m){document.getElementById('error-container').innerHTML=`<div class="p-5 mb-6 bg-red-50 border-2 border-red-200 rounded-2xl text-red-700 font-medium">${m}</div>`}
+        function nextQ(){if(!validate())return;saveAns();if(currentQuestion<questions.length-1){currentQuestion++;renderQuestion(currentQuestion);window.scrollTo({top:0,behavior:'smooth'})}else showResults()}
+        function prevQ(){saveAns();if(currentQuestion>0){currentQuestion--;renderQuestion(currentQuestion);window.scrollTo({top:0,behavior:'smooth'})}}
+
+        function showResults(){
+            assessmentId=generateAssessmentId();
+            document.getElementById('progress').style.width='100%';
+            document.getElementById('header-progress').innerHTML='<span class="text-green-600 font-bold">Completado</span>';
+            document.getElementById('questions-container').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            
+            const a=answers;const oblig=[],rec=[],comp=[];
+            const banxico=a.devType==='praxis'||a.integrations?.includes('banxico')||a.domain?.includes('spei');
+            const cov=a.tier==='0'?'85%':a.tier==='1'?'80%':a.tier==='2'?'75%':'60%';
+            oblig.push({name:'Unit Testing',tools:['JUnit 5'],details:`Coverage: ${cov}`,ambiente:'DEV'});
+            if(a.tier==='0'||a.tier==='1')oblig.push({name:'Integration Testing',tools:['Testcontainers'],details:'BD, MQ',ambiente:'DEV'});
+            if(a.dependencies==='4-10'||a.dependencies==='10+')oblig.push({name:'Contract Testing',tools:['Pact'],details:'APIs',ambiente:'DEV'});
+            if(a.messaging==='yes')oblig.push({name:'MQ Testing',tools:['IBM MQ'],details:'Mensajes',ambiente:'DEV'});
+            if(a.ui!=='api')(a.tier==='0'?oblig:rec).push({name:'E2E Testing',tools:['Playwright'],details:'Flujos',ambiente:'OAT'});
+            oblig.push({name:'Smoke Testing',tools:['Scripts'],details:'Post-deploy',ambiente:'DEV, OAT'});
+            const row=perfMatrix.find(r=>r.id===a.changeType)||perfMatrix[0];
+            const perf={obligatorias:[],recomendadas:[]};
+            ['peak','load','stress','volume','network'].forEach(k=>{if(row[k]==='M')perf.obligatorias.push({name:k.charAt(0).toUpperCase()+k.slice(1)+' Testing'});else if(row[k]==='R')perf.recomendadas.push({name:k.charAt(0).toUpperCase()+k.slice(1)+' Testing'})});
+            if(banxico)comp.push({name:'Certificación Banxico',tests:['ISO 20022','Tiempos < 30s']});
+            
+            const pO=perf.obligatorias.length,pR=perf.recomendadas.length;
+            const ts=new Date().toLocaleString('es-MX');
+            
+            document.getElementById('results-container').innerHTML=`<div class="slide-up">
+                <div class="card-premium rounded-3xl overflow-hidden shadow-epic">
+                    <div class="report-header px-10 py-8 text-white">
+                        <div class="flex justify-between items-start relative z-10">
+                            <div><h1 class="text-2xl font-bold mb-2">Reporte de Testing</h1><p class="text-gray-400">GPS DOME Tech & Ops</p></div>
+                            <div class="text-right"><div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Assessment ID</div><div class="font-mono font-bold text-lg">${assessmentId}</div></div>
+                        </div>
+                    </div>
+                    <div class="px-10 py-8 border-b border-gray-100">
+                        <div class="grid grid-cols-4 gap-8">
+                            <div><div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Aplicación</div><div class="text-xl font-bold text-gray-900">${a.appName||'N/A'}</div></div>
+                            <div><div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Criticidad</div><div class="text-xl font-bold text-gray-900">Tier ${a.tier||'N/A'}</div></div>
+                            <div><div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Tipo Cambio</div><div class="text-xl font-bold text-gray-900">${row.name}</div></div>
+                            <div><div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Fecha</div><div class="text-xl font-bold text-gray-900">${ts}</div></div>
+                        </div>
+                    </div>
+                    <div class="px-10 py-8 bg-gradient-to-r from-gray-50 to-white border-b border-gray-100">
+                        <div class="grid grid-cols-4 gap-6">
+                            <div class="counter-card rounded-2xl p-6 text-center"><div class="counter text-4xl text-red-600">${oblig.length}</div><div class="text-sm font-semibold text-gray-500 mt-2">Obligatorias</div></div>
+                            <div class="counter-card rounded-2xl p-6 text-center"><div class="counter text-4xl text-orange-500">${pO}</div><div class="text-sm font-semibold text-gray-500 mt-2">Performance</div></div>
+                            <div class="counter-card rounded-2xl p-6 text-center"><div class="counter text-4xl text-blue-600">${rec.length+pR}</div><div class="text-sm font-semibold text-gray-500 mt-2">Recomendadas</div></div>
+                            <div class="counter-card rounded-2xl p-6 text-center"><div class="counter text-4xl text-purple-600">${comp.length}</div><div class="text-sm font-semibold text-gray-500 mt-2">Compliance</div></div>
+                        </div>
+                    </div>
+                    ${pO>0?`<div class="px-10 py-8 border-b border-gray-100 bg-gradient-to-r from-orange-50/50 to-white"><h3 class="text-sm font-bold text-orange-700 uppercase tracking-wider mb-5">Performance Testing</h3><div class="grid grid-cols-2 gap-4">${perf.obligatorias.map(t=>`<div class="card-premium rounded-xl p-5 border-l-4 border-l-orange-500"><div class="flex justify-between items-center"><h4 class="font-bold text-gray-900">${t.name}</h4><span class="px-3 py-1 bg-orange-100 text-orange-700 text-xs font-bold rounded-full">Mandatory</span></div></div>`).join('')}</div></div>`:''}
+                    <div class="px-10 py-8"><h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-5">Pruebas Obligatorias</h3><div class="space-y-4">${oblig.map(t=>`<div class="card-premium rounded-xl p-5 border-l-4 border-l-red-500"><div class="flex justify-between items-start mb-3"><h4 class="font-bold text-gray-900">${t.name}</h4><span class="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-full">${t.ambiente}</span></div><p class="text-sm text-gray-500">${t.details}</p></div>`).join('')}</div></div>
+                    ${comp.length?`<div class="px-10 py-8 border-t border-gray-100"><h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-5">Compliance</h3><div class="space-y-4">${comp.map(c=>`<div class="card-premium rounded-xl p-5 border-l-4 border-l-purple-500"><h4 class="font-bold text-gray-900 mb-3">${c.name}</h4><ul class="space-y-2">${c.tests.map(t=>`<li class="text-sm text-gray-500 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>${t}</li>`).join('')}</ul></div>`).join('')}</div></div>`:''}
+                    <div class="px-10 py-5 bg-gray-50 border-t border-gray-100"><div class="flex justify-between text-xs font-medium text-gray-400"><span>ID: ${assessmentId}</span><span>Testing Guide v11 — GPS DOME — HSBC México</span></div></div>
+                </div>
+                <div class="mt-8 card-premium rounded-2xl p-8 no-print">
+                    <h3 class="font-bold text-xl text-gray-900 mb-6">Acciones</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="location.reload()" class="btn-epic px-8 py-4 text-sm font-semibold text-white rounded-xl">Nueva Evaluación</button>
+                        <button onclick="window.print()" class="btn-secondary px-8 py-4 text-sm font-semibold text-gray-700 rounded-xl">Imprimir Reporte</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+
+        // ==================== WEBLLM CHAT ====================
+        let chatVisible = false;
+        
+        function toggleChat() {
+            chatVisible = !chatVisible;
+            document.getElementById('chat-panel').classList.toggle('hidden', !chatVisible);
+            document.getElementById('chat-toggle').classList.toggle('hidden', chatVisible);
+        }
+
+        // Init
+        renderQuestion(0);
+    </script>
+    
+    <!-- WebLLM Module Script -->
+    <script type="module">
+        import * as webllm from 'https://esm.run/@mlc-ai/web-llm';
+        
+        let engine = null;
+        let isModelLoaded = false;
+        let isLoading = false;
+        
+        // Expose toggleChat globally
+        window.toggleChat = function() {
+            const panel = document.getElementById('chat-panel');
+            const toggle = document.getElementById('chat-toggle');
+            const isHidden = panel.classList.contains('hidden');
+            
+            panel.classList.toggle('hidden', !isHidden);
+            toggle.classList.toggle('hidden', isHidden);
+            
+            // Start loading when first opened
+            if (isHidden && !engine && !isLoading) {
+                initWebLLM();
             }
         };
         
-        // Use a smaller, faster model
-        const selectedModel = "Llama-3.2-1B-Instruct-q4f32_1-MLC";
-        
-        engine = await webllm.CreateMLCEngine(selectedModel, {
-            initProgressCallback,
-            logLevel: "INFO",
-        });
-        
-        isModelLoaded = true;
-        
-        // Hide modal
-        hideLoadingModal();
-        
-        // Update header to show ready
-        showHeaderReady();
-        
-        // Update UI
-        document.getElementById('llm-loading').classList.add('hidden');
-        document.getElementById('chat-interface').classList.remove('hidden');
-        document.getElementById('chat-input').disabled = false;
-        document.getElementById('chat-send').disabled = false;
-        
-        document.getElementById('model-status').textContent = 'WebLLM • Llama 3.2 1B';
-        
-    } catch (error) {
-        console.error('WebLLM Error:', error);
-        
-        // Determine error message
-        let errorMsg = 'Error';
-        let detailMsg = error.message;
-        
-        if (error.message.includes('WebGPU')) {
-            errorMsg = 'WebGPU no soportado';
-            detailMsg = 'Tu navegador no soporta WebGPU. Usa Chrome 113+ o Edge 113+';
-        } else if (error.message.includes('no disponible')) {
-            errorMsg = 'No disponible';
-            detailMsg = 'WebLLM no pudo cargarse en este entorno';
-        }
-        
-        // Update header with error
-        showHeaderError(errorMsg);
-        
-        // Update modal with error
-        document.getElementById('modal-loading-title').textContent = 'Error al cargar IA';
-        document.getElementById('modal-loading-status').textContent = detailMsg;
-        document.getElementById('modal-progress-circle').classList.remove('text-hsbc-red');
-        document.getElementById('modal-progress-circle').classList.add('text-red-500');
-        document.getElementById('modal-progress-bar').classList.remove('from-hsbc-red', 'to-hsbc-dark-red');
-        document.getElementById('modal-progress-bar').classList.add('bg-red-500');
-        
-        // Update chat panel
-        loadingTitle.textContent = 'Error al cargar';
-        loadingStatus.textContent = detailMsg;
-        
-        // Hide modal after 5 seconds on error
-        setTimeout(() => {
-            hideLoadingModal();
-        }, 5000);
-    }
-}
+        window.sendChatMessage = async function() {
+            if (!isModelLoaded) return;
+            
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            input.disabled = true;
+            document.getElementById('chat-send').disabled = true;
+            
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            const thinkingId = addThinkingMessage();
+            
+            try {
+                const systemPrompt = `Eres un experto en testing de software para aplicaciones bancarias en HSBC Mexico (GPS DOME Tech & Ops).
 
-// ============= CHAT FUNCTIONS =============
-function toggleChat() {
-    const chatWindow = document.getElementById('chat-window');
-    const iconOpen = document.getElementById('chat-icon-open');
-    const iconClose = document.getElementById('chat-icon-close');
-    chatWindow.classList.toggle('hidden');
-    iconOpen.classList.toggle('hidden');
-    iconClose.classList.toggle('hidden');
-    
-    // Initialize WebLLM on first open
-    if (!chatWindow.classList.contains('hidden') && !engine && !isModelLoaded) {
-        initWebLLM();
-    }
-}
+Ayudas con:
+- Unit Testing (JUnit 5, Mockito, coverage por tier: Tier 0=85%, Tier 1=80%, Tier 2=75%, Tier 3=60%)
+- Integration Testing (Testcontainers con Oracle, IBM MQ)
+- Contract Testing (Pact)
+- E2E Testing (Playwright)
+- Performance Testing (K6, JMeter - Peak, Load, Stress, Volume, Network)
+- Security Testing (SonarQube SAST, OWASP ZAP DAST)
+- Architecture Testing (ArchUnit)
+- Certificacion Banxico (SPEI, SPID, ISO 20022)
+- Chaos Engineering (Gremlin, GameDays, DR Testing)
 
-function addMessage(content, role) {
-    const c = document.getElementById('chat-messages');
-    const d = document.createElement('div');
-    d.className = role === 'user' 
-        ? 'message-user rounded-2xl rounded-tr-sm p-4 ml-8 text-white' 
-        : 'message-assistant rounded-2xl rounded-tl-sm p-4 mr-8';
-    d.innerHTML = role === 'user' 
-        ? `<p class="text-sm">${content.replace(/</g,'&lt;')}</p>` 
-        : `<div class="chat-content text-sm text-hsbc-gray-700">${marked.parse(content)}</div>`;
-    c.appendChild(d);
-    c.scrollTop = c.scrollHeight;
-    return d;
-}
+Responde en espanol, de forma concisa y practica. Incluye ejemplos de codigo cuando sea util.`;
 
-function addTyping() {
-    const c = document.getElementById('chat-messages');
-    const d = document.createElement('div');
-    d.id = 'typing';
-    d.className = 'message-assistant rounded-2xl rounded-tl-sm p-4 mr-8';
-    d.innerHTML = '<div class="typing-indicator flex gap-1"><span class="w-2 h-2 bg-hsbc-gray-400 rounded-full"></span><span class="w-2 h-2 bg-hsbc-gray-400 rounded-full"></span><span class="w-2 h-2 bg-hsbc-gray-400 rounded-full"></span></div>';
-    c.appendChild(d);
-    c.scrollTop = c.scrollHeight;
-}
-
-async function sendMessage() {
-    const input = document.getElementById('chat-input');
-    const msg = input.value.trim();
-    if (!msg || isGenerating || !isModelLoaded) return;
-    
-    isGenerating = true;
-    input.value = '';
-    input.disabled = true;
-    document.getElementById('chat-send').disabled = true;
-    
-    addMessage(msg, 'user');
-    addTyping();
-    
-    try {
-        // Build context
-        let contextInfo = '';
-        if (currentAssessment) {
-            contextInfo = `\n\nCONTEXTO ACTUAL: Aplicación "${currentAssessment.appName}", Tier ${currentAssessment.tier} (${currentAssessment.criticidad}). Pruebas obligatorias: ${currentAssessment.obligatorias.map(t=>t.name).join(', ')}.`;
-        }
-        
-        const messages = [
-            { role: "system", content: SYSTEM_PROMPT + contextInfo },
-            { role: "user", content: msg }
-        ];
-        
-        // Remove typing indicator
-        document.getElementById('typing')?.remove();
-        
-        // Create message element for streaming
-        const responseDiv = addMessage('', 'assistant');
-        const contentDiv = responseDiv.querySelector('.chat-content');
-        
-        let fullResponse = '';
-        
-        // Stream the response
-        const asyncChunkGenerator = await engine.chat.completions.create({
-            messages,
-            temperature: 0.7,
-            max_tokens: 1024,
-            stream: true,
-        });
-        
-        for await (const chunk of asyncChunkGenerator) {
-            const delta = chunk.choices[0]?.delta?.content || '';
-            fullResponse += delta;
-            contentDiv.innerHTML = marked.parse(fullResponse);
-            document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
-        }
-        
-    } catch (error) {
-        document.getElementById('typing')?.remove();
-        addMessage('Error al generar respuesta: ' + error.message, 'assistant');
-    }
-    
-    isGenerating = false;
-    input.disabled = false;
-    document.getElementById('chat-send').disabled = false;
-    input.focus();
-}
-
-function clearChat() {
-    document.getElementById('chat-messages').innerHTML = '<div class="message-assistant rounded-2xl rounded-tl-sm p-4"><p class="text-sm text-hsbc-gray-700">👋 Chat limpiado. ¿En qué puedo ayudarte?</p></div>';
-}
-
-// ============= QUESTIONS =============
-const questions = [
-    {id:'appName',section:'General',question:'Nombre de la aplicación',type:'text',placeholder:'Ej: SPEI Payment Service'},
-    {id:'team',section:'General',question:'Equipo responsable',type:'radio',options:[{value:'spei',label:'SPEI'},{value:'spid',label:'SPID'},{value:'core',label:'Core Mainframe'},{value:'security',label:'Seguridad'},{value:'operations',label:'Operaciones'},{value:'other',label:'Otro'}]},
-    {id:'tier',section:'Criticidad',question:'Nivel de criticidad',type:'radio',options:[{value:'0',label:'Tier 0 — Crítico',desc:'99.99%',tag:'Crítico',tagColor:'red'},{value:'1',label:'Tier 1 — Alto',desc:'99.9%',tag:'Alto',tagColor:'orange'},{value:'2',label:'Tier 2 — Medio',desc:'99%',tag:'Medio',tagColor:'yellow'},{value:'3',label:'Tier 3 — Bajo',desc:'95%',tag:'Bajo',tagColor:'green'}]},
-    {id:'domain',section:'Dominio',question:'Dominio de la aplicación',type:'checkbox',options:[{value:'spei',label:'SPEI'},{value:'spid',label:'SPID'},{value:'core',label:'Core Mainframe'},{value:'security',label:'Seguridad'},{value:'operations',label:'Operaciones'}]},
-    {id:'devType',section:'Desarrollo',question:'Tipo de desarrollo',type:'radio',options:[{value:'inhouse',label:'In-house'},{value:'praxis',label:'Praxis/Karpay'},{value:'vendor_other',label:'Otro proveedor'},{value:'cots',label:'COTS'}]},
-    {id:'transactional',section:'Características',question:'¿Procesa transacciones?',type:'radio',options:[{value:'yes',label:'Sí'},{value:'no',label:'No'}]},
-    {id:'availability',section:'Disponibilidad',question:'Horario de operación',type:'radio',options:[{value:'24x7',label:'24/7'},{value:'extended',label:'Extendido'},{value:'business',label:'Hábil'},{value:'batch',label:'Batch'}]},
-    {id:'ui',section:'Arquitectura',question:'Frontend',type:'radio',options:[{value:'angular',label:'Angular'},{value:'react',label:'React'},{value:'svelte',label:'SvelteKit'},{value:'legacy',label:'Legacy'},{value:'api',label:'Solo API'}]},
-    {id:'backend',section:'Arquitectura',question:'Backend',type:'checkbox',options:[{value:'spring',label:'Java/Spring'},{value:'cobol',label:'COBOL'},{value:'ideal',label:'IDEAL'},{value:'node',label:'Node.js'}]},
-    {id:'database',section:'Arquitectura',question:'Base de datos',type:'checkbox',options:[{value:'oracle',label:'Oracle'},{value:'sqlserver',label:'SQL Server'},{value:'none',label:'Ninguna'}]},
-    {id:'integrations',section:'Integraciones',question:'Sistemas externos',type:'checkbox',options:[{value:'banxico',label:'Banxico'},{value:'praxis',label:'Praxis/Karpay'},{value:'other_vendor',label:'Otros'},{value:'none',label:'Ninguno'}]},
-    {id:'dependencies',section:'Integraciones',question:'Dependencias internas',type:'radio',options:[{value:'0',label:'Ninguna'},{value:'1-3',label:'1-3'},{value:'4-10',label:'4-10'},{value:'10+',label:'10+'}]},
-    {id:'messaging',section:'Infraestructura',question:'¿Usa IBM MQ?',type:'radio',options:[{value:'yes',label:'Sí'},{value:'no',label:'No'}]},
-    {id:'data',section:'Seguridad',question:'Datos sensibles',type:'checkbox',options:[{value:'pii',label:'PII'},{value:'pci',label:'PCI'},{value:'financial',label:'Financieros'},{value:'none',label:'No sensibles'}]}
-];
-
-function renderQuestion(i) {
-    const q = questions[i];
-    document.getElementById('progress').style.width = (i/questions.length*100)+'%';
-    document.getElementById('header-progress').textContent = `Pregunta ${i+1} de ${questions.length}`;
-    document.getElementById('header-progress').classList.remove('hidden');
-    
-    let html = q.type === 'text' 
-        ? `<input type="text" id="input_${q.id}" placeholder="${q.placeholder||''}" class="w-full px-5 py-4 text-base border-2 border-hsbc-gray-200 rounded-xl focus:border-hsbc-red focus:outline-none focus:ring-4 focus:ring-hsbc-red/10" value="${answers[q.id]||''}">`
-        : `<div class="space-y-3">${q.options.map(o => {
-            const checked = q.type==='checkbox' ? (answers[q.id]||[]).includes(o.value) : answers[q.id]===o.value;
-            const tagColors = {red:'bg-red-100 text-red-700',orange:'bg-orange-100 text-orange-700',yellow:'bg-yellow-100 text-yellow-700',green:'bg-green-100 text-green-700'};
-            return `<label class="option-card ${checked?'selected':''} flex items-start gap-4 p-5 bg-white border-2 border-hsbc-gray-200 rounded-xl cursor-pointer shadow-sm">
-                <input type="${q.type}" name="${q.id}" value="${o.value}" class="mt-0.5" ${checked?'checked':''}>
-                <div class="flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-semibold text-hsbc-gray-900">${o.label}</span>${o.tag?`<span class="px-2.5 py-1 text-xs font-semibold rounded-full ${tagColors[o.tagColor]}">${o.tag}</span>`:''}</div>${o.desc?`<p class="mt-1.5 text-sm text-hsbc-gray-500">${o.desc}</p>`:''}</div>
-            </label>`}).join('')}</div>`;
-    
-    document.getElementById('questions-container').innerHTML = `<div class="fade-in">
-        <div class="mb-8"><div class="inline-flex px-3 py-1.5 rounded-full text-xs font-semibold bg-hsbc-red/10 text-hsbc-red mb-4">${q.section}</div><h2 class="text-2xl font-bold text-hsbc-gray-900">${q.question}</h2></div>
-        <div class="mb-8">${html}</div><div id="error-container"></div>
-        <div class="flex justify-between pt-6 border-t border-hsbc-gray-100">
-            <button onclick="window.prevQ()" class="btn-secondary px-5 py-3 text-sm font-semibold text-hsbc-gray-600 bg-white border-2 border-hsbc-gray-200 rounded-xl ${i===0?'invisible':''}">← Anterior</button>
-            <button onclick="window.nextQ()" class="btn-primary px-6 py-3 text-sm font-semibold text-white rounded-xl">${i===questions.length-1?'Generar Reporte':'Siguiente →'}</button>
-        </div></div>`;
-    
-    document.querySelectorAll('.option-card').forEach(c => c.addEventListener('click', e => {
-        if(e.target.tagName==='INPUT')return;
-        const inp = c.querySelector('input');
-        if(inp.type==='radio'){document.querySelectorAll(`input[name="${inp.name}"]`).forEach(r=>r.closest('.option-card').classList.remove('selected'));inp.checked=true;c.classList.add('selected');}
-        else{inp.checked=!inp.checked;c.classList.toggle('selected',inp.checked);}
-        document.getElementById('error-container').innerHTML='';
-    }));
-    if(q.type==='text')document.getElementById(`input_${q.id}`)?.focus();
-}
-
-function saveAnswer(){const q=questions[currentQuestion];if(q.type==='text')answers[q.id]=document.getElementById(`input_${q.id}`)?.value?.trim()||'';else if(q.type==='checkbox')answers[q.id]=Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`)).map(i=>i.value);else answers[q.id]=document.querySelector(`input[name="${q.id}"]:checked`)?.value;}
-
-function validate(){const q=questions[currentQuestion];if(q.type==='text'&&!document.getElementById(`input_${q.id}`)?.value?.trim()){showErr('Campo requerido');return false;}if(q.type==='radio'&&!document.querySelector(`input[name="${q.id}"]:checked`)){showErr('Selecciona una opción');return false;}if(q.type==='checkbox'&&!document.querySelectorAll(`input[name="${q.id}"]:checked`).length){showErr('Selecciona al menos una');return false;}return true;}
-
-function showErr(m){document.getElementById('error-container').innerHTML=`<div class="flex items-center gap-3 p-4 mb-6 bg-red-50 border border-red-200 rounded-xl text-red-700"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span class="text-sm font-medium">${m}</span></div>`;}
-
-window.nextQ = function(){if(!validate())return;saveAnswer();if(currentQuestion<questions.length-1){currentQuestion++;renderQuestion(currentQuestion);window.scrollTo({top:0,behavior:'smooth'});}else showResults();}
-window.prevQ = function(){saveAnswer();if(currentQuestion>0){currentQuestion--;renderQuestion(currentQuestion);window.scrollTo({top:0,behavior:'smooth'});}}
-
-function showResults(){
-    assessmentId='TG-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.random().toString(36).substring(2,6).toUpperCase();
-    currentAssessment=calcRecs();
-    document.getElementById('progress').style.width='100%';
-    document.getElementById('header-progress').innerHTML='<span class="text-green-600 font-semibold">✓ Completado</span>';
-    document.getElementById('questions-container').classList.add('hidden');
-    document.getElementById('results-container').classList.remove('hidden');
-    document.getElementById('chat-panel').classList.remove('hidden');
-    renderResults(currentAssessment);
-    window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function calcRecs(){
-    const a=answers,obl=[],rec=[],comp=[];
-    const banxico=a.devType==='praxis'||a.integrations?.includes('praxis')||a.integrations?.includes('banxico')||a.domain?.includes('spei')||a.domain?.includes('spid');
-    const cov=a.tier==='0'?'85%':a.tier==='1'?'80%':a.tier==='2'?'75%':'60%';
-    
-    const ut=[];if(a.backend?.includes('spring'))ut.push('JUnit 5','Mockito');if(a.backend?.includes('node'))ut.push('Jest');if(a.backend?.includes('cobol'))ut.push('COBOL Check');if(!ut.length)ut.push('JUnit 5','Mockito');
-    obl.push({name:'Unit Testing',tools:ut,details:`Coverage: ${cov}`,ambiente:'DEV'});
-    
-    if(a.tier==='0'||a.tier==='1'||a.dependencies!=='0'){const it=['Testcontainers','WireMock'];if(a.database?.includes('oracle'))it.push('Oracle Container');if(a.messaging==='yes')it.push('IBM MQ Container');obl.push({name:'Integration Testing',tools:it,details:'BD, MQ, servicios',ambiente:'DEV'});}
-    if(a.dependencies==='4-10'||a.dependencies==='10+'||a.integrations?.includes('banxico'))obl.push({name:'Contract Testing',tools:['Pact','Spring Cloud Contract'],details:'Contratos API',ambiente:'DEV'});
-    if(a.messaging==='yes')obl.push({name:'MQ Testing',tools:['IBM MQ Container'],details:'Mensajes y colas',ambiente:'DEV, OAT'});
-    if(a.ui!=='api'){const list=(a.tier==='0'||a.tier==='1')?obl:rec;list.push({name:'E2E Testing',tools:['Playwright'],details:'Flujos críticos',ambiente:'OAT'});}
-    if(a.ui==='api'||a.tier==='0'||a.tier==='1')obl.push({name:'API Testing',tools:['REST Assured','Postman'],details:'Endpoints',ambiente:'DEV, OAT'});
-    if(a.tier==='0'||a.tier==='1'||a.availability==='24x7')obl.push({name:'Performance Testing',tools:['K6','JMeter'],details:'Load, stress',ambiente:'OAT'});
-    if(a.tier==='0'||a.tier==='1'||a.data?.includes('pii')||a.data?.includes('pci'))obl.push({name:'Security Testing',tools:['SonarQube','OWASP ZAP'],details:'SAST, DAST',ambiente:'DEV, OAT'});
-    if(a.backend?.includes('spring'))obl.push({name:'Architecture Testing',tools:['ArchUnit'],details:'Capas',ambiente:'DEV'});
-    if(a.tier==='0'||a.transactional==='yes'){const list=a.tier==='0'?obl:rec;list.push({name:'Mutation Testing',tools:['PIT'],details:`Score: ${a.tier==='0'?'80%':'70%'}`,ambiente:'DEV'});}
-    if(a.tier==='0'){obl.push({name:'Chaos Engineering',tools:['Gremlin'],details:'GameDays mensuales',ambiente:'OAT'});obl.push({name:'DR Testing',tools:['Runbooks'],details:'Failover trimestral',ambiente:'DR'});}
-    obl.push({name:'Smoke Testing',tools:['Health checks'],details:'Post-deployment',ambiente:'DEV, OAT'});
-    if(a.backend?.includes('cobol')||a.backend?.includes('ideal'))obl.push({name:'Legacy Testing',tools:['COBOL Check','Topaz'],details:'Unit tests legacy',ambiente:'DEV'});
-    
-    if(banxico)comp.push({name:'Certificación Banxico',tests:['ISO 20022','Tiempos < 30s','Excepciones','Reportes']});
-    if(a.data?.includes('pci'))comp.push({name:'PCI-DSS',tests:['Tokenización','Sin tarjetas reales','Scans trimestrales']});
-    if(a.data?.includes('pii')||a.data?.includes('financial'))comp.push({name:'Data Governance',tests:['Sin datos producción','Datos sintéticos']});
-    
-    return{obligatorias:obl,recomendadas:rec,compliance:comp,tier:a.tier||'2',criticidad:a.tier==='0'?'Crítica':a.tier==='1'?'Alta':a.tier==='2'?'Media':'Baja',appName:a.appName||'App',team:a.team||'N/A',requiresBanxicoCert:banxico,data:a.data};
-}
-
-function getTeam(v){return{spei:'SPEI',spid:'SPID',core:'Core',security:'Seguridad',operations:'Operaciones',other:'Otro'}[v]||v;}
-
-function renderResults(r){
-    const ts=new Date().toLocaleString('es-MX',{dateStyle:'long',timeStyle:'short'});
-    document.getElementById('results-container').innerHTML=`<div class="fade-in">
-        <div id="report-content" class="bg-white rounded-2xl shadow-xl overflow-hidden">
-            <div class="bg-gradient-to-r from-hsbc-gray-900 to-hsbc-gray-800 px-8 py-6 text-white flex justify-between">
-                <div><h1 class="text-2xl font-bold">Reporte de Testing</h1><p class="text-hsbc-gray-400 text-sm">GPS DOME Tech & Ops</p></div>
-                <div class="text-right"><div class="text-xs text-hsbc-gray-400 uppercase mb-1">ID</div><div class="font-mono text-sm bg-white/10 px-3 py-1 rounded-lg">${assessmentId}</div></div>
-            </div>
-            <div class="px-8 py-6 border-b bg-hsbc-gray-50 grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div><div class="text-xs text-hsbc-gray-500 uppercase mb-1">Aplicación</div><div class="font-semibold">${r.appName}</div></div>
-                <div><div class="text-xs text-hsbc-gray-500 uppercase mb-1">Equipo</div><div class="font-semibold">${getTeam(r.team)}</div></div>
-                <div><div class="text-xs text-hsbc-gray-500 uppercase mb-1">Criticidad</div><div class="font-semibold">Tier ${r.tier} — ${r.criticidad}</div></div>
-                <div><div class="text-xs text-hsbc-gray-500 uppercase mb-1">Fecha</div><div class="font-semibold">${ts}</div></div>
-            </div>
-            <div class="px-8 py-6 border-b grid grid-cols-3 gap-4">
-                <div class="bg-gradient-to-br from-hsbc-red/10 to-hsbc-red/5 rounded-xl p-5 border border-hsbc-red/20"><div class="text-4xl font-bold text-hsbc-red">${r.obligatorias.length}</div><div class="text-sm text-hsbc-gray-600 mt-1">Obligatorias</div></div>
-                <div class="bg-gradient-to-br from-blue-500/10 to-blue-500/5 rounded-xl p-5 border border-blue-500/20"><div class="text-4xl font-bold text-blue-600">${r.recomendadas.length}</div><div class="text-sm text-hsbc-gray-600 mt-1">Recomendadas</div></div>
-                <div class="bg-gradient-to-br from-purple-500/10 to-purple-500/5 rounded-xl p-5 border border-purple-500/20"><div class="text-4xl font-bold text-purple-600">${r.compliance.length}</div><div class="text-sm text-hsbc-gray-600 mt-1">Compliance</div></div>
-            </div>
-            ${r.requiresBanxicoCert?'<div class="mx-8 mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3"><svg class="w-5 h-5 text-amber-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg><div class="font-semibold text-amber-800">Certificación Banxico Requerida</div></div>':''}
-            <div class="px-8 py-6"><h3 class="text-sm font-bold text-hsbc-gray-500 uppercase mb-4">Pruebas Obligatorias</h3><div class="space-y-3">${r.obligatorias.map(t=>`<div class="result-card border-hsbc-red bg-white border border-hsbc-gray-200 rounded-xl p-5"><div class="flex justify-between mb-3"><h4 class="font-bold">${t.name}</h4><span class="text-xs font-semibold px-2.5 py-1 bg-hsbc-gray-100 rounded-lg">${t.ambiente}</span></div><p class="text-sm text-hsbc-gray-600 mb-3">${t.details}</p><div class="flex flex-wrap gap-2">${t.tools.map(tool=>`<span class="text-xs px-2.5 py-1 bg-hsbc-gray-50 rounded-lg border">${tool}</span>`).join('')}</div></div>`).join('')}</div></div>
-            ${r.recomendadas.length?`<div class="px-8 py-6 border-t"><h3 class="text-sm font-bold text-hsbc-gray-500 uppercase mb-4">Recomendadas</h3><div class="space-y-3">${r.recomendadas.map(t=>`<div class="result-card border-blue-500 bg-white border border-hsbc-gray-200 rounded-xl p-5"><div class="flex justify-between mb-3"><h4 class="font-bold">${t.name}</h4><span class="text-xs font-semibold px-2.5 py-1 bg-hsbc-gray-100 rounded-lg">${t.ambiente}</span></div><p class="text-sm text-hsbc-gray-600 mb-3">${t.details}</p><div class="flex flex-wrap gap-2">${t.tools.map(tool=>`<span class="text-xs px-2.5 py-1 bg-hsbc-gray-50 rounded-lg border">${tool}</span>`).join('')}</div></div>`).join('')}</div></div>`:''}
-            ${r.compliance.length?`<div class="px-8 py-6 border-t"><h3 class="text-sm font-bold text-hsbc-gray-500 uppercase mb-4">Compliance</h3><div class="space-y-3">${r.compliance.map(c=>`<div class="result-card border-purple-500 bg-white border border-hsbc-gray-200 rounded-xl p-5"><h4 class="font-bold mb-3">${c.name}</h4><ul class="space-y-2">${c.tests.map(t=>`<li class="flex items-start gap-2 text-sm text-hsbc-gray-600"><svg class="w-4 h-4 text-purple-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>${t}</li>`).join('')}</ul></div>`).join('')}</div></div>`:''}
-            <div class="px-8 py-4 bg-hsbc-gray-50 border-t flex justify-between text-xs text-hsbc-gray-500"><span class="font-mono">ID: ${assessmentId}</span><span>Testing Guide — GPS DOME</span></div>
-        </div>
-        <div class="mt-6 bg-white rounded-2xl shadow-lg p-6 no-print"><h3 class="font-bold mb-4">Exportar</h3><div class="grid grid-cols-2 gap-4">
-            <button onclick="window.exportPDF()" class="btn-primary flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>PDF</button>
-            <button onclick="window.exportMD()" class="btn-secondary flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-hsbc-gray-700 bg-white border-2 border-hsbc-gray-200 rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Checklist</button>
-        </div></div>
-        <div class="mt-4 p-4 bg-gradient-to-r from-hsbc-red/5 to-transparent rounded-xl border border-hsbc-red/10 no-print flex items-center gap-3">
-            <div class="w-10 h-10 bg-hsbc-red/10 rounded-xl flex items-center justify-center pulse-glow"><svg class="w-5 h-5 text-hsbc-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
-            <div><p class="text-sm font-semibold">¡IA Real disponible!</p><p class="text-xs text-hsbc-gray-500">Usa el chat para preguntas sobre implementación de pruebas</p></div>
-        </div>
-        <div class="mt-4 text-center no-print"><button onclick="window.resetForm()" class="text-sm text-hsbc-gray-500 hover:text-hsbc-red font-medium">← Nueva evaluación</button></div>
-    </div>`;
-}
-
-window.exportPDF = function(){const el=document.getElementById('report-content'),btn=event.currentTarget,orig=btn.innerHTML;btn.innerHTML='<svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>';btn.disabled=true;html2pdf().set({margin:10,filename:`Testing-Report-${assessmentId}.pdf`,image:{type:'jpeg',quality:.98},html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4'}}).from(el).save().then(()=>{btn.innerHTML=orig;btn.disabled=false;});}
-
-window.exportMD = function(){const r=currentAssessment;let md=`# Testing Checklist — ${r.appName}\n\n**ID:** \`${assessmentId}\`\n**Tier:** ${r.tier}\n\n---\n\n## Obligatorias\n\n`;r.obligatorias.forEach(t=>{md+=`### ${t.name}\n- [ ] Implementado (${t.ambiente})\n- Herramientas: ${t.tools.join(', ')}\n\n`;});if(r.recomendadas.length){md+=`## Recomendadas\n\n`;r.recomendadas.forEach(t=>{md+=`### ${t.name}\n- [ ] Implementado\n\n`;});}if(r.compliance.length){md+=`## Compliance\n\n`;r.compliance.forEach(c=>{md+=`### ${c.name}\n`;c.tests.forEach(t=>{md+=`- [ ] ${t}\n`;});md+='\n';});}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download=`Testing-Checklist-${assessmentId}.md`;a.click();}
-
-window.resetForm = function(){currentQuestion=0;answers={};assessmentId='';currentAssessment=null;clearChat();document.getElementById('results-container').classList.add('hidden');document.getElementById('results-container').innerHTML='';document.getElementById('questions-container').classList.remove('hidden');document.getElementById('chat-panel').classList.add('hidden');document.getElementById('header-progress').textContent='';renderQuestion(0);window.scrollTo({top:0,behavior:'smooth'});}
-
-// Events
-document.getElementById('chat-toggle').addEventListener('click', toggleChat);
-document.getElementById('chat-send').addEventListener('click', sendMessage);
-document.getElementById('clear-chat').addEventListener('click', clearChat);
-document.getElementById('chat-input').addEventListener('keypress', e => { if(e.key==='Enter'){e.preventDefault();sendMessage();} });
-
-// Init - Ejecutar inmediatamente
-try {
-    renderQuestion(0);
-    console.log('Testing Guide inicializado correctamente');
-    
-    // Iniciar carga de IA en background (sin modal)
-    setTimeout(() => {
-        if (webllm && navigator.gpu) {
-            initWebLLMBackground();
-        } else {
-            showHeaderError('No disponible');
-        }
-    }, 1000);
-} catch (e) {
-    console.error('Error al inicializar:', e);
-    document.getElementById('questions-container').innerHTML = '<div class="text-center p-8"><p class="text-red-500">Error al cargar. Por favor recarga la página.</p></div>';
-}
-
-// Función para cargar IA en background (sin modal)
-async function initWebLLMBackground() {
-    try {
-        if (!webllm) throw new Error('WebLLM no disponible');
-        if (!navigator.gpu) throw new Error('WebGPU no soportado');
-        
-        updateHeaderProgress(0, 'Iniciando...');
-        
-        const initProgressCallback = (report) => {
-            updateHeaderProgress(report.progress, report.text);
+                const response = await engine.chat.completions.create({
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: message }
+                    ],
+                    max_tokens: 512,
+                    temperature: 0.7,
+                });
+                
+                removeThinkingMessage(thinkingId);
+                addChatMessage(response.choices[0].message.content, 'assistant');
+                
+            } catch (error) {
+                removeThinkingMessage(thinkingId);
+                addChatMessage('Error: ' + error.message, 'assistant');
+            }
+            
+            input.disabled = false;
+            document.getElementById('chat-send').disabled = false;
+            input.focus();
         };
         
-        const selectedModel = "Llama-3.2-1B-Instruct-q4f32_1-MLC";
+        function addChatMessage(text, role) {
+            const container = document.getElementById('chat-messages');
+            const isUser = role === 'user';
+            
+            const div = document.createElement('div');
+            div.className = `flex gap-3 ${isUser ? 'flex-row-reverse' : ''}`;
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-lg ${isUser ? 'bg-gray-600' : 'bg-hsbc-red'} flex items-center justify-center flex-shrink-0">
+                    ${isUser ? 
+                        '<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>' :
+                        '<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>'
+                    }
+                </div>
+                <div class="${isUser ? 'bg-gray-600 text-white rounded-tr-none' : 'bg-white rounded-tl-none'} rounded-xl p-3 shadow-sm max-w-[280px]">
+                    <div class="text-sm ${isUser ? '' : 'text-gray-700'} whitespace-pre-wrap">${formatMessage(text)}</div>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
         
-        engine = await webllm.CreateMLCEngine(selectedModel, {
-            initProgressCallback,
-            logLevel: "INFO",
+        function addThinkingMessage() {
+            const container = document.getElementById('chat-messages');
+            const id = 'thinking-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex gap-3';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-hsbc-red flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                </div>
+                <div class="bg-white rounded-xl rounded-tl-none p-3 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="flex gap-1">
+                            <span class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></span>
+                            <span class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></span>
+                            <span class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms"></span>
+                        </div>
+                        <span class="text-xs text-gray-400">Pensando...</span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+        
+        function removeThinkingMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+        
+        function formatMessage(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code class="bg-gray-100 px-1 rounded text-xs">$1</code>')
+                .replace(/```(\w*)\n?([\s\S]*?)```/g, '<pre class="bg-gray-800 text-green-400 p-2 rounded text-xs mt-2 overflow-x-auto"><code>$2</code></pre>')
+                .replace(/\n/g, '<br>');
+        }
+        
+        async function initWebLLM() {
+            isLoading = true;
+            const progressCircle = document.getElementById('progress-circle');
+            const progressPercent = document.getElementById('progress-percent');
+            const loadingTitle = document.getElementById('loading-title');
+            const loadingStatus = document.getElementById('loading-status');
+            const statusDot = document.getElementById('ai-status-dot');
+            const tooltipStatus = document.getElementById('ai-tooltip-status');
+            
+            try {
+                if (!navigator.gpu) {
+                    throw new Error('WebGPU no soportado. Usa Chrome 113+ o Edge 113+');
+                }
+                
+                loadingTitle.textContent = 'Verificando cache...';
+                loadingStatus.textContent = 'Buscando modelo en navegador...';
+                
+                const initProgressCallback = (report) => {
+                    const progress = Math.round(report.progress * 100);
+                    const offset = 264 - (264 * report.progress);
+                    progressCircle.style.strokeDashoffset = offset;
+                    progressPercent.textContent = progress + '%';
+                    
+                    if (report.text) {
+                        const shortText = report.text.length > 40 ? report.text.substring(0, 40) + '...' : report.text;
+                        loadingStatus.textContent = shortText;
+                    }
+                    
+                    if (report.progress < 0.1) {
+                        loadingTitle.textContent = 'Iniciando...';
+                    } else if (report.progress < 0.95) {
+                        loadingTitle.textContent = 'Descargando modelo...';
+                    } else {
+                        loadingTitle.textContent = 'Finalizando...';
+                    }
+                };
+                
+                const selectedModel = "Llama-3.2-1B-Instruct-q4f32_1-MLC";
+                
+                engine = await webllm.CreateMLCEngine(selectedModel, {
+                    initProgressCallback,
+                    logLevel: "INFO",
+                });
+                
+                isModelLoaded = true;
+                isLoading = false;
+                
+                document.getElementById('llm-loading').classList.add('hidden');
+                document.getElementById('chat-interface').classList.remove('hidden');
+                document.getElementById('chat-input').disabled = false;
+                document.getElementById('chat-send').disabled = false;
+                
+                statusDot.className = 'absolute top-0 right-0 w-4 h-4 bg-green-500 rounded-full border-2 border-white';
+                if (tooltipStatus) tooltipStatus.textContent = 'Listo';
+                if (tooltipStatus) tooltipStatus.className = 'text-green-400';
+                document.getElementById('model-status').textContent = 'Llama 3.2 1B - Listo';
+                
+            } catch (error) {
+                console.error('WebLLM Error:', error);
+                isLoading = false;
+                loadingTitle.textContent = 'Error';
+                loadingStatus.textContent = error.message;
+                statusDot.className = 'absolute top-0 right-0 w-4 h-4 bg-red-500 rounded-full border-2 border-white';
+                if (tooltipStatus) tooltipStatus.textContent = 'Error';
+                if (tooltipStatus) tooltipStatus.className = 'text-red-400';
+                document.getElementById('model-status').textContent = 'Error al cargar';
+            }
+        }
+        
+        // Enter key handler
+        document.getElementById('chat-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                window.sendChatMessage();
+            }
         });
-        
-        isModelLoaded = true;
-        showHeaderReady();
-        
-        // Actualizar chat panel
-        document.getElementById('llm-loading').classList.add('hidden');
-        document.getElementById('chat-interface').classList.remove('hidden');
-        document.getElementById('chat-input').disabled = false;
-        document.getElementById('chat-send').disabled = false;
-        document.getElementById('model-status').textContent = 'WebLLM • Llama 3.2 1B';
-        
-    } catch (error) {
-        console.warn('WebLLM background load failed:', error);
-        showHeaderError(error.message.includes('WebGPU') ? 'WebGPU no soportado' : 'No disponible');
-    }
-}
-</script>
+    </script>
 </body>
 </html>
