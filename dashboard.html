@@ -273,6 +273,65 @@
         .top-user-stat-label{color:var(--text-muted)}
         .top-user-stat-value{color:var(--text-primary);font-weight:600}
         
+        /* === DISTRIBUCIÓN / CAMPANA DE GAUSS === */
+        .distribution-container{display:grid;gap:1.5rem}
+        .gauss-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;padding:2rem;box-shadow:var(--shadow-card);position:relative;overflow:hidden}
+        .gauss-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#DC2626,#F59E0B,#10B981,#3B82F6)}
+        .gauss-header{text-align:center;margin-bottom:2rem}
+        .gauss-title{font-size:1.75rem;font-weight:700;color:var(--text-primary);margin-bottom:0.5rem}
+        .gauss-subtitle{font-size:0.95rem;color:var(--text-secondary)}
+        .gauss-chart-wrapper{position:relative;height:400px;margin:2rem 0}
+        .gauss-stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:1.5rem;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+        .gauss-stat{padding:1.5rem;text-align:center;position:relative;transition:all 0.3s}
+        .gauss-stat:hover{transform:scale(1.02);z-index:2}
+        .gauss-stat.q1{background:linear-gradient(135deg,#DC2626,#EF4444)}
+        .gauss-stat.q2{background:linear-gradient(135deg,#F59E0B,#FBBF24)}
+        .gauss-stat.q3{background:linear-gradient(135deg,#10B981,#34D399)}
+        .gauss-stat.q4{background:linear-gradient(135deg,#3B82F6,#60A5FA)}
+        .gauss-stat-label{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.85);font-weight:600;margin-bottom:0.5rem}
+        .gauss-stat-value{font-size:2.5rem;font-weight:800;color:white;line-height:1}
+        .gauss-stat-desc{font-size:0.8rem;color:rgba(255,255,255,0.75);margin-top:0.5rem}
+        .gauss-stat-range{font-size:0.7rem;color:rgba(255,255,255,0.6);margin-top:0.25rem}
+        
+        /* Cuartiles Cards */
+        .quartiles-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.5rem}
+        @media(max-width:1200px){.quartiles-grid{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:768px){.quartiles-grid{grid-template-columns:1fr}}
+        .quartile-card{background:var(--bg-card);border-radius:16px;padding:1.25rem;border:2px solid transparent;transition:all 0.3s;cursor:pointer}
+        .quartile-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.15)}
+        .quartile-card.q1{border-color:#DC2626}
+        .quartile-card.q1:hover{background:linear-gradient(135deg,rgba(220,38,38,0.1),transparent)}
+        .quartile-card.q2{border-color:#F59E0B}
+        .quartile-card.q2:hover{background:linear-gradient(135deg,rgba(245,158,11,0.1),transparent)}
+        .quartile-card.q3{border-color:#10B981}
+        .quartile-card.q3:hover{background:linear-gradient(135deg,rgba(16,185,129,0.1),transparent)}
+        .quartile-card.q4{border-color:#3B82F6}
+        .quartile-card.q4:hover{background:linear-gradient(135deg,rgba(59,130,246,0.1),transparent)}
+        .quartile-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quartile-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+        .quartile-card.q1 .quartile-icon{background:linear-gradient(135deg,#DC2626,#EF4444);color:white}
+        .quartile-card.q2 .quartile-icon{background:linear-gradient(135deg,#F59E0B,#FBBF24);color:white}
+        .quartile-card.q3 .quartile-icon{background:linear-gradient(135deg,#10B981,#34D399);color:white}
+        .quartile-card.q4 .quartile-icon{background:linear-gradient(135deg,#3B82F6,#60A5FA);color:white}
+        .quartile-title{font-size:1rem;font-weight:700;color:var(--text-primary)}
+        .quartile-subtitle{font-size:0.75rem;color:var(--text-muted)}
+        .quartile-users{margin-top:0.75rem;max-height:200px;overflow-y:auto}
+        .quartile-user{display:flex;align-items:center;gap:0.5rem;padding:0.5rem;border-radius:8px;transition:background 0.2s}
+        .quartile-user:hover{background:var(--bg-input)}
+        .quartile-user-avatar{width:32px;height:32px;border-radius:8px;background:var(--bg-input);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;color:var(--text-secondary)}
+        .quartile-user-info{flex:1;min-width:0}
+        .quartile-user-name{font-size:0.8rem;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .quartile-user-commits{font-size:0.7rem;color:var(--text-muted)}
+        
+        /* Estadísticas detalladas */
+        .dist-stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:1.5rem}
+        @media(max-width:1200px){.dist-stats-grid{grid-template-columns:repeat(3,1fr)}}
+        @media(max-width:768px){.dist-stats-grid{grid-template-columns:repeat(2,1fr)}}
+        .dist-stat-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:1.25rem;text-align:center}
+        .dist-stat-icon{width:40px;height:40px;margin:0 auto 0.75rem;border-radius:10px;display:flex;align-items:center;justify-content:center}
+        .dist-stat-value{font-size:1.75rem;font-weight:700;color:var(--text-primary)}
+        .dist-stat-label{font-size:0.75rem;color:var(--text-muted);margin-top:0.25rem}
+        
         .data-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
         .table-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border-color)}
         .table-header h3{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
@@ -466,13 +525,16 @@
                     </div>
                     <div class="view-group-divider"></div>
                     <div class="view-group">
-                        <span class="view-group-label">📅 Estadísticas de Desarrollo</span>
+                        <span class="view-group-label">Estadísticas de Desarrollo</span>
                         <div class="view-toggle">
                             <button data-view="country" onclick="switchView('country')">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>País
                             </button>
                             <button data-view="personal" onclick="switchView('personal')">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Personal
+                            </button>
+                            <button data-view="distribution" onclick="switchView('distribution')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20v-8a7 7 0 0114 0v8M9 20v-5M15 20v-5M12 20v-8"/></svg>Distribución
                             </button>
                         </div>
                     </div>
@@ -1405,6 +1467,174 @@
                 </div>
             </div>
         </div>
+        
+        <!-- DISTRIBUTION VIEW - VISTA DISTRIBUCIÓN -->
+        <div id="distributionView" class="view">
+            <!-- Config Panel -->
+            <section class="config-panel" id="configDistribution">
+                <div class="config-row">
+                    <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDateDistribution" value="2024-10-01"></div>
+                    <div class="config-field large">
+                        <label>Lista de PSIDs para Análisis</label>
+                        <textarea id="psidDistributionInput" placeholder="Ingrese los PSIDs del grupo a analizar..." rows="2"></textarea>
+                    </div>
+                    <div class="config-actions" style="flex-wrap:wrap;gap:0.5rem;">
+                        <label class="btn btn-secondary" style="cursor:pointer;">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Cargar CSV
+                            <input type="file" accept=".csv,.txt" onchange="loadCSVFile(this,'distribution')" style="display:none;">
+                        </label>
+                        <button class="btn btn-secondary" onclick="clearDistributionData()">Limpiar</button>
+                        <button class="btn btn-primary" onclick="fetchDistributionData()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20v-8a7 7 0 0114 0v8M9 20v-5M15 20v-5M12 20v-8"/></svg>Analizar Distribución
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <div class="distribution-container" id="distributionContent" style="display:none;">
+                <!-- Header con botón de exportar -->
+                <div class="section-divider" id="distributionHeader" style="display:flex;justify-content:space-between;align-items:center;">
+                    <h2>Análisis de Distribución <span class="section-badge">CAMPANA DE GAUSS</span></h2>
+                    <button class="btn btn-primary" onclick="generateDistributionPPTX()" style="display:flex;align-items:center;gap:0.5rem;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Exportar PowerPoint
+                    </button>
+                </div>
+                
+                <!-- Estadísticas Generales -->
+                <div class="dist-stats-grid" id="distStatsGrid">
+                    <div class="dist-stat-card">
+                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,var(--hsbc-red),#EF4444);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                        </div>
+                        <div class="dist-stat-value" id="distTotalUsers">0</div>
+                        <div class="dist-stat-label">Total Usuarios</div>
+                    </div>
+                    <div class="dist-stat-card">
+                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,#3B82F6,#60A5FA);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        </div>
+                        <div class="dist-stat-value" id="distMean">0</div>
+                        <div class="dist-stat-label">Media (commits)</div>
+                    </div>
+                    <div class="dist-stat-card">
+                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,#10B981,#34D399);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+                        </div>
+                        <div class="dist-stat-value" id="distMedian">0</div>
+                        <div class="dist-stat-label">Mediana</div>
+                    </div>
+                    <div class="dist-stat-card">
+                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,#F59E0B,#FBBF24);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        </div>
+                        <div class="dist-stat-value" id="distStdDev">0</div>
+                        <div class="dist-stat-label">Desv. Estándar</div>
+                    </div>
+                    <div class="dist-stat-card">
+                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,#8B5CF6,#A78BFA);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                        </div>
+                        <div class="dist-stat-value" id="distTotalCommits">0</div>
+                        <div class="dist-stat-label">Total Commits</div>
+                    </div>
+                </div>
+                
+                <!-- Campana de Gauss -->
+                <div class="gauss-card">
+                    <div class="gauss-header">
+                        <div class="gauss-title">Distribución Normal de Commits</div>
+                        <div class="gauss-subtitle">Análisis estadístico por cuartiles del grupo seleccionado</div>
+                    </div>
+                    <div class="gauss-chart-wrapper">
+                        <canvas id="gaussChart"></canvas>
+                    </div>
+                    
+                    <!-- Barra de Cuartiles -->
+                    <div class="gauss-stats-bar">
+                        <div class="gauss-stat q1">
+                            <div class="gauss-stat-label">Q1 - Bajo Rendimiento</div>
+                            <div class="gauss-stat-value" id="gaussQ1Count">0</div>
+                            <div class="gauss-stat-desc">usuarios</div>
+                            <div class="gauss-stat-range" id="gaussQ1Range">0 - 0 commits</div>
+                        </div>
+                        <div class="gauss-stat q2">
+                            <div class="gauss-stat-label">Q2 - Por Debajo Media</div>
+                            <div class="gauss-stat-value" id="gaussQ2Count">0</div>
+                            <div class="gauss-stat-desc">usuarios</div>
+                            <div class="gauss-stat-range" id="gaussQ2Range">0 - 0 commits</div>
+                        </div>
+                        <div class="gauss-stat q3">
+                            <div class="gauss-stat-label">Q3 - Por Encima Media</div>
+                            <div class="gauss-stat-value" id="gaussQ3Count">0</div>
+                            <div class="gauss-stat-desc">usuarios</div>
+                            <div class="gauss-stat-range" id="gaussQ3Range">0 - 0 commits</div>
+                        </div>
+                        <div class="gauss-stat q4">
+                            <div class="gauss-stat-label">Q4 - Alto Rendimiento</div>
+                            <div class="gauss-stat-value" id="gaussQ4Count">0</div>
+                            <div class="gauss-stat-desc">usuarios</div>
+                            <div class="gauss-stat-range" id="gaussQ4Range">0 - 0 commits</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cards de Cuartiles con Usuarios -->
+                <div class="quartiles-grid">
+                    <div class="quartile-card q1" onclick="toggleQuartileExpand(this)">
+                        <div class="quartile-header">
+                            <div class="quartile-icon">Q1</div>
+                            <div>
+                                <div class="quartile-title">Bajo Rendimiento</div>
+                                <div class="quartile-subtitle">Requieren atención</div>
+                            </div>
+                        </div>
+                        <div class="quartile-users" id="quartileQ1Users"></div>
+                    </div>
+                    <div class="quartile-card q2" onclick="toggleQuartileExpand(this)">
+                        <div class="quartile-header">
+                            <div class="quartile-icon">Q2</div>
+                            <div>
+                                <div class="quartile-title">Por Debajo de Media</div>
+                                <div class="quartile-subtitle">Potencial de mejora</div>
+                            </div>
+                        </div>
+                        <div class="quartile-users" id="quartileQ2Users"></div>
+                    </div>
+                    <div class="quartile-card q3" onclick="toggleQuartileExpand(this)">
+                        <div class="quartile-header">
+                            <div class="quartile-icon">Q3</div>
+                            <div>
+                                <div class="quartile-title">Por Encima de Media</div>
+                                <div class="quartile-subtitle">Buen desempeño</div>
+                            </div>
+                        </div>
+                        <div class="quartile-users" id="quartileQ3Users"></div>
+                    </div>
+                    <div class="quartile-card q4" onclick="toggleQuartileExpand(this)">
+                        <div class="quartile-header">
+                            <div class="quartile-icon">Q4</div>
+                            <div>
+                                <div class="quartile-title">Alto Rendimiento</div>
+                                <div class="quartile-subtitle">Top performers</div>
+                            </div>
+                        </div>
+                        <div class="quartile-users" id="quartileQ4Users"></div>
+                    </div>
+                </div>
+                
+                <!-- Gráfica de Histograma -->
+                <div class="chart-card span-6" style="margin-top:1.5rem;">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Histograma de Distribución de Commits</div>
+                            <div class="chart-subtitle">Frecuencia de usuarios por rango de commits</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" style="height:300px;"><canvas id="histogramChart"></canvas></div>
+                </div>
+            </div>
+        </div>
     </div>
 <script>
 let currentView='individual',allData={users:[],commits:{},activity:{}},charts={ind:{},bulk:{}},sortConfig={key:'commits',dir:'desc'};
@@ -1412,7 +1642,7 @@ function toggleTheme(){const h=document.documentElement,t=h.dataset.theme==='dar
 function loadTheme(){document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}
 function getChartColors(){const d=document.documentElement.dataset.theme==='dark';return{text:d?'#9898A6':'#5A5A72',grid:d?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)'}}
 function updateChartColors(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Object.values(charts.ind).forEach(x=>x?.update());Object.values(charts.bulk).forEach(x=>x?.update())}
-function switchView(v){currentView=v;document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v+'View'));document.getElementById('configIndividual').style.display=v==='individual'?'block':'none';document.getElementById('configBulk').style.display=v==='bulk'?'block':'none';document.getElementById('configCountry').style.display=v==='country'?'block':'none';document.getElementById('configPersonal').style.display=v==='personal'?'block':'none'}
+function switchView(v){currentView=v;document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v+'View'));document.getElementById('configIndividual').style.display=v==='individual'?'block':'none';document.getElementById('configBulk').style.display=v==='bulk'?'block':'none';document.getElementById('configCountry').style.display=v==='country'?'block':'none';document.getElementById('configPersonal').style.display=v==='personal'?'block':'none';document.getElementById('configDistribution').style.display=v==='distribution'?'block':'none'}
 function initCharts(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Chart.defaults.font.family="'Outfit',sans-serif";Chart.defaults.font.size=12;Object.values(charts.ind).forEach(x=>x?.destroy());Object.values(charts.bulk).forEach(x=>x?.destroy());
 // Colores corporativos claros
 const colRed='#DB0011';const colBlue='#2563EB';const colGreen='#16A34A';const colGold='#CA8A04';const colPurple='#7C3AED';const colGray='#6B7280';
@@ -4562,6 +4792,727 @@ function clearPersonalData(){
     document.getElementById('personalPeriodNav').style.display='none';
     document.getElementById('personalCalendars').style.display='none';
     showToast('Datos personales limpiados');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DISTRIBUCIÓN / CAMPANA DE GAUSS
+// ═══════════════════════════════════════════════════════════════
+
+let distributionData = { users: [], commits: {} };
+let distributionCharts = {};
+
+async function fetchDistributionData() {
+    const psidsText = document.getElementById('psidDistributionInput').value;
+    const startDate = document.getElementById('startDateDistribution').value;
+    
+    if (!psidsText.trim()) {
+        showToast('Ingrese PSIDs para analizar', 'error');
+        return;
+    }
+    
+    const psids = psidsText.split(/[\s,\n]+/).map(p => p.trim()).filter(p => p && /^\d+$/.test(p));
+    if (!psids.length) {
+        showToast('No se encontraron PSIDs válidos', 'error');
+        return;
+    }
+    
+    const daysDiff = Math.ceil((new Date() - new Date(startDate)) / (1000 * 60 * 60 * 24));
+    
+    showLoading(true, `Analizando ${psids.length} usuarios...`);
+    distributionData = { users: [], commits: {} };
+    
+    try {
+        const fetchPsidData = async (psid) => {
+            const [userData, commitsData] = await Promise.all([
+                fetchUserData(psid, daysDiff),
+                fetchCommitsData(psid, startDate)
+            ]);
+            return { psid, userData, commitsData };
+        };
+        
+        const onProgress = (completed, total, eta) => {
+            showLoading(true, `Analizando: ${completed}/${total} usuarios`);
+        };
+        
+        const results = await fetchInParallel(psids, fetchPsidData, onProgress);
+        
+        results.forEach(result => {
+            if (result) {
+                const { psid, userData, commitsData } = result;
+                const name = userData?.name || psid;
+                const commits = commitsData?.[psid] || {};
+                const totalCommits = Object.values(commits).reduce((a, b) => a + b, 0);
+                
+                distributionData.users.push({
+                    psid,
+                    name,
+                    commits: totalCommits,
+                    dailyCommits: commits
+                });
+                distributionData.commits[psid] = commits;
+            }
+        });
+        
+        updateDistributionView();
+        showToast(`${distributionData.users.length} usuarios analizados`);
+        
+    } catch (e) {
+        showToast('Error: ' + e.message, 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+function updateDistributionView() {
+    document.getElementById('distributionContent').style.display = 'grid';
+    
+    const users = distributionData.users;
+    const commits = users.map(u => u.commits).sort((a, b) => a - b);
+    
+    if (commits.length === 0) {
+        showToast('No hay datos para mostrar', 'error');
+        return;
+    }
+    
+    // Calcular estadísticas
+    const n = commits.length;
+    const sum = commits.reduce((a, b) => a + b, 0);
+    const mean = sum / n;
+    const median = n % 2 === 0 ? (commits[n/2 - 1] + commits[n/2]) / 2 : commits[Math.floor(n/2)];
+    const variance = commits.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / n;
+    const stdDev = Math.sqrt(variance);
+    
+    // Calcular cuartiles
+    const q1Index = Math.floor(n * 0.25);
+    const q2Index = Math.floor(n * 0.5);
+    const q3Index = Math.floor(n * 0.75);
+    
+    const q1Value = commits[q1Index] || 0;
+    const q2Value = commits[q2Index] || 0;
+    const q3Value = commits[q3Index] || 0;
+    
+    // Clasificar usuarios por cuartil
+    const quartiles = { q1: [], q2: [], q3: [], q4: [] };
+    
+    users.forEach(u => {
+        if (u.commits <= q1Value) quartiles.q1.push(u);
+        else if (u.commits <= q2Value) quartiles.q2.push(u);
+        else if (u.commits <= q3Value) quartiles.q3.push(u);
+        else quartiles.q4.push(u);
+    });
+    
+    // Actualizar estadísticas
+    document.getElementById('distTotalUsers').textContent = n;
+    document.getElementById('distMean').textContent = mean.toFixed(1);
+    document.getElementById('distMedian').textContent = median.toFixed(0);
+    document.getElementById('distStdDev').textContent = stdDev.toFixed(1);
+    document.getElementById('distTotalCommits').textContent = sum.toLocaleString();
+    
+    // Actualizar cuartiles stats
+    document.getElementById('gaussQ1Count').textContent = quartiles.q1.length;
+    document.getElementById('gaussQ2Count').textContent = quartiles.q2.length;
+    document.getElementById('gaussQ3Count').textContent = quartiles.q3.length;
+    document.getElementById('gaussQ4Count').textContent = quartiles.q4.length;
+    
+    document.getElementById('gaussQ1Range').textContent = `0 - ${q1Value} commits`;
+    document.getElementById('gaussQ2Range').textContent = `${q1Value + 1} - ${q2Value} commits`;
+    document.getElementById('gaussQ3Range').textContent = `${q2Value + 1} - ${q3Value} commits`;
+    document.getElementById('gaussQ4Range').textContent = `${q3Value + 1}+ commits`;
+    
+    // Renderizar usuarios en tarjetas de cuartiles
+    renderQuartileUsers('quartileQ1Users', quartiles.q1);
+    renderQuartileUsers('quartileQ2Users', quartiles.q2);
+    renderQuartileUsers('quartileQ3Users', quartiles.q3);
+    renderQuartileUsers('quartileQ4Users', quartiles.q4);
+    
+    // Crear gráficas
+    createGaussChart(commits, mean, stdDev, q1Value, q2Value, q3Value);
+    createHistogramChart(commits);
+}
+
+function renderQuartileUsers(containerId, users) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    
+    const sorted = users.sort((a, b) => b.commits - a.commits);
+    
+    container.innerHTML = sorted.slice(0, 10).map(u => {
+        const initials = (u.name || u.psid).split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        return `
+            <div class="quartile-user">
+                <div class="quartile-user-avatar">${initials}</div>
+                <div class="quartile-user-info">
+                    <div class="quartile-user-name">${u.name}</div>
+                    <div class="quartile-user-commits">${u.commits} commits</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    if (users.length > 10) {
+        container.innerHTML += `<div style="text-align:center;padding:0.5rem;color:var(--text-muted);font-size:0.75rem;">+ ${users.length - 10} más</div>`;
+    }
+}
+
+function createGaussChart(data, mean, stdDev, q1, q2, q3) {
+    const ctx = document.getElementById('gaussChart');
+    if (!ctx) return;
+    
+    if (distributionCharts.gauss) distributionCharts.gauss.destroy();
+    
+    // Generar puntos de la curva de Gauss
+    const min = Math.max(0, mean - 4 * stdDev);
+    const max = mean + 4 * stdDev;
+    const step = (max - min) / 100;
+    
+    const gaussPoints = [];
+    const labels = [];
+    
+    for (let x = min; x <= max; x += step) {
+        const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
+        gaussPoints.push({ x: x, y: y * 100 }); // Escalar para visualización
+        labels.push(x.toFixed(0));
+    }
+    
+    // Colores por zona
+    const getZoneColor = (x) => {
+        if (x <= q1) return 'rgba(220, 38, 38, 0.6)'; // Q1 - Rojo
+        if (x <= q2) return 'rgba(245, 158, 11, 0.6)'; // Q2 - Amarillo
+        if (x <= q3) return 'rgba(16, 185, 129, 0.6)'; // Q3 - Verde
+        return 'rgba(59, 130, 246, 0.6)'; // Q4 - Azul
+    };
+    
+    // Dataset para área coloreada
+    const areaData = gaussPoints.map(p => ({
+        x: p.x,
+        y: p.y
+    }));
+    
+    distributionCharts.gauss = new Chart(ctx.getContext('2d'), {
+        type: 'line',
+        data: {
+            datasets: [
+                {
+                    label: 'Distribución Normal',
+                    data: areaData,
+                    borderColor: '#1F2937',
+                    borderWidth: 3,
+                    fill: true,
+                    backgroundColor: (context) => {
+                        const chart = context.chart;
+                        const {ctx, chartArea} = chart;
+                        if (!chartArea) return null;
+                        
+                        const gradient = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+                        gradient.addColorStop(0, 'rgba(220, 38, 38, 0.4)');
+                        gradient.addColorStop(0.25, 'rgba(245, 158, 11, 0.4)');
+                        gradient.addColorStop(0.5, 'rgba(16, 185, 129, 0.4)');
+                        gradient.addColorStop(0.75, 'rgba(59, 130, 246, 0.4)');
+                        gradient.addColorStop(1, 'rgba(59, 130, 246, 0.2)');
+                        return gradient;
+                    },
+                    tension: 0.4,
+                    pointRadius: 0
+                },
+                // Líneas verticales de cuartiles
+                {
+                    label: 'Q1',
+                    data: [{ x: q1, y: 0 }, { x: q1, y: Math.max(...gaussPoints.map(p => p.y)) }],
+                    borderColor: '#DC2626',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'Mediana',
+                    data: [{ x: q2, y: 0 }, { x: q2, y: Math.max(...gaussPoints.map(p => p.y)) }],
+                    borderColor: '#F59E0B',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'Q3',
+                    data: [{ x: q3, y: 0 }, { x: q3, y: Math.max(...gaussPoints.map(p => p.y)) }],
+                    borderColor: '#10B981',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'Media',
+                    data: [{ x: mean, y: 0 }, { x: mean, y: Math.max(...gaussPoints.map(p => p.y)) * 1.1 }],
+                    borderColor: '#1F2937',
+                    borderWidth: 3,
+                    pointRadius: 0,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: { boxWidth: 12, padding: 20 }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.x?.toFixed(0) || ''} commits`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    type: 'linear',
+                    title: { display: true, text: 'Número de Commits', font: { weight: 'bold', size: 14 } },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                y: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+function createHistogramChart(commits) {
+    const ctx = document.getElementById('histogramChart');
+    if (!ctx) return;
+    
+    if (distributionCharts.histogram) distributionCharts.histogram.destroy();
+    
+    // Crear bins para el histograma
+    const min = Math.min(...commits);
+    const max = Math.max(...commits);
+    const binCount = Math.min(20, Math.ceil(Math.sqrt(commits.length)));
+    const binSize = Math.ceil((max - min + 1) / binCount);
+    
+    const bins = [];
+    const labels = [];
+    
+    for (let i = 0; i < binCount; i++) {
+        const binStart = min + i * binSize;
+        const binEnd = binStart + binSize - 1;
+        const count = commits.filter(c => c >= binStart && c <= binEnd).length;
+        bins.push(count);
+        labels.push(`${binStart}-${binEnd}`);
+    }
+    
+    // Colores basados en posición (Q1=rojo, Q2=amarillo, Q3=verde, Q4=azul)
+    const colors = bins.map((_, i) => {
+        const pos = i / binCount;
+        if (pos < 0.25) return '#DC2626';
+        if (pos < 0.5) return '#F59E0B';
+        if (pos < 0.75) return '#10B981';
+        return '#3B82F6';
+    });
+    
+    distributionCharts.histogram = new Chart(ctx.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Usuarios',
+                data: bins,
+                backgroundColor: colors,
+                borderRadius: 6,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `${ctx.raw} usuarios`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Rango de Commits', font: { weight: 'bold' } },
+                    grid: { display: false }
+                },
+                y: {
+                    title: { display: true, text: 'Número de Usuarios', font: { weight: 'bold' } },
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                }
+            }
+        }
+    });
+}
+
+function toggleQuartileExpand(card) {
+    card.classList.toggle('expanded');
+}
+
+function clearDistributionData() {
+    distributionData = { users: [], commits: {} };
+    document.getElementById('distributionContent').style.display = 'none';
+    document.getElementById('psidDistributionInput').value = '';
+    if (distributionCharts.gauss) { distributionCharts.gauss.destroy(); distributionCharts.gauss = null; }
+    if (distributionCharts.histogram) { distributionCharts.histogram.destroy(); distributionCharts.histogram = null; }
+    showToast('Datos de distribución limpiados');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GENERADOR DE POWERPOINT - DISTRIBUCIÓN ESTADÍSTICA
+// ═══════════════════════════════════════════════════════════════
+
+async function generateDistributionPPTX() {
+    if (!distributionData.users.length) {
+        showToast('No hay datos para exportar', 'error');
+        return;
+    }
+    
+    showLoading(true, 'Generando presentación ejecutiva...');
+    
+    try {
+        // Cargar PptxGenJS si no está disponible
+        if (typeof PptxGenJS === 'undefined') {
+            await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+        }
+        
+        const pptx = new PptxGenJS();
+        pptx.layout = 'LAYOUT_16x9';
+        pptx.title = 'Análisis de Distribución - GitHub Copilot';
+        pptx.author = 'HSBC México - GPS DOME';
+        pptx.company = 'HSBC México';
+        
+        // Calcular estadísticas
+        const users = distributionData.users;
+        const commits = users.map(u => u.commits).sort((a, b) => a - b);
+        const n = commits.length;
+        const sum = commits.reduce((a, b) => a + b, 0);
+        const mean = sum / n;
+        const median = n % 2 === 0 ? (commits[n/2 - 1] + commits[n/2]) / 2 : commits[Math.floor(n/2)];
+        const variance = commits.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / n;
+        const stdDev = Math.sqrt(variance);
+        const maxCommits = Math.max(...commits);
+        const minCommits = Math.min(...commits);
+        
+        // Calcular cuartiles
+        const q1Index = Math.floor(n * 0.25);
+        const q2Index = Math.floor(n * 0.5);
+        const q3Index = Math.floor(n * 0.75);
+        const q1Value = commits[q1Index] || 0;
+        const q2Value = commits[q2Index] || 0;
+        const q3Value = commits[q3Index] || 0;
+        
+        // Clasificar usuarios
+        const quartiles = { q1: [], q2: [], q3: [], q4: [] };
+        users.forEach(u => {
+            if (u.commits <= q1Value) quartiles.q1.push(u);
+            else if (u.commits <= q2Value) quartiles.q2.push(u);
+            else if (u.commits <= q3Value) quartiles.q3.push(u);
+            else quartiles.q4.push(u);
+        });
+        
+        // Colores corporativos HSBC
+        const C = {
+            hsbcRed: 'DB0011',
+            darkBlue: '1E3A5F',
+            navy: '0F172A',
+            white: 'FFFFFF',
+            lightGray: 'F8FAFC',
+            mediumGray: 'E2E8F0',
+            textDark: '1E293B',
+            textMuted: '64748B',
+            q1: 'DC2626', q1Light: 'FEE2E2', q1Bg: 'FEF2F2',
+            q2: 'D97706', q2Light: 'FEF3C7', q2Bg: 'FFFBEB',
+            q3: '059669', q3Light: 'D1FAE5', q3Bg: 'ECFDF5',
+            q4: '2563EB', q4Light: 'DBEAFE', q4Bg: 'EFF6FF',
+            gold: 'F59E0B',
+            success: '10B981'
+        };
+        
+        const today = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+        const startDate = document.getElementById('startDateDistribution')?.value || '';
+        
+        // Helper para crear header consistente
+        const addHeader = (slide, pageNum, totalPages) => {
+            slide.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: 0.85, fill: { color: C.navy } });
+            slide.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0.85, w: '100%', h: 0.05, fill: { color: C.hsbcRed } });
+            slide.addText('GitHub Copilot', { x: 0.5, y: 0.25, w: 3.5, h: 0.4, fontSize: 24, bold: true, color: C.white, fontFace: 'Arial' });
+            slide.addText('Executive Dashboard', { x: 4, y: 0.25, w: 2.5, h: 0.4, fontSize: 16, color: C.white, fontFace: 'Arial', align: 'center' });
+            slide.addText('HSBC México', { x: 7, y: 0.25, w: 2.5, h: 0.4, fontSize: 18, bold: true, color: C.white, fontFace: 'Arial', align: 'right' });
+            // Footer
+            slide.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 5.15, w: '100%', h: 0.35, fill: { color: C.lightGray } });
+            slide.addText(`GPS DOME Tech & Ops  |  ${today}`, { x: 0.5, y: 5.2, w: 5, h: 0.25, fontSize: 9, color: C.textMuted, fontFace: 'Arial' });
+            slide.addText(`Página ${pageNum} / ${totalPages}`, { x: 7.5, y: 5.2, w: 2, h: 0.25, fontSize: 9, color: C.textMuted, fontFace: 'Arial', align: 'right' });
+        };
+        
+        // ═══════════════════════════════════════════════════════════════════════════
+        // SLIDE 1: RESUMEN EJECUTIVO - VISIÓN GENERAL DE LA DISTRIBUCIÓN
+        // ═══════════════════════════════════════════════════════════════════════════
+        const slide1 = pptx.addSlide();
+        addHeader(slide1, 1, 3);
+        
+        // Título de sección
+        slide1.addText('Análisis de Distribución de Productividad', { x: 0.5, y: 1.05, w: 6, h: 0.45, fontSize: 22, bold: true, color: C.textDark, fontFace: 'Arial' });
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 1.5, w: 1.8, h: 0.06, fill: { color: C.hsbcRed } });
+        slide1.addText('Resumen ejecutivo del equipo analizado', { x: 0.5, y: 1.6, w: 5, h: 0.3, fontSize: 11, italic: true, color: C.textMuted, fontFace: 'Arial' });
+        
+        // KPIs principales - diseño impactante
+        const kpiY = 1.0;
+        // KPI 1 - Total Usuarios
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 6.3, y: kpiY, w: 1.4, h: 1.0, fill: { color: C.lightGray }, line: { color: C.mediumGray, pt: 1 } });
+        slide1.addText(n.toString(), { x: 6.3, y: kpiY + 0.1, w: 1.4, h: 0.55, fontSize: 36, bold: true, color: C.success, fontFace: 'Arial', align: 'center' });
+        slide1.addText('Usuarios', { x: 6.3, y: kpiY + 0.65, w: 1.4, h: 0.25, fontSize: 9, color: C.textMuted, fontFace: 'Arial', align: 'center' });
+        
+        // Separador vertical rojo
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 7.8, y: kpiY + 0.15, w: 0.04, h: 0.7, fill: { color: C.hsbcRed } });
+        
+        // KPI 2 - Promedio
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 7.95, y: kpiY, w: 1.5, h: 1.0, fill: { color: C.lightGray }, line: { color: C.mediumGray, pt: 1 } });
+        slide1.addText(mean.toFixed(1), { x: 7.95, y: kpiY + 0.1, w: 1.5, h: 0.55, fontSize: 36, bold: true, color: C.success, fontFace: 'Arial', align: 'center' });
+        slide1.addText('Promedio', { x: 7.95, y: kpiY + 0.65, w: 1.5, h: 0.25, fontSize: 9, color: C.textMuted, fontFace: 'Arial', align: 'center' });
+        
+        // Sección izquierda - Descripción
+        slide1.addText('Descripción del Análisis', { x: 0.5, y: 2.0, w: 5.5, h: 0.35, fontSize: 13, bold: true, color: C.textDark, fontFace: 'Arial' });
+        
+        const analysisBox = [
+            { text: 'Período analizado: ', options: { fontSize: 11, bold: true, color: C.textDark } },
+            { text: `${startDate || 'Último período disponible'}\n\n`, options: { fontSize: 11, color: C.textMuted } },
+            { text: 'Metodología: ', options: { fontSize: 11, bold: true, color: C.textDark } },
+            { text: 'Distribución estadística por cuartiles basada en número de commits por desarrollador. Los cuartiles dividen al equipo en 4 grupos de igual tamaño según su productividad.\n\n', options: { fontSize: 10, color: C.textMuted } },
+            { text: 'Métricas clave:\n', options: { fontSize: 11, bold: true, color: C.textDark } },
+            { text: `• Media: ${mean.toFixed(1)} commits\n• Mediana: ${median.toFixed(0)} commits\n• Desv. Estándar: ${stdDev.toFixed(1)}\n• Rango: ${minCommits} - ${maxCommits} commits`, options: { fontSize: 10, color: C.textMuted } }
+        ];
+        slide1.addText(analysisBox, { x: 0.5, y: 2.35, w: 5.3, h: 1.8, valign: 'top', fontFace: 'Arial' });
+        
+        // Gráfica de barras - Distribución por cuartiles
+        slide1.addText('Distribución por Cuartiles', { x: 6.0, y: 2.0, w: 3.5, h: 0.35, fontSize: 13, bold: true, color: C.textDark, fontFace: 'Arial' });
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 6.0, y: 2.35, w: 1.0, h: 0.04, fill: { color: C.hsbcRed } });
+        
+        slide1.addChart(pptx.charts.BAR, [
+            { name: 'Usuarios', labels: ['Q1', 'Q2', 'Q3', 'Q4'], values: [quartiles.q1.length, quartiles.q2.length, quartiles.q3.length, quartiles.q4.length] }
+        ], {
+            x: 5.9, y: 2.5, w: 3.6, h: 1.9,
+            chartColors: [C.q1, C.q2, C.q3, C.q4],
+            showLegend: false,
+            showValue: true,
+            dataLabelPosition: 'outEnd',
+            dataLabelFontSize: 12,
+            dataLabelFontBold: true,
+            dataLabelColor: C.textDark,
+            barGapWidthPct: 80,
+            catAxisHidden: false,
+            valAxisHidden: true,
+            catAxisLabelColor: C.textDark,
+            catAxisLabelFontSize: 10,
+            catAxisLabelFontBold: true
+        });
+        
+        // Caja de hallazgos clave (estilo alerta amarilla)
+        slide1.addText('Hallazgos Clave', { x: 0.5, y: 4.2, w: 5.3, h: 0.3, fontSize: 12, bold: true, color: C.textDark, fontFace: 'Arial' });
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 4.5, w: 5.3, h: 0.55, fill: { color: C.q2Light } });
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 4.5, w: 0.08, h: 0.55, fill: { color: C.q2 } });
+        
+        const q4Pct = ((quartiles.q4.length / n) * 100).toFixed(0);
+        const q1Pct = ((quartiles.q1.length / n) * 100).toFixed(0);
+        slide1.addText([
+            { text: `Top Performers: ${quartiles.q4.length} usuarios (${q4Pct}%)`, options: { fontSize: 10, bold: true, color: C.q4 } },
+            { text: `  |  `, options: { fontSize: 10, color: C.textMuted } },
+            { text: `Requieren Atención: ${quartiles.q1.length} usuarios (${q1Pct}%)`, options: { fontSize: 10, bold: true, color: C.q1 } }
+        ], { x: 0.7, y: 4.55, w: 5, h: 0.45, valign: 'middle', fontFace: 'Arial' });
+        
+        // Leyenda de cuartiles
+        const legendY = 4.55;
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 6.0, y: legendY, w: 0.25, h: 0.18, fill: { color: C.q1 } });
+        slide1.addText('Q1 Bajo', { x: 6.3, y: legendY - 0.02, w: 0.8, h: 0.22, fontSize: 8, color: C.textMuted, fontFace: 'Arial' });
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 7.1, y: legendY, w: 0.25, h: 0.18, fill: { color: C.q2 } });
+        slide1.addText('Q2 Medio-', { x: 7.4, y: legendY - 0.02, w: 0.8, h: 0.22, fontSize: 8, color: C.textMuted, fontFace: 'Arial' });
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 8.2, y: legendY, w: 0.25, h: 0.18, fill: { color: C.q3 } });
+        slide1.addText('Q3 Medio+', { x: 8.5, y: legendY - 0.02, w: 0.8, h: 0.22, fontSize: 8, color: C.textMuted, fontFace: 'Arial' });
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 6.0, y: legendY + 0.3, w: 0.25, h: 0.18, fill: { color: C.q4 } });
+        slide1.addText('Q4 Alto', { x: 6.3, y: legendY + 0.28, w: 0.8, h: 0.22, fontSize: 8, color: C.textMuted, fontFace: 'Arial' });
+        
+        // ═══════════════════════════════════════════════════════════════════════════
+        // SLIDE 2: Q2 y Q3 - RENDIMIENTO MEDIO (NÚCLEO DEL EQUIPO)
+        // ═══════════════════════════════════════════════════════════════════════════
+        const slide2 = pptx.addSlide();
+        addHeader(slide2, 2, 3);
+        
+        // Título
+        slide2.addText('Rendimiento Medio: Q2 y Q3', { x: 0.5, y: 1.05, w: 5, h: 0.45, fontSize: 22, bold: true, color: C.textDark, fontFace: 'Arial' });
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 1.5, w: 1.5, h: 0.06, fill: { color: C.hsbcRed } });
+        slide2.addText('Núcleo estable del equipo con potencial de crecimiento', { x: 0.5, y: 1.6, w: 5.5, h: 0.3, fontSize: 11, italic: true, color: C.textMuted, fontFace: 'Arial' });
+        
+        // KPIs superiores
+        const q2q3Total = quartiles.q2.length + quartiles.q3.length;
+        const q2q3Pct = ((q2q3Total / n) * 100).toFixed(0);
+        
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 6.5, y: 1.0, w: 1.5, h: 0.9, fill: { color: C.q3Bg }, line: { color: C.q3, pt: 2 } });
+        slide2.addText(`${q2q3Pct}%`, { x: 6.5, y: 1.05, w: 1.5, h: 0.5, fontSize: 32, bold: true, color: C.q3, fontFace: 'Arial', align: 'center' });
+        slide2.addText('del equipo', { x: 6.5, y: 1.55, w: 1.5, h: 0.25, fontSize: 9, color: C.textMuted, fontFace: 'Arial', align: 'center' });
+        
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 8.1, y: 1.0, w: 1.35, h: 0.9, fill: { color: C.lightGray }, line: { color: C.mediumGray, pt: 1 } });
+        slide2.addText(q2q3Total.toString(), { x: 8.1, y: 1.05, w: 1.35, h: 0.5, fontSize: 32, bold: true, color: C.textDark, fontFace: 'Arial', align: 'center' });
+        slide2.addText('usuarios', { x: 8.1, y: 1.55, w: 1.35, h: 0.25, fontSize: 9, color: C.textMuted, fontFace: 'Arial', align: 'center' });
+        
+        // Card Q2 - Por debajo de la media
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 2.05, w: 4.4, h: 2.95, fill: { color: C.q2Bg }, line: { color: C.q2, pt: 2 } });
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 2.05, w: 0.12, h: 2.95, fill: { color: C.q2 } });
+        
+        slide2.addText('Q2', { x: 0.75, y: 2.15, w: 0.5, h: 0.4, fontSize: 18, bold: true, color: C.q2, fontFace: 'Arial' });
+        slide2.addText('Por Debajo de la Media', { x: 1.25, y: 2.2, w: 3.4, h: 0.35, fontSize: 14, bold: true, color: C.textDark, fontFace: 'Arial' });
+        slide2.addText(`${quartiles.q2.length} usuarios  •  ${q1Value + 1} - ${q2Value} commits`, { x: 0.75, y: 2.55, w: 3.9, h: 0.25, fontSize: 10, color: C.textMuted, fontFace: 'Arial' });
+        
+        // Tabla Q2
+        const q2Sorted = quartiles.q2.sort((a, b) => b.commits - a.commits).slice(0, 12);
+        const q2TableData = [
+            [{ text: 'Usuario', options: { bold: true, fill: { color: C.q2 }, color: C.white, fontSize: 9 } }, 
+             { text: 'Commits', options: { bold: true, fill: { color: C.q2 }, color: C.white, fontSize: 9, align: 'center' } }]
+        ];
+        q2Sorted.forEach(u => {
+            q2TableData.push([
+                { text: (u.name || u.psid).substring(0, 25), options: { fontSize: 8, color: C.textDark } },
+                { text: u.commits.toString(), options: { fontSize: 8, color: C.textDark, align: 'center', bold: true } }
+            ]);
+        });
+        if (quartiles.q2.length > 12) {
+            q2TableData.push([{ text: `+ ${quartiles.q2.length - 12} más...`, options: { fontSize: 8, color: C.textMuted, italic: true, colspan: 2 } }]);
+        }
+        slide2.addTable(q2TableData, { x: 0.75, y: 2.85, w: 3.9, h: 2.0, colW: [2.9, 1.0], fontSize: 8, border: { pt: 0.5, color: C.mediumGray }, fontFace: 'Arial' });
+        
+        // Card Q3 - Por encima de la media
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 5.1, y: 2.05, w: 4.4, h: 2.95, fill: { color: C.q3Bg }, line: { color: C.q3, pt: 2 } });
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 5.1, y: 2.05, w: 0.12, h: 2.95, fill: { color: C.q3 } });
+        
+        slide2.addText('Q3', { x: 5.35, y: 2.15, w: 0.5, h: 0.4, fontSize: 18, bold: true, color: C.q3, fontFace: 'Arial' });
+        slide2.addText('Por Encima de la Media', { x: 5.85, y: 2.2, w: 3.4, h: 0.35, fontSize: 14, bold: true, color: C.textDark, fontFace: 'Arial' });
+        slide2.addText(`${quartiles.q3.length} usuarios  •  ${q2Value + 1} - ${q3Value} commits`, { x: 5.35, y: 2.55, w: 3.9, h: 0.25, fontSize: 10, color: C.textMuted, fontFace: 'Arial' });
+        
+        // Tabla Q3
+        const q3Sorted = quartiles.q3.sort((a, b) => b.commits - a.commits).slice(0, 12);
+        const q3TableData = [
+            [{ text: 'Usuario', options: { bold: true, fill: { color: C.q3 }, color: C.white, fontSize: 9 } }, 
+             { text: 'Commits', options: { bold: true, fill: { color: C.q3 }, color: C.white, fontSize: 9, align: 'center' } }]
+        ];
+        q3Sorted.forEach(u => {
+            q3TableData.push([
+                { text: (u.name || u.psid).substring(0, 25), options: { fontSize: 8, color: C.textDark } },
+                { text: u.commits.toString(), options: { fontSize: 8, color: C.textDark, align: 'center', bold: true } }
+            ]);
+        });
+        if (quartiles.q3.length > 12) {
+            q3TableData.push([{ text: `+ ${quartiles.q3.length - 12} más...`, options: { fontSize: 8, color: C.textMuted, italic: true, colspan: 2 } }]);
+        }
+        slide2.addTable(q3TableData, { x: 5.35, y: 2.85, w: 3.9, h: 2.0, colW: [2.9, 1.0], fontSize: 8, border: { pt: 0.5, color: C.mediumGray }, fontFace: 'Arial' });
+        
+        // ═══════════════════════════════════════════════════════════════════════════
+        // SLIDE 3: Q1 y Q4 - EXTREMOS (ATENCIÓN Y RECONOCIMIENTO)
+        // ═══════════════════════════════════════════════════════════════════════════
+        const slide3 = pptx.addSlide();
+        addHeader(slide3, 3, 3);
+        
+        // Título
+        slide3.addText('Análisis de Extremos: Q1 y Q4', { x: 0.5, y: 1.05, w: 5, h: 0.45, fontSize: 22, bold: true, color: C.textDark, fontFace: 'Arial' });
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 1.5, w: 1.5, h: 0.06, fill: { color: C.hsbcRed } });
+        slide3.addText('Áreas de atención prioritaria y reconocimiento de alto desempeño', { x: 0.5, y: 1.6, w: 6, h: 0.3, fontSize: 11, italic: true, color: C.textMuted, fontFace: 'Arial' });
+        
+        // Card Q1 - Requieren Atención (ROJO)
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 2.0, w: 4.4, h: 3.0, fill: { color: C.q1Bg }, line: { color: C.q1, pt: 2 } });
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 2.0, w: 0.12, h: 3.0, fill: { color: C.q1 } });
+        
+        // Header Q1
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 0.75, y: 2.1, w: 0.45, h: 0.45, fill: { color: C.q1 } });
+        slide3.addText('Q1', { x: 0.75, y: 2.15, w: 0.45, h: 0.4, fontSize: 14, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+        slide3.addText('Requieren Atención', { x: 1.3, y: 2.15, w: 3.3, h: 0.35, fontSize: 14, bold: true, color: C.q1, fontFace: 'Arial' });
+        slide3.addText(`${quartiles.q1.length} usuarios  •  0 - ${q1Value} commits`, { x: 0.75, y: 2.55, w: 3.9, h: 0.25, fontSize: 10, color: C.textMuted, fontFace: 'Arial' });
+        
+        // Tabla Q1
+        const q1Sorted = quartiles.q1.sort((a, b) => a.commits - b.commits).slice(0, 10);
+        const q1TableData = [
+            [{ text: 'Usuario', options: { bold: true, fill: { color: C.q1 }, color: C.white, fontSize: 9 } }, 
+             { text: 'Commits', options: { bold: true, fill: { color: C.q1 }, color: C.white, fontSize: 9, align: 'center' } }]
+        ];
+        q1Sorted.forEach(u => {
+            q1TableData.push([
+                { text: (u.name || u.psid).substring(0, 25), options: { fontSize: 8, color: C.textDark } },
+                { text: u.commits.toString(), options: { fontSize: 8, color: C.q1, align: 'center', bold: true } }
+            ]);
+        });
+        if (quartiles.q1.length > 10) {
+            q1TableData.push([{ text: `+ ${quartiles.q1.length - 10} más...`, options: { fontSize: 8, color: C.textMuted, italic: true, colspan: 2 } }]);
+        }
+        slide3.addTable(q1TableData, { x: 0.75, y: 2.85, w: 3.9, h: 1.6, colW: [2.9, 1.0], fontSize: 8, border: { pt: 0.5, color: C.mediumGray }, fontFace: 'Arial' });
+        
+        // Recomendación Q1
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 0.75, y: 4.55, w: 3.9, h: 0.35, fill: { color: C.q1Light } });
+        slide3.addText('Recomendación: Evaluar capacitación en Copilot', { x: 0.85, y: 4.58, w: 3.7, h: 0.3, fontSize: 9, italic: true, color: C.q1, fontFace: 'Arial' });
+        
+        // Card Q4 - Top Performers (AZUL)
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 5.1, y: 2.0, w: 4.4, h: 3.0, fill: { color: C.q4Bg }, line: { color: C.q4, pt: 2 } });
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 5.1, y: 2.0, w: 0.12, h: 3.0, fill: { color: C.q4 } });
+        
+        // Header Q4 con estrella
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 5.35, y: 2.1, w: 0.45, h: 0.45, fill: { color: C.q4 } });
+        slide3.addText('Q4', { x: 5.35, y: 2.15, w: 0.45, h: 0.4, fontSize: 14, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+        slide3.addText('Top Performers', { x: 5.9, y: 2.15, w: 3.3, h: 0.35, fontSize: 14, bold: true, color: C.q4, fontFace: 'Arial' });
+        slide3.addText(`${quartiles.q4.length} usuarios  •  ${q3Value + 1}+ commits`, { x: 5.35, y: 2.55, w: 3.9, h: 0.25, fontSize: 10, color: C.textMuted, fontFace: 'Arial' });
+        
+        // Tabla Q4 con medallas
+        const q4Sorted = quartiles.q4.sort((a, b) => b.commits - a.commits).slice(0, 10);
+        const q4TableData = [
+            [{ text: '#', options: { bold: true, fill: { color: C.q4 }, color: C.white, fontSize: 9, align: 'center' } },
+             { text: 'Usuario', options: { bold: true, fill: { color: C.q4 }, color: C.white, fontSize: 9 } }, 
+             { text: 'Commits', options: { bold: true, fill: { color: C.q4 }, color: C.white, fontSize: 9, align: 'center' } }]
+        ];
+        q4Sorted.forEach((u, i) => {
+            const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}`;
+            q4TableData.push([
+                { text: medal, options: { fontSize: 9, align: 'center' } },
+                { text: (u.name || u.psid).substring(0, 22), options: { fontSize: 8, color: C.textDark, bold: i < 3 } },
+                { text: u.commits.toString(), options: { fontSize: 8, color: C.q4, align: 'center', bold: true } }
+            ]);
+        });
+        if (quartiles.q4.length > 10) {
+            q4TableData.push([{ text: `+ ${quartiles.q4.length - 10} más...`, options: { fontSize: 8, color: C.textMuted, italic: true, colspan: 3 } }]);
+        }
+        slide3.addTable(q4TableData, { x: 5.35, y: 2.85, w: 3.9, h: 1.6, colW: [0.4, 2.5, 1.0], fontSize: 8, border: { pt: 0.5, color: C.mediumGray }, fontFace: 'Arial' });
+        
+        // Recomendación Q4
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 5.35, y: 4.55, w: 3.9, h: 0.35, fill: { color: C.q4Light } });
+        slide3.addText('Reconocer logros y compartir mejores prácticas', { x: 5.45, y: 4.58, w: 3.7, h: 0.3, fontSize: 9, italic: true, color: C.q4, fontFace: 'Arial' });
+        
+        // Guardar
+        const fileName = `Distribucion_Copilot_${new Date().toISOString().split('T')[0]}.pptx`;
+        await pptx.writeFile({ fileName });
+        
+        showToast('Presentación ejecutiva generada');
+        
+    } catch (e) {
+        console.error('Error generando PPTX:', e);
+        showToast('Error al generar presentación: ' + e.message, 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Helper para cargar scripts dinámicamente
+function loadScript(src) {
+    return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+            resolve();
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+    });
 }
 
 // === FILTRO DE FECHAS ===
