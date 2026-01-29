@@ -5656,11 +5656,13 @@ async function generateDistributionPPTX() {
             
             const { users: monthUsers, n, sum, mean, median, stdDev, maxCommits, minCommits, t1Val, t2Val, T } = data;
             
-            // Clasificar usuarios por rangos de commits (como en la imagen)
+            // Calcular promedio por tercil
+            const t3Avg = T.t3.length > 0 ? T.t3.reduce((s, u) => s + u.commits, 0) / T.t3.length : 0;
+            
+            // Clasificar usuarios por rangos de commits (3 rangos: 0, 1-10, >10)
             const ranges = {
                 zero: monthUsers.filter(u => u.commits === 0).length,
-                low: monthUsers.filter(u => u.commits >= 1 && u.commits <= 5).length,
-                mid: monthUsers.filter(u => u.commits >= 6 && u.commits <= 10).length,
+                mid: monthUsers.filter(u => u.commits >= 1 && u.commits <= 10).length,
                 high: monthUsers.filter(u => u.commits > 10).length
             };
             
@@ -5724,19 +5726,19 @@ async function generateDistributionPPTX() {
             
             // Panel derecho - Gráfica de barras verticales por rangos
             s1.addShape(pptx.shapes.RECTANGLE, { x: 5.6, y: 2.1, w: 4.0, h: 3.0, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-            s1.addText('Distribución por Cuartiles', { x: 5.8, y: 2.2, w: 3.6, h: 0.35, fontSize: 13, bold: true, color: C.gray800, fontFace: 'Arial' });
+            s1.addText('Distribución por Terciles', { x: 5.8, y: 2.2, w: 3.6, h: 0.35, fontSize: 13, bold: true, color: C.gray800, fontFace: 'Arial' });
             
-            // Gráfica de barras verticales (estilo de la imagen)
+            // Gráfica de barras verticales (3 categorías)
             s1.addChart(pptx.charts.BAR, [
                 { 
                     name: 'Usuarios', 
-                    labels: ['0 commits', '1 a 5\ncommits', '6 a 10\ncommits', 'más de 10\ncommits'], 
-                    values: [ranges.zero, ranges.low, ranges.mid, ranges.high] 
+                    labels: ['0 commits', '1 a 10\ncommits', 'más de 10\ncommits'], 
+                    values: [ranges.zero, ranges.mid, ranges.high] 
                 }
             ], {
                 x: 5.7, y: 2.6, w: 3.8, h: 2.4,
                 barDir: 'col',
-                chartColors: [C.t1, C.t1, C.t3, '3B82F6'],
+                chartColors: [C.t1, C.t2, C.t3],
                 showLegend: false, 
                 showValue: true, 
                 dataLabelFontSize: 11, 
