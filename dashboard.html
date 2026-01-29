@@ -273,63 +273,132 @@
         .top-user-stat-label{color:var(--text-muted)}
         .top-user-stat-value{color:var(--text-primary);font-weight:600}
         
-        /* === DISTRIBUCIÓN / CAMPANA DE GAUSS === */
+        /* === DISTRIBUCIÓN / CAMPANA DE GAUSS - DISEÑO EJECUTIVO === */
         .distribution-container{display:grid;gap:1.5rem}
-        .gauss-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;padding:2rem;box-shadow:var(--shadow-card);position:relative;overflow:hidden}
-        .gauss-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#DC2626,#F59E0B,#10B981,#3B82F6)}
-        .gauss-header{text-align:center;margin-bottom:1rem}
-        .gauss-title{font-size:1.5rem;font-weight:700;color:var(--text-primary);margin-bottom:0.25rem}
-        .gauss-subtitle{font-size:0.9rem;color:var(--text-secondary)}
-        .gauss-chart-wrapper{position:relative;height:350px;margin:1rem 0}
         
-        /* Navegación de Cuartiles */
-        .quartile-nav-btn{padding:0.6rem 1.2rem;border:2px solid var(--border-color);background:var(--bg-card);color:var(--text-secondary);font-size:0.85rem;font-weight:600;border-radius:8px;cursor:pointer;transition:all 0.2s}
-        .quartile-nav-btn:hover{border-color:var(--text-muted);color:var(--text-primary)}
-        .quartile-nav-btn.active{background:var(--hsbc-red);border-color:var(--hsbc-red);color:white}
-        .quartile-nav-btn.q1:hover,.quartile-nav-btn.q1.active{background:#DC2626;border-color:#DC2626;color:white}
-        .quartile-nav-btn.q2:hover,.quartile-nav-btn.q2.active{background:#F59E0B;border-color:#F59E0B;color:white}
-        .quartile-nav-btn.q3:hover,.quartile-nav-btn.q3.active{background:#10B981;border-color:#10B981;color:white}
-        .quartile-nav-btn.q4:hover,.quartile-nav-btn.q4.active{background:#3B82F6;border-color:#3B82F6;color:white}
+        /* Hero Section */
+        .dist-hero{background:linear-gradient(135deg,var(--bg-card) 0%,rgba(219,0,17,0.03) 100%);border:1px solid var(--border-color);border-radius:20px;padding:2rem;position:relative;overflow:hidden}
+        .dist-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--hsbc-red),#F59E0B,#10B981,#3B82F6)}
+        .dist-hero-content{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem}
+        .dist-hero-title{display:flex;align-items:center;gap:1rem}
+        .dist-hero-title svg{color:var(--hsbc-red)}
+        .dist-hero-title h2{font-size:1.5rem;font-weight:700;color:var(--text-primary);margin:0}
+        .dist-hero-title p{font-size:0.85rem;color:var(--text-muted);margin:0.25rem 0 0}
+        .dist-hero-stats{display:flex;align-items:center;gap:0;background:var(--bg-input);border-radius:12px;padding:0.25rem;border:1px solid var(--border-color)}
+        .dist-hero-stat{padding:0.75rem 1.25rem;text-align:center}
+        .dist-hero-stat-value{display:block;font-size:1.5rem;font-weight:700;color:var(--text-primary)}
+        .dist-hero-stat-label{font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
+        .dist-hero-stat-divider{width:1px;height:40px;background:var(--border-color)}
         
-        /* Resumen de Cuartiles */
-        .quartile-summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
-        @media(max-width:1024px){.quartile-summary-grid{grid-template-columns:repeat(2,1fr)}}
-        @media(max-width:600px){.quartile-summary-grid{grid-template-columns:1fr}}
-        .quartile-summary{background:var(--bg-card);border-radius:12px;padding:1.25rem;border-left:4px solid;transition:all 0.2s;cursor:pointer}
-        .quartile-summary:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
-        .quartile-summary.q1{border-left-color:#DC2626;background:linear-gradient(135deg,rgba(220,38,38,0.05),transparent)}
-        .quartile-summary.q2{border-left-color:#F59E0B;background:linear-gradient(135deg,rgba(245,158,11,0.05),transparent)}
-        .quartile-summary.q3{border-left-color:#10B981;background:linear-gradient(135deg,rgba(16,185,129,0.05),transparent)}
-        .quartile-summary.q4{border-left-color:#3B82F6;background:linear-gradient(135deg,rgba(59,130,246,0.05),transparent)}
-        .quartile-summary-header{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem}
-        .quartile-badge{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:white}
-        .quartile-summary.q1 .quartile-badge{background:#DC2626}
-        .quartile-summary.q2 .quartile-badge{background:#F59E0B}
-        .quartile-summary.q3 .quartile-badge{background:#10B981}
-        .quartile-summary.q4 .quartile-badge{background:#3B82F6}
-        .quartile-label{font-size:0.85rem;font-weight:600;color:var(--text-primary)}
-        .quartile-summary-stats{display:flex;align-items:baseline;gap:0.5rem}
-        .quartile-big-number{font-size:2rem;font-weight:700;color:var(--text-primary)}
-        .quartile-range{font-size:0.75rem;color:var(--text-muted)}
-        .quartile-percent{font-size:0.9rem;font-weight:600;color:var(--text-secondary);margin-top:0.25rem}
+        /* Campana Principal */
+        .gauss-main-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;padding:1.5rem 2rem 2rem;box-shadow:var(--shadow-card)}
+        .gauss-main-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border-color)}
+        .gauss-main-header h3{font-size:1.25rem;font-weight:600;color:var(--text-primary);margin:0}
+        .gauss-main-header p{font-size:0.85rem;color:var(--text-muted);margin:0.25rem 0 0}
+        .gauss-main-metrics{display:flex;gap:1.5rem}
+        .gauss-metric{text-align:right}
+        .gauss-metric-label{display:block;font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
+        .gauss-metric-value{font-size:1.25rem;font-weight:700;color:var(--text-primary)}
         
-        /* Tabla de Cuartiles */
-        .quartile-table-container{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden}
-        .quartile-table-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;border-bottom:1px solid var(--border-color);background:var(--bg-input)}
-        .quartile-table-header h3{font-size:1rem;font-weight:600;color:var(--text-primary);margin:0}
-        .quartile-table-count{font-size:0.85rem;color:var(--text-muted);background:var(--bg-card);padding:0.25rem 0.75rem;border-radius:20px}
-        .quartile-table-wrapper{max-height:400px;overflow-y:auto}
+        .gauss-visualization{position:relative}
+        
+        /* Percentile Bar */
+        .percentile-bar{display:flex;height:40px;border-radius:8px;overflow:hidden;margin-bottom:0.5rem;box-shadow:inset 0 2px 4px rgba(0,0,0,0.1)}
+        .percentile-section{display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;font-weight:600;position:relative}
+        .percentile-section.p0-25{background:linear-gradient(135deg,#DC2626,#EF4444)}
+        .percentile-section.p25-50{background:linear-gradient(135deg,#D97706,#F59E0B)}
+        .percentile-section.p50-75{background:linear-gradient(135deg,#059669,#10B981)}
+        .percentile-section.p75-100{background:linear-gradient(135deg,#2563EB,#3B82F6)}
+        .percentile-label{font-size:0.65rem;opacity:0.9;text-transform:uppercase;letter-spacing:0.05em}
+        .percentile-value{font-size:0.9rem;font-weight:700}
+        
+        /* Canvas Wrapper */
+        .gauss-canvas-wrapper{height:280px;position:relative;margin:1rem 0}
+        
+        /* Sigma Labels */
+        .sigma-labels{display:flex;justify-content:space-between;padding:0 2%;margin-bottom:1rem}
+        .sigma-label{text-align:center;font-size:0.75rem}
+        .sigma-label span:first-child{display:block;color:var(--text-muted);font-weight:500}
+        .sigma-label .sigma-value{display:block;font-weight:700;color:var(--text-primary);margin-top:0.15rem}
+        .sigma-label.mu .sigma-value{color:var(--hsbc-red)}
+        
+        /* Legend */
+        .gauss-legend{display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;padding-top:1rem;border-top:1px solid var(--border-color)}
+        .legend-item{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--text-secondary)}
+        .legend-color{width:24px;height:12px;border-radius:3px}
+        
+        /* Quartile Cards Grid */
+        .quartile-cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+        @media(max-width:1024px){.quartile-cards-grid{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:600px){.quartile-cards-grid{grid-template-columns:1fr}}
+        
+        .quartile-card-new{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden}
+        .quartile-card-new:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+        .quartile-card-new.q1{border-left:4px solid #DC2626}
+        .quartile-card-new.q1:hover{background:linear-gradient(135deg,rgba(220,38,38,0.05),transparent)}
+        .quartile-card-new.q2{border-left:4px solid #F59E0B}
+        .quartile-card-new.q2:hover{background:linear-gradient(135deg,rgba(245,158,11,0.05),transparent)}
+        .quartile-card-new.q3{border-left:4px solid #10B981}
+        .quartile-card-new.q3:hover{background:linear-gradient(135deg,rgba(16,185,129,0.05),transparent)}
+        .quartile-card-new.q4{border-left:4px solid #3B82F6}
+        .quartile-card-new.q4:hover{background:linear-gradient(135deg,rgba(59,130,246,0.05),transparent)}
+        
+        .quartile-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quartile-icon-new{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;color:white}
+        .quartile-card-new.q1 .quartile-icon-new{background:linear-gradient(135deg,#DC2626,#EF4444)}
+        .quartile-card-new.q2 .quartile-icon-new{background:linear-gradient(135deg,#D97706,#F59E0B)}
+        .quartile-card-new.q3 .quartile-icon-new{background:linear-gradient(135deg,#059669,#10B981)}
+        .quartile-card-new.q4 .quartile-icon-new{background:linear-gradient(135deg,#2563EB,#3B82F6)}
+        .quartile-card-info{flex:1}
+        .quartile-card-title{display:block;font-size:0.9rem;font-weight:600;color:var(--text-primary)}
+        .quartile-card-range{font-size:0.75rem;color:var(--text-muted)}
+        
+        .quartile-card-body{display:flex;align-items:baseline;gap:0.75rem;margin-bottom:0.75rem}
+        .quartile-card-number{font-size:2.5rem;font-weight:700;line-height:1}
+        .quartile-card-new.q1 .quartile-card-number{color:#DC2626}
+        .quartile-card-new.q2 .quartile-card-number{color:#D97706}
+        .quartile-card-new.q3 .quartile-card-number{color:#059669}
+        .quartile-card-new.q4 .quartile-card-number{color:#2563EB}
+        .quartile-card-meta{display:flex;flex-direction:column}
+        .quartile-card-pct{font-size:1rem;font-weight:600;color:var(--text-primary)}
+        .quartile-card-label{font-size:0.7rem;color:var(--text-muted)}
+        
+        .quartile-card-bar{height:4px;background:var(--bg-input);border-radius:2px;overflow:hidden}
+        .quartile-bar-fill{height:100%;border-radius:2px;transition:width 0.5s ease}
+        .quartile-card-new.q1 .quartile-bar-fill{background:#DC2626}
+        .quartile-card-new.q2 .quartile-bar-fill{background:#F59E0B}
+        .quartile-card-new.q3 .quartile-bar-fill{background:#10B981}
+        .quartile-card-new.q4 .quartile-bar-fill{background:#3B82F6}
+        
+        /* Quartile Filter */
+        .quartile-filter{display:flex;align-items:center;gap:1rem;justify-content:center;padding:1rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px}
+        .quartile-filter-label{font-size:0.85rem;font-weight:500;color:var(--text-secondary)}
+        .quartile-filter-btns{display:flex;gap:0.5rem}
+        .qf-btn{padding:0.5rem 1rem;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-size:0.8rem;font-weight:600;border-radius:8px;cursor:pointer;transition:all 0.2s}
+        .qf-btn:hover{border-color:var(--text-muted);color:var(--text-primary)}
+        .qf-btn.active{background:var(--hsbc-red);border-color:var(--hsbc-red);color:white}
+        .qf-btn.q1.active{background:#DC2626;border-color:#DC2626}
+        .qf-btn.q2.active{background:#F59E0B;border-color:#F59E0B}
+        .qf-btn.q3.active{background:#10B981;border-color:#10B981}
+        .qf-btn.q4.active{background:#3B82F6;border-color:#3B82F6}
+        
+        /* Table Card */
+        .quartile-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden}
+        .quartile-table-header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border-color)}
+        .quartile-table-title h3{font-size:1rem;font-weight:600;color:var(--text-primary);margin:0}
+        .quartile-table-count{font-size:0.8rem;color:var(--text-muted);background:var(--bg-input);padding:0.35rem 0.75rem;border-radius:20px}
+        .quartile-table-wrapper{max-height:450px;overflow-y:auto}
         .quartile-table{width:100%;border-collapse:collapse}
-        .quartile-table th{position:sticky;top:0;background:var(--bg-input);padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border-color)}
-        .quartile-table td{padding:0.75rem 1rem;border-bottom:1px solid var(--border-color);font-size:0.9rem;color:var(--text-primary)}
-        .quartile-table tr:hover{background:var(--bg-input)}
-        .quartile-table .q-badge{display:inline-block;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.75rem;font-weight:600;color:white}
+        .quartile-table th{position:sticky;top:0;background:var(--bg-input);padding:0.85rem 1rem;text-align:left;font-size:0.75rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border-color)}
+        .quartile-table td{padding:0.85rem 1rem;border-bottom:1px solid var(--border-color);font-size:0.9rem;color:var(--text-primary)}
+        .quartile-table tbody tr:hover{background:var(--bg-input)}
+        .quartile-table .q-badge{display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:0.25rem 0.5rem;border-radius:6px;font-size:0.75rem;font-weight:700;color:white}
         .quartile-table .q-badge.q1{background:#DC2626}
         .quartile-table .q-badge.q2{background:#F59E0B}
         .quartile-table .q-badge.q3{background:#10B981}
         .quartile-table .q-badge.q4{background:#3B82F6}
-        .quartile-table .position-bar{display:flex;align-items:center;gap:0.5rem}
-        .quartile-table .position-fill{height:6px;border-radius:3px;background:var(--hsbc-red)}
+        .position-bar{width:100%;height:8px;background:var(--bg-input);border-radius:4px;overflow:hidden}
+        .position-fill{height:100%;border-radius:4px;transition:width 0.3s ease}
         
         .data-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
         .table-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border-color)}
@@ -1492,146 +1561,214 @@
             </section>
             
             <div class="distribution-container" id="distributionContent" style="display:none;">
-                <!-- Header con botón de exportar -->
-                <div class="section-divider" id="distributionHeader" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
-                    <h2>Análisis de Distribución <span class="section-badge">CAMPANA DE GAUSS</span></h2>
-                    <div style="display:flex;gap:0.5rem;align-items:center;">
-                        <button class="btn btn-primary" onclick="generateDistributionPPTX()" style="display:flex;align-items:center;gap:0.5rem;">
+                <!-- Header Elegante -->
+                <div class="dist-hero">
+                    <div class="dist-hero-content">
+                        <div class="dist-hero-title">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M5.5 20c0-5 2.5-15 6.5-15s6.5 10 6.5 15"/><circle cx="12" cy="8" r="2"/></svg>
+                            <div>
+                                <h2>Análisis de Distribución</h2>
+                                <p>Campana de Gauss · Distribución Normal · Análisis por Cuartiles</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="generateDistributionPPTX()">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                            Exportar PowerPoint
+                            Exportar Presentación
                         </button>
                     </div>
-                </div>
-                
-                <!-- KPIs Estadísticos -->
-                <div class="dist-stats-grid" id="distStatsGrid">
-                    <div class="dist-stat-card">
-                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,var(--hsbc-red),#EF4444);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                    <div class="dist-hero-stats">
+                        <div class="dist-hero-stat">
+                            <span class="dist-hero-stat-value" id="distTotalUsers">0</span>
+                            <span class="dist-hero-stat-label">Usuarios</span>
                         </div>
-                        <div class="dist-stat-value" id="distTotalUsers">0</div>
-                        <div class="dist-stat-label">Total Usuarios</div>
-                    </div>
-                    <div class="dist-stat-card">
-                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,#3B82F6,#60A5FA);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        <div class="dist-hero-stat-divider"></div>
+                        <div class="dist-hero-stat">
+                            <span class="dist-hero-stat-value" id="distTotalCommits">0</span>
+                            <span class="dist-hero-stat-label">Total Commits</span>
                         </div>
-                        <div class="dist-stat-value" id="distMean">0</div>
-                        <div class="dist-stat-label">Media (μ)</div>
-                    </div>
-                    <div class="dist-stat-card">
-                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,#10B981,#34D399);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+                        <div class="dist-hero-stat-divider"></div>
+                        <div class="dist-hero-stat">
+                            <span class="dist-hero-stat-value" id="distMean">0</span>
+                            <span class="dist-hero-stat-label">Media (μ)</span>
                         </div>
-                        <div class="dist-stat-value" id="distMedian">0</div>
-                        <div class="dist-stat-label">Mediana</div>
-                    </div>
-                    <div class="dist-stat-card">
-                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,#F59E0B,#FBBF24);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        <div class="dist-hero-stat-divider"></div>
+                        <div class="dist-hero-stat">
+                            <span class="dist-hero-stat-value" id="distStdDev">0</span>
+                            <span class="dist-hero-stat-label">Desv. Std (σ)</span>
                         </div>
-                        <div class="dist-stat-value" id="distStdDev">0</div>
-                        <div class="dist-stat-label">Desv. Estándar (σ)</div>
-                    </div>
-                    <div class="dist-stat-card">
-                        <div class="dist-stat-icon" style="background:linear-gradient(135deg,#8B5CF6,#A78BFA);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                        </div>
-                        <div class="dist-stat-value" id="distTotalCommits">0</div>
-                        <div class="dist-stat-label">Total Commits</div>
                     </div>
                 </div>
                 
-                <!-- Campana de Gauss Real -->
-                <div class="gauss-card">
-                    <div class="gauss-header">
-                        <div class="gauss-title">Distribución Normal (Campana de Gauss)</div>
-                        <div class="gauss-subtitle">Curva de densidad de probabilidad con áreas por desviación estándar</div>
+                <!-- Campana de Gauss Principal -->
+                <div class="gauss-main-card">
+                    <div class="gauss-main-header">
+                        <div>
+                            <h3>Distribución Normal</h3>
+                            <p>Curva de densidad de probabilidad con percentiles y valores de commits</p>
+                        </div>
+                        <div class="gauss-main-metrics">
+                            <div class="gauss-metric">
+                                <span class="gauss-metric-label">Mediana</span>
+                                <span class="gauss-metric-value" id="distMedian">0</span>
+                            </div>
+                            <div class="gauss-metric">
+                                <span class="gauss-metric-label">Rango</span>
+                                <span class="gauss-metric-value" id="distRange">0-0</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="gauss-chart-wrapper" style="height:350px;position:relative;">
-                        <canvas id="gaussBellCurve"></canvas>
-                    </div>
-                    <div class="gauss-legend" style="display:flex;justify-content:center;gap:2rem;margin-top:1rem;flex-wrap:wrap;">
-                        <div style="display:flex;align-items:center;gap:0.5rem;"><div style="width:20px;height:12px;background:#1E40AF;border-radius:2px;"></div><span style="font-size:0.8rem;color:var(--text-secondary);">μ±1σ (68.26%)</span></div>
-                        <div style="display:flex;align-items:center;gap:0.5rem;"><div style="width:20px;height:12px;background:#3B82F6;border-radius:2px;"></div><span style="font-size:0.8rem;color:var(--text-secondary);">μ±2σ (95.44%)</span></div>
-                        <div style="display:flex;align-items:center;gap:0.5rem;"><div style="width:20px;height:12px;background:#93C5FD;border-radius:2px;"></div><span style="font-size:0.8rem;color:var(--text-secondary);">μ±3σ (99.72%)</span></div>
-                        <div style="display:flex;align-items:center;gap:0.5rem;"><div style="width:20px;height:12px;background:#DB0011;border-radius:2px;"></div><span style="font-size:0.8rem;color:var(--text-secondary);">Curva de distribución</span></div>
-                    </div>
-                </div>
-                
-                <!-- Navegación de Cuartiles -->
-                <div class="quartile-nav" style="display:flex;justify-content:center;gap:0.5rem;margin:1.5rem 0;">
-                    <button class="quartile-nav-btn active" data-quartile="all" onclick="showQuartile('all')">Todos</button>
-                    <button class="quartile-nav-btn q1" data-quartile="q1" onclick="showQuartile('q1')">Q1 - Bajo</button>
-                    <button class="quartile-nav-btn q2" data-quartile="q2" onclick="showQuartile('q2')">Q2 - Medio Bajo</button>
-                    <button class="quartile-nav-btn q3" data-quartile="q3" onclick="showQuartile('q3')">Q3 - Medio Alto</button>
-                    <button class="quartile-nav-btn q4" data-quartile="q4" onclick="showQuartile('q4')">Q4 - Alto</button>
-                </div>
-                
-                <!-- Resumen de Cuartiles -->
-                <div class="quartile-summary-grid">
-                    <div class="quartile-summary q1" data-q="q1">
-                        <div class="quartile-summary-header">
-                            <span class="quartile-badge">Q1</span>
-                            <span class="quartile-label">Bajo Rendimiento</span>
+                    
+                    <div class="gauss-visualization">
+                        <!-- Percentiles Bar -->
+                        <div class="percentile-bar">
+                            <div class="percentile-section p0-25" style="width:25%">
+                                <span class="percentile-label">0-25%</span>
+                                <span class="percentile-value" id="pct25Val">0</span>
+                            </div>
+                            <div class="percentile-section p25-50" style="width:25%">
+                                <span class="percentile-label">25-50%</span>
+                                <span class="percentile-value" id="pct50Val">0</span>
+                            </div>
+                            <div class="percentile-section p50-75" style="width:25%">
+                                <span class="percentile-label">50-75%</span>
+                                <span class="percentile-value" id="pct75Val">0</span>
+                            </div>
+                            <div class="percentile-section p75-100" style="width:25%">
+                                <span class="percentile-label">75-100%</span>
+                                <span class="percentile-value" id="pct100Val">0</span>
+                            </div>
                         </div>
-                        <div class="quartile-summary-stats">
-                            <div class="quartile-big-number" id="q1Count">0</div>
-                            <div class="quartile-range" id="q1Range">0-0 commits</div>
+                        
+                        <!-- Canvas de la Campana -->
+                        <div class="gauss-canvas-wrapper">
+                            <canvas id="gaussBellCurve"></canvas>
                         </div>
-                        <div class="quartile-percent" id="q1Percent">0%</div>
-                    </div>
-                    <div class="quartile-summary q2" data-q="q2">
-                        <div class="quartile-summary-header">
-                            <span class="quartile-badge">Q2</span>
-                            <span class="quartile-label">Medio Bajo</span>
+                        
+                        <!-- Sigma Labels -->
+                        <div class="sigma-labels">
+                            <div class="sigma-label"><span>μ-3σ</span><span class="sigma-value" id="sigmaMinus3">0</span></div>
+                            <div class="sigma-label"><span>μ-2σ</span><span class="sigma-value" id="sigmaMinus2">0</span></div>
+                            <div class="sigma-label"><span>μ-1σ</span><span class="sigma-value" id="sigmaMinus1">0</span></div>
+                            <div class="sigma-label mu"><span>μ</span><span class="sigma-value" id="sigmaMu">0</span></div>
+                            <div class="sigma-label"><span>μ+1σ</span><span class="sigma-value" id="sigmaPlus1">0</span></div>
+                            <div class="sigma-label"><span>μ+2σ</span><span class="sigma-value" id="sigmaPlus2">0</span></div>
+                            <div class="sigma-label"><span>μ+3σ</span><span class="sigma-value" id="sigmaPlus3">0</span></div>
                         </div>
-                        <div class="quartile-summary-stats">
-                            <div class="quartile-big-number" id="q2Count">0</div>
-                            <div class="quartile-range" id="q2Range">0-0 commits</div>
+                        
+                        <!-- Distribution Legend -->
+                        <div class="gauss-legend">
+                            <div class="legend-item"><div class="legend-color" style="background:linear-gradient(135deg,#1E3A8A,#3B82F6)"></div><span>68.26% dentro de ±1σ</span></div>
+                            <div class="legend-item"><div class="legend-color" style="background:linear-gradient(135deg,#3B82F6,#60A5FA)"></div><span>95.44% dentro de ±2σ</span></div>
+                            <div class="legend-item"><div class="legend-color" style="background:linear-gradient(135deg,#60A5FA,#93C5FD)"></div><span>99.72% dentro de ±3σ</span></div>
                         </div>
-                        <div class="quartile-percent" id="q2Percent">0%</div>
-                    </div>
-                    <div class="quartile-summary q3" data-q="q3">
-                        <div class="quartile-summary-header">
-                            <span class="quartile-badge">Q3</span>
-                            <span class="quartile-label">Medio Alto</span>
-                        </div>
-                        <div class="quartile-summary-stats">
-                            <div class="quartile-big-number" id="q3Count">0</div>
-                            <div class="quartile-range" id="q3Range">0-0 commits</div>
-                        </div>
-                        <div class="quartile-percent" id="q3Percent">0%</div>
-                    </div>
-                    <div class="quartile-summary q4" data-q="q4">
-                        <div class="quartile-summary-header">
-                            <span class="quartile-badge">Q4</span>
-                            <span class="quartile-label">Alto Rendimiento</span>
-                        </div>
-                        <div class="quartile-summary-stats">
-                            <div class="quartile-big-number" id="q4Count">0</div>
-                            <div class="quartile-range" id="q4Range">0-0 commits</div>
-                        </div>
-                        <div class="quartile-percent" id="q4Percent">0%</div>
                     </div>
                 </div>
                 
-                <!-- Tabla de Usuarios por Cuartil -->
-                <div class="quartile-table-container">
+                <!-- Cuartiles Cards -->
+                <div class="quartile-cards-grid">
+                    <div class="quartile-card-new q1" onclick="showQuartile('q1')">
+                        <div class="quartile-card-header">
+                            <div class="quartile-icon-new">Q1</div>
+                            <div class="quartile-card-info">
+                                <span class="quartile-card-title">Bajo Rendimiento</span>
+                                <span class="quartile-card-range" id="q1RangeNew">0-0 commits</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-body">
+                            <div class="quartile-card-number" id="q1Count">0</div>
+                            <div class="quartile-card-meta">
+                                <span class="quartile-card-pct" id="q1Percent">0%</span>
+                                <span class="quartile-card-label">del equipo</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-bar"><div class="quartile-bar-fill" id="q1Bar" style="width:0%"></div></div>
+                    </div>
+                    
+                    <div class="quartile-card-new q2" onclick="showQuartile('q2')">
+                        <div class="quartile-card-header">
+                            <div class="quartile-icon-new">Q2</div>
+                            <div class="quartile-card-info">
+                                <span class="quartile-card-title">Medio Bajo</span>
+                                <span class="quartile-card-range" id="q2RangeNew">0-0 commits</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-body">
+                            <div class="quartile-card-number" id="q2Count">0</div>
+                            <div class="quartile-card-meta">
+                                <span class="quartile-card-pct" id="q2Percent">0%</span>
+                                <span class="quartile-card-label">del equipo</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-bar"><div class="quartile-bar-fill" id="q2Bar" style="width:0%"></div></div>
+                    </div>
+                    
+                    <div class="quartile-card-new q3" onclick="showQuartile('q3')">
+                        <div class="quartile-card-header">
+                            <div class="quartile-icon-new">Q3</div>
+                            <div class="quartile-card-info">
+                                <span class="quartile-card-title">Medio Alto</span>
+                                <span class="quartile-card-range" id="q3RangeNew">0-0 commits</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-body">
+                            <div class="quartile-card-number" id="q3Count">0</div>
+                            <div class="quartile-card-meta">
+                                <span class="quartile-card-pct" id="q3Percent">0%</span>
+                                <span class="quartile-card-label">del equipo</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-bar"><div class="quartile-bar-fill" id="q3Bar" style="width:0%"></div></div>
+                    </div>
+                    
+                    <div class="quartile-card-new q4" onclick="showQuartile('q4')">
+                        <div class="quartile-card-header">
+                            <div class="quartile-icon-new">Q4</div>
+                            <div class="quartile-card-info">
+                                <span class="quartile-card-title">Alto Rendimiento</span>
+                                <span class="quartile-card-range" id="q4RangeNew">0+ commits</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-body">
+                            <div class="quartile-card-number" id="q4Count">0</div>
+                            <div class="quartile-card-meta">
+                                <span class="quartile-card-pct" id="q4Percent">0%</span>
+                                <span class="quartile-card-label">del equipo</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-bar"><div class="quartile-bar-fill" id="q4Bar" style="width:0%"></div></div>
+                    </div>
+                </div>
+                
+                <!-- Filtro de Cuartiles -->
+                <div class="quartile-filter">
+                    <span class="quartile-filter-label">Filtrar por:</span>
+                    <div class="quartile-filter-btns">
+                        <button class="qf-btn active" data-quartile="all" onclick="showQuartile('all')">Todos</button>
+                        <button class="qf-btn q1" data-quartile="q1" onclick="showQuartile('q1')">Q1</button>
+                        <button class="qf-btn q2" data-quartile="q2" onclick="showQuartile('q2')">Q2</button>
+                        <button class="qf-btn q3" data-quartile="q3" onclick="showQuartile('q3')">Q3</button>
+                        <button class="qf-btn q4" data-quartile="q4" onclick="showQuartile('q4')">Q4</button>
+                    </div>
+                </div>
+                
+                <!-- Tabla de Usuarios -->
+                <div class="quartile-table-card">
                     <div class="quartile-table-header">
-                        <h3 id="quartileTableTitle">Todos los Usuarios</h3>
-                        <span class="quartile-table-count" id="quartileTableCount">0 usuarios</span>
+                        <div class="quartile-table-title">
+                            <h3 id="quartileTableTitle">Todos los Usuarios</h3>
+                            <span class="quartile-table-count" id="quartileTableCount">0 usuarios</span>
+                        </div>
                     </div>
                     <div class="quartile-table-wrapper">
                         <table class="quartile-table" id="quartileTable">
                             <thead>
                                 <tr>
-                                    <th>#</th>
+                                    <th style="width:50px">#</th>
                                     <th>Usuario</th>
                                     <th>PSID</th>
-                                    <th>Commits</th>
-                                    <th>Cuartil</th>
-                                    <th>Posición</th>
+                                    <th style="width:100px">Commits</th>
+                                    <th style="width:80px">Cuartil</th>
+                                    <th style="width:150px">Posición Relativa</th>
                                 </tr>
                             </thead>
                             <tbody id="quartileTableBody"></tbody>
@@ -4915,7 +5052,7 @@ function updateDistributionView() {
     const maxCommits = Math.max(...commits);
     const minCommits = Math.min(...commits);
     
-    // Calcular cuartiles
+    // Calcular cuartiles (percentiles)
     const q1Index = Math.floor(n * 0.25);
     const q2Index = Math.floor(n * 0.5);
     const q3Index = Math.floor(n * 0.75);
@@ -4937,31 +5074,57 @@ function updateDistributionView() {
     // Guardar datos globales para navegación
     window.distStats = { n, mean, median, stdDev, sum, minCommits, maxCommits, q1Value, q2Value, q3Value, quartiles, users };
     
-    // Actualizar estadísticas principales
+    // === ACTUALIZAR HERO STATS ===
     document.getElementById('distTotalUsers').textContent = n;
-    document.getElementById('distMean').textContent = mean.toFixed(1);
-    document.getElementById('distMedian').textContent = median.toFixed(0);
-    document.getElementById('distStdDev').textContent = stdDev.toFixed(1);
     document.getElementById('distTotalCommits').textContent = sum.toLocaleString();
+    document.getElementById('distMean').textContent = mean.toFixed(1);
+    document.getElementById('distStdDev').textContent = stdDev.toFixed(1);
     
-    // Actualizar resumen de cuartiles
-    document.getElementById('q1Count').textContent = quartiles.q1.length;
-    document.getElementById('q2Count').textContent = quartiles.q2.length;
-    document.getElementById('q3Count').textContent = quartiles.q3.length;
-    document.getElementById('q4Count').textContent = quartiles.q4.length;
+    // Métricas adicionales en header de campana
+    const medianEl = document.getElementById('distMedian');
+    const rangeEl = document.getElementById('distRange');
+    if (medianEl) medianEl.textContent = median.toFixed(0);
+    if (rangeEl) rangeEl.textContent = `${minCommits}-${maxCommits}`;
     
-    document.getElementById('q1Range').textContent = `0-${q1Value} commits`;
-    document.getElementById('q2Range').textContent = `${q1Value+1}-${q2Value} commits`;
-    document.getElementById('q3Range').textContent = `${q2Value+1}-${q3Value} commits`;
-    document.getElementById('q4Range').textContent = `${q3Value+1}+ commits`;
+    // === ACTUALIZAR PERCENTILE BAR (Valores de commits por percentil) ===
+    const pct25El = document.getElementById('pct25Val');
+    const pct50El = document.getElementById('pct50Val');
+    const pct75El = document.getElementById('pct75Val');
+    const pct100El = document.getElementById('pct100Val');
+    if (pct25El) pct25El.textContent = `≤${q1Value}`;
+    if (pct50El) pct50El.textContent = `≤${q2Value}`;
+    if (pct75El) pct75El.textContent = `≤${q3Value}`;
+    if (pct100El) pct100El.textContent = `≤${maxCommits}`;
     
-    document.getElementById('q1Percent').textContent = `${((quartiles.q1.length/n)*100).toFixed(1)}%`;
-    document.getElementById('q2Percent').textContent = `${((quartiles.q2.length/n)*100).toFixed(1)}%`;
-    document.getElementById('q3Percent').textContent = `${((quartiles.q3.length/n)*100).toFixed(1)}%`;
-    document.getElementById('q4Percent').textContent = `${((quartiles.q4.length/n)*100).toFixed(1)}%`;
+    // === ACTUALIZAR SIGMA LABELS (Valores de commits en cada σ) ===
+    const updateSigma = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = Math.max(0, val).toFixed(0); };
+    updateSigma('sigmaMinus3', mean - 3 * stdDev);
+    updateSigma('sigmaMinus2', mean - 2 * stdDev);
+    updateSigma('sigmaMinus1', mean - stdDev);
+    updateSigma('sigmaMu', mean);
+    updateSigma('sigmaPlus1', mean + stdDev);
+    updateSigma('sigmaPlus2', mean + 2 * stdDev);
+    updateSigma('sigmaPlus3', mean + 3 * stdDev);
     
-    // Crear campana de Gauss real
-    createBellCurve(mean, stdDev, minCommits, maxCommits);
+    // === ACTUALIZAR QUARTILE CARDS ===
+    const updateCard = (q, count, pct, range, rangeText) => {
+        const countEl = document.getElementById(`${q}Count`);
+        const pctEl = document.getElementById(`${q}Percent`);
+        const rangeEl = document.getElementById(`${q}RangeNew`);
+        const barEl = document.getElementById(`${q}Bar`);
+        if (countEl) countEl.textContent = count;
+        if (pctEl) pctEl.textContent = `${pct.toFixed(1)}%`;
+        if (rangeEl) rangeEl.textContent = rangeText;
+        if (barEl) barEl.style.width = `${pct}%`;
+    };
+    
+    updateCard('q1', quartiles.q1.length, (quartiles.q1.length/n)*100, q1Value, `0-${q1Value} commits`);
+    updateCard('q2', quartiles.q2.length, (quartiles.q2.length/n)*100, q2Value, `${q1Value+1}-${q2Value} commits`);
+    updateCard('q3', quartiles.q3.length, (quartiles.q3.length/n)*100, q3Value, `${q2Value+1}-${q3Value} commits`);
+    updateCard('q4', quartiles.q4.length, (quartiles.q4.length/n)*100, maxCommits, `${q3Value+1}+ commits`);
+    
+    // Crear campana de Gauss con relación commits-percentiles
+    createBellCurve(mean, stdDev, minCommits, maxCommits, q1Value, q2Value, q3Value);
     
     // Mostrar todos los usuarios inicialmente
     showQuartile('all');
@@ -5150,20 +5313,23 @@ function createBellCurve(mean, stdDev, minVal, maxVal) {
 }
 
 function showQuartile(quartile) {
-    // Actualizar botones de navegación
-    document.querySelectorAll('.quartile-nav-btn').forEach(btn => {
+    // Actualizar botones de filtro
+    document.querySelectorAll('.qf-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.quartile === quartile);
     });
     
-    // Actualizar resumen visual
-    document.querySelectorAll('.quartile-summary').forEach(card => {
+    // Actualizar cards de cuartiles (visual feedback)
+    document.querySelectorAll('.quartile-card-new').forEach(card => {
+        const cardQ = card.classList.contains('q1') ? 'q1' : 
+                      card.classList.contains('q2') ? 'q2' : 
+                      card.classList.contains('q3') ? 'q3' : 'q4';
         if (quartile === 'all') {
             card.style.opacity = '1';
-            card.style.transform = 'scale(1)';
+            card.style.transform = 'translateY(0)';
         } else {
-            const isSelected = card.dataset.q === quartile;
+            const isSelected = cardQ === quartile;
             card.style.opacity = isSelected ? '1' : '0.5';
-            card.style.transform = isSelected ? 'scale(1.02)' : 'scale(0.98)';
+            card.style.transform = isSelected ? 'translateY(-4px)' : 'translateY(0)';
         }
     });
     
@@ -5178,13 +5344,13 @@ function showQuartile(quartile) {
         title = 'Todos los Usuarios';
     } else if (quartile === 'q1') {
         usersToShow = stats.quartiles.q1;
-        title = 'Q1 - Bajo Rendimiento';
+        title = 'Q1 · Bajo Rendimiento';
     } else if (quartile === 'q2') {
         usersToShow = stats.quartiles.q2;
-        title = 'Q2 - Medio Bajo';
+        title = 'Q2 · Medio Bajo';
     } else if (quartile === 'q3') {
         usersToShow = stats.quartiles.q3;
-        title = 'Q3 - Medio Alto';
+        title = 'Q3 · Medio Alto';
     } else if (quartile === 'q4') {
         usersToShow = stats.quartiles.q4;
         title = 'Q4 - Alto Rendimiento';
