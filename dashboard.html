@@ -5624,36 +5624,52 @@ async function generateDistributionPPTX() {
             s1.addText(mean.toFixed(1), { x: 7.8, y: 1.05, w: 1.8, h: 0.45, fontSize: 28, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
             s1.addText('Promedio', { x: 7.8, y: 1.52, w: 1.8, h: 0.25, fontSize: 10, color: C.gray500, fontFace: 'Arial', align: 'center' });
             
-            // Panel izquierdo: Distribución de Commits (Campana visual)
+            // Panel izquierdo: Distribución de Commits (Campana de Gauss)
             s1.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 1.9, w: 4.9, h: 3.2, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
             s1.addText('Distribución de Commits', { x: 0.55, y: 2.0, w: 4.6, h: 0.3, fontSize: 11, bold: true, color: C.gray800, fontFace: 'Arial' });
             
-            // Crear histograma visual (barras desde 0)
-            const histogram = {};
-            monthUsers.forEach(u => {
-                const bucket = Math.min(Math.floor(u.commits / 5) * 5, 50);
-                histogram[bucket] = (histogram[bucket] || 0) + 1;
-            });
-            const histLabels = [];
-            const histValues = [];
-            for (let i = 0; i <= 50; i += 5) {
-                histLabels.push(i === 50 ? '50+' : String(i));
-                histValues.push(histogram[i] || 0);
+            // Crear datos para campana de Gauss real usando AREA chart
+            // Calcular desviación estándar
+            const variance = monthUsers.reduce((acc, u) => acc + Math.pow(u.commits - mean, 2), 0) / n;
+            const stdDev = Math.sqrt(variance) || 1;
+            
+            // Generar puntos de la curva normal desde 0
+            const gaussLabels = [];
+            const gaussValues = [];
+            const maxX = Math.max(maxCommits, mean + 3 * stdDev);
+            const step = Math.max(1, Math.floor(maxX / 25));
+            
+            for (let x = 0; x <= maxX; x += step) {
+                gaussLabels.push(String(x));
+                // Función de densidad normal escalada
+                const z = (x - mean) / stdDev;
+                const density = Math.exp(-0.5 * z * z);
+                gaussValues.push(Math.round(density * 100));
             }
             
-            s1.addChart(pptx.charts.BAR, [
-                { name: 'Usuarios', labels: histLabels, values: histValues }
+            // Gráfica de área para campana de Gauss
+            s1.addChart(pptx.charts.AREA, [
+                { name: 'Distribución', labels: gaussLabels, values: gaussValues }
             ], {
-                x: 0.5, y: 2.35, w: 4.7, h: 2.5,
-                barDir: 'col',
-                chartColors: [C.blue],
-                showLegend: false, showValue: false,
-                barGapWidthPct: 10,
-                catAxisTitle: 'Commits', catAxisTitleFontSize: 9, catAxisTitleColor: C.gray500,
-                valAxisTitle: 'Usuarios', valAxisTitleFontSize: 9, valAxisTitleColor: C.gray500,
+                x: 0.5, y: 2.3, w: 4.7, h: 2.55,
+                chartColors: ['4F86C6'],
+                showLegend: false,
+                showValue: false,
+                lineSmooth: true,
+                catAxisTitle: 'Número de Commits',
+                catAxisTitleFontSize: 9,
+                catAxisTitleColor: C.gray500,
+                valAxisTitle: 'Frecuencia Relativa',
+                valAxisTitleFontSize: 9,
+                valAxisTitleColor: C.gray500,
+                valAxisHidden: true,
                 catGridLine: { style: 'none' },
-                valGridLine: { color: C.gray200, style: 'solid' }
+                valGridLine: { style: 'none' }
             });
+            
+            // Línea de promedio
+            s1.addText(`Promedio: ${mean.toFixed(1)} commits`, { x: 0.6, y: 4.9, w: 2.2, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial' });
+            s1.addText(`Total: ${sum.toLocaleString()} commits`, { x: 2.9, y: 4.9, w: 2.2, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial' });
             
             // Panel derecho: Terciles
             s1.addShape(pptx.shapes.RECTANGLE, { x: 5.5, y: 1.9, w: 4.2, h: 3.2, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
