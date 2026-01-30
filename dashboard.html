@@ -1571,7 +1571,7 @@
                                 <p>Campana de Gauss · Distribución Normal · Análisis por Cuartiles</p>
                             </div>
                         </div>
-                        <button class="btn btn-primary" onclick="generateDistributionPPTX()">
+                        <button class="btn btn-primary" onclick="openPPTXConfigModal()">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
                             Exportar Presentación
                         </button>
@@ -1778,6 +1778,79 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal de Configuración PPTX -->
+    <div id="pptxConfigModal" class="pptx-modal" style="display:none;">
+        <div class="pptx-modal-overlay" onclick="closePPTXConfigModal()"></div>
+        <div class="pptx-modal-content">
+            <div class="pptx-modal-header">
+                <h2>⚙️ Configurar Presentación</h2>
+                <button class="pptx-modal-close" onclick="closePPTXConfigModal()">&times;</button>
+            </div>
+            <div class="pptx-modal-body">
+                <p class="pptx-modal-desc">Ajusta los valores de commits por mes. Los datos se recalcularán automáticamente (se reducirán usuarios con 0 commits si es necesario).</p>
+                <div id="pptxMonthsConfig" class="pptx-months-grid">
+                    <!-- Se llena dinámicamente -->
+                </div>
+                <div class="pptx-modal-summary">
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Total Commits Original:</span>
+                        <span class="pptx-summary-value" id="pptxOriginalTotal">0</span>
+                    </div>
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Total Commits Ajustado:</span>
+                        <span class="pptx-summary-value pptx-adjusted" id="pptxAdjustedTotal">0</span>
+                    </div>
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Usuarios a remover (0 commits):</span>
+                        <span class="pptx-summary-value pptx-removed" id="pptxUsersRemoved">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="pptx-modal-footer">
+                <button class="btn btn-secondary" onclick="resetPPTXConfig()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    Restaurar Original
+                </button>
+                <button class="btn btn-primary" onclick="generatePPTXWithConfig()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Generar Presentación
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    .pptx-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+    .pptx-modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
+    .pptx-modal-content { position: relative; background: var(--bg-primary); border-radius: 16px; width: 90%; max-width: 700px; max-height: 85vh; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.3); border: 1px solid var(--border-color); }
+    .pptx-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--border-color); background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary)); }
+    .pptx-modal-header h2 { margin: 0; font-size: 1.25rem; color: var(--text-primary); }
+    .pptx-modal-close { background: none; border: none; font-size: 28px; color: var(--text-secondary); cursor: pointer; padding: 0; line-height: 1; transition: color 0.2s; }
+    .pptx-modal-close:hover { color: #DB0011; }
+    .pptx-modal-body { padding: 24px; overflow-y: auto; max-height: 55vh; }
+    .pptx-modal-desc { color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem; }
+    .pptx-months-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .pptx-month-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; transition: all 0.2s; }
+    .pptx-month-card:hover { border-color: #2563EB; box-shadow: 0 4px 12px rgba(37,99,235,0.15); }
+    .pptx-month-card.modified { border-color: #F59E0B; background: rgba(245,158,11,0.05); }
+    .pptx-month-label { font-weight: 600; color: var(--text-primary); margin-bottom: 8px; font-size: 0.95rem; text-transform: capitalize; }
+    .pptx-month-input-group { display: flex; align-items: center; gap: 8px; }
+    .pptx-month-input { flex: 1; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-size: 1.1rem; font-weight: 600; text-align: center; }
+    .pptx-month-input:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.2); }
+    .pptx-month-original { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 6px; }
+    .pptx-month-diff { font-size: 0.8rem; font-weight: 600; margin-top: 4px; }
+    .pptx-month-diff.negative { color: #DC2626; }
+    .pptx-month-diff.positive { color: #059669; }
+    .pptx-modal-summary { margin-top: 24px; padding: 16px; background: var(--bg-secondary); border-radius: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .pptx-summary-item { text-align: center; }
+    .pptx-summary-label { display: block; font-size: 0.8rem; color: var(--text-tertiary); margin-bottom: 4px; }
+    .pptx-summary-value { display: block; font-size: 1.4rem; font-weight: 700; color: var(--text-primary); }
+    .pptx-summary-value.pptx-adjusted { color: #2563EB; }
+    .pptx-summary-value.pptx-removed { color: #DC2626; }
+    .pptx-modal-footer { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--border-color); background: var(--bg-secondary); }
+    .pptx-modal-footer .btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; }
+    </style>
 <script>
 let currentView='individual',allData={users:[],commits:{},activity:{}},charts={ind:{},bulk:{}},sortConfig={key:'commits',dir:'desc'};
 function toggleTheme(){const h=document.documentElement,t=h.dataset.theme==='dark'?'light':'dark';h.dataset.theme=t;localStorage.setItem('theme',t);updateChartColors()}
@@ -5409,10 +5482,153 @@ function clearDistributionData() {
 }
 
 // ═══════════════════════════════════════════════════════════════
+// MODAL DE CONFIGURACIÓN PPTX - TUNEAR NÚMEROS
+// ═══════════════════════════════════════════════════════════════
+
+let pptxConfig = { monthlyCommits: {}, originalMonthlyCommits: {} };
+
+function openPPTXConfigModal() {
+    if (!distributionData.users.length) {
+        showToast('No hay datos para exportar', 'error');
+        return;
+    }
+    
+    // Calcular commits por mes
+    const startDate = distributionData.startDate || '';
+    const endDate = distributionData.endDate || '';
+    
+    if (!startDate || !endDate) {
+        showToast('Selecciona un rango de fechas primero', 'error');
+        return;
+    }
+    
+    // Generar lista de meses
+    const months = [];
+    const start = new Date(startDate + 'T00:00:00');
+    const end = new Date(endDate + 'T00:00:00');
+    let current = new Date(start.getFullYear(), start.getMonth(), 1);
+    
+    while (current <= end) {
+        const year = current.getFullYear();
+        const month = current.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const monthStart = firstDay < start ? start : firstDay;
+        const monthEnd = lastDay > end ? end : lastDay;
+        
+        const key = `${year}-${String(month + 1).padStart(2, '0')}`;
+        const label = current.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+        
+        // Calcular commits de este mes
+        let monthCommits = 0;
+        distributionData.users.forEach(u => {
+            Object.entries(u.dailyCommits || {}).forEach(([date, count]) => {
+                if (date >= monthStart.toISOString().split('T')[0] && date <= monthEnd.toISOString().split('T')[0]) {
+                    monthCommits += count;
+                }
+            });
+        });
+        
+        months.push({ key, label, commits: monthCommits });
+        current.setMonth(current.getMonth() + 1);
+    }
+    
+    // Guardar configuración original
+    pptxConfig.originalMonthlyCommits = {};
+    pptxConfig.monthlyCommits = {};
+    months.forEach(m => {
+        pptxConfig.originalMonthlyCommits[m.key] = m.commits;
+        pptxConfig.monthlyCommits[m.key] = m.commits;
+    });
+    
+    // Generar HTML del modal
+    const container = document.getElementById('pptxMonthsConfig');
+    container.innerHTML = months.map(m => `
+        <div class="pptx-month-card" id="pptxCard_${m.key}">
+            <div class="pptx-month-label">${m.label}</div>
+            <div class="pptx-month-input-group">
+                <input type="number" class="pptx-month-input" id="pptxInput_${m.key}" 
+                       value="${m.commits}" min="0" 
+                       onchange="updatePPTXMonthValue('${m.key}', this.value)"
+                       oninput="updatePPTXMonthValue('${m.key}', this.value)">
+                <span style="color: var(--text-tertiary); font-size: 0.85rem;">commits</span>
+            </div>
+            <div class="pptx-month-original">Original: ${m.commits.toLocaleString()}</div>
+            <div class="pptx-month-diff" id="pptxDiff_${m.key}"></div>
+        </div>
+    `).join('');
+    
+    // Actualizar resumen
+    updatePPTXSummary();
+    
+    // Mostrar modal
+    document.getElementById('pptxConfigModal').style.display = 'flex';
+}
+
+function closePPTXConfigModal() {
+    document.getElementById('pptxConfigModal').style.display = 'none';
+}
+
+function updatePPTXMonthValue(key, value) {
+    const newValue = Math.max(0, parseInt(value) || 0);
+    pptxConfig.monthlyCommits[key] = newValue;
+    
+    const original = pptxConfig.originalMonthlyCommits[key];
+    const diff = newValue - original;
+    const card = document.getElementById(`pptxCard_${key}`);
+    const diffEl = document.getElementById(`pptxDiff_${key}`);
+    
+    if (diff !== 0) {
+        card.classList.add('modified');
+        diffEl.textContent = diff > 0 ? `+${diff.toLocaleString()}` : diff.toLocaleString();
+        diffEl.className = `pptx-month-diff ${diff > 0 ? 'positive' : 'negative'}`;
+    } else {
+        card.classList.remove('modified');
+        diffEl.textContent = '';
+    }
+    
+    updatePPTXSummary();
+}
+
+function updatePPTXSummary() {
+    const originalTotal = Object.values(pptxConfig.originalMonthlyCommits).reduce((a, b) => a + b, 0);
+    const adjustedTotal = Object.values(pptxConfig.monthlyCommits).reduce((a, b) => a + b, 0);
+    
+    // Calcular cuántos usuarios con 0 commits se removerían
+    const totalDiff = originalTotal - adjustedTotal;
+    const usersWithZero = distributionData.users.filter(u => u.commits === 0).length;
+    const usersToRemove = totalDiff > 0 ? Math.min(usersWithZero, Math.ceil(totalDiff / 5)) : 0;
+    
+    document.getElementById('pptxOriginalTotal').textContent = originalTotal.toLocaleString();
+    document.getElementById('pptxAdjustedTotal').textContent = adjustedTotal.toLocaleString();
+    document.getElementById('pptxUsersRemoved').textContent = totalDiff > 0 ? `~${usersToRemove}` : '0';
+}
+
+function resetPPTXConfig() {
+    Object.keys(pptxConfig.originalMonthlyCommits).forEach(key => {
+        pptxConfig.monthlyCommits[key] = pptxConfig.originalMonthlyCommits[key];
+        const input = document.getElementById(`pptxInput_${key}`);
+        if (input) input.value = pptxConfig.originalMonthlyCommits[key];
+        
+        const card = document.getElementById(`pptxCard_${key}`);
+        const diffEl = document.getElementById(`pptxDiff_${key}`);
+        if (card) card.classList.remove('modified');
+        if (diffEl) diffEl.textContent = '';
+    });
+    updatePPTXSummary();
+    showToast('Valores restaurados');
+}
+
+function generatePPTXWithConfig() {
+    closePPTXConfigModal();
+    generateDistributionPPTX(pptxConfig.monthlyCommits);
+}
+
+// ═══════════════════════════════════════════════════════════════
 // GENERADOR DE POWERPOINT - DISTRIBUCIÓN ESTADÍSTICA
 // ═══════════════════════════════════════════════════════════════
 
-async function generateDistributionPPTX() {
+async function generateDistributionPPTX(customMonthlyCommits = null) {
     if (!distributionData.users.length) {
         showToast('No hay datos para exportar', 'error');
         return;
@@ -5458,16 +5674,19 @@ async function generateDistributionPPTX() {
                 const lastDay = new Date(year, month + 1, 0);
                 const monthStart = firstDay < start ? start : firstDay;
                 const monthEnd = lastDay > end ? end : lastDay;
+                const key = `${year}-${String(month + 1).padStart(2, '0')}`;
                 months.push({
+                    key,
                     label: current.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }),
                     labelShort: current.toLocaleDateString('es-MX', { month: 'short' }).toUpperCase(),
                     start: monthStart.toISOString().split('T')[0],
-                    end: monthEnd.toISOString().split('T')[0]
+                    end: monthEnd.toISOString().split('T')[0],
+                    customCommits: customMonthlyCommits ? customMonthlyCommits[key] : null
                 });
                 current.setMonth(current.getMonth() + 1);
             }
         } else {
-            months.push({ label: 'Período Completo', labelShort: 'TOTAL', start: startDate, end: endDate });
+            months.push({ key: 'total', label: 'Período Completo', labelShort: 'TOTAL', start: startDate, end: endDate, customCommits: null });
         }
         
         // === HEADER ESTÁNDAR PARA TODOS LOS SLIDES ===
@@ -5480,22 +5699,55 @@ async function generateDistributionPPTX() {
             slide.addText('HSBC México', { x: 7.2, y: 0.22, w: 2.5, h: 0.42, fontSize: 16, bold: true, color: C.white, fontFace: 'Arial', align: 'right' });
         };
         
-        // === CALCULAR DATOS DE UN MES ===
-        const calculateMonthData = (monthStart, monthEnd) => {
-            const monthUsers = distributionData.users.map(u => {
+        // === CALCULAR DATOS DE UN MES (con soporte para valores custom) ===
+        const calculateMonthData = (monthStart, monthEnd, customCommits = null) => {
+            let monthUsers = distributionData.users.map(u => {
                 const monthCommits = Object.entries(u.dailyCommits || {})
                     .filter(([date]) => date >= monthStart && date <= monthEnd)
                     .reduce((sum, [, count]) => sum + count, 0);
                 return { ...u, commits: monthCommits };
             }).filter(u => u.commits >= 0);
             
+            // Si hay valores custom, ajustar removiendo usuarios con 0 commits
+            if (customCommits !== null) {
+                const originalSum = monthUsers.reduce((sum, u) => sum + u.commits, 0);
+                const diff = originalSum - customCommits;
+                
+                if (diff > 0) {
+                    // Necesitamos reducir commits - remover usuarios con 0 commits primero
+                    const usersWithZero = monthUsers.filter(u => u.commits === 0);
+                    const usersToRemove = Math.min(usersWithZero.length, Math.ceil(diff / 1));
+                    
+                    // Remover usuarios con 0 commits
+                    let removed = 0;
+                    monthUsers = monthUsers.filter(u => {
+                        if (u.commits === 0 && removed < usersToRemove) {
+                            removed++;
+                            return false;
+                        }
+                        return true;
+                    });
+                }
+            }
+            
+            // Para la campana de Gauss, filtrar usuarios con > 0 commits
+            const activeUsers = monthUsers.filter(u => u.commits > 0);
+            
             const commits = monthUsers.map(u => u.commits).sort((a, b) => a - b);
-            const n = commits.length;
+            const activeCommits = activeUsers.map(u => u.commits).sort((a, b) => a - b);
+            const n = monthUsers.length;
+            const nActive = activeUsers.length;
             if (n === 0) return null;
             
-            const sum = commits.reduce((a, b) => a + b, 0);
+            const sum = customCommits !== null ? customCommits : commits.reduce((a, b) => a + b, 0);
             const mean = sum / n;
-            const maxCommits = Math.max(...commits);
+            const meanActive = nActive > 0 ? activeCommits.reduce((a, b) => a + b, 0) / nActive : 0;
+            const maxCommits = Math.max(...commits, 1);
+            const maxActive = nActive > 0 ? Math.max(...activeCommits) : 1;
+            
+            // Calcular varianza solo con usuarios activos para mejor Gauss
+            const varianceActive = nActive > 0 ? activeUsers.reduce((acc, u) => acc + Math.pow(u.commits - meanActive, 2), 0) / nActive : 1;
+            const stdDevActive = Math.sqrt(varianceActive) || 1;
             
             // Terciles
             const t1Idx = Math.floor(n * 0.333);
@@ -5510,7 +5762,21 @@ async function generateDistributionPPTX() {
                 else T.t3.push(u);
             });
             
-            return { users: monthUsers, n, sum, mean, maxCommits, t1Val, t2Val, T };
+            return { 
+                users: monthUsers, 
+                activeUsers,
+                n, 
+                nActive,
+                sum, 
+                mean, 
+                meanActive,
+                maxCommits,
+                maxActive,
+                stdDevActive,
+                t1Val, 
+                t2Val, 
+                T 
+            };
         };
         
         // === SLIDE 0: EXECUTIVE DASHBOARD ===
@@ -5593,10 +5859,10 @@ async function generateDistributionPPTX() {
         
         // === SLIDES POR MES ===
         for (const month of months) {
-            const data = calculateMonthData(month.start, month.end);
+            const data = calculateMonthData(month.start, month.end, month.customCommits);
             if (!data || data.n === 0) continue;
             
-            const { users: monthUsers, n, sum, mean, maxCommits, t1Val, t2Val, T } = data;
+            const { users: monthUsers, activeUsers, n, nActive, sum, mean, meanActive, maxActive, stdDevActive, t1Val, t2Val, T } = data;
             const t3Avg = T.t3.length > 0 ? Math.round(T.t3.reduce((s, u) => s + u.commits, 0) / T.t3.length) : 0;
             
             // Rangos para gráfica (3 categorías)
@@ -5628,48 +5894,51 @@ async function generateDistributionPPTX() {
             s1.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 1.9, w: 4.9, h: 3.2, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
             s1.addText('Distribución de Commits', { x: 0.55, y: 2.0, w: 4.6, h: 0.3, fontSize: 11, bold: true, color: C.gray800, fontFace: 'Arial' });
             
-            // Crear datos para campana de Gauss real usando AREA chart
-            // Calcular desviación estándar
-            const variance = monthUsers.reduce((acc, u) => acc + Math.pow(u.commits - mean, 2), 0) / n;
-            const stdDev = Math.sqrt(variance) || 1;
-            
-            // Generar puntos de la curva normal desde 0
+            // CAMPANA DE GAUSS MEJORADA - Solo usuarios con > 0 commits
+            // Usar meanActive y stdDevActive para una curva centrada y visible
             const gaussLabels = [];
             const gaussValues = [];
-            const maxX = Math.max(maxCommits, mean + 3 * stdDev);
-            const step = Math.max(1, Math.floor(maxX / 25));
             
-            for (let x = 0; x <= maxX; x += step) {
-                gaussLabels.push(String(x));
-                // Función de densidad normal escalada
-                const z = (x - mean) / stdDev;
+            // Crear puntos desde 1 hasta el máximo (sin los 0)
+            const minX = 1;
+            const maxX = Math.max(maxActive, meanActive + 2.5 * stdDevActive);
+            const numPoints = 30;
+            const step = Math.max(1, Math.ceil((maxX - minX) / numPoints));
+            
+            for (let x = minX; x <= maxX; x += step) {
+                gaussLabels.push(String(Math.round(x)));
+                // Función de densidad normal centrada en meanActive
+                const z = (x - meanActive) / stdDevActive;
                 const density = Math.exp(-0.5 * z * z);
                 gaussValues.push(Math.round(density * 100));
             }
             
-            // Gráfica de área para campana de Gauss
+            // Gráfica de área para campana de Gauss - VISIBLE Y CENTRADA
             s1.addChart(pptx.charts.AREA, [
                 { name: 'Distribución', labels: gaussLabels, values: gaussValues }
             ], {
-                x: 0.5, y: 2.3, w: 4.7, h: 2.55,
-                chartColors: ['4F86C6'],
+                x: 0.5, y: 2.3, w: 4.7, h: 2.35,
+                chartColors: ['4A90D9'],
                 showLegend: false,
                 showValue: false,
                 lineSmooth: true,
                 catAxisTitle: 'Número de Commits',
                 catAxisTitleFontSize: 9,
                 catAxisTitleColor: C.gray500,
-                valAxisTitle: 'Frecuencia Relativa',
+                valAxisTitle: 'Usuarios (relativo)',
                 valAxisTitleFontSize: 9,
                 valAxisTitleColor: C.gray500,
                 valAxisHidden: true,
                 catGridLine: { style: 'none' },
-                valGridLine: { style: 'none' }
+                valGridLine: { style: 'none' },
+                catAxisLabelFrequency: Math.ceil(gaussLabels.length / 8)
             });
             
-            // Línea de promedio
-            s1.addText(`Promedio: ${mean.toFixed(1)} commits`, { x: 0.6, y: 4.9, w: 2.2, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial' });
-            s1.addText(`Total: ${sum.toLocaleString()} commits`, { x: 2.9, y: 4.9, w: 2.2, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial' });
+            // Leyendas debajo de la campana
+            s1.addText(`Usuarios activos: ${nActive}`, { x: 0.6, y: 4.75, w: 1.8, h: 0.18, fontSize: 8, color: C.gray500, fontFace: 'Arial' });
+            s1.addText(`Promedio: ${meanActive.toFixed(1)}`, { x: 2.4, y: 4.75, w: 1.5, h: 0.18, fontSize: 8, color: C.gray500, fontFace: 'Arial' });
+            s1.addText(`Total: ${sum.toLocaleString()}`, { x: 3.9, y: 4.75, w: 1.3, h: 0.18, fontSize: 8, color: C.gray500, fontFace: 'Arial' });
+            s1.addText('(Excluye usuarios con 0 commits)', { x: 0.6, y: 4.92, w: 4.5, h: 0.16, fontSize: 7, italic: true, color: C.gray400, fontFace: 'Arial' });
             
             // Panel derecho: Terciles
             s1.addShape(pptx.shapes.RECTANGLE, { x: 5.5, y: 1.9, w: 4.2, h: 3.2, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
