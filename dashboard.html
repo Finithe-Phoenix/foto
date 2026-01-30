@@ -6846,36 +6846,36 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             };
             
             // ═══════════════════════════════════════════════════════════════
-            // SLIDE 1: RESUMEN EJECUTIVO CON CAMPANA DE GAUSS
+            // SLIDE 1: EXECUTIVE SUMMARY WITH GAUSSIAN BELL CURVE
             // ═══════════════════════════════════════════════════════════════
             const sResumen = pptx.addSlide();
             addHeader(sResumen, `${monthName} ${yearNum}`);
             
-            // Título y fecha (izquierda)
-            sResumen.addText('Resumen Ejecutivo', { x: 0.3, y: 1.05, w: 4, h: 0.4, fontSize: 22, bold: true, color: C.gray800, fontFace: 'Arial' });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.43, w: 1.0, h: 0.04, fill: { color: C.hsbcRed } });
-            sResumen.addText(`${month.start} al ${month.end}`, { x: 0.3, y: 1.52, w: 4, h: 0.2, fontSize: 9, color: C.gray500, fontFace: 'Arial' });
+            // Title and date (left) - centered vertically
+            sResumen.addText('Executive Summary', { x: 0.3, y: 1.08, w: 4, h: 0.38, fontSize: 22, bold: true, color: C.gray800, fontFace: 'Arial' });
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.44, w: 1.0, h: 0.04, fill: { color: C.hsbcRed } });
+            sResumen.addText(`${month.start} to ${month.end}`, { x: 0.3, y: 1.52, w: 4, h: 0.2, fontSize: 9, color: C.gray500, fontFace: 'Arial' });
             
-            // KPIs (derecha arriba) - más compactos
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.8, y: 1.0, w: 1.8, h: 0.72, fill: { color: C.gray100 }, line: { color: C.gray200, pt: 1 } });
-            sResumen.addText(n.toString(), { x: 5.8, y: 1.02, w: 1.8, h: 0.4, fontSize: 26, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
-            sResumen.addText('Usuarios', { x: 5.8, y: 1.44, w: 1.8, h: 0.22, fontSize: 9, color: C.gray500, fontFace: 'Arial', align: 'center' });
+            // KPIs (right top) - aligned and compact
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.9, y: 1.05, w: 1.8, h: 0.68, fill: { color: C.gray100 }, line: { color: C.gray200, pt: 1 } });
+            sResumen.addText(n.toString(), { x: 5.9, y: 1.08, w: 1.8, h: 0.38, fontSize: 24, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
+            sResumen.addText('Users', { x: 5.9, y: 1.48, w: 1.8, h: 0.2, fontSize: 9, color: C.gray500, fontFace: 'Arial', align: 'center' });
             
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 7.8, y: 1.0, w: 1.8, h: 0.72, fill: { color: C.gray100 }, line: { color: C.gray200, pt: 1 } });
-            sResumen.addText(mean.toFixed(1), { x: 7.8, y: 1.02, w: 1.8, h: 0.4, fontSize: 26, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
-            sResumen.addText('Promedio', { x: 7.8, y: 1.44, w: 1.8, h: 0.22, fontSize: 9, color: C.gray500, fontFace: 'Arial', align: 'center' });
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 7.85, y: 1.05, w: 1.8, h: 0.68, fill: { color: C.gray100 }, line: { color: C.gray200, pt: 1 } });
+            sResumen.addText(mean.toFixed(1), { x: 7.85, y: 1.08, w: 1.8, h: 0.38, fontSize: 24, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
+            sResumen.addText('Avg Commits', { x: 7.85, y: 1.48, w: 1.8, h: 0.2, fontSize: 9, color: C.gray500, fontFace: 'Arial', align: 'center' });
             
-            // Panel izquierdo - Campana de Gauss (ajustado)
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.85, w: 4.8, h: 3.45, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-            sResumen.addText('Distribución de Commits', { x: 0.4, y: 1.92, w: 4.6, h: 0.25, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
+            // Left panel - Gaussian Bell Curve (centered)
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.88, w: 4.8, h: 3.4, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
+            sResumen.addText('Commits Distribution', { x: 0.4, y: 1.95, w: 4.6, h: 0.25, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
             
-            // Dibujar campana de Gauss con barras azules (histograma visual)
+            // Draw Gaussian bell curve with blue bars (histogram)
             const bellX = 0.5;
-            const bellY = 2.25;
+            const bellY = 2.28;
             const bellW = 4.4;
-            const bellH = 2.3;
+            const bellH = 2.25;
             
-            // Crear efecto de campana con múltiples barras azules
+            // Create bell effect with multiple blue bars
             const barCount = 18;
             const barWidth = bellW / barCount;
             for (let i = 0; i < barCount; i++) {
@@ -6892,33 +6892,33 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 });
             }
             
-            // Línea base
+            // Base line
             sResumen.addShape(pptx.shapes.RECTANGLE, { x: bellX, y: bellY + bellH, w: bellW, h: 0.02, fill: { color: C.gray400 } });
             
-            // Etiquetas de la campana
-            sResumen.addText('Número de Commits', { x: bellX, y: bellY + bellH + 0.05, w: bellW, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'center' });
+            // Bell curve labels
+            sResumen.addText('Number of Commits', { x: bellX, y: bellY + bellH + 0.06, w: bellW, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'center' });
             sResumen.addText(`μ=${mean.toFixed(1)}`, { x: bellX + bellW/2 - 0.6, y: bellY + 0.1, w: 0.6, h: 0.18, fontSize: 8, bold: true, color: C.gray800, fontFace: 'Arial', align: 'center' });
             sResumen.addText(`σ=${stdDev.toFixed(1)}`, { x: bellX + bellW/2, y: bellY + 0.1, w: 0.6, h: 0.18, fontSize: 8, color: C.gray600, fontFace: 'Arial', align: 'center' });
             
-            // Leyenda de la campana (dentro del panel)
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 4.85, w: 0.2, h: 0.1, fill: { color: '3B82F6' } });
-            sResumen.addText('68% ±1σ', { x: 0.75, y: 4.83, w: 1.0, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 1.9, y: 4.85, w: 0.2, h: 0.1, fill: { color: '93C5FD' } });
-            sResumen.addText('95% ±2σ', { x: 2.15, y: 4.83, w: 1.0, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+            // Bell curve legend (inside panel)
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 4.88, w: 0.2, h: 0.1, fill: { color: '3B82F6' } });
+            sResumen.addText('68% within ±1σ', { x: 0.75, y: 4.86, w: 1.2, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 2.1, y: 4.88, w: 0.2, h: 0.1, fill: { color: '93C5FD' } });
+            sResumen.addText('95% within ±2σ', { x: 2.35, y: 4.86, w: 1.2, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
             
-            // Panel derecho - Gráfica de barras verticales por rangos
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.3, y: 1.85, w: 4.4, h: 3.45, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-            sResumen.addText('Distribución por Rangos', { x: 5.4, y: 1.92, w: 4.2, h: 0.25, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
+            // Right panel - Bar chart by ranges (centered)
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.25, y: 1.88, w: 4.4, h: 3.4, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
+            sResumen.addText('Distribution by Ranges', { x: 5.35, y: 1.95, w: 4.2, h: 0.25, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
             
-            // Gráfica de barras verticales
+            // Vertical bar chart
             sResumen.addChart(pptx.charts.BAR, [
                 { 
-                    name: 'Usuarios', 
+                    name: 'Users', 
                     labels: ['0', '1-5', '6-10', '+10'], 
                     values: [rangesChart.zero, rangesChart.low, rangesChart.mid, rangesChart.high] 
                 }
             ], {
-                x: 5.4, y: 2.2, w: 4.2, h: 2.9,
+                x: 5.35, y: 2.22, w: 4.2, h: 2.85,
                 barDir: 'col',
                 chartColors: [C.red, C.amber, C.amber, C.green],
                 showLegend: false, 
@@ -6933,46 +6933,46 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 valGridLine: { style: 'none' }
             });
             
-            // Etiqueta de eje X
-            sResumen.addText('Commits', { x: 5.4, y: 5.05, w: 4.2, h: 0.18, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'center' });
+            // X-axis label
+            sResumen.addText('Commits', { x: 5.35, y: 5.02, w: 4.2, h: 0.18, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'center' });
             
             // ═══════════════════════════════════════════════════════════════
-            // SLIDE 2: DASHBOARD MENSUAL - MAPA DE CALOR
+            // SLIDE 2: MONTHLY DASHBOARD - HEAT MAP
             // ═══════════════════════════════════════════════════════════════
             const s1 = pptx.addSlide();
             
-            // Header con mes y año
+            // Header with month and year
             s1.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 10, h: 1.0, fill: { color: C.navy } });
             s1.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 1.0, w: 10, h: 0.05, fill: { color: C.hsbcRed } });
             
-            // Mes y año en el header
+            // Month and year in header
             s1.addText(`${monthName.toUpperCase()} ${yearNum}`, { x: 0.3, y: 0.25, w: 4, h: 0.5, fontSize: 28, bold: true, color: C.white, fontFace: 'Arial' });
-            s1.addText('Adopción Diaria de GitHub Copilot', { x: 0.3, y: 0.7, w: 4, h: 0.25, fontSize: 11, color: C.gray400, fontFace: 'Arial' });
+            s1.addText('Daily GitHub Copilot Adoption', { x: 0.3, y: 0.7, w: 4, h: 0.25, fontSize: 11, color: C.gray400, fontFace: 'Arial' });
             
-            // KPIs en el header derecho
+            // KPIs in right header
             s1.addShape(pptx.shapes.RECTANGLE, { x: 5.0, y: 0.15, w: 1.5, h: 0.7, fill: { color: '1E3A5F' }, line: { color: C.white, pt: 1 } });
             s1.addText(String(n), { x: 5.0, y: 0.18, w: 1.5, h: 0.4, fontSize: 24, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-            s1.addText('USUARIOS', { x: 5.0, y: 0.58, w: 1.5, h: 0.22, fontSize: 7, color: C.gray400, fontFace: 'Arial', align: 'center' });
+            s1.addText('USERS', { x: 5.0, y: 0.58, w: 1.5, h: 0.22, fontSize: 7, color: C.gray400, fontFace: 'Arial', align: 'center' });
             
             s1.addShape(pptx.shapes.RECTANGLE, { x: 6.6, y: 0.15, w: 1.5, h: 0.7, fill: { color: C.green }, line: { color: C.white, pt: 1 } });
             s1.addText(String(nActive), { x: 6.6, y: 0.18, w: 1.5, h: 0.4, fontSize: 24, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-            s1.addText('ACTIVOS', { x: 6.6, y: 0.58, w: 1.5, h: 0.22, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
+            s1.addText('ACTIVE', { x: 6.6, y: 0.58, w: 1.5, h: 0.22, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
             
             s1.addShape(pptx.shapes.RECTANGLE, { x: 8.2, y: 0.15, w: 1.5, h: 0.7, fill: { color: C.blue }, line: { color: C.white, pt: 1 } });
             s1.addText(`${adoptionPct}%`, { x: 8.2, y: 0.18, w: 1.5, h: 0.4, fontSize: 24, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-            s1.addText('ADOPCIÓN', { x: 8.2, y: 0.58, w: 1.5, h: 0.22, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
+            s1.addText('ADOPTION', { x: 8.2, y: 0.58, w: 1.5, h: 0.22, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
             
-            // ═══ CALENDARIO MEJORADO ═══
+            // ═══ IMPROVED CALENDAR ═══
             const calX = 0.3;
             const calY = 1.25;
             const cellW = 1.28;
             const cellH = 0.68;
             
-            // Título del calendario con explicación
-            s1.addText('MAPA DE CALOR - ACTIVIDAD DIARIA', { x: calX, y: calY, w: 5, h: 0.25, fontSize: 11, bold: true, color: C.gray800, fontFace: 'Arial' });
+            // Calendar title
+            s1.addText('HEAT MAP - DAILY ACTIVITY', { x: calX, y: calY, w: 5, h: 0.25, fontSize: 11, bold: true, color: C.gray800, fontFace: 'Arial' });
             
-            // Encabezados de días
-            const dayNames = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+            // Day headers
+            const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
             const dayHeaderY = calY + 0.3;
             
             dayNames.forEach((day, i) => {
@@ -6988,7 +6988,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 });
             });
             
-            // Grid del calendario
+            // Calendar grid
             const startDayOfWeek = firstDayOfMonth.getDay();
             let row = 0;
             let col = startDayOfWeek;
@@ -7065,50 +7065,50 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 if (col > 6) { col = 0; row++; }
             }
             
-            // ═══ LEYENDA EXPLICATIVA (más clara) ═══
+            // ═══ READING GUIDE ═══
             const legY = 4.55;
             s1.addShape(pptx.shapes.RECTANGLE, { x: calX, y: legY, w: 8.9, h: 0.95, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
             
-            // Título de leyenda
-            s1.addText('GUÍA DE LECTURA', { x: calX + 0.1, y: legY + 0.08, w: 2, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
+            // Legend title
+            s1.addText('READING GUIDE', { x: calX + 0.1, y: legY + 0.08, w: 2, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
             
-            // Explicación del formato de celda
-            s1.addText('Formato celda:', { x: calX + 0.1, y: legY + 0.35, w: 1.2, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial' });
-            s1.addText('Activos/Total = usuarios que usaron Copilot ese día vs total de usuarios', { x: calX + 1.3, y: legY + 0.35, w: 4.5, h: 0.18, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
-            s1.addText('% = porcentaje de adopción del día', { x: calX + 1.3, y: legY + 0.55, w: 4.5, h: 0.18, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
+            // Cell format explanation
+            s1.addText('Cell format:', { x: calX + 0.1, y: legY + 0.35, w: 1.0, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial' });
+            s1.addText('Active/Total = users who used Copilot that day vs total users', { x: calX + 1.1, y: legY + 0.35, w: 4.5, h: 0.18, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
+            s1.addText('% = daily adoption percentage', { x: calX + 1.1, y: legY + 0.55, w: 4.5, h: 0.18, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
             
-            // Colores
-            s1.addText('Colores:', { x: calX + 6.0, y: legY + 0.08, w: 0.8, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial' });
+            // Colors
+            s1.addText('Colors:', { x: calX + 5.8, y: legY + 0.08, w: 0.8, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial' });
             
-            // Leyenda de colores (misma lógica que calendario País)
-            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 6.0, y: legY + 0.32, w: 0.2, h: 0.15, fill: { color: 'CCFBF1' }, line: { color: '0D9488', pt: 1 } });
-            s1.addText('Copilot + Commits', { x: calX + 6.25, y: legY + 0.3, w: 1.3, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            // Color legend
+            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 5.8, y: legY + 0.32, w: 0.2, h: 0.15, fill: { color: 'CCFBF1' }, line: { color: '0D9488', pt: 1 } });
+            s1.addText('Copilot + Commits', { x: calX + 6.05, y: legY + 0.3, w: 1.3, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
             
-            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 7.6, y: legY + 0.32, w: 0.2, h: 0.15, fill: { color: 'FEF3C7' }, line: { color: 'D4AF37', pt: 1 } });
-            s1.addText('Actividad parcial', { x: calX + 7.85, y: legY + 0.3, w: 1.1, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 7.5, y: legY + 0.32, w: 0.2, h: 0.15, fill: { color: 'FEF3C7' }, line: { color: 'D4AF37', pt: 1 } });
+            s1.addText('Partial activity', { x: calX + 7.75, y: legY + 0.3, w: 1.1, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
             
-            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 6.0, y: legY + 0.55, w: 0.2, h: 0.15, fill: { color: 'FEE2E2' }, line: { color: 'DC2626', pt: 1 } });
-            s1.addText('Sin actividad', { x: calX + 6.25, y: legY + 0.53, w: 1.1, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 5.8, y: legY + 0.55, w: 0.2, h: 0.15, fill: { color: 'FEE2E2' }, line: { color: 'DC2626', pt: 1 } });
+            s1.addText('No activity', { x: calX + 6.05, y: legY + 0.53, w: 1.0, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
             
-            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 7.6, y: legY + 0.55, w: 0.2, h: 0.15, fill: { color: C.gray100 }, line: { color: C.gray300, pt: 1 } });
-            s1.addText('Fin de semana', { x: calX + 7.85, y: legY + 0.53, w: 1.1, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 7.5, y: legY + 0.55, w: 0.2, h: 0.15, fill: { color: C.gray100 }, line: { color: C.gray300, pt: 1 } });
+            s1.addText('Weekend', { x: calX + 7.75, y: legY + 0.53, w: 1.0, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
             
             // ═══════════════════════════════════════════════════════════════
-            // SLIDE 2: DISTRIBUCIÓN DETALLADA
+            // SLIDE 3: USER DISTRIBUTION
             // ═══════════════════════════════════════════════════════════════
             const s2 = pptx.addSlide();
             addHeader(s2, `${monthName} ${yearNum}`);
             
-            // Título con estilo
-            s2.addText('Distribución de Usuarios por Actividad', { x: 0.3, y: 1.0, w: 5, h: 0.45, fontSize: 22, bold: true, color: C.navy, fontFace: 'Arial' });
+            // Title with style
+            s2.addText('User Distribution by Activity', { x: 0.3, y: 1.0, w: 5, h: 0.45, fontSize: 22, bold: true, color: C.navy, fontFace: 'Arial' });
             s2.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.42, w: 1.2, h: 0.05, fill: { color: C.hsbcRed } });
-            s2.addText('Segmentación por número de commits realizados con Copilot', { x: 0.3, y: 1.52, w: 5, h: 0.25, fontSize: 9, italic: true, color: C.gray500, fontFace: 'Arial' });
+            s2.addText('Segmentation by number of commits made with Copilot', { x: 0.3, y: 1.52, w: 5, h: 0.25, fontSize: 9, italic: true, color: C.gray500, fontFace: 'Arial' });
             
-            // KPIs superiores premium
+            // Premium top KPIs
             const kpiData = [
-                { value: String(n), label: 'Total Usuarios', bg: C.gray50, border: C.gray300, color: C.gray800 },
-                { value: `${adoptionPct}%`, label: 'Tasa Adopción', bg: C.greenBg, border: C.green, color: C.green },
-                { value: mean.toFixed(1), label: 'Promedio Commits', bg: C.blueBg, border: C.blue, color: C.blue }
+                { value: String(n), label: 'Total Users', bg: C.gray50, border: C.gray300, color: C.gray800 },
+                { value: `${adoptionPct}%`, label: 'Adoption Rate', bg: C.greenBg, border: C.green, color: C.green },
+                { value: mean.toFixed(1), label: 'Avg Commits', bg: C.blueBg, border: C.blue, color: C.blue }
             ];
             
             kpiData.forEach((kpi, i) => {
@@ -7118,12 +7118,12 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 s2.addText(kpi.label, { x: kx, y: 1.48, w: 1.35, h: 0.25, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
             });
             
-            // Gráfica de barras horizontal
+            // Horizontal bar chart
             s2.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.95, w: 4.8, h: 2.65, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-            s2.addText('Usuarios por Rango de Commits', { x: 0.4, y: 2.02, w: 4.6, h: 0.22, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
+            s2.addText('Users by Commit Range', { x: 0.4, y: 2.02, w: 4.6, h: 0.22, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
             
             s2.addChart(pptx.charts.BAR, [
-                { name: 'Usuarios', labels: ['Inactivos\n(0 commits)', 'Bajo Uso\n(1-10)', 'Activos\n(+10)'], values: [ranges.zero, ranges.mid, ranges.high] }
+                { name: 'Users', labels: ['Inactive\n(0 commits)', 'Low Use\n(1-10)', 'Active\n(+10)'], values: [ranges.zero, ranges.mid, ranges.high] }
             ], {
                 x: 0.4, y: 2.28, w: 4.6, h: 2.2,
                 barDir: 'bar',
@@ -7132,23 +7132,23 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 dataLabelPosition: 'outEnd',
                 barGapWidthPct: 50,
                 catAxisTitle: '',
-                valAxisTitle: 'Número de Usuarios',
+                valAxisTitle: 'Number of Users',
                 valAxisTitleFontSize: 8,
                 valAxisTitleColor: C.gray600,
                 catGridLine: { style: 'none' },
                 valGridLine: { color: C.gray200, style: 'dash' }
             });
             
-            // Panel de métricas detalladas
+            // Detailed metrics panel
             s2.addShape(pptx.shapes.RECTANGLE, { x: 5.3, y: 1.95, w: 4.4, h: 2.65, fill: { color: C.gray50 }, line: { color: C.gray200, pt: 1 } });
-            s2.addText('Desglose por Segmento', { x: 5.4, y: 2.02, w: 4.2, h: 0.22, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
+            s2.addText('Breakdown by Segment', { x: 5.4, y: 2.02, w: 4.2, h: 0.22, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
             s2.addShape(pptx.shapes.RECTANGLE, { x: 5.4, y: 2.26, w: 0.8, h: 0.03, fill: { color: C.hsbcRed } });
             
-            // Cards de métricas
+            // Metric cards
             const metrics = [
-                { label: 'Inactivos (0 commits)', value: ranges.zero, pct: Math.round((ranges.zero/n)*100), color: C.red, bg: C.redBg, action: 'Requiere capacitación' },
-                { label: 'Bajo Uso (1-10 commits)', value: ranges.mid, pct: Math.round((ranges.mid/n)*100), color: C.amber, bg: C.amberBg, action: 'En desarrollo' },
-                { label: 'Activos (+10 commits)', value: ranges.high, pct: Math.round((ranges.high/n)*100), color: C.green, bg: C.greenBg, action: 'Objetivo alcanzado' }
+                { label: 'Inactive (0 commits)', value: ranges.zero, pct: Math.round((ranges.zero/n)*100), color: C.red, bg: C.redBg, action: 'Requires training' },
+                { label: 'Low Use (1-10 commits)', value: ranges.mid, pct: Math.round((ranges.mid/n)*100), color: C.amber, bg: C.amberBg, action: 'In development' },
+                { label: 'Active (+10 commits)', value: ranges.high, pct: Math.round((ranges.high/n)*100), color: C.green, bg: C.greenBg, action: 'Goal achieved' }
             ];
             
             metrics.forEach((m, i) => {
@@ -7156,27 +7156,27 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 s2.addShape(pptx.shapes.RECTANGLE, { x: 5.4, y: my, w: 4.2, h: 0.65, fill: { color: m.bg }, line: { color: m.color, pt: 1 } });
                 s2.addShape(pptx.shapes.RECTANGLE, { x: 5.4, y: my, w: 0.06, h: 0.65, fill: { color: m.color } });
                 s2.addText(m.label, { x: 5.55, y: my + 0.08, w: 2.8, h: 0.18, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial' });
-                s2.addText(`${m.value} usuarios`, { x: 5.55, y: my + 0.3, w: 1.5, h: 0.22, fontSize: 11, bold: true, color: m.color, fontFace: 'Arial' });
+                s2.addText(`${m.value} users`, { x: 5.55, y: my + 0.3, w: 1.5, h: 0.22, fontSize: 11, bold: true, color: m.color, fontFace: 'Arial' });
                 s2.addText(m.action, { x: 7.1, y: my + 0.3, w: 1.5, h: 0.22, fontSize: 7, italic: true, color: C.gray500, fontFace: 'Arial' });
                 s2.addText(`${m.pct}%`, { x: 8.6, y: my + 0.15, w: 0.9, h: 0.35, fontSize: 16, bold: true, color: m.color, fontFace: 'Arial', align: 'right' });
             });
             
-            // ═══ GUÍA DE LECTURA ═══
+            // ═══ READING GUIDE ═══
             const guideY2 = 4.72;
             s2.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: guideY2, w: 9.4, h: 0.7, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-            s2.addText('GUÍA DE LECTURA', { x: 0.4, y: guideY2 + 0.08, w: 1.5, h: 0.18, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
-            s2.addText('Segmentos:', { x: 0.4, y: guideY2 + 0.32, w: 1.0, h: 0.16, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial' });
-            s2.addText('Inactivos = usuarios con licencia que no usaron Copilot | Bajo Uso = uso ocasional | Activos = uso regular y productivo', { x: 1.4, y: guideY2 + 0.32, w: 6.5, h: 0.16, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
-            s2.addText('Meta:', { x: 0.4, y: guideY2 + 0.5, w: 0.5, h: 0.16, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial' });
-            s2.addText('Incrementar usuarios Activos (+10 commits) y reducir Inactivos mediante capacitación y seguimiento', { x: 0.9, y: guideY2 + 0.5, w: 7.0, h: 0.16, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            s2.addText('READING GUIDE', { x: 0.4, y: guideY2 + 0.08, w: 1.5, h: 0.18, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
+            s2.addText('Segments:', { x: 0.4, y: guideY2 + 0.32, w: 0.9, h: 0.16, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial' });
+            s2.addText('Inactive = licensed users who did not use Copilot | Low Use = occasional use | Active = regular and productive use', { x: 1.3, y: guideY2 + 0.32, w: 6.8, h: 0.16, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            s2.addText('Goal:', { x: 0.4, y: guideY2 + 0.5, w: 0.5, h: 0.16, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial' });
+            s2.addText('Increase Active users (+10 commits) and reduce Inactive through training and follow-up', { x: 0.9, y: guideY2 + 0.5, w: 7.0, h: 0.16, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
             
             // ═══════════════════════════════════════════════════════════════
-            // SLIDE 4: TERCILES BAJO Y MEDIO (T1 y T2)
+            // SLIDE 4: LOW AND MEDIUM TERCILES (T1 and T2)
             // ═══════════════════════════════════════════════════════════════
             const s3 = pptx.addSlide();
             addHeader(s3, `${monthName} ${yearNum}`);
             
-            // Calcular terciles
+            // Calculate terciles
             const sortedByCommits = [...monthUsers].sort((a, b) => a.commits - b.commits);
             const tercil1Idx = Math.floor(n * 0.333);
             const tercil2Idx = Math.floor(n * 0.666);
@@ -7187,57 +7187,57 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             const T2 = monthUsers.filter(u => u.commits > tercil1Val && u.commits <= tercil2Val).sort((a, b) => b.commits - a.commits);
             const T3 = monthUsers.filter(u => u.commits > tercil2Val).sort((a, b) => b.commits - a.commits);
             
-            // Título
-            s3.addText('Análisis por Terciles: Bajo y Medio', { x: 0.3, y: 1.0, w: 5, h: 0.35, fontSize: 20, bold: true, color: C.navy, fontFace: 'Arial' });
+            // Title
+            s3.addText('Tercile Analysis: Low and Medium', { x: 0.3, y: 1.0, w: 5, h: 0.35, fontSize: 20, bold: true, color: C.navy, fontFace: 'Arial' });
             s3.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.33, w: 1.0, h: 0.04, fill: { color: C.hsbcRed } });
-            s3.addText('Usuarios en el 66% inferior - Oportunidad de mejora', { x: 0.3, y: 1.42, w: 5, h: 0.2, fontSize: 9, italic: true, color: C.gray500, fontFace: 'Arial' });
+            s3.addText('Users in the bottom 66% - Improvement opportunity', { x: 0.3, y: 1.42, w: 5, h: 0.2, fontSize: 9, italic: true, color: C.gray500, fontFace: 'Arial' });
             
-            // KPIs superiores derechos
+            // Right top KPIs
             const lowMidPct = Math.round(((T1.length + T2.length) / n) * 100);
             s3.addShape(pptx.shapes.RECTANGLE, { x: 6.4, y: 1.0, w: 1.4, h: 0.62, fill: { color: C.amberBg }, line: { color: C.amber, pt: 2 } });
             s3.addText(`${lowMidPct}%`, { x: 6.4, y: 1.02, w: 1.4, h: 0.35, fontSize: 20, bold: true, color: C.amber, fontFace: 'Arial', align: 'center' });
-            s3.addText('del equipo', { x: 6.4, y: 1.38, w: 1.4, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial', align: 'center' });
+            s3.addText('of team', { x: 6.4, y: 1.38, w: 1.4, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial', align: 'center' });
             
             s3.addShape(pptx.shapes.RECTANGLE, { x: 7.95, y: 1.0, w: 1.7, h: 0.62, fill: { color: C.gray100 }, line: { color: C.gray300, pt: 1 } });
             s3.addText(`${T1.length + T2.length}`, { x: 7.95, y: 1.02, w: 1.7, h: 0.35, fontSize: 20, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
-            s3.addText('usuarios a desarrollar', { x: 7.95, y: 1.38, w: 1.7, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial', align: 'center' });
+            s3.addText('users to develop', { x: 7.95, y: 1.38, w: 1.7, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial', align: 'center' });
             
-            // Card T1 - Bajo (izquierda) - extendida
+            // Card T1 - Low (left) - extended
             s3.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.75, w: 4.55, h: 3.55, fill: { color: C.redBg }, line: { color: C.red, pt: 2 } });
             s3.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.75, w: 0.08, h: 3.55, fill: { color: C.red } });
-            s3.addText('T1 - TERCIL BAJO', { x: 0.5, y: 1.82, w: 3, h: 0.22, fontSize: 11, bold: true, color: C.red, fontFace: 'Arial' });
-            s3.addText(`${T1.length} usuarios | 0-${tercil1Val} commits | ${Math.round((T1.length/n)*100)}%`, { x: 0.5, y: 2.05, w: 4.2, h: 0.16, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
+            s3.addText('T1 - LOW TERCILE', { x: 0.5, y: 1.82, w: 3, h: 0.22, fontSize: 11, bold: true, color: C.red, fontFace: 'Arial' });
+            s3.addText(`${T1.length} users | 0-${tercil1Val} commits | ${Math.round((T1.length/n)*100)}%`, { x: 0.5, y: 2.05, w: 4.2, h: 0.16, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
             
-            // Tabla T1
+            // Table T1
             const t1ListSlide = T1.slice(0, 12);
             const t1RowsSlide = [[
-                { text: 'Usuario', options: { bold: true, fill: { color: C.red }, color: C.white, fontSize: 8 } },
+                { text: 'User', options: { bold: true, fill: { color: C.red }, color: C.white, fontSize: 8 } },
                 { text: 'Commits', options: { bold: true, fill: { color: C.red }, color: C.white, fontSize: 8, align: 'center' } }
             ]];
             t1ListSlide.forEach(u => t1RowsSlide.push([
                 { text: (u.name || u.psid).slice(0, 28), options: { fontSize: 7, color: C.gray800 } },
                 { text: String(u.commits), options: { fontSize: 8, bold: true, color: C.red, align: 'center' } }
             ]));
-            if (T1.length > 12) t1RowsSlide.push([{ text: `+ ${T1.length - 12} más...`, options: { fontSize: 7, color: C.gray500, italic: true, colspan: 2 } }]);
+            if (T1.length > 12) t1RowsSlide.push([{ text: `+ ${T1.length - 12} more...`, options: { fontSize: 7, color: C.gray500, italic: true, colspan: 2 } }]);
             s3.addTable(t1RowsSlide, { x: 0.5, y: 2.28, w: 4.15, h: 2.9, colW: [3.15, 1.0], border: { pt: 0.5, color: C.gray200 }, fontFace: 'Arial' });
             
-            // Card T2 - Medio (derecha) - extendida
+            // Card T2 - Medium (right) - extended
             s3.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: 1.75, w: 4.6, h: 3.55, fill: { color: C.amberBg }, line: { color: C.amber, pt: 2 } });
             s3.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: 1.75, w: 0.08, h: 3.55, fill: { color: C.amber } });
-            s3.addText('T2 - TERCIL MEDIO', { x: 5.25, y: 1.82, w: 3, h: 0.22, fontSize: 11, bold: true, color: C.amber, fontFace: 'Arial' });
-            s3.addText(`${T2.length} usuarios | ${tercil1Val+1}-${tercil2Val} commits | ${Math.round((T2.length/n)*100)}%`, { x: 5.25, y: 2.05, w: 4.2, h: 0.16, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
+            s3.addText('T2 - MEDIUM TERCILE', { x: 5.25, y: 1.82, w: 3, h: 0.22, fontSize: 11, bold: true, color: C.amber, fontFace: 'Arial' });
+            s3.addText(`${T2.length} users | ${tercil1Val+1}-${tercil2Val} commits | ${Math.round((T2.length/n)*100)}%`, { x: 5.25, y: 2.05, w: 4.2, h: 0.16, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
             
-            // Tabla T2
+            // Table T2
             const t2ListSlide = T2.slice(0, 12);
             const t2RowsSlide = [[
-                { text: 'Usuario', options: { bold: true, fill: { color: C.amber }, color: C.white, fontSize: 8 } },
+                { text: 'User', options: { bold: true, fill: { color: C.amber }, color: C.white, fontSize: 8 } },
                 { text: 'Commits', options: { bold: true, fill: { color: C.amber }, color: C.white, fontSize: 8, align: 'center' } }
             ]];
             t2ListSlide.forEach(u => t2RowsSlide.push([
                 { text: (u.name || u.psid).slice(0, 28), options: { fontSize: 7, color: C.gray800 } },
                 { text: String(u.commits), options: { fontSize: 8, bold: true, color: C.amber, align: 'center' } }
             ]));
-            if (T2.length > 12) t2RowsSlide.push([{ text: `+ ${T2.length - 12} más...`, options: { fontSize: 7, color: C.gray500, italic: true, colspan: 2 } }]);
+            if (T2.length > 12) t2RowsSlide.push([{ text: `+ ${T2.length - 12} more...`, options: { fontSize: 7, color: C.gray500, italic: true, colspan: 2 } }]);
             s3.addTable(t2RowsSlide, { x: 5.25, y: 2.28, w: 4.2, h: 2.9, colW: [3.2, 1.0], border: { pt: 0.5, color: C.gray200 }, fontFace: 'Arial' });
             
             // ═══════════════════════════════════════════════════════════════
@@ -7246,67 +7246,91 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             const s4 = pptx.addSlide();
             addHeader(s4, `${monthName} ${yearNum}`);
             
-            // Usuarios con +10 commits (T3)
+            // Users with +10 commits (T3)
             const usersHigh = monthUsers.filter(u => u.commits > 10).sort((a,b) => b.commits - a.commits);
             const highAvg = usersHigh.length > 0 ? Math.round(usersHigh.reduce((s, u) => s + u.commits, 0) / usersHigh.length) : 0;
             const highPct = Math.round((ranges.high / n) * 100);
             const t3Pct = Math.round((T3.length / n) * 100);
             
-            // Header verde del slide (debajo del header principal)
+            // Green header bar (below main header)
             s4.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0.95, w: 10, h: 0.75, fill: { color: C.greenBg } });
-            s4.addText('TOP PERFORMERS - TERCIL ALTO (T3)', { x: 0.3, y: 1.0, w: 4.5, h: 0.32, fontSize: 18, bold: true, color: C.green, fontFace: 'Arial' });
-            s4.addText(`33% superior | ${T3.length} usuarios | >${tercil2Val} commits`, { x: 0.3, y: 1.35, w: 4.5, h: 0.2, fontSize: 9, color: C.gray600, fontFace: 'Arial' });
+            s4.addText('TOP PERFORMERS - HIGH TERCILE (T3)', { x: 0.3, y: 1.0, w: 4.5, h: 0.32, fontSize: 18, bold: true, color: C.green, fontFace: 'Arial' });
+            s4.addText(`Top 33% | ${T3.length} users | >${tercil2Val} commits`, { x: 0.3, y: 1.35, w: 4.5, h: 0.2, fontSize: 9, color: C.gray600, fontFace: 'Arial' });
             
-            // KPIs destacados (alineados a la derecha)
+            // Highlighted KPIs (aligned right)
             s4.addShape(pptx.shapes.RECTANGLE, { x: 5.5, y: 1.0, w: 1.3, h: 0.62, fill: { color: C.green } });
             s4.addText(`${t3Pct}%`, { x: 5.5, y: 1.02, w: 1.3, h: 0.35, fontSize: 18, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-            s4.addText('del equipo', { x: 5.5, y: 1.38, w: 1.3, h: 0.18, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
+            s4.addText('of team', { x: 5.5, y: 1.38, w: 1.3, h: 0.18, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
             
             s4.addShape(pptx.shapes.RECTANGLE, { x: 6.95, y: 1.0, w: 1.3, h: 0.62, fill: { color: C.navy } });
             s4.addText(String(T3.length), { x: 6.95, y: 1.02, w: 1.3, h: 0.35, fontSize: 18, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-            s4.addText('usuarios', { x: 6.95, y: 1.38, w: 1.3, h: 0.18, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
+            s4.addText('users', { x: 6.95, y: 1.38, w: 1.3, h: 0.18, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
             
             const t3Avg = T3.length > 0 ? Math.round(T3.reduce((s, u) => s + u.commits, 0) / T3.length) : 0;
             s4.addShape(pptx.shapes.RECTANGLE, { x: 8.4, y: 1.0, w: 1.25, h: 0.62, fill: { color: C.blue } });
             s4.addText(String(t3Avg), { x: 8.4, y: 1.02, w: 1.25, h: 0.35, fontSize: 16, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-            s4.addText('prom.', { x: 8.4, y: 1.38, w: 1.25, h: 0.18, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
+            s4.addText('avg', { x: 8.4, y: 1.38, w: 1.25, h: 0.18, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
             
-            // Tabla de Top Performers (extendida)
-            s4.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.85, w: 9.4, h: 3.45, fill: { color: C.white }, line: { color: C.green, pt: 2 } });
+            // Top Performers table
+            s4.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.85, w: 9.4, h: 2.75, fill: { color: C.white }, line: { color: C.green, pt: 2 } });
             
-            const t3Top = T3.slice(0, 12);
+            const t3Top = T3.slice(0, 10);
             const t3Rows = [[
                 { text: '#', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } },
-                { text: 'USUARIO', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8 } },
+                { text: 'USER', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8 } },
                 { text: 'PSID', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } },
                 { text: 'COMMITS', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } },
-                { text: 'NIVEL', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } }
+                { text: 'LEVEL', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } }
             ]];
             
             t3Top.forEach((u, i) => {
                 const medal = i < 3 ? ['1°','2°','3°'][i] : String(i+1);
                 const level = u.commits > 50 ? 'Elite' : u.commits > 25 ? 'Senior' : 'Active';
+                const levelColor = u.commits > 50 ? C.green : u.commits > 25 ? C.blue : C.gray600;
                 const rowBg = i % 2 === 0 ? C.gray50 : C.white;
                 t3Rows.push([
                     { text: medal, options: { fontSize: 9, bold: i < 3, align: 'center', fill: { color: rowBg } } },
                     { text: (u.name || u.psid).slice(0, 32), options: { fontSize: 8, bold: i < 3, color: C.gray800, fill: { color: rowBg } } },
                     { text: String(u.psid), options: { fontSize: 7, color: C.gray500, align: 'center', fill: { color: rowBg } } },
                     { text: String(u.commits), options: { fontSize: 9, bold: true, color: C.green, align: 'center', fill: { color: rowBg } } },
-                    { text: level, options: { fontSize: 8, align: 'center', fill: { color: rowBg } } }
+                    { text: level, options: { fontSize: 8, bold: true, color: levelColor, align: 'center', fill: { color: rowBg } } }
                 ]);
             });
             
-            if (T3.length > 12) {
-                t3Rows.push([{ text: `+ ${T3.length - 12} usuarios más...`, options: { fontSize: 7, color: C.gray500, italic: true, colspan: 5, fill: { color: C.greenBg } } }]);
+            if (T3.length > 10) {
+                t3Rows.push([{ text: `+ ${T3.length - 10} more users...`, options: { fontSize: 7, color: C.gray500, italic: true, colspan: 5, fill: { color: C.greenBg } } }]);
             }
             
-            s4.addTable(t3Rows, { x: 0.4, y: 1.95, w: 9.2, h: 3.25, colW: [0.5, 4.2, 1.8, 1.3, 1.4], border: { pt: 0.5, color: C.gray200 }, fontFace: 'Arial' });
+            s4.addTable(t3Rows, { x: 0.4, y: 1.95, w: 9.2, h: 2.55, colW: [0.5, 4.2, 1.8, 1.3, 1.4], border: { pt: 0.5, color: C.gray200 }, fontFace: 'Arial' });
+            
+            // ═══ LEVEL LEGEND ═══
+            const lvlY = 4.75;
+            s4.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: lvlY, w: 9.4, h: 0.6, fill: { color: C.gray50 }, line: { color: C.gray200, pt: 1 } });
+            s4.addText('LEVEL GUIDE:', { x: 0.45, y: lvlY + 0.08, w: 1.1, h: 0.2, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial' });
+            
+            // Elite
+            s4.addShape(pptx.shapes.RECTANGLE, { x: 1.7, y: lvlY + 0.1, w: 0.12, h: 0.12, fill: { color: C.green } });
+            s4.addText('Elite (+50)', { x: 1.85, y: lvlY + 0.08, w: 0.9, h: 0.18, fontSize: 8, bold: true, color: C.green, fontFace: 'Arial' });
+            s4.addText('Power user, highly engaged', { x: 2.75, y: lvlY + 0.08, w: 1.8, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+            
+            // Senior
+            s4.addShape(pptx.shapes.RECTANGLE, { x: 4.7, y: lvlY + 0.1, w: 0.12, h: 0.12, fill: { color: C.blue } });
+            s4.addText('Senior (26-50)', { x: 4.85, y: lvlY + 0.08, w: 1.1, h: 0.18, fontSize: 8, bold: true, color: C.blue, fontFace: 'Arial' });
+            s4.addText('Consistent adopter', { x: 5.95, y: lvlY + 0.08, w: 1.4, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+            
+            // Active
+            s4.addShape(pptx.shapes.RECTANGLE, { x: 7.5, y: lvlY + 0.1, w: 0.12, h: 0.12, fill: { color: C.gray500 } });
+            s4.addText('Active (11-25)', { x: 7.65, y: lvlY + 0.08, w: 1.0, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial' });
+            s4.addText('Regular user', { x: 8.65, y: lvlY + 0.08, w: 1.0, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+            
+            // Second row explanation
+            s4.addText('Levels based on monthly commit count with GitHub Copilot assistance', { x: 0.45, y: lvlY + 0.32, w: 9.0, h: 0.18, fontSize: 7, italic: true, color: C.gray500, fontFace: 'Arial' });
         }
         
-        // Guardar
-        const fileName = `Copilot_Distribucion_${startDate}_${endDate}.pptx`;
+        // Save
+        const fileName = `Copilot_Distribution_${startDate}_${endDate}.pptx`;
         await pptx.writeFile({ fileName });
-        showToast(`Presentación generada: ${months.length * 5} slides`);
+        showToast(`Presentation generated: ${months.length * 5} slides`);
         
     } catch (e) {
         console.error('Error PPTX:', e);
