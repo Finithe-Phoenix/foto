@@ -6436,27 +6436,27 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         s0.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 10, h: 5.63, fill: { color: C.navy } });
         s0.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 4.5, w: 10, h: 1.13, fill: { color: '0D1B2A' } });
         
-        // Línea decorativa HSBC
+        // HSBC decorative line
         s0.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 0.15, h: 5.63, fill: { color: C.hsbcRed } });
         s0.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 2.5, w: 10, h: 0.08, fill: { color: C.hsbcRed } });
         
-        // Logo área
+        // Logo area
         s0.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 0.4, w: 2.5, h: 0.8, fill: { color: C.white } });
         s0.addText('HSBC', { x: 0.6, y: 0.5, w: 2.3, h: 0.6, fontSize: 28, bold: true, color: C.hsbcRed, fontFace: 'Arial' });
         
-        // Título principal centrado
+        // Main title centered
         s0.addText('GitHub Copilot', { x: 0, y: 1.5, w: 10, h: 0.8, fontSize: 48, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-        s0.addText('REPORTE EJECUTIVO DE ADOPCIÓN', { x: 0, y: 2.7, w: 10, h: 0.5, fontSize: 20, color: C.gray400, fontFace: 'Arial', align: 'center' });
+        s0.addText('EXECUTIVE ADOPTION REPORT', { x: 0, y: 2.7, w: 10, h: 0.5, fontSize: 20, color: C.gray400, fontFace: 'Arial', align: 'center' });
         
-        // Subtítulo con país
+        // Subtitle with country
         s0.addText('HSBC MÉXICO', { x: 0, y: 3.4, w: 10, h: 0.45, fontSize: 24, bold: true, color: C.hsbcRed, fontFace: 'Arial', align: 'center' });
         
-        // Métricas destacadas en la parte inferior
+        // Featured metrics at bottom
         const metricY = 4.0;
         const metrics = [
-            { value: '1,019', label: 'Usuarios México', icon: '🇲🇽' },
-            { value: String(totalUsers), label: 'Muestra Análisis', icon: '' },
-            { value: `${adoptionPct}%`, label: 'Tasa de Adopción', icon: '' },
+            { value: '1,019', label: 'Mexico Users', icon: '🇲🇽' },
+            { value: String(totalUsers), label: 'Analysis Sample', icon: '' },
+            { value: `${adoptionPct}%`, label: 'Adoption Rate', icon: '' },
             { value: totalCommits.toLocaleString(), label: 'Total Commits', icon: '💻' }
         ];
         
@@ -6469,44 +6469,44 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         });
         
         // Footer
-        s0.addText(`Período: ${startDate} al ${endDate}`, { x: 0.5, y: 5.2, w: 4, h: 0.25, fontSize: 10, color: C.gray400, fontFace: 'Arial' });
+        s0.addText(`Period: ${startDate} to ${endDate}`, { x: 0.5, y: 5.2, w: 4, h: 0.25, fontSize: 10, color: C.gray400, fontFace: 'Arial' });
         s0.addText('GPS DOME Tech & Ops', { x: 5.5, y: 5.2, w: 4, h: 0.25, fontSize: 10, color: C.gray400, fontFace: 'Arial', align: 'right' });
         
         // ═══════════════════════════════════════════════════════════════
-        // SLIDE 2: DASHBOARD EJECUTIVO DE KPIs
+        // SLIDE 2: EXECUTIVE KPI DASHBOARD
         // ═══════════════════════════════════════════════════════════════
         const s1 = pptx.addSlide();
         
         // Header
         s1.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 10, h: 1.1, fill: { color: C.navy } });
         s1.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 1.1, w: 10, h: 0.06, fill: { color: C.hsbcRed } });
-        s1.addText('DASHBOARD EJECUTIVO', { x: 0.3, y: 0.25, w: 5, h: 0.4, fontSize: 22, bold: true, color: C.white, fontFace: 'Arial' });
-        s1.addText('Métricas Clave de Adopción de GitHub Copilot', { x: 0.3, y: 0.7, w: 5, h: 0.3, fontSize: 11, color: C.gray400, fontFace: 'Arial' });
+        s1.addText('EXECUTIVE DASHBOARD', { x: 0.3, y: 0.25, w: 5, h: 0.4, fontSize: 22, bold: true, color: C.white, fontFace: 'Arial' });
+        s1.addText('Key GitHub Copilot Adoption Metrics', { x: 0.3, y: 0.7, w: 5, h: 0.3, fontSize: 11, color: C.gray400, fontFace: 'Arial' });
         s1.addText('HSBC México', { x: 7.5, y: 0.4, w: 2.2, h: 0.35, fontSize: 14, bold: true, color: C.hsbcRed, fontFace: 'Arial', align: 'right' });
         
-        // KPIs principales - Fila superior
+        // Main KPIs - Top row
         const kpiY = 1.35;
         const kpiW = 2.3;
         const kpiH = 1.35;
         
         const mainKpis = [
-            { value: '1,019', label: 'USUARIOS', sublabel: 'Total México', color: C.navy, icon: '🇲🇽' },
-            { value: String(totalUsers), label: 'MUESTRA', sublabel: 'En análisis', color: C.blue, icon: '' },
-            { value: String(usersWithCommits), label: 'ACTIVOS', sublabel: 'Con commits', color: C.green, icon: '' },
-            { value: `${adoptionPct}%`, label: 'ADOPCIÓN', sublabel: 'Tasa global', color: adoptionPct >= 70 ? C.green : adoptionPct >= 50 ? C.amber : C.red, icon: '' }
+            { value: '1,019', label: 'USERS', sublabel: 'Total Mexico', color: C.navy, icon: '🇲🇽' },
+            { value: String(totalUsers), label: 'SAMPLE', sublabel: 'In analysis', color: C.blue, icon: '' },
+            { value: String(usersWithCommits), label: 'ACTIVE', sublabel: 'With commits', color: C.green, icon: '' },
+            { value: `${adoptionPct}%`, label: 'ADOPTION', sublabel: 'Global rate', color: adoptionPct >= 70 ? C.green : adoptionPct >= 50 ? C.amber : C.red, icon: '' }
         ];
         
         mainKpis.forEach((kpi, i) => {
             const kx = 0.25 + i * (kpiW + 0.15);
             
-            // Card principal
+            // Main card
             s1.addShape(pptx.shapes.RECTANGLE, { x: kx, y: kpiY, w: kpiW, h: kpiH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
             s1.addShape(pptx.shapes.RECTANGLE, { x: kx, y: kpiY, w: kpiW, h: 0.08, fill: { color: kpi.color } });
             
-            // Icono
+            // Icon
             s1.addText(kpi.icon, { x: kx, y: kpiY + 0.15, w: kpiW, h: 0.3, fontSize: 18, fontFace: 'Arial', align: 'center' });
             
-            // Valor
+            // Value
             s1.addText(kpi.value, { x: kx, y: kpiY + 0.45, w: kpiW, h: 0.5, fontSize: 32, bold: true, color: kpi.color, fontFace: 'Arial', align: 'center' });
             
             // Labels
@@ -6514,20 +6514,20 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             s1.addText(kpi.sublabel, { x: kx, y: kpiY + 1.12, w: kpiW, h: 0.18, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'center' });
         });
         
-        // Sección de métricas secundarias
+        // Secondary metrics section
         const secY = 2.9;
         
-        // Panel izquierdo: Distribución por Rangos
+        // Left panel: Distribution by Ranges
         s1.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: secY, w: 4.7, h: 2.5, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
         s1.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: secY, w: 4.7, h: 0.35, fill: { color: C.gray100 } });
-        s1.addText('DISTRIBUCIÓN POR NIVEL DE ACTIVIDAD', { x: 0.35, y: secY + 0.07, w: 4.5, h: 0.25, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial' });
+        s1.addText('DISTRIBUTION BY ACTIVITY LEVEL', { x: 0.35, y: secY + 0.07, w: 4.5, h: 0.25, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial' });
         
-        // Barras de progreso horizontales
+        // Horizontal progress bars
         const barData = [
-            { label: 'Inactivos (0)', value: globalRanges.zero, color: C.red },
-            { label: 'Bajo (1-5)', value: globalRanges.low, color: C.amber },
-            { label: 'Medio (6-10)', value: globalRanges.mid, color: 'F59E0B' },
-            { label: 'Alto (11-25)', value: globalRanges.high, color: C.green },
+            { label: 'Inactive (0)', value: globalRanges.zero, color: C.red },
+            { label: 'Low (1-5)', value: globalRanges.low, color: C.amber },
+            { label: 'Medium (6-10)', value: globalRanges.mid, color: 'F59E0B' },
+            { label: 'High (11-25)', value: globalRanges.high, color: C.green },
             { label: 'Super (+25)', value: globalRanges.super, color: C.blue }
         ];
         
@@ -6558,12 +6558,12 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         s1.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: secY, w: 4.7, h: 0.35, fill: { color: C.gray100 } });
         s1.addText('MÉTRICAS DE PRODUCTIVIDAD', { x: 5.15, y: secY + 0.07, w: 4.5, h: 0.25, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial' });
         
-        // Grid de métricas
+        // Metrics grid
         const prodMetrics = [
-            { icon: '💻', value: totalCommits.toLocaleString(), label: 'Total Commits', sublabel: 'En el período' },
-            { icon: '', value: avgCommits, label: 'Promedio/Usuario', sublabel: 'Todos los usuarios' },
-            { icon: '⚡', value: avgCommitsActive, label: 'Promedio/Activo', sublabel: 'Solo usuarios activos' },
-            { icon: '', value: String(topPerformers[0]?.commits || 0), label: 'Máximo Individual', sublabel: topPerformers[0]?.name?.slice(0,15) || 'Top performer' }
+            { icon: '💻', value: totalCommits.toLocaleString(), label: 'Total Commits', sublabel: 'In period' },
+            { icon: '', value: avgCommits, label: 'Avg/User', sublabel: 'All users' },
+            { icon: '⚡', value: avgCommitsActive, label: 'Avg/Active', sublabel: 'Active users only' },
+            { icon: '', value: String(topPerformers[0]?.commits || 0), label: 'Max Individual', sublabel: topPerformers[0]?.name?.slice(0,15) || 'Top performer' }
         ];
         
         prodMetrics.forEach((pm, i) => {
@@ -6579,32 +6579,32 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         
         // Footer
         s1.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 5.45, w: 10, h: 0.18, fill: { color: C.gray100 } });
-        s1.addText(`Período: ${startDate} al ${endDate}  •  Generado: ${new Date().toLocaleDateString('es-MX')}`, { x: 0.3, y: 5.46, w: 9.4, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+        s1.addText(`Period: ${startDate} to ${endDate}  •  Generated: ${new Date().toLocaleDateString('en-US')}`, { x: 0.3, y: 5.46, w: 9.4, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
         
         // ═══════════════════════════════════════════════════════════════
-        // SLIDE 3: ANÁLISIS DE ADOPCIÓN DETALLADO
+        // SLIDE 3: ADOPTION ANALYSIS
         // ═══════════════════════════════════════════════════════════════
         const s2 = pptx.addSlide();
         
         // Header
         s2.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 10, h: 1.1, fill: { color: C.navy } });
         s2.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 1.1, w: 10, h: 0.06, fill: { color: C.hsbcRed } });
-        s2.addText('ANÁLISIS DE ADOPCIÓN', { x: 0.3, y: 0.25, w: 5, h: 0.4, fontSize: 22, bold: true, color: C.white, fontFace: 'Arial' });
-        s2.addText('Distribución y Segmentación de Usuarios', { x: 0.3, y: 0.7, w: 5, h: 0.3, fontSize: 11, color: C.gray400, fontFace: 'Arial' });
+        s2.addText('ADOPTION ANALYSIS', { x: 0.3, y: 0.25, w: 5, h: 0.4, fontSize: 22, bold: true, color: C.white, fontFace: 'Arial' });
+        s2.addText('User Distribution and Segmentation', { x: 0.3, y: 0.7, w: 5, h: 0.3, fontSize: 11, color: C.gray400, fontFace: 'Arial' });
         
-        // KPI destacado de adopción
+        // Adoption KPI highlight
         s2.addShape(pptx.shapes.RECTANGLE, { x: 7.0, y: 0.2, w: 2.7, h: 0.75, fill: { color: adoptionPct >= 70 ? C.green : adoptionPct >= 50 ? C.amber : C.red } });
         s2.addText(`${adoptionPct}%`, { x: 7.0, y: 0.22, w: 2.7, h: 0.45, fontSize: 28, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-        s2.addText('TASA DE ADOPCIÓN', { x: 7.0, y: 0.68, w: 2.7, h: 0.22, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
+        s2.addText('ADOPTION RATE', { x: 7.0, y: 0.68, w: 2.7, h: 0.22, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
         
-        // Panel izquierdo: Gráfica de Dona grande
+        // Left panel: Large Doughnut Chart
         s2.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: 1.35, w: 4.5, h: 4.0, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
         s2.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: 1.35, w: 4.5, h: 0.4, fill: { color: C.navy } });
-        s2.addText('DISTRIBUCIÓN DE ADOPCIÓN', { x: 0.35, y: 1.42, w: 4.3, h: 0.28, fontSize: 10, bold: true, color: C.white, fontFace: 'Arial' });
+        s2.addText('ADOPTION DISTRIBUTION', { x: 0.35, y: 1.42, w: 4.3, h: 0.28, fontSize: 10, bold: true, color: C.white, fontFace: 'Arial' });
         
-        // Gráfica de dona
+        // Doughnut chart
         s2.addChart(pptx.charts.DOUGHNUT, [
-            { name: 'Adopción', labels: ['Activos', 'Inactivos'], values: [usersWithCommits, usersInactive] }
+            { name: 'Adoption', labels: ['Active', 'Inactive'], values: [usersWithCommits, usersInactive] }
         ], {
             x: 0.5, y: 1.9, w: 4.0, h: 2.2,
             chartColors: [C.green, C.red],
@@ -6613,27 +6613,27 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             holeSize: 55
         });
         
-        // Leyenda detallada
+        // Detailed legend
         s2.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 4.2, w: 2.0, h: 0.5, fill: { color: C.greenBg }, line: { color: C.green, pt: 2 } });
-        s2.addText('ACTIVOS', { x: 0.5, y: 4.22, w: 1.8, h: 0.2, fontSize: 9, bold: true, color: C.green, fontFace: 'Arial' });
-        s2.addText(`${usersWithCommits} usuarios (${adoptionPct}%)`, { x: 0.5, y: 4.42, w: 1.8, h: 0.2, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
+        s2.addText('ACTIVE', { x: 0.5, y: 4.22, w: 1.8, h: 0.2, fontSize: 9, bold: true, color: C.green, fontFace: 'Arial' });
+        s2.addText(`${usersWithCommits} users (${adoptionPct}%)`, { x: 0.5, y: 4.42, w: 1.8, h: 0.2, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
         
         s2.addShape(pptx.shapes.RECTANGLE, { x: 2.55, y: 4.2, w: 2.0, h: 0.5, fill: { color: C.redBg }, line: { color: C.red, pt: 2 } });
-        s2.addText('INACTIVOS', { x: 2.65, y: 4.22, w: 1.8, h: 0.2, fontSize: 9, bold: true, color: C.red, fontFace: 'Arial' });
-        s2.addText(`${usersInactive} usuarios (${100-adoptionPct}%)`, { x: 2.65, y: 4.42, w: 1.8, h: 0.2, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
+        s2.addText('INACTIVE', { x: 2.65, y: 4.22, w: 1.8, h: 0.2, fontSize: 9, bold: true, color: C.red, fontFace: 'Arial' });
+        s2.addText(`${usersInactive} users (${100-adoptionPct}%)`, { x: 2.65, y: 4.42, w: 1.8, h: 0.2, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
         
         // Insight
         s2.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 4.85, w: 4.2, h: 0.45, fill: { color: C.blueBg }, line: { color: C.blue, pt: 1 } });
-        s2.addText(`INSIGHT: ${adoptionPct >= 70 ? 'Excelente adopción!' : adoptionPct >= 50 ? 'Adopción en progreso' : 'Oportunidad de mejora'} - Meta: 80%`, { x: 0.5, y: 4.95, w: 4.0, h: 0.25, fontSize: 8, color: C.blue, fontFace: 'Arial' });
+        s2.addText(`INSIGHT: ${adoptionPct >= 70 ? 'Excellent adoption!' : adoptionPct >= 50 ? 'Adoption in progress' : 'Improvement opportunity'} - Goal: 80%`, { x: 0.5, y: 4.95, w: 4.0, h: 0.25, fontSize: 8, color: C.blue, fontFace: 'Arial' });
         
-        // Panel derecho: Segmentación detallada
+        // Right panel: Detailed segmentation
         s2.addShape(pptx.shapes.RECTANGLE, { x: 4.9, y: 1.35, w: 4.85, h: 4.0, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
         s2.addShape(pptx.shapes.RECTANGLE, { x: 4.9, y: 1.35, w: 4.85, h: 0.4, fill: { color: C.navy } });
-        s2.addText('SEGMENTACIÓN POR NIVEL DE ACTIVIDAD', { x: 5.0, y: 1.42, w: 4.65, h: 0.28, fontSize: 10, bold: true, color: C.white, fontFace: 'Arial' });
+        s2.addText('SEGMENTATION BY ACTIVITY LEVEL', { x: 5.0, y: 1.42, w: 4.65, h: 0.28, fontSize: 10, bold: true, color: C.white, fontFace: 'Arial' });
         
-        // Gráfica de barras horizontal
+        // Horizontal bar chart
         s2.addChart(pptx.charts.BAR, [
-            { name: 'Usuarios', labels: ['Inactivos (0)', 'Bajo (1-5)', 'Medio (6-10)', 'Alto (11-25)', 'Super (+25)'], values: [globalRanges.zero, globalRanges.low, globalRanges.mid, globalRanges.high, globalRanges.super] }
+            { name: 'Users', labels: ['Inactive (0)', 'Low (1-5)', 'Medium (6-10)', 'High (11-25)', 'Super (+25)'], values: [globalRanges.zero, globalRanges.low, globalRanges.mid, globalRanges.high, globalRanges.super] }
         ], {
             x: 5.0, y: 1.85, w: 4.6, h: 2.0,
             barDir: 'bar',
@@ -6646,25 +6646,25 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             barGapWidthPct: 40,
             catGridLine: { style: 'none' },
             valGridLine: { color: C.gray200, style: 'dash' },
-            valAxisTitle: 'Número de Usuarios',
+            valAxisTitle: 'Number of Users',
             valAxisTitleFontSize: 8,
             valAxisTitleColor: C.gray600
         });
         
-        // Tabla resumen
+        // Summary table
         const segmentRows = [
             [
-                { text: 'SEGMENTO', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8 } },
-                { text: 'USUARIOS', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } },
+                { text: 'SEGMENT', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8 } },
+                { text: 'USERS', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } },
                 { text: '%', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } },
-                { text: 'ESTADO', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } }
+                { text: 'STATUS', options: { bold: true, fill: { color: C.navy }, color: C.white, fontSize: 8, align: 'center' } }
             ]
         ];
         
         const segments = [
-            { name: 'Inactivos', value: globalRanges.zero, status: 'Requiere acción' },
-            { name: 'Bajo uso', value: globalRanges.low + globalRanges.mid, status: 'En desarrollo' },
-            { name: 'Activos', value: globalRanges.high + globalRanges.super, status: 'Óptimo' }
+            { name: 'Inactive', value: globalRanges.zero, status: 'Requires action' },
+            { name: 'Low use', value: globalRanges.low + globalRanges.mid, status: 'In development' },
+            { name: 'Active', value: globalRanges.high + globalRanges.super, status: 'Optimal' }
         ];
         
         segments.forEach((seg, i) => {
@@ -6681,17 +6681,17 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         s2.addTable(segmentRows, { x: 5.0, y: 4.0, w: 4.6, h: 1.25, colW: [1.4, 1.0, 0.8, 1.4], border: { pt: 0.5, color: C.gray200 }, fontFace: 'Arial' });
         
         // ═══════════════════════════════════════════════════════════════
-        // SLIDE 4: TENDENCIA Y EVOLUCIÓN
+        // SLIDE 4: TREND AND EVOLUTION
         // ═══════════════════════════════════════════════════════════════
         const s3 = pptx.addSlide();
         
         // Header
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 10, h: 1.1, fill: { color: C.navy } });
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 1.1, w: 10, h: 0.06, fill: { color: C.hsbcRed } });
-        s3.addText('TENDENCIA Y EVOLUCIÓN', { x: 0.3, y: 0.25, w: 5, h: 0.4, fontSize: 22, bold: true, color: C.white, fontFace: 'Arial' });
-        s3.addText('Análisis Histórico de Commits y Usuarios Activos', { x: 0.3, y: 0.7, w: 5, h: 0.3, fontSize: 11, color: C.gray400, fontFace: 'Arial' });
+        s3.addText('TREND AND EVOLUTION', { x: 0.3, y: 0.25, w: 5, h: 0.4, fontSize: 22, bold: true, color: C.white, fontFace: 'Arial' });
+        s3.addText('Historical Analysis of Commits and Active Users', { x: 0.3, y: 0.7, w: 5, h: 0.3, fontSize: 11, color: C.gray400, fontFace: 'Arial' });
         
-        // Indicadores de tendencia en header
+        // Trend indicators in header
         const trendColor = trendPct >= 0 ? C.green : C.red;
         const trendIcon = trendPct >= 0 ? '▲' : '▼';
         
@@ -6704,12 +6704,12 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         
         s3.addShape(pptx.shapes.RECTANGLE, { x: 7.9, y: 0.2, w: 1.8, h: 0.75, fill: { color: userTrendColor } });
         s3.addText(`${userTrendIcon} ${userTrendPct >= 0 ? '+' : ''}${userTrendPct}%`, { x: 7.9, y: 0.25, w: 1.8, h: 0.4, fontSize: 18, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-        s3.addText('USUARIOS', { x: 7.9, y: 0.68, w: 1.8, h: 0.22, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
+        s3.addText('USERS', { x: 7.9, y: 0.68, w: 1.8, h: 0.22, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
         
-        // Gráfica principal: Evolución de Commits
+        // Main chart: Commits Evolution
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: 1.35, w: 9.5, h: 2.4, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: 1.35, w: 9.5, h: 0.35, fill: { color: C.gray100 } });
-        s3.addText('EVOLUCIÓN MENSUAL DE COMMITS', { x: 0.35, y: 1.4, w: 9.3, h: 0.25, fontSize: 10, bold: true, color: C.gray700, fontFace: 'Arial' });
+        s3.addText('MONTHLY COMMITS EVOLUTION', { x: 0.35, y: 1.4, w: 9.3, h: 0.25, fontSize: 10, bold: true, color: C.gray700, fontFace: 'Arial' });
         
         s3.addChart(pptx.charts.LINE, [
             { name: 'Commits', labels: monthLabels, values: monthValues }
@@ -6732,13 +6732,13 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             valGridLine: { color: C.gray200, style: 'dash' }
         });
         
-        // Gráfica secundaria: Usuarios Activos por Mes
+        // Secondary chart: Active Users per Month
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: 3.9, w: 5.8, h: 1.55, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: 3.9, w: 5.8, h: 0.3, fill: { color: C.gray100 } });
-        s3.addText('USUARIOS ACTIVOS POR MES', { x: 0.35, y: 3.93, w: 5.6, h: 0.22, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial' });
+        s3.addText('ACTIVE USERS PER MONTH', { x: 0.35, y: 3.93, w: 5.6, h: 0.22, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial' });
         
         s3.addChart(pptx.charts.BAR, [
-            { name: 'Usuarios', labels: monthLabels, values: monthUserCounts }
+            { name: 'Users', labels: monthLabels, values: monthUserCounts }
         ], {
             x: 0.35, y: 4.25, w: 5.6, h: 1.1,
             barDir: 'col',
