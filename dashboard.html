@@ -6358,77 +6358,11 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         
         const monthLabels = sortedKeys.map(k => {
             const [y, m] = k.split('-');
-            return ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][parseInt(m)-1] + "'" + y.slice(2);
+            return ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][parseInt(m)-1] + "'" + y.slice(2);
         });
         
         // ═══════════════════════════════════════════════════════════════
-        // SLIDE 0: EXECUTIVE DASHBOARD (VISTA GLOBAL CONSOLIDADA)
-        // ═══════════════════════════════════════════════════════════════
-        const execDash = pptx.addSlide();
-        addHeader(execDash, 'Executive Dashboard');
-        
-        // KPIs superiores
-        const kpiYED = 1.05;
-        execDash.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: kpiYED, w: 2.0, h: 0.85, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-        execDash.addText('1019', { x: 0.3, y: kpiYED + 0.08, w: 2.0, h: 0.45, fontSize: 26, bold: true, color: C.gray800, fontFace: 'Arial', align: 'center' });
-        execDash.addText('Users in Mexico', { x: 0.3, y: kpiYED + 0.53, w: 2.0, h: 0.28, fontSize: 9, color: C.gray500, fontFace: 'Arial', align: 'center' });
-        
-        execDash.addShape(pptx.shapes.RECTANGLE, { x: 2.5, y: kpiYED, w: 1.5, h: 0.85, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-        execDash.addText(totalUsers.toString(), { x: 2.5, y: kpiYED + 0.08, w: 1.5, h: 0.45, fontSize: 26, bold: true, color: C.gray800, fontFace: 'Arial', align: 'center' });
-        execDash.addText('Sample', { x: 2.5, y: kpiYED + 0.53, w: 1.5, h: 0.28, fontSize: 9, color: C.gray500, fontFace: 'Arial', align: 'center' });
-        
-        execDash.addShape(pptx.shapes.RECTANGLE, { x: 4.2, y: kpiYED, w: 2.6, h: 0.85, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-        execDash.addText('Selection criteria:', { x: 4.3, y: kpiYED + 0.05, w: 2.4, h: 0.22, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
-        execDash.addText('• Level 1 completed\n• Distributed platform\n• Adoption > 80%', { x: 4.3, y: kpiYED + 0.28, w: 2.4, h: 0.52, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
-        
-        execDash.addShape(pptx.shapes.RECTANGLE, { x: 7.0, y: kpiYED, w: 2.7, h: 0.85, fill: { color: C.greenBg }, line: { color: C.green, pt: 1 } });
-        execDash.addText(`> ${adoptionPct}%`, { x: 7.0, y: kpiYED + 0.08, w: 2.7, h: 0.45, fontSize: 26, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
-        execDash.addText('Average Copilot usage', { x: 7.0, y: kpiYED + 0.53, w: 2.7, h: 0.28, fontSize: 9, color: C.gray500, fontFace: 'Arial', align: 'center' });
-        
-        // Sección inferior
-        const secYED = 2.05;
-        
-        // Título Copilot Adoption
-        execDash.addText('Copilot adoption', { x: 0.3, y: secYED, w: 2.5, h: 0.28, fontSize: 11, bold: true, color: C.gray800, fontFace: 'Arial' });
-        execDash.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: secYED + 0.3, w: 0.8, h: 0.04, fill: { color: C.hsbcRed } });
-        
-        // Gráfica de dona
-        execDash.addChart(pptx.charts.DOUGHNUT, [
-            { name: 'Adoption', labels: ['Con uso', 'Sin uso'], values: [usersWithCommits, usersInactive] }
-        ], { x: 0.3, y: secYED + 0.45, w: 2.5, h: 2.2, chartColors: [C.green, C.gray200], showLegend: true, legendPos: 'b', showPercent: true, holeSize: 55 });
-        
-        // Título Monthly Commits
-        execDash.addText('Monthly Commits', { x: 3.0, y: secYED, w: 3.5, h: 0.28, fontSize: 11, bold: true, color: C.gray800, fontFace: 'Arial' });
-        execDash.addShape(pptx.shapes.RECTANGLE, { x: 3.0, y: secYED + 0.3, w: 0.8, h: 0.04, fill: { color: C.hsbcRed } });
-        
-        // Gráfica de barras mensual (usa monthLabels y monthValues ya calculados)
-        const monthLabelsShort = sortedKeys.map(k => {
-            const [y, m] = k.split('-');
-            return ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][parseInt(m)-1];
-        });
-        
-        execDash.addChart(pptx.charts.BAR, [
-            { name: 'Commits', labels: monthLabelsShort, values: monthValues }
-        ], {
-            x: 3.0, y: secYED + 0.45, w: 3.8, h: 2.0,
-            barDir: 'col',
-            chartColors: monthLabelsShort.map((_, i) => i < Math.ceil(monthLabelsShort.length/2) ? C.blue : C.green),
-            showLegend: false, showValue: true, dataLabelFontSize: 7, dataLabelFontBold: true,
-            barGapWidthPct: 30,
-            catGridLine: { style: 'none' },
-            valGridLine: { color: C.gray200, style: 'dash' }
-        });
-        
-        // Panel Trend
-        execDash.addShape(pptx.shapes.RECTANGLE, { x: 7.0, y: secYED + 0.45, w: 2.7, h: 1.1, fill: { color: C.greenBg }, line: { color: C.green, pt: 2 } });
-        execDash.addText(`▲ Trend: ${trendPct >= 0 ? '+' : ''}${trendPct}%`, { x: 7.1, y: secYED + 0.55, w: 2.5, h: 0.35, fontSize: 13, bold: true, color: C.green, fontFace: 'Arial' });
-        execDash.addText(`${totalCommits.toLocaleString()} commits`, { x: 7.1, y: secYED + 0.92, w: 2.5, h: 0.28, fontSize: 10, color: C.gray700, fontFace: 'Arial' });
-        
-        // Footer
-        execDash.addText('INTERNAL', { x: 4.0, y: 5.15, w: 2.0, h: 0.2, fontSize: 8, color: C.gray400, fontFace: 'Arial', align: 'center' });
-        
-        // ═══════════════════════════════════════════════════════════════
-        // SLIDE 1: PORTADA EJECUTIVA
+        // SLIDE 1: EXECUTIVE COVER PAGE
         // ═══════════════════════════════════════════════════════════════
         const s0 = pptx.addSlide();
         
@@ -6825,7 +6759,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             const maxDailyUsers = Math.max(...Object.values(dailyData).map(d => d.used));
             const totalCommitsMonth = Object.values(dailyData).reduce((sum, d) => sum + d.commits, 0);
             
-            const monthName = new Date(month.start + 'T00:00:00').toLocaleDateString('es-MX', { month: 'long' }).toUpperCase();
+            const monthName = new Date(month.start + 'T00:00:00').toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
             const yearNum = new Date(month.start + 'T00:00:00').getFullYear();
             const adoptionPct = Math.round((nActive / n) * 100);
             
@@ -6895,16 +6829,15 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             // Base line
             sResumen.addShape(pptx.shapes.RECTANGLE, { x: bellX, y: bellY + bellH, w: bellW, h: 0.02, fill: { color: C.gray400 } });
             
-            // Bell curve labels
+            // Bell curve labels - simplified terms
             sResumen.addText('Number of Commits', { x: bellX, y: bellY + bellH + 0.06, w: bellW, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'center' });
-            sResumen.addText(`μ=${mean.toFixed(1)}`, { x: bellX + bellW/2 - 0.6, y: bellY + 0.1, w: 0.6, h: 0.18, fontSize: 8, bold: true, color: C.gray800, fontFace: 'Arial', align: 'center' });
-            sResumen.addText(`σ=${stdDev.toFixed(1)}`, { x: bellX + bellW/2, y: bellY + 0.1, w: 0.6, h: 0.18, fontSize: 8, color: C.gray600, fontFace: 'Arial', align: 'center' });
+            sResumen.addText(`Avg: ${mean.toFixed(1)}`, { x: bellX + bellW/2 - 0.5, y: bellY + 0.1, w: 1.0, h: 0.18, fontSize: 8, bold: true, color: C.gray800, fontFace: 'Arial', align: 'center' });
             
-            // Bell curve legend (inside panel)
+            // Bell curve legend (inside panel) - simplified
             sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 4.88, w: 0.2, h: 0.1, fill: { color: '3B82F6' } });
-            sResumen.addText('68% within ±1σ', { x: 0.75, y: 4.86, w: 1.2, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 2.1, y: 4.88, w: 0.2, h: 0.1, fill: { color: '93C5FD' } });
-            sResumen.addText('95% within ±2σ', { x: 2.35, y: 4.86, w: 1.2, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+            sResumen.addText('Most users (68%)', { x: 0.75, y: 4.86, w: 1.4, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 2.3, y: 4.88, w: 0.2, h: 0.1, fill: { color: '93C5FD' } });
+            sResumen.addText('Nearly all (95%)', { x: 2.55, y: 4.86, w: 1.3, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
             
             // Right panel - Bar chart by ranges (centered)
             sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.25, y: 1.88, w: 4.4, h: 3.4, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
