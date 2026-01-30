@@ -6594,10 +6594,10 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             s1.addText(`${bar.value} (${pct}%)`, { x: 4.4, y: by, w: 0.5, h: 0.3, fontSize: 8, bold: true, color: bar.color, fontFace: 'Arial', align: 'right' });
         });
         
-        // Panel derecho: Métricas de Productividad
+        // Right panel: Productivity Metrics
         s1.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: secY, w: 4.7, h: 2.5, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
         s1.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: secY, w: 4.7, h: 0.35, fill: { color: C.gray100 } });
-        s1.addText('MÉTRICAS DE PRODUCTIVIDAD', { x: 5.15, y: secY + 0.07, w: 4.5, h: 0.25, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial' });
+        s1.addText('PRODUCTIVITY METRICS', { x: 5.15, y: secY + 0.07, w: 4.5, h: 0.25, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial' });
         
         // Metrics grid
         const prodMetrics = [
