@@ -6895,17 +6895,23 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 const cellXPos = calX + col * cellW;
                 const cellYPos = dayHeaderY + 0.3 + row * cellH;
                 
-                // Color de fondo basado en adopción (umbrales ajustados)
+                // Color de fondo basado en actividad (misma lógica que calendario País)
                 let cellBg = C.gray100;
                 let accentColor = C.gray400;
                 
                 if (!isWeekend) {
-                    if (usedPct >= 40) { 
-                        cellBg = 'D1FAE5'; accentColor = C.green;  // Verde: ≥40%
-                    } else if (usedPct >= 20) { 
-                        cellBg = 'FEF3C7'; accentColor = C.amber;  // Amarillo: 20-39%
-                    } else if (usedPct > 0) { 
-                        cellBg = 'FEE2E2'; accentColor = C.red;    // Rojo: 1-19%
+                    const hasCommits = dayData.commits > 0;
+                    const hasCopilotUsers = dayData.used > 0;
+                    
+                    if (hasCopilotUsers && hasCommits) {
+                        // Verde: Hubo usuarios usando Copilot Y commits
+                        cellBg = 'CCFBF1'; accentColor = '0D9488';  // Teal (copilot-and-commits)
+                    } else if (hasCopilotUsers || hasCommits) {
+                        // Amarillo/Dorado: Hubo actividad parcial
+                        cellBg = 'FEF3C7'; accentColor = 'D4AF37';  // Gold (copilot-or-commits)
+                    } else {
+                        // Rojo: Sin actividad
+                        cellBg = 'FEE2E2'; accentColor = 'DC2626';  // Red (no-activity)
                     }
                 }
                 
@@ -6967,18 +6973,18 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             // Colores
             s1.addText('Colores:', { x: calX + 6.0, y: legY + 0.08, w: 0.8, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial' });
             
-            // Leyenda de colores vertical
-            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 6.0, y: legY + 0.32, w: 0.2, h: 0.15, fill: { color: 'D1FAE5' }, line: { color: C.green, pt: 1 } });
-            s1.addText('≥40% Óptimo', { x: calX + 6.25, y: legY + 0.3, w: 1.2, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            // Leyenda de colores (misma lógica que calendario País)
+            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 6.0, y: legY + 0.32, w: 0.2, h: 0.15, fill: { color: 'CCFBF1' }, line: { color: '0D9488', pt: 1 } });
+            s1.addText('Copilot + Commits', { x: calX + 6.25, y: legY + 0.3, w: 1.3, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
             
-            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 7.4, y: legY + 0.32, w: 0.2, h: 0.15, fill: { color: 'FEF3C7' }, line: { color: C.amber, pt: 1 } });
-            s1.addText('20-39% Aceptable', { x: calX + 7.65, y: legY + 0.3, w: 1.2, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 7.6, y: legY + 0.32, w: 0.2, h: 0.15, fill: { color: 'FEF3C7' }, line: { color: 'D4AF37', pt: 1 } });
+            s1.addText('Actividad parcial', { x: calX + 7.85, y: legY + 0.3, w: 1.1, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
             
-            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 6.0, y: legY + 0.55, w: 0.2, h: 0.15, fill: { color: 'FEE2E2' }, line: { color: C.red, pt: 1 } });
-            s1.addText('<20% Bajo', { x: calX + 6.25, y: legY + 0.53, w: 1.2, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 6.0, y: legY + 0.55, w: 0.2, h: 0.15, fill: { color: 'FEE2E2' }, line: { color: 'DC2626', pt: 1 } });
+            s1.addText('Sin actividad', { x: calX + 6.25, y: legY + 0.53, w: 1.1, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
             
-            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 7.4, y: legY + 0.55, w: 0.2, h: 0.15, fill: { color: C.gray100 }, line: { color: C.gray300, pt: 1 } });
-            s1.addText('Fin de semana', { x: calX + 7.65, y: legY + 0.53, w: 1.2, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+            s1.addShape(pptx.shapes.RECTANGLE, { x: calX + 7.6, y: legY + 0.55, w: 0.2, h: 0.15, fill: { color: C.gray100 }, line: { color: C.gray300, pt: 1 } });
+            s1.addText('Fin de semana', { x: calX + 7.85, y: legY + 0.53, w: 1.1, h: 0.18, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
             
             // ═══════════════════════════════════════════════════════════════
             // SLIDE 2: DISTRIBUCIÓN DETALLADA
