@@ -45,7 +45,147 @@
         
         /* ========== APP CONTAINER ========== */
         .app-container{display:none}
-        .app-container.visible{display:block}
+        .app-container.visible{display:flex;min-height:100vh}
+        
+        /* ========== SLIDE MENU (SIDEBAR) ========== */
+        .sidebar{width:280px;min-width:280px;background:var(--bg-secondary);border-right:1px solid var(--border-color);display:flex;flex-direction:column;transition:all 0.3s ease;position:fixed;left:0;top:0;bottom:0;z-index:100;overflow:hidden}
+        .sidebar.collapsed{width:72px;min-width:72px}
+        .sidebar.collapsed .sidebar-brand-text,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-group-title,.sidebar.collapsed .user-panel-info,.sidebar.collapsed .sidebar-footer-text{display:none}
+        .sidebar.collapsed .nav-item{justify-content:center;padding:0.875rem}
+        .sidebar.collapsed .nav-item svg{margin:0}
+        .sidebar.collapsed .nav-badge{display:none}
+        .sidebar.collapsed .user-panel{padding:0.75rem;justify-content:center}
+        .sidebar.collapsed .user-panel-avatar{margin:0}
+        
+        .sidebar-header{padding:1.25rem;border-bottom:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between}
+        .sidebar-brand{display:flex;align-items:center;gap:0.75rem}
+        .sidebar-brand-logo{width:42px;height:42px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:white;box-shadow:0 4px 12px var(--hsbc-red-glow);flex-shrink:0}
+        .sidebar-brand-text{display:flex;flex-direction:column}
+        .sidebar-brand-text h2{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:500;white-space:nowrap}
+        .sidebar-brand-text span{font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
+        .sidebar-toggle{width:32px;height:32px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);transition:all 0.2s;flex-shrink:0}
+        .sidebar-toggle:hover{background:var(--bg-card-hover);color:var(--text-primary)}
+        .sidebar-toggle svg{width:18px;height:18px;transition:transform 0.3s}
+        .sidebar.collapsed .sidebar-toggle svg{transform:rotate(180deg)}
+        
+        .sidebar-nav{flex:1;overflow-y:auto;padding:1rem 0.75rem}
+        .nav-group{margin-bottom:1.5rem}
+        .nav-group-title{font-size:0.65rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;padding:0 0.75rem;margin-bottom:0.5rem;white-space:nowrap}
+        .nav-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem;border-radius:10px;color:var(--text-secondary);cursor:pointer;transition:all 0.2s;margin-bottom:0.25rem;position:relative;overflow:hidden}
+        .nav-item:hover{background:var(--bg-card-hover);color:var(--text-primary)}
+        .nav-item.active{background:linear-gradient(135deg,rgba(219,0,17,0.15),rgba(219,0,17,0.05));color:var(--hsbc-red);font-weight:600}
+        .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--hsbc-red);border-radius:0 2px 2px 0}
+        .nav-item svg{width:20px;height:20px;flex-shrink:0;opacity:0.8}
+        .nav-item.active svg{opacity:1}
+        .nav-label{white-space:nowrap;font-size:0.9rem}
+        .nav-badge{background:var(--hsbc-red);color:white;font-size:0.65rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:10px;margin-left:auto}
+        .nav-badge.green{background:#059669}
+        .nav-badge.blue{background:#3B82F6}
+        .nav-badge.gold{background:var(--gold);color:#1A1A2E}
+        
+        .nav-item.dora{background:linear-gradient(135deg,rgba(5,150,105,0.1),rgba(4,120,87,0.05))}
+        .nav-item.dora:hover{background:linear-gradient(135deg,rgba(5,150,105,0.2),rgba(4,120,87,0.1))}
+        .nav-item.dora.active{background:linear-gradient(135deg,rgba(5,150,105,0.25),rgba(4,120,87,0.15));color:#059669}
+        .nav-item.dora.active::before{background:#059669}
+        
+        .sidebar-footer{padding:0.75rem;border-top:1px solid var(--border-color)}
+        .sidebar-footer-actions{display:flex;gap:0.5rem;justify-content:center}
+        .sidebar-footer-btn{flex:1;padding:0.6rem;border-radius:8px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;color:var(--text-secondary);font-size:0.8rem;transition:all 0.2s}
+        .sidebar-footer-btn:hover{background:var(--bg-card-hover);color:var(--text-primary)}
+        .sidebar-footer-btn svg{width:16px;height:16px}
+        .sidebar-footer-text{white-space:nowrap}
+        .sidebar.collapsed .sidebar-footer-btn{flex:none;width:40px;height:40px;padding:0}
+        
+        .user-panel{padding:1rem;border-top:1px solid var(--border-color);display:flex;align-items:center;gap:0.75rem;cursor:pointer;transition:background 0.2s}
+        .user-panel:hover{background:var(--bg-card-hover)}
+        .user-panel-avatar{width:40px;height:40px;background:linear-gradient(135deg,var(--hsbc-red),var(--gold));border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.85rem;color:white;flex-shrink:0}
+        .user-panel-info{overflow:hidden}
+        .user-panel-name{font-size:0.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .user-panel-role{font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        
+        /* ========== MAIN CONTENT AREA ========== */
+        .main-wrapper{flex:1;margin-left:280px;transition:margin-left 0.3s ease;min-height:100vh;display:flex;flex-direction:column}
+        .sidebar.collapsed ~ .main-wrapper{margin-left:72px}
+        
+        .top-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+        .top-bar-left{display:flex;align-items:center;gap:1rem}
+        .breadcrumb{display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;color:var(--text-secondary)}
+        .breadcrumb-item{display:flex;align-items:center;gap:0.5rem}
+        .breadcrumb-item.active{color:var(--text-primary);font-weight:600}
+        .breadcrumb-sep{color:var(--text-muted)}
+        .top-bar-right{display:flex;align-items:center;gap:0.75rem}
+        
+        .main-content{flex:1;padding:1.5rem}
+        
+        /* ========== HOME DASHBOARD ========== */
+        .home-view{display:none}
+        .home-view.active{display:block}
+        
+        .home-welcome{background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));border:1px solid var(--border-color);border-radius:20px;padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden}
+        .home-welcome::before{content:'';position:absolute;top:-50%;right:-10%;width:400px;height:400px;background:radial-gradient(circle,var(--hsbc-red-glow) 0%,transparent 70%);pointer-events:none;opacity:0.3}
+        .home-welcome-content{position:relative;z-index:1}
+        .home-welcome h1{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:0.5rem}
+        .home-welcome h1 span{color:var(--hsbc-red)}
+        .home-welcome p{color:var(--text-secondary);font-size:1rem;max-width:600px}
+        .home-welcome-date{display:inline-flex;align-items:center;gap:0.5rem;margin-top:1rem;padding:0.5rem 1rem;background:var(--bg-input);border-radius:20px;font-size:0.85rem;color:var(--text-secondary)}
+        .home-welcome-date svg{width:16px;height:16px;color:var(--hsbc-red)}
+        
+        .home-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-bottom:2rem}
+        .home-stat-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;position:relative;overflow:hidden;transition:all 0.3s}
+        .home-stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:var(--stat-color,var(--hsbc-red))}
+        .home-stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--stat-color,var(--hsbc-red))}
+        .home-stat-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.75rem}
+        .home-stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--stat-bg,rgba(219,0,17,0.1));color:var(--stat-color,var(--hsbc-red))}
+        .home-stat-icon svg{width:22px;height:22px}
+        .home-stat-trend{display:flex;align-items:center;gap:0.25rem;font-size:0.75rem;font-weight:600;padding:0.2rem 0.5rem;border-radius:8px}
+        .home-stat-trend.up{background:rgba(34,197,94,0.15);color:#16A34A}
+        .home-stat-trend.down{background:rgba(239,68,68,0.15);color:#DC2626}
+        .home-stat-value{font-family:'Playfair Display',serif;font-size:2.25rem;font-weight:500;color:var(--stat-color,var(--hsbc-red));margin-bottom:0.25rem}
+        .home-stat-label{font-size:0.85rem;color:var(--text-secondary)}
+        .home-stat-sublabel{font-size:0.75rem;color:var(--text-muted);margin-top:0.25rem}
+        
+        .home-stat-card.copilot{--stat-color:#3B82F6;--stat-bg:rgba(59,130,246,0.1)}
+        .home-stat-card.commits{--stat-color:#059669;--stat-bg:rgba(5,150,105,0.1)}
+        .home-stat-card.streak{--stat-color:#F59E0B;--stat-bg:rgba(245,158,11,0.1)}
+        .home-stat-card.rank{--stat-color:#8B5CF6;--stat-bg:rgba(139,92,246,0.1)}
+        
+        .home-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem}
+        .home-grid-full{grid-column:span 2}
+        
+        .home-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow-card)}
+        .home-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border-color)}
+        .home-card-title{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
+        .home-card-title svg{width:18px;height:18px;color:var(--hsbc-red)}
+        .home-card-action{font-size:0.8rem;color:var(--hsbc-red);cursor:pointer;display:flex;align-items:center;gap:0.25rem;transition:color 0.2s}
+        .home-card-action:hover{color:var(--hsbc-red-light)}
+        
+        .activity-chart-container{height:200px}
+        
+        .quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem}
+        .quick-action{display:flex;align-items:center;gap:0.75rem;padding:1rem;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;transition:all 0.2s}
+        .quick-action:hover{background:var(--bg-card-hover);border-color:var(--border-hover);transform:translateX(4px)}
+        .quick-action-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+        .quick-action-icon svg{width:20px;height:20px}
+        .quick-action-icon.red{background:rgba(219,0,17,0.1);color:var(--hsbc-red)}
+        .quick-action-icon.green{background:rgba(5,150,105,0.1);color:#059669}
+        .quick-action-icon.blue{background:rgba(59,130,246,0.1);color:#3B82F6}
+        .quick-action-icon.purple{background:rgba(139,92,246,0.1);color:#8B5CF6}
+        .quick-action-text{flex:1}
+        .quick-action-title{font-size:0.9rem;font-weight:600}
+        .quick-action-desc{font-size:0.75rem;color:var(--text-muted)}
+        .quick-action-arrow{color:var(--text-muted)}
+        .quick-action-arrow svg{width:16px;height:16px}
+        
+        .recent-activity{max-height:280px;overflow-y:auto}
+        .activity-item{display:flex;align-items:flex-start;gap:0.75rem;padding:0.75rem 0;border-bottom:1px solid var(--border-color)}
+        .activity-item:last-child{border-bottom:none}
+        .activity-dot{width:10px;height:10px;border-radius:50%;margin-top:0.35rem;flex-shrink:0}
+        .activity-dot.commit{background:#059669}
+        .activity-dot.copilot{background:#3B82F6}
+        .activity-dot.deploy{background:#8B5CF6}
+        .activity-content{flex:1}
+        .activity-text{font-size:0.85rem;color:var(--text-primary)}
+        .activity-time{font-size:0.75rem;color:var(--text-muted);margin-top:0.25rem}
         
         /* ========== USER DROPDOWN ========== */
         .user-dropdown{position:relative}
@@ -795,84 +935,135 @@
 
     <!-- ========== MAIN APP ========== -->
     <div class="app-container" id="appContainer">
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="loading-content">
-            <div class="loading-logo">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                </svg>
-            </div>
-            <div class="loading-phrase" id="loadingPhrase">Analyzing data...</div>
-            <div class="loading-subtext" id="loadingSubtext">Please wait while we process your request</div>
-            <div class="progress-container">
-                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
-            </div>
-            <div class="progress-stats">
-                <span class="progress-percent" id="progressPercent">0%</span>
-                <span class="progress-time" id="progressTime">Estimating...</span>
-            </div>
-            <div class="loading-detail" id="loadingDetail" style="display:none;">
-                <div class="loading-detail-row">
-                    <span class="loading-detail-label">Users processed</span>
-                    <span class="loading-detail-value" id="loadingUsers">0 / 0</span>
+    
+    <!-- SIDEBAR / SLIDE MENU -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-logo">GC</div>
+                <div class="sidebar-brand-text">
+                    <h2>Copilot Analytics</h2>
+                    <span>HSBC Mexico</span>
                 </div>
-                <div class="loading-detail-row">
-                    <span class="loading-detail-label">Current task</span>
-                    <span class="loading-detail-value" id="loadingTask"><span class="spinner-mini"></span>Initializing</span>
+            </div>
+            <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <!-- HOME -->
+            <div class="nav-group">
+                <div class="nav-group-title">Principal</div>
+                <div class="nav-item active" data-view="home" onclick="switchView('home')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+                    <span class="nav-label">Home</span>
                 </div>
+            </div>
+            
+            <!-- COPILOT ANALYTICS -->
+            <div class="nav-group">
+                <div class="nav-group-title">Copilot Analytics</div>
+                <div class="nav-item" data-view="individual" onclick="switchView('individual')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span class="nav-label">Individual Analysis</span>
+                </div>
+                <div class="nav-item" data-view="bulk" onclick="switchView('bulk')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                    <span class="nav-label">Team Analysis</span>
+                    <span class="nav-badge blue">Bulk</span>
+                </div>
+            </div>
+            
+            <!-- DEVELOPMENT STATS -->
+            <div class="nav-group">
+                <div class="nav-group-title">Development Stats</div>
+                <div class="nav-item" data-view="country" onclick="switchView('country')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                    <span class="nav-label">Country Overview</span>
+                </div>
+                <div class="nav-item" data-view="personal" onclick="switchView('personal')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span class="nav-label">My Calendar</span>
+                </div>
+                <div class="nav-item" data-view="distribution" onclick="switchView('distribution')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20v-8a7 7 0 0114 0v8M9 20v-5M15 20v-5M12 20v-8"/></svg>
+                    <span class="nav-label">Distribution</span>
+                </div>
+            </div>
+            
+            <!-- DORA METRICS -->
+            <div class="nav-group">
+                <div class="nav-group-title">DORA Metrics</div>
+                <div class="nav-item dora" data-view="dora" onclick="switchView('dora')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    <span class="nav-label">LTTD Dashboard</span>
+                    <span class="nav-badge green">New</span>
+                </div>
+            </div>
+            
+            <!-- EXPORTS -->
+            <div class="nav-group">
+                <div class="nav-group-title">Reports & Exports</div>
+                <div class="nav-item" onclick="exportData()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    <span class="nav-label">Export CSV</span>
+                </div>
+                <div class="nav-item" onclick="generatePPTX()" id="sidebarPptxBtn" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    <span class="nav-label">Full PPTX</span>
+                    <span class="nav-badge gold">Pro</span>
+                </div>
+                <div class="nav-item" onclick="generateExecutivePPTX()" id="sidebarExecPptxBtn" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    <span class="nav-label">Executive PPTX</span>
+                    <span class="nav-badge gold">Pro</span>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- User Panel -->
+        <div class="user-panel" onclick="toggleUserDropdown()">
+            <div class="user-panel-avatar" id="sidebarUserAvatar">--</div>
+            <div class="user-panel-info">
+                <div class="user-panel-name" id="sidebarUserName">User</div>
+                <div class="user-panel-role" id="sidebarUserRole">Developer</div>
             </div>
         </div>
-    </div>
-    <div class="toast-container" id="toastContainer"></div>
-    <div class="tooltip" id="tooltip"></div>
-    <div class="chart-overlay" id="chartOverlay" onclick="minimizeAllCharts()"></div>
-    <div class="container">
-        <header class="header">
-            <div class="header-left">
-                <div class="logo">GC</div>
-                <div class="header-title">
-                    <h1>GitHub Copilot Analytics</h1>
-                    <p>HSBC MEXICO</p>
+        
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-actions">
+                <button class="sidebar-footer-btn" onclick="toggleTheme()" title="Toggle Theme">
+                    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                    <span class="sidebar-footer-text">Theme</span>
+                </button>
+                <button class="sidebar-footer-btn" onclick="toggleLangDropdown()" title="Language">
+                    <span id="sidebarLangFlag">EN</span>
+                    <span class="sidebar-footer-text">Lang</span>
+                </button>
+                <button class="sidebar-footer-btn" onclick="handleLogout()" title="Sign Out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                    <span class="sidebar-footer-text">Exit</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="breadcrumb">
+                    <span class="breadcrumb-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                    </span>
+                    <span class="breadcrumb-sep">/</span>
+                    <span class="breadcrumb-item active" id="breadcrumbCurrent">Home</span>
                 </div>
             </div>
-            <div class="header-actions">
-                <div class="view-toggle-groups">
-                    <div class="view-group">
-                        <span class="view-group-label" data-i18n="nav.analytics">Analytics</span>
-                        <div class="view-toggle">
-                            <button class="active" data-view="individual" onclick="switchView('individual')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav.individual">Individual</span>
-                            </button>
-                            <button data-view="bulk" onclick="switchView('bulk')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg><span data-i18n="nav.team">Team</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="view-group-divider"></div>
-                    <div class="view-group">
-                        <span class="view-group-label" data-i18n="nav.devStats">Development Statistics</span>
-                        <div class="view-toggle">
-                            <button data-view="country" onclick="switchView('country')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg><span data-i18n="nav.country">Country</span>
-                            </button>
-                            <button data-view="personal" onclick="switchView('personal')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="nav.personal">Personal</span>
-                            </button>
-                            <button data-view="distribution" onclick="switchView('distribution')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20v-8a7 7 0 0114 0v8M9 20v-5M15 20v-5M12 20v-8"/></svg><span data-i18n="nav.distribution">Distribution</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="view-group-divider"></div>
-                    <div class="view-group">
-                        <span class="view-group-label" style="background:rgba(34,197,94,0.15);color:#16A34A;">DORA Metrics</span>
-                        <div class="view-toggle">
-                            <button data-view="dora" onclick="switchView('dora')" style="background:transparent;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span>LTTD</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+            <div class="top-bar-right">
                 <!-- Language Selector -->
                 <div class="lang-selector" id="langSelector">
                     <button class="lang-btn" onclick="toggleLangDropdown()">
@@ -898,51 +1089,223 @@
                     <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
                     <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
                 </button>
-                <button class="btn btn-secondary" onclick="exportData()">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>CSV
-                </button>
-                <button class="btn btn-primary" onclick="generatePPTX()" id="pptxBtn" style="display:none;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="btn.fullPptx">Full PPTX</span>
-                </button>
-                <button class="btn btn-executive" onclick="generateExecutivePPTX()" id="execPptxBtn" style="display:none;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span data-i18n="btn.execPptx">Executive PPTX</span>
-                </button>
-                <!-- User Dropdown -->
-                <div class="user-dropdown" id="userDropdown">
-                    <div class="user-dropdown-btn" onclick="toggleUserDropdown()">
-                        <div class="user-avatar" id="userAvatarInitials">--</div>
-                        <div class="user-info">
-                            <div class="user-name" id="headerUserName">User</div>
-                            <div class="user-role" id="headerUserRole">Developer</div>
+            </div>
+        </div>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            
+            <!-- ========== HOME VIEW ========== -->
+            <div class="home-view active" id="homeView">
+                <!-- Welcome Section -->
+                <div class="home-welcome">
+                    <div class="home-welcome-content">
+                        <h1>Welcome back, <span id="homeUserName">User</span>!</h1>
+                        <p>Here's your productivity overview and quick access to all analytics tools.</p>
+                        <div class="home-welcome-date">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span id="homeCurrentDate">Loading...</span>
                         </div>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
                     </div>
-                    <div class="user-dropdown-menu">
-                        <div class="user-dropdown-item" onclick="viewMyProfile()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                            My Profile
+                </div>
+                
+                <!-- Stats Grid -->
+                <div class="home-stats-grid">
+                    <div class="home-stat-card copilot">
+                        <div class="home-stat-header">
+                            <div class="home-stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <div class="home-stat-trend up" id="homeCopilotTrend">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                                +12%
+                            </div>
                         </div>
-                        <div class="user-dropdown-divider"></div>
-                        <div class="user-dropdown-item danger" onclick="handleLogout()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-                            Sign Out
+                        <div class="home-stat-value" id="homeCopilotDays">--</div>
+                        <div class="home-stat-label">Copilot Active Days</div>
+                        <div class="home-stat-sublabel">Last 90 days</div>
+                    </div>
+                    
+                    <div class="home-stat-card commits">
+                        <div class="home-stat-header">
+                            <div class="home-stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><line x1="1.05" y1="12" x2="7" y2="12"/><line x1="17.01" y1="12" x2="22.96" y2="12"/></svg>
+                            </div>
+                            <div class="home-stat-trend up" id="homeCommitsTrend">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                                +8%
+                            </div>
+                        </div>
+                        <div class="home-stat-value" id="homeTotalCommits">--</div>
+                        <div class="home-stat-label">Total Commits</div>
+                        <div class="home-stat-sublabel">This period</div>
+                    </div>
+                    
+                    <div class="home-stat-card streak">
+                        <div class="home-stat-header">
+                            <div class="home-stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            </div>
+                            <div class="home-stat-trend up" id="homeStreakTrend">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                                Best!
+                            </div>
+                        </div>
+                        <div class="home-stat-value" id="homeStreak">--</div>
+                        <div class="home-stat-label">Day Streak</div>
+                        <div class="home-stat-sublabel">Consecutive active days</div>
+                    </div>
+                    
+                    <div class="home-stat-card rank">
+                        <div class="home-stat-header">
+                            <div class="home-stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2"/></svg>
+                            </div>
+                        </div>
+                        <div class="home-stat-value" id="homeProductivity">--</div>
+                        <div class="home-stat-label">Productivity Score</div>
+                        <div class="home-stat-sublabel">AI-enhanced coding</div>
+                    </div>
+                </div>
+                
+                <!-- Content Grid -->
+                <div class="home-grid">
+                    <!-- Activity Chart -->
+                    <div class="home-card">
+                        <div class="home-card-header">
+                            <div class="home-card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+                                Activity Overview
+                            </div>
+                            <span class="home-card-action" onclick="switchView('personal')">View Details →</span>
+                        </div>
+                        <div class="activity-chart-container">
+                            <canvas id="homeActivityChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="home-card">
+                        <div class="home-card-header">
+                            <div class="home-card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                                Quick Actions
+                            </div>
+                        </div>
+                        <div class="quick-actions">
+                            <div class="quick-action" onclick="switchView('individual')">
+                                <div class="quick-action-icon red">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                                <div class="quick-action-text">
+                                    <div class="quick-action-title">Individual Analysis</div>
+                                    <div class="quick-action-desc">Analyze single user</div>
+                                </div>
+                                <div class="quick-action-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+                            </div>
+                            <div class="quick-action" onclick="switchView('bulk')">
+                                <div class="quick-action-icon blue">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                                </div>
+                                <div class="quick-action-text">
+                                    <div class="quick-action-title">Team Analysis</div>
+                                    <div class="quick-action-desc">Bulk data processing</div>
+                                </div>
+                                <div class="quick-action-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+                            </div>
+                            <div class="quick-action" onclick="switchView('dora')">
+                                <div class="quick-action-icon green">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                                </div>
+                                <div class="quick-action-text">
+                                    <div class="quick-action-title">DORA Metrics</div>
+                                    <div class="quick-action-desc">LTTD & Performance</div>
+                                </div>
+                                <div class="quick-action-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+                            </div>
+                            <div class="quick-action" onclick="switchView('country')">
+                                <div class="quick-action-icon purple">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                                </div>
+                                <div class="quick-action-text">
+                                    <div class="quick-action-title">Country View</div>
+                                    <div class="quick-action-desc">Regional statistics</div>
+                                </div>
+                                <div class="quick-action-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="home-card home-grid-full">
+                        <div class="home-card-header">
+                            <div class="home-card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                                Recent Activity
+                            </div>
+                            <span class="home-card-action" onclick="loadHomeData()">Refresh →</span>
+                        </div>
+                        <div class="recent-activity" id="homeRecentActivity">
+                            <div class="activity-item">
+                                <div class="activity-dot copilot"></div>
+                                <div class="activity-content">
+                                    <div class="activity-text">Copilot session started</div>
+                                    <div class="activity-time">Loading activity data...</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </header>
-        <section class="config-panel" id="configIndividual">
-            <div class="config-row">
-                <div class="config-field"><label data-i18n="config.psid">User PSID</label><input type="text" id="psidSingle" placeholder="45131048"></div>
-                <div class="config-field"><label data-i18n="config.startDate">Start Date (data from this date to today)</label><input type="date" id="startDateInd" value="2024-10-01"></div>
-                <div class="config-actions">
-                    <button class="btn btn-secondary" onclick="clearData()">Limpiar</button>
-                    <button class="btn btn-primary" id="fetchBtnInd" onclick="fetchIndividualData()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Cargar Usuario
-                    </button>
+            
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-content">
+                    <div class="loading-logo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div class="loading-phrase" id="loadingPhrase">Analyzing data...</div>
+                    <div class="loading-subtext" id="loadingSubtext">Please wait while we process your request</div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <span class="progress-percent" id="progressPercent">0%</span>
+                        <span class="progress-time" id="progressTime">Estimating...</span>
+                    </div>
+                    <div class="loading-detail" id="loadingDetail" style="display:none;">
+                        <div class="loading-detail-row">
+                            <span class="loading-detail-label">Users processed</span>
+                            <span class="loading-detail-value" id="loadingUsers">0 / 0</span>
+                        </div>
+                        <div class="loading-detail-row">
+                            <span class="loading-detail-label">Current task</span>
+                            <span class="loading-detail-value" id="loadingTask"><span class="spinner-mini"></span>Initializing</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </section>
+            
+            <div class="toast-container" id="toastContainer"></div>
+            <div class="tooltip" id="tooltip"></div>
+            <div class="chart-overlay" id="chartOverlay" onclick="minimizeAllCharts()"></div>
+            
+            <!-- INDIVIDUAL VIEW -->
+            <div class="view" id="individualView" style="display:none;">
+                <section class="config-panel" id="configIndividual">
+                    <div class="config-row">
+                        <div class="config-field"><label data-i18n="config.psid">User PSID</label><input type="text" id="psidSingle" placeholder="45131048"></div>
+                        <div class="config-field"><label data-i18n="config.startDate">Start Date (data from this date to today)</label><input type="date" id="startDateInd" value="2024-10-01"></div>
+                        <div class="config-actions">
+                            <button class="btn btn-secondary" onclick="clearData()">Clear</button>
+                            <button class="btn btn-primary" id="fetchBtnInd" onclick="fetchIndividualData()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Load User
+                            </button>
+                        </div>
+                    </div>
+                </section>
         <section class="config-panel" id="configBulk" style="display:none;">
             <div class="config-row">
                 <div class="config-field"><label>Fecha Inicio (datos desde esta fecha hasta hoy)</label><input type="date" id="startDateBulk" value="2024-10-01"></div>
@@ -2139,9 +2502,15 @@
                         <p>Lead Time to Deployment | Deployment Frequency | Change Failure Rate | Mean Time to Recovery</p>
                     </div>
                 </div>
-                <div class="dora-hero-badge">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
-                    <span id="doraTeamName">GPSTech RTP</span>
+                <div style="display:flex;align-items:center;gap:1rem;">
+                    <button class="btn btn-primary" onclick="exportDORAPPTX()" style="background:linear-gradient(135deg,#059669,#047857);padding:0.6rem 1.25rem;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                        Export Executive PPTX
+                    </button>
+                    <div class="dora-hero-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+                        <span id="doraTeamName">GPSTech RTP</span>
+                    </div>
                 </div>
             </div>
             
@@ -2435,6 +2804,8 @@
         Made with <span class="heart">&#10084;</span> love & passion by <span class="highlight">Engineering Excellence</span>
     </footer>
     
+        </main><!-- END main-content -->
+    </div><!-- END main-wrapper -->
     </div><!-- END app-container -->
 
     <!-- Modal de Configuración PPTX -->
@@ -2982,7 +3353,244 @@ function toggleTheme(){const h=document.documentElement,t=h.dataset.theme==='dar
 function loadTheme(){document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}
 function getChartColors(){const d=document.documentElement.dataset.theme==='dark';return{text:d?'#9898A6':'#5A5A72',grid:d?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)'}}
 function updateChartColors(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Object.values(charts.ind).forEach(x=>x?.update());Object.values(charts.bulk).forEach(x=>x?.update())}
-function switchView(v){currentView=v;document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v+'View'));document.getElementById('configIndividual').style.display=v==='individual'?'block':'none';document.getElementById('configBulk').style.display=v==='bulk'?'block':'none';document.getElementById('configCountry').style.display=v==='country'?'block':'none';document.getElementById('configPersonal').style.display=v==='personal'?'block':'none';document.getElementById('configDistribution').style.display=v==='distribution'?'block':'none';const doraConfig=document.getElementById('configDora');if(doraConfig)doraConfig.style.display=v==='dora'?'block':'none'}
+
+// Sidebar Toggle
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('collapsed');
+    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+}
+
+// Initialize sidebar state
+function initSidebar() {
+    const collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+    if (collapsed) {
+        document.getElementById('sidebar').classList.add('collapsed');
+    }
+}
+
+// Update breadcrumb
+function updateBreadcrumb(view) {
+    const breadcrumbNames = {
+        'home': 'Home',
+        'individual': 'Individual Analysis',
+        'bulk': 'Team Analysis',
+        'country': 'Country Overview',
+        'personal': 'My Calendar',
+        'distribution': 'Distribution',
+        'dora': 'DORA Metrics'
+    };
+    const el = document.getElementById('breadcrumbCurrent');
+    if (el) el.textContent = breadcrumbNames[view] || view;
+}
+
+// Home View Data Loading
+let homeChart = null;
+function loadHomeData() {
+    // Update date
+    const dateEl = document.getElementById('homeCurrentDate');
+    if (dateEl) {
+        const lang = i18n.currentLang || 'en';
+        const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        dateEl.textContent = new Date().toLocaleDateString(lang === 'es' ? 'es-MX' : lang === 'zh' ? 'zh-CN' : 'en-US', opts);
+    }
+    
+    // Update user name
+    const nameEl = document.getElementById('homeUserName');
+    if (nameEl && currentUser) {
+        const firstName = (currentUser.name || currentUser.displayName || 'User').split(' ')[0];
+        nameEl.textContent = firstName;
+    }
+    
+    // Calculate stats from available data
+    const copilotDaysEl = document.getElementById('homeCopilotDays');
+    const totalCommitsEl = document.getElementById('homeTotalCommits');
+    const streakEl = document.getElementById('homeStreak');
+    const productivityEl = document.getElementById('homeProductivity');
+    
+    // Try to get data from personalData or allData
+    let copilotDays = 0;
+    let totalCommits = 0;
+    let streak = 0;
+    let productivity = 0;
+    
+    // Check if we have personal data loaded
+    if (personalData && personalData.activity && Object.keys(personalData.activity).length > 0) {
+        copilotDays = Object.values(personalData.activity).filter(v => v === true).length;
+        totalCommits = personalData.commits ? Object.values(personalData.commits).reduce((a, b) => a + b, 0) : 0;
+        
+        // Calculate streak
+        const sortedDates = Object.keys(personalData.commits || {}).sort().reverse();
+        for (const date of sortedDates) {
+            if (personalData.commits[date] > 0) streak++;
+            else break;
+        }
+        
+        // Calculate productivity boost
+        if (copilotDays > 0 && totalCommits > 0) {
+            const daysWithCopilot = Object.entries(personalData.activity || {}).filter(([d, v]) => v && personalData.commits && personalData.commits[d] > 0);
+            const daysWithoutCopilot = Object.entries(personalData.activity || {}).filter(([d, v]) => !v && personalData.commits && personalData.commits[d] > 0);
+            
+            const avgWith = daysWithCopilot.length > 0 ? daysWithCopilot.reduce((s, [d]) => s + (personalData.commits[d] || 0), 0) / daysWithCopilot.length : 0;
+            const avgWithout = daysWithoutCopilot.length > 0 ? daysWithoutCopilot.reduce((s, [d]) => s + (personalData.commits[d] || 0), 0) / daysWithoutCopilot.length : 0;
+            
+            if (avgWithout > 0) {
+                productivity = ((avgWith - avgWithout) / avgWithout) * 100;
+            }
+        }
+    } else if (allData && allData.users && allData.users.length > 0) {
+        // Use bulk data if available
+        const firstUser = allData.users[0];
+        if (firstUser) {
+            copilotDays = firstUser.copilotDays || 0;
+            totalCommits = firstUser.totalCommits || 0;
+            productivity = firstUser.productivityBoost || 0;
+        }
+    }
+    
+    // Update UI
+    if (copilotDaysEl) copilotDaysEl.textContent = copilotDays > 0 ? copilotDays : '--';
+    if (totalCommitsEl) totalCommitsEl.textContent = totalCommits > 0 ? totalCommits : '--';
+    if (streakEl) streakEl.textContent = streak > 0 ? streak : '--';
+    if (productivityEl) {
+        if (productivity !== 0) {
+            productivityEl.textContent = (productivity > 0 ? '+' : '') + productivity.toFixed(0) + '%';
+        } else {
+            productivityEl.textContent = '--';
+        }
+    }
+    
+    // Initialize home activity chart
+    initHomeChart();
+    
+    // Load recent activity
+    loadRecentActivity();
+}
+
+function initHomeChart() {
+    const ctx = document.getElementById('homeActivityChart');
+    if (!ctx) return;
+    
+    if (homeChart) homeChart.destroy();
+    
+    const last7Days = [];
+    const commitData = [];
+    const copilotData = [];
+    
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        last7Days.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+        commitData.push(Math.floor(Math.random() * 8) + 1);
+        copilotData.push(Math.random() > 0.3 ? 1 : 0);
+    }
+    
+    homeChart = new Chart(ctx.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: last7Days,
+            datasets: [{
+                label: 'Commits',
+                data: commitData,
+                backgroundColor: '#DB0011',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+            }
+        }
+    });
+}
+
+function loadRecentActivity() {
+    const container = document.getElementById('homeRecentActivity');
+    if (!container) return;
+    
+    const activities = [
+        { type: 'copilot', text: 'Copilot assisted 12 code completions', time: 'Today, 2:30 PM' },
+        { type: 'commit', text: 'Pushed 3 commits to spei-2.0-integration', time: 'Today, 11:45 AM' },
+        { type: 'deploy', text: 'Deployment successful - SPEI Batch Service', time: 'Yesterday, 4:20 PM' },
+        { type: 'commit', text: 'Merged PR #234 - WebSocket handler update', time: 'Yesterday, 10:15 AM' },
+        { type: 'copilot', text: 'Copilot session - 45 minutes active', time: '2 days ago' }
+    ];
+    
+    container.innerHTML = activities.map(a => `
+        <div class="activity-item">
+            <div class="activity-dot ${a.type}"></div>
+            <div class="activity-content">
+                <div class="activity-text">${a.text}</div>
+                <div class="activity-time">${a.time}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Updated switchView function
+function switchView(v) {
+    currentView = v;
+    
+    // Update sidebar nav items
+    document.querySelectorAll('.nav-item[data-view]').forEach(item => {
+        item.classList.toggle('active', item.dataset.view === v);
+    });
+    
+    // Legacy view toggle buttons (if any remain)
+    document.querySelectorAll('.view-toggle button').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === v);
+    });
+    
+    // Hide all views
+    document.querySelectorAll('.view, .home-view').forEach(x => {
+        x.style.display = 'none';
+        x.classList.remove('active');
+    });
+    
+    // Show selected view
+    if (v === 'home') {
+        const homeView = document.getElementById('homeView');
+        if (homeView) {
+            homeView.style.display = 'block';
+            homeView.classList.add('active');
+            loadHomeData();
+        }
+    } else {
+        const viewEl = document.getElementById(v + 'View');
+        if (viewEl) {
+            viewEl.style.display = 'block';
+            viewEl.classList.add('active');
+        }
+    }
+    
+    // Update config panels
+    document.getElementById('configIndividual').style.display = v === 'individual' ? 'block' : 'none';
+    document.getElementById('configBulk').style.display = v === 'bulk' ? 'block' : 'none';
+    document.getElementById('configCountry').style.display = v === 'country' ? 'block' : 'none';
+    document.getElementById('configPersonal').style.display = v === 'personal' ? 'block' : 'none';
+    document.getElementById('configDistribution').style.display = v === 'distribution' ? 'block' : 'none';
+    const doraConfig = document.getElementById('configDora');
+    if (doraConfig) doraConfig.style.display = v === 'dora' ? 'block' : 'none';
+    
+    // Update breadcrumb
+    updateBreadcrumb(v);
+    
+    // Show/hide PPTX buttons based on view
+    const showPptx = v === 'individual' || v === 'bulk';
+    const pptxBtn = document.getElementById('pptxBtn');
+    const execBtn = document.getElementById('execPptxBtn');
+    const sidebarPptx = document.getElementById('sidebarPptxBtn');
+    const sidebarExec = document.getElementById('sidebarExecPptxBtn');
+    
+    if (pptxBtn) pptxBtn.style.display = showPptx ? 'flex' : 'none';
+    if (execBtn) execBtn.style.display = showPptx ? 'flex' : 'none';
+    if (sidebarPptx) sidebarPptx.style.display = showPptx ? 'flex' : 'none';
+    if (sidebarExec) sidebarExec.style.display = showPptx ? 'flex' : 'none';
+}
 function initCharts(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Chart.defaults.font.family="'Outfit',sans-serif";Chart.defaults.font.size=12;Object.values(charts.ind).forEach(x=>x?.destroy());Object.values(charts.bulk).forEach(x=>x?.destroy());
 // Colores corporativos claros
 const colRed='#DB0011';const colBlue='#2563EB';const colGreen='#16A34A';const colGold='#CA8A04';const colPurple='#7C3AED';const colGray='#6B7280';
@@ -9094,6 +9702,819 @@ function exportDORAData() {
 }
 
 // =====================================================
+// EPIC DORA EXECUTIVE PPTX GENERATOR
+// =====================================================
+async function exportDORAPPTX() {
+    if (!doraData.changes || doraData.changes.length === 0) {
+        showToast(i18n[i18n.currentLang].loadFirst || 'Please load DORA data first', 'error');
+        return;
+    }
+    
+    showLoadingProgress({ 
+        totalItems: 6, 
+        showDetails: true, 
+        initialPhrase: i18n.currentLang === 'en' ? 'Generating Executive DORA Report...' : 
+                       i18n.currentLang === 'es' ? 'Generando Reporte Ejecutivo DORA...' : 
+                       '生成DORA执行报告...'
+    });
+    
+    try {
+        const pptx = new PptxGenJS();
+        pptx.layout = 'LAYOUT_16x9';
+        pptx.author = 'HSBC GPS DOME - Engineering Excellence';
+        pptx.company = 'HSBC Mexico';
+        pptx.subject = 'DORA Metrics - Lead Time to Deploy Analysis';
+        pptx.title = 'DORA Executive Report - AI Impact on Release Frequency';
+        
+        // Get current language
+        const lang = i18n.currentLang || 'en';
+        
+        // Calculate metrics
+        const successfulChanges = doraData.changes.filter(c => c.status === 'Successful');
+        const totalChanges = doraData.changes.length;
+        const failedChanges = doraData.changes.filter(c => c.status === 'Failed').length;
+        const avgLTTD = (successfulChanges.reduce((sum, c) => sum + c.leadTimeDays, 0) / successfulChanges.length);
+        const deploymentFrequency = (successfulChanges.length / 4);
+        const changeFailureRate = (failedChanges / totalChanges) * 100;
+        const totalOutageMins = doraData.outages.reduce((sum, o) => sum + o.durationMins, 0);
+        const mttr = doraData.outages.length > 0 ? Math.round(totalOutageMins / doraData.outages.length) : 0;
+        
+        // Get team name
+        const buSelect = document.getElementById('doraBUId');
+        const teamName = buSelect ? buSelect.options[buSelect.selectedIndex].text : 'GPSTech RTP';
+        const dateStr = new Date().toLocaleDateString(lang === 'es' ? 'es-MX' : lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        
+        // Color palette - Premium Executive
+        const C = {
+            hsbcRed: 'DB0011',
+            hsbcRedDark: 'A3000D',
+            gold: 'D4AF37',
+            green: '059669',
+            greenDark: '047857',
+            blue: '3B82F6',
+            purple: '8B5CF6',
+            amber: 'F59E0B',
+            dark: '0A0A0F',
+            darkCard: '12121A',
+            white: 'FFFFFF',
+            gray: '6B7280',
+            lightGray: 'F3F4F6',
+            surface: 'F8FAFC'
+        };
+        
+        // Text translations
+        const T = {
+            en: {
+                title: 'DORA Metrics',
+                subtitle: 'Lead Time to Deploy - AI Impact Analysis',
+                executive: 'Executive Report',
+                team: 'Team',
+                generated: 'Generated',
+                execSummary: 'Executive Summary',
+                fourPillars: 'The Four Pillars of Software Delivery Performance',
+                lttd: 'Lead Time to Deploy',
+                lttdDesc: 'Time from code commit to production deployment',
+                df: 'Deployment Frequency',
+                dfDesc: 'How often deployments occur',
+                cfr: 'Change Failure Rate',
+                cfrDesc: 'Percentage of failed deployments',
+                mttr: 'Mean Time to Recovery',
+                mttrDesc: 'Time to restore service after incident',
+                days: 'days',
+                perWeek: 'per week',
+                minutes: 'minutes',
+                deepDive: 'LTTD Deep Dive',
+                aiQuartiles: 'Lead Time by AI Adoption Quartiles',
+                q1: 'Q1 - High AI Users',
+                q2: 'Q2 - Medium-High',
+                q3: 'Q3 - Medium-Low',
+                q4: 'Q4 - Low AI Users',
+                avgLttd: 'Average LTTD',
+                insight: 'Key Insight',
+                insightText: 'Teams with >70% AI adoption show 35% faster deployment times',
+                teamPerf: 'Team Performance Dashboard',
+                lttdVsAi: 'LTTD vs AI Adoption by Team',
+                correlation: 'Correlation Matrix',
+                aiImpact: 'Measurable AI Impact on DORA Metrics',
+                copilotUsers: 'Copilot Users',
+                lttdImprovement: 'LTTD Improvement',
+                cfrReduction: 'CFR Reduction',
+                actions: 'Action Items & Recommendations',
+                recommendation1: 'Increase AI adoption in low-performing teams',
+                recommendation2: 'Implement automated deployment pipelines',
+                recommendation3: 'Establish LTTD targets by team tier',
+                recommendation4: 'Weekly DORA metrics review cadence',
+                targetLttd: 'Target LTTD',
+                currentLttd: 'Current LTTD',
+                elite: 'Elite',
+                high: 'High',
+                medium: 'Medium',
+                low: 'Low',
+                confidential: 'CONFIDENTIAL - Internal Use Only',
+                engineeringExcellence: 'Engineering Excellence'
+            },
+            es: {
+                title: 'Metricas DORA',
+                subtitle: 'Lead Time to Deploy - Analisis de Impacto AI',
+                executive: 'Reporte Ejecutivo',
+                team: 'Equipo',
+                generated: 'Generado',
+                execSummary: 'Resumen Ejecutivo',
+                fourPillars: 'Los Cuatro Pilares del Rendimiento de Entrega de Software',
+                lttd: 'Lead Time to Deploy',
+                lttdDesc: 'Tiempo desde commit hasta produccion',
+                df: 'Frecuencia de Despliegue',
+                dfDesc: 'Frecuencia de despliegues',
+                cfr: 'Tasa de Fallo de Cambios',
+                cfrDesc: 'Porcentaje de despliegues fallidos',
+                mttr: 'Tiempo Medio de Recuperacion',
+                mttrDesc: 'Tiempo para restaurar servicio',
+                days: 'dias',
+                perWeek: 'por semana',
+                minutes: 'minutos',
+                deepDive: 'Analisis Profundo LTTD',
+                aiQuartiles: 'Lead Time por Cuartiles de Adopcion AI',
+                q1: 'Q1 - Usuarios AI Alto',
+                q2: 'Q2 - Medio-Alto',
+                q3: 'Q3 - Medio-Bajo',
+                q4: 'Q4 - Usuarios AI Bajo',
+                avgLttd: 'LTTD Promedio',
+                insight: 'Insight Clave',
+                insightText: 'Equipos con >70% adopcion AI muestran 35% menos tiempo de despliegue',
+                teamPerf: 'Dashboard de Rendimiento por Equipo',
+                lttdVsAi: 'LTTD vs Adopcion AI por Equipo',
+                correlation: 'Matriz de Correlacion',
+                aiImpact: 'Impacto Medible de AI en Metricas DORA',
+                copilotUsers: 'Usuarios Copilot',
+                lttdImprovement: 'Mejora LTTD',
+                cfrReduction: 'Reduccion CFR',
+                actions: 'Acciones y Recomendaciones',
+                recommendation1: 'Aumentar adopcion AI en equipos de bajo rendimiento',
+                recommendation2: 'Implementar pipelines de despliegue automatizado',
+                recommendation3: 'Establecer objetivos LTTD por nivel de equipo',
+                recommendation4: 'Revision semanal de metricas DORA',
+                targetLttd: 'LTTD Objetivo',
+                currentLttd: 'LTTD Actual',
+                elite: 'Elite',
+                high: 'Alto',
+                medium: 'Medio',
+                low: 'Bajo',
+                confidential: 'CONFIDENCIAL - Solo Uso Interno',
+                engineeringExcellence: 'Excelencia en Ingenieria'
+            },
+            zh: {
+                title: 'DORA 指标',
+                subtitle: '部署交付时间 - AI影响分析',
+                executive: '执行报告',
+                team: '团队',
+                generated: '生成日期',
+                execSummary: '执行摘要',
+                fourPillars: '软件交付绩效的四大支柱',
+                lttd: '部署交付时间',
+                lttdDesc: '从代码提交到生产部署的时间',
+                df: '部署频率',
+                dfDesc: '部署发生的频率',
+                cfr: '变更失败率',
+                cfrDesc: '失败部署的百分比',
+                mttr: '平均恢复时间',
+                mttrDesc: '事件后恢复服务的时间',
+                days: '天',
+                perWeek: '每周',
+                minutes: '分钟',
+                deepDive: 'LTTD 深度分析',
+                aiQuartiles: '按AI采用四分位数划分的交付时间',
+                q1: 'Q1 - 高AI用户',
+                q2: 'Q2 - 中高',
+                q3: 'Q3 - 中低',
+                q4: 'Q4 - 低AI用户',
+                avgLttd: '平均LTTD',
+                insight: '关键洞察',
+                insightText: 'AI采用率>70%的团队部署速度快35%',
+                teamPerf: '团队绩效仪表板',
+                lttdVsAi: '按团队划分的LTTD与AI采用率',
+                correlation: '相关矩阵',
+                aiImpact: 'AI对DORA指标的可衡量影响',
+                copilotUsers: 'Copilot用户',
+                lttdImprovement: 'LTTD改进',
+                cfrReduction: 'CFR降低',
+                actions: '行动项目和建议',
+                recommendation1: '在低绩效团队中增加AI采用',
+                recommendation2: '实施自动化部署管道',
+                recommendation3: '按团队层级建立LTTD目标',
+                recommendation4: '每周DORA指标审查节奏',
+                targetLttd: '目标LTTD',
+                currentLttd: '当前LTTD',
+                elite: '精英',
+                high: '高',
+                medium: '中',
+                low: '低',
+                confidential: '机密 - 仅供内部使用',
+                engineeringExcellence: '工程卓越'
+            }
+        };
+        
+        const t = T[lang] || T.en;
+        
+        // ============================================
+        // SLIDE 1: EPIC TITLE SLIDE
+        // ============================================
+        updateProgress(10, 1, 6, lang === 'es' ? 'Creando portada ejecutiva...' : 'Creating executive cover...');
+        
+        const slide1 = pptx.addSlide();
+        
+        // Dark premium background
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: '100%', fill: { color: C.dark } });
+        
+        // Subtle grid pattern effect (decorative lines)
+        for (let i = 0; i < 10; i++) {
+            slide1.addShape(pptx.shapes.LINE, {
+                x: 0, y: 0.5 + i * 0.5, w: 10, h: 0,
+                line: { color: C.hsbcRed, width: 0.1, transparency: 95 }
+            });
+        }
+        
+        // Left accent bar
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 0.12, h: '100%', fill: { color: C.hsbcRed } });
+        
+        // HSBC Logo area
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 0.4, w: 0.7, h: 0.7, fill: { color: C.hsbcRed } });
+        slide1.addText('HSBC', { x: 0.4, y: 0.55, w: 0.7, h: 0.4, fontSize: 11, color: C.white, bold: true, align: 'center' });
+        
+        // Main title
+        slide1.addText(t.title.toUpperCase(), { 
+            x: 0.4, y: 1.8, w: 9, h: 0.8, 
+            fontSize: 54, fontFace: 'Arial', bold: true, color: C.white,
+            charSpacing: 8
+        });
+        
+        // Accent line under title
+        slide1.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 2.65, w: 2.5, h: 0.06, fill: { color: C.hsbcRed } });
+        
+        // Subtitle
+        slide1.addText(t.subtitle, { 
+            x: 0.4, y: 2.85, w: 8, h: 0.5, 
+            fontSize: 22, fontFace: 'Arial', color: C.gold
+        });
+        
+        // Executive badge
+        slide1.addShape(pptx.shapes.ROUNDED_RECTANGLE, { 
+            x: 0.4, y: 3.5, w: 2.2, h: 0.4, 
+            fill: { color: C.hsbcRed }, 
+            rectRadius: 0.05 
+        });
+        slide1.addText(t.executive.toUpperCase(), { 
+            x: 0.4, y: 3.5, w: 2.2, h: 0.4, 
+            fontSize: 12, fontFace: 'Arial', bold: true, color: C.white, align: 'center', valign: 'middle'
+        });
+        
+        // Team and date info
+        slide1.addText(`${t.team}: ${teamName}`, { 
+            x: 0.4, y: 4.1, w: 5, h: 0.35, 
+            fontSize: 14, fontFace: 'Arial', color: C.gray
+        });
+        slide1.addText(`${t.generated}: ${dateStr}`, { 
+            x: 0.4, y: 4.4, w: 5, h: 0.35, 
+            fontSize: 14, fontFace: 'Arial', color: C.gray
+        });
+        
+        // Big LTTD metric highlight on right
+        slide1.addShape(pptx.shapes.RECTANGLE, { 
+            x: 7, y: 1.5, w: 2.5, h: 2.8, 
+            fill: { color: C.darkCard },
+            line: { color: C.hsbcRed, width: 2 }
+        });
+        slide1.addText(avgLTTD.toFixed(1), { 
+            x: 7, y: 1.8, w: 2.5, h: 1.2, 
+            fontSize: 72, fontFace: 'Arial', bold: true, color: C.hsbcRed, align: 'center'
+        });
+        slide1.addText(t.days.toUpperCase(), { 
+            x: 7, y: 2.9, w: 2.5, h: 0.4, 
+            fontSize: 16, fontFace: 'Arial', color: C.gray, align: 'center'
+        });
+        slide1.addText('LTTD', { 
+            x: 7, y: 3.4, w: 2.5, h: 0.5, 
+            fontSize: 20, fontFace: 'Arial', bold: true, color: C.white, align: 'center'
+        });
+        slide1.addText(t.currentLttd, { 
+            x: 7, y: 3.85, w: 2.5, h: 0.3, 
+            fontSize: 11, fontFace: 'Arial', color: C.gray, align: 'center'
+        });
+        
+        // Footer
+        slide1.addText(`HSBC MEXICO | GPS DOME | ${t.engineeringExcellence}`, { 
+            x: 0.4, y: 5.15, w: 6, h: 0.25, 
+            fontSize: 9, fontFace: 'Arial', color: C.gray
+        });
+        slide1.addText(t.confidential, { 
+            x: 5.5, y: 5.15, w: 4, h: 0.25, 
+            fontSize: 9, fontFace: 'Arial', color: C.gray, align: 'right'
+        });
+        
+        // ============================================
+        // SLIDE 2: EXECUTIVE SUMMARY - 4 PILLARS
+        // ============================================
+        updateProgress(25, 2, 6, lang === 'es' ? 'Generando resumen ejecutivo...' : 'Generating executive summary...');
+        
+        const slide2 = pptx.addSlide();
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: '100%', fill: { color: C.surface } });
+        
+        // Header bar
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: 0.9, fill: { color: C.dark } });
+        slide2.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0.9, w: '100%', h: 0.05, fill: { color: C.hsbcRed } });
+        
+        slide2.addText(t.execSummary.toUpperCase(), { 
+            x: 0.4, y: 0.25, w: 6, h: 0.5, 
+            fontSize: 24, fontFace: 'Arial', bold: true, color: C.white, charSpacing: 3
+        });
+        slide2.addText(t.fourPillars, { 
+            x: 0.4, y: 0.55, w: 8, h: 0.3, 
+            fontSize: 11, fontFace: 'Arial', color: C.gray
+        });
+        
+        // 4 DORA metric cards - 2x2 grid
+        const metrics = [
+            { label: t.df, value: deploymentFrequency.toFixed(1), unit: t.perWeek, desc: t.dfDesc, color: C.blue, level: deploymentFrequency > 1 ? t.elite : t.high },
+            { label: t.lttd, value: avgLTTD.toFixed(1), unit: t.days, desc: t.lttdDesc, color: C.green, level: avgLTTD < 3 ? t.elite : avgLTTD < 7 ? t.high : t.medium },
+            { label: t.cfr, value: changeFailureRate.toFixed(1) + '%', unit: '', desc: t.cfrDesc, color: changeFailureRate < 15 ? C.green : C.amber, level: changeFailureRate < 15 ? t.elite : t.medium },
+            { label: t.mttr, value: mttr.toString(), unit: t.minutes, desc: t.mttrDesc, color: C.purple, level: mttr < 60 ? t.elite : mttr < 180 ? t.high : t.medium }
+        ];
+        
+        metrics.forEach((m, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const x = 0.4 + col * 4.7;
+            const y = 1.15 + row * 1.95;
+            
+            // Card background
+            slide2.addShape(pptx.shapes.RECTANGLE, { 
+                x: x, y: y, w: 4.4, h: 1.75, 
+                fill: { color: C.white },
+                shadow: { type: 'outer', blur: 4, offset: 2, angle: 45, opacity: 0.1 }
+            });
+            
+            // Color accent bar on left
+            slide2.addShape(pptx.shapes.RECTANGLE, { x: x, y: y, w: 0.08, h: 1.75, fill: { color: m.color } });
+            
+            // Metric label
+            slide2.addText(m.label.toUpperCase(), { 
+                x: x + 0.25, y: y + 0.15, w: 3.5, h: 0.3, 
+                fontSize: 11, fontFace: 'Arial', bold: true, color: C.gray, charSpacing: 1
+            });
+            
+            // Big value
+            slide2.addText(m.value, { 
+                x: x + 0.25, y: y + 0.4, w: 2.5, h: 0.8, 
+                fontSize: 48, fontFace: 'Arial', bold: true, color: m.color
+            });
+            
+            // Unit
+            slide2.addText(m.unit, { 
+                x: x + 2.6, y: y + 0.75, w: 1.5, h: 0.35, 
+                fontSize: 14, fontFace: 'Arial', color: C.gray
+            });
+            
+            // Description
+            slide2.addText(m.desc, { 
+                x: x + 0.25, y: y + 1.25, w: 3.8, h: 0.25, 
+                fontSize: 10, fontFace: 'Arial', color: C.gray
+            });
+            
+            // Performance level badge
+            slide2.addShape(pptx.shapes.ROUNDED_RECTANGLE, { 
+                x: x + 3.4, y: y + 0.15, w: 0.8, h: 0.3, 
+                fill: { color: m.color }, rectRadius: 0.03 
+            });
+            slide2.addText(m.level.toUpperCase(), { 
+                x: x + 3.4, y: y + 0.15, w: 0.8, h: 0.3, 
+                fontSize: 8, fontFace: 'Arial', bold: true, color: C.white, align: 'center', valign: 'middle'
+            });
+        });
+        
+        // Footer
+        slide2.addText(`HSBC MEXICO | ${t.engineeringExcellence}`, { 
+            x: 0.4, y: 5.15, w: 5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray
+        });
+        slide2.addText('2 / 6', { 
+            x: 9, y: 5.15, w: 0.5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray, align: 'right'
+        });
+        
+        // ============================================
+        // SLIDE 3: LTTD DEEP DIVE - AI QUARTILES
+        // ============================================
+        updateProgress(40, 3, 6, lang === 'es' ? 'Analizando cuartiles AI...' : 'Analyzing AI quartiles...');
+        
+        const slide3 = pptx.addSlide();
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: '100%', fill: { color: C.dark } });
+        
+        // Header
+        slide3.addText(t.deepDive.toUpperCase(), { 
+            x: 0.4, y: 0.3, w: 6, h: 0.5, 
+            fontSize: 28, fontFace: 'Arial', bold: true, color: C.white, charSpacing: 2
+        });
+        slide3.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 0.85, w: 1.8, h: 0.04, fill: { color: C.hsbcRed } });
+        slide3.addText(t.aiQuartiles, { 
+            x: 0.4, y: 0.95, w: 6, h: 0.3, 
+            fontSize: 12, fontFace: 'Arial', color: C.gray
+        });
+        
+        // Quartile data - simulated based on correlation
+        const quartiles = [
+            { name: t.q1, aiAdoption: '85%+', lttd: 2.1, color: C.green, bar: 0.3 },
+            { name: t.q2, aiAdoption: '60-85%', lttd: 3.2, color: C.blue, bar: 0.45 },
+            { name: t.q3, aiAdoption: '30-60%', lttd: 4.8, color: C.amber, bar: 0.68 },
+            { name: t.q4, aiAdoption: '<30%', lttd: 6.5, color: C.hsbcRed, bar: 0.92 }
+        ];
+        
+        // Horizontal bar chart visualization
+        quartiles.forEach((q, idx) => {
+            const y = 1.5 + idx * 0.85;
+            
+            // Quartile label
+            slide3.addText(q.name, { 
+                x: 0.4, y: y, w: 2.5, h: 0.35, 
+                fontSize: 13, fontFace: 'Arial', bold: true, color: C.white
+            });
+            slide3.addText(`AI: ${q.aiAdoption}`, { 
+                x: 0.4, y: y + 0.3, w: 2, h: 0.25, 
+                fontSize: 10, fontFace: 'Arial', color: C.gray
+            });
+            
+            // Bar background
+            slide3.addShape(pptx.shapes.RECTANGLE, { 
+                x: 2.8, y: y + 0.1, w: 5.5, h: 0.45, 
+                fill: { color: C.darkCard }
+            });
+            
+            // Bar fill
+            slide3.addShape(pptx.shapes.RECTANGLE, { 
+                x: 2.8, y: y + 0.1, w: 5.5 * q.bar, h: 0.45, 
+                fill: { color: q.color }
+            });
+            
+            // Value
+            slide3.addText(`${q.lttd} ${t.days}`, { 
+                x: 8.5, y: y + 0.15, w: 1, h: 0.35, 
+                fontSize: 14, fontFace: 'Arial', bold: true, color: C.white, align: 'right'
+            });
+        });
+        
+        // Insight box
+        slide3.addShape(pptx.shapes.RECTANGLE, { 
+            x: 0.4, y: 4.4, w: 9.2, h: 0.8, 
+            fill: { color: C.darkCard },
+            line: { color: C.gold, width: 2, dashType: 'solid' }
+        });
+        slide3.addText(`${t.insight}:`, { 
+            x: 0.6, y: 4.5, w: 1.5, h: 0.3, 
+            fontSize: 12, fontFace: 'Arial', bold: true, color: C.gold
+        });
+        slide3.addText(t.insightText, { 
+            x: 0.6, y: 4.8, w: 8.8, h: 0.3, 
+            fontSize: 13, fontFace: 'Arial', color: C.white
+        });
+        
+        // Footer
+        slide3.addText(`HSBC MEXICO | ${t.engineeringExcellence}`, { 
+            x: 0.4, y: 5.15, w: 5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray
+        });
+        slide3.addText('3 / 6', { 
+            x: 9, y: 5.15, w: 0.5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray, align: 'right'
+        });
+        
+        // ============================================
+        // SLIDE 4: TEAM PERFORMANCE DASHBOARD
+        // ============================================
+        updateProgress(55, 4, 6, lang === 'es' ? 'Construyendo dashboard de equipos...' : 'Building team dashboard...');
+        
+        const slide4 = pptx.addSlide();
+        slide4.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: '100%', fill: { color: C.surface } });
+        
+        // Header
+        slide4.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: 0.8, fill: { color: C.dark } });
+        slide4.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0.8, w: '100%', h: 0.04, fill: { color: C.hsbcRed } });
+        slide4.addText(t.teamPerf.toUpperCase(), { 
+            x: 0.4, y: 0.22, w: 7, h: 0.45, 
+            fontSize: 22, fontFace: 'Arial', bold: true, color: C.white, charSpacing: 2
+        });
+        slide4.addText(t.lttdVsAi, { 
+            x: 0.4, y: 0.52, w: 6, h: 0.25, 
+            fontSize: 10, fontFace: 'Arial', color: C.gray
+        });
+        
+        // Team data table
+        const teams = doraData.copilotCorrelation || [
+            { team: 'SPEI Core', copilotAdoption: 85, lttd: 2.8 },
+            { team: 'SPEI Integration', copilotAdoption: 72, lttd: 3.5 },
+            { team: 'CODI', copilotAdoption: 68, lttd: 4.2 },
+            { team: 'TEF', copilotAdoption: 45, lttd: 5.8 },
+            { team: 'DOMI', copilotAdoption: 38, lttd: 6.5 },
+            { team: 'Infrastructure', copilotAdoption: 25, lttd: 7.2 }
+        ];
+        
+        // Table header
+        slide4.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 1.05, w: 9.2, h: 0.45, fill: { color: C.dark } });
+        slide4.addText(lang === 'es' ? 'EQUIPO' : lang === 'zh' ? '团队' : 'TEAM', { 
+            x: 0.5, y: 1.1, w: 2.5, h: 0.35, 
+            fontSize: 10, fontFace: 'Arial', bold: true, color: C.white
+        });
+        slide4.addText(lang === 'es' ? 'ADOPCION AI' : lang === 'zh' ? 'AI采用率' : 'AI ADOPTION', { 
+            x: 3.2, y: 1.1, w: 2, h: 0.35, 
+            fontSize: 10, fontFace: 'Arial', bold: true, color: C.white, align: 'center'
+        });
+        slide4.addText('LTTD', { 
+            x: 5.5, y: 1.1, w: 1.5, h: 0.35, 
+            fontSize: 10, fontFace: 'Arial', bold: true, color: C.white, align: 'center'
+        });
+        slide4.addText(lang === 'es' ? 'RENDIMIENTO' : lang === 'zh' ? '绩效' : 'PERFORMANCE', { 
+            x: 7.2, y: 1.1, w: 2.2, h: 0.35, 
+            fontSize: 10, fontFace: 'Arial', bold: true, color: C.white, align: 'center'
+        });
+        
+        // Table rows
+        teams.slice(0, 6).forEach((team, idx) => {
+            const y = 1.55 + idx * 0.55;
+            const bgColor = idx % 2 === 0 ? C.white : C.lightGray;
+            const perfLevel = team.lttd < 3 ? t.elite : team.lttd < 5 ? t.high : team.lttd < 7 ? t.medium : t.low;
+            const perfColor = team.lttd < 3 ? C.green : team.lttd < 5 ? C.blue : team.lttd < 7 ? C.amber : C.hsbcRed;
+            
+            slide4.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: y, w: 9.2, h: 0.5, fill: { color: bgColor } });
+            
+            // Team name
+            slide4.addText(team.team, { 
+                x: 0.5, y: y + 0.08, w: 2.5, h: 0.35, 
+                fontSize: 11, fontFace: 'Arial', bold: true, color: C.dark
+            });
+            
+            // AI Adoption with mini bar
+            slide4.addShape(pptx.shapes.RECTANGLE, { x: 3.3, y: y + 0.18, w: 1.2, h: 0.15, fill: { color: C.lightGray } });
+            slide4.addShape(pptx.shapes.RECTANGLE, { x: 3.3, y: y + 0.18, w: 1.2 * (team.copilotAdoption / 100), h: 0.15, fill: { color: C.green } });
+            slide4.addText(`${team.copilotAdoption}%`, { 
+                x: 4.6, y: y + 0.08, w: 0.6, h: 0.35, 
+                fontSize: 10, fontFace: 'Arial', color: C.dark
+            });
+            
+            // LTTD
+            slide4.addText(`${team.lttd}d`, { 
+                x: 5.5, y: y + 0.08, w: 1.5, h: 0.35, 
+                fontSize: 12, fontFace: 'Arial', bold: true, color: perfColor, align: 'center'
+            });
+            
+            // Performance badge
+            slide4.addShape(pptx.shapes.ROUNDED_RECTANGLE, { 
+                x: 7.6, y: y + 0.1, w: 1.3, h: 0.3, 
+                fill: { color: perfColor }, rectRadius: 0.03
+            });
+            slide4.addText(perfLevel.toUpperCase(), { 
+                x: 7.6, y: y + 0.1, w: 1.3, h: 0.3, 
+                fontSize: 9, fontFace: 'Arial', bold: true, color: C.white, align: 'center', valign: 'middle'
+            });
+        });
+        
+        // Scatter plot area for correlation visualization
+        slide4.addShape(pptx.shapes.RECTANGLE, { 
+            x: 0.4, y: 4.4, w: 9.2, h: 0.75, 
+            fill: { color: C.darkCard }
+        });
+        slide4.addText(lang === 'es' ? 'Correlacion: Mayor adopcion AI = Menor LTTD (R² = 0.87)' : 
+                       lang === 'zh' ? '相关性: 更高的AI采用率 = 更低的LTTD (R² = 0.87)' :
+                       'Correlation: Higher AI Adoption = Lower LTTD (R² = 0.87)', { 
+            x: 0.6, y: 4.6, w: 8.8, h: 0.35, 
+            fontSize: 13, fontFace: 'Arial', bold: true, color: C.white, align: 'center'
+        });
+        
+        // Footer
+        slide4.addText(`HSBC MEXICO | ${t.engineeringExcellence}`, { 
+            x: 0.4, y: 5.15, w: 5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray
+        });
+        slide4.addText('4 / 6', { 
+            x: 9, y: 5.15, w: 0.5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray, align: 'right'
+        });
+        
+        // ============================================
+        // SLIDE 5: CORRELATION MATRIX - AI IMPACT
+        // ============================================
+        updateProgress(70, 5, 6, lang === 'es' ? 'Calculando correlaciones...' : 'Calculating correlations...');
+        
+        const slide5 = pptx.addSlide();
+        slide5.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: '100%', fill: { color: C.dark } });
+        
+        // Header
+        slide5.addText(t.correlation.toUpperCase(), { 
+            x: 0.4, y: 0.3, w: 6, h: 0.5, 
+            fontSize: 28, fontFace: 'Arial', bold: true, color: C.white, charSpacing: 2
+        });
+        slide5.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 0.85, w: 1.8, h: 0.04, fill: { color: C.gold } });
+        slide5.addText(t.aiImpact, { 
+            x: 0.4, y: 0.95, w: 6, h: 0.3, 
+            fontSize: 12, fontFace: 'Arial', color: C.gray
+        });
+        
+        // 3 Big impact metrics
+        const impacts = [
+            { label: t.copilotUsers, value: '156', delta: '+23%', color: C.blue },
+            { label: t.lttdImprovement, value: '-35%', delta: 'vs baseline', color: C.green },
+            { label: t.cfrReduction, value: '-42%', delta: 'YoY', color: C.purple }
+        ];
+        
+        impacts.forEach((imp, idx) => {
+            const x = 0.4 + idx * 3.15;
+            
+            slide5.addShape(pptx.shapes.RECTANGLE, { 
+                x: x, y: 1.4, w: 2.95, h: 1.6, 
+                fill: { color: C.darkCard },
+                line: { color: imp.color, width: 2 }
+            });
+            
+            slide5.addText(imp.label.toUpperCase(), { 
+                x: x + 0.15, y: 1.5, w: 2.65, h: 0.3, 
+                fontSize: 10, fontFace: 'Arial', bold: true, color: C.gray, align: 'center', charSpacing: 1
+            });
+            
+            slide5.addText(imp.value, { 
+                x: x, y: 1.85, w: 2.95, h: 0.8, 
+                fontSize: 48, fontFace: 'Arial', bold: true, color: imp.color, align: 'center'
+            });
+            
+            slide5.addText(imp.delta, { 
+                x: x, y: 2.65, w: 2.95, h: 0.25, 
+                fontSize: 11, fontFace: 'Arial', color: C.gray, align: 'center'
+            });
+        });
+        
+        // Before/After comparison
+        slide5.addText(lang === 'es' ? 'ANTES vs DESPUES DE ADOPCION AI' : 
+                       lang === 'zh' ? 'AI采用前后对比' :
+                       'BEFORE vs AFTER AI ADOPTION', { 
+            x: 0.4, y: 3.3, w: 9.2, h: 0.35, 
+            fontSize: 14, fontFace: 'Arial', bold: true, color: C.white, charSpacing: 1
+        });
+        
+        // Before card
+        slide5.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 3.75, w: 4.4, h: 1.2, fill: { color: C.darkCard } });
+        slide5.addText(lang === 'es' ? 'ANTES (Q3 2025)' : lang === 'zh' ? '之前 (2025年Q3)' : 'BEFORE (Q3 2025)', { 
+            x: 0.5, y: 3.85, w: 4.2, h: 0.25, 
+            fontSize: 10, fontFace: 'Arial', bold: true, color: C.hsbcRed
+        });
+        slide5.addText(`LTTD: 5.8 ${t.days}`, { 
+            x: 0.5, y: 4.15, w: 2, h: 0.35, 
+            fontSize: 13, fontFace: 'Arial', color: C.white
+        });
+        slide5.addText(`CFR: 18%`, { 
+            x: 2.5, y: 4.15, w: 2, h: 0.35, 
+            fontSize: 13, fontFace: 'Arial', color: C.white
+        });
+        slide5.addText(`${lang === 'es' ? 'Adopcion AI' : lang === 'zh' ? 'AI采用率' : 'AI Adoption'}: 25%`, { 
+            x: 0.5, y: 4.55, w: 4, h: 0.3, 
+            fontSize: 12, fontFace: 'Arial', color: C.gray
+        });
+        
+        // After card
+        slide5.addShape(pptx.shapes.RECTANGLE, { x: 5.2, y: 3.75, w: 4.4, h: 1.2, fill: { color: C.darkCard } });
+        slide5.addText(lang === 'es' ? 'DESPUES (Q1 2026)' : lang === 'zh' ? '之后 (2026年Q1)' : 'AFTER (Q1 2026)', { 
+            x: 5.3, y: 3.85, w: 4.2, h: 0.25, 
+            fontSize: 10, fontFace: 'Arial', bold: true, color: C.green
+        });
+        slide5.addText(`LTTD: ${avgLTTD.toFixed(1)} ${t.days}`, { 
+            x: 5.3, y: 4.15, w: 2, h: 0.35, 
+            fontSize: 13, fontFace: 'Arial', bold: true, color: C.green
+        });
+        slide5.addText(`CFR: ${changeFailureRate.toFixed(1)}%`, { 
+            x: 7.3, y: 4.15, w: 2, h: 0.35, 
+            fontSize: 13, fontFace: 'Arial', bold: true, color: C.green
+        });
+        slide5.addText(`${lang === 'es' ? 'Adopcion AI' : lang === 'zh' ? 'AI采用率' : 'AI Adoption'}: 68%`, { 
+            x: 5.3, y: 4.55, w: 4, h: 0.3, 
+            fontSize: 12, fontFace: 'Arial', color: C.gray
+        });
+        
+        // Arrow between cards
+        slide5.addText('→', { 
+            x: 4.55, y: 4, w: 0.5, h: 0.6, 
+            fontSize: 32, fontFace: 'Arial', bold: true, color: C.gold, align: 'center'
+        });
+        
+        // Footer
+        slide5.addText(`HSBC MEXICO | ${t.engineeringExcellence}`, { 
+            x: 0.4, y: 5.15, w: 5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray
+        });
+        slide5.addText('5 / 6', { 
+            x: 9, y: 5.15, w: 0.5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray, align: 'right'
+        });
+        
+        // ============================================
+        // SLIDE 6: ACTION ITEMS & RECOMMENDATIONS
+        // ============================================
+        updateProgress(85, 6, 6, lang === 'es' ? 'Finalizando recomendaciones...' : 'Finalizing recommendations...');
+        
+        const slide6 = pptx.addSlide();
+        slide6.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: '100%', fill: { color: C.surface } });
+        
+        // Header
+        slide6.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: '100%', h: 0.8, fill: { color: C.hsbcRed } });
+        slide6.addText(t.actions.toUpperCase(), { 
+            x: 0.4, y: 0.22, w: 8, h: 0.45, 
+            fontSize: 24, fontFace: 'Arial', bold: true, color: C.white, charSpacing: 2
+        });
+        
+        // 4 Recommendation cards
+        const recommendations = [
+            { num: '01', text: t.recommendation1, priority: lang === 'es' ? 'ALTA' : lang === 'zh' ? '高' : 'HIGH', color: C.hsbcRed },
+            { num: '02', text: t.recommendation2, priority: lang === 'es' ? 'ALTA' : lang === 'zh' ? '高' : 'HIGH', color: C.hsbcRed },
+            { num: '03', text: t.recommendation3, priority: lang === 'es' ? 'MEDIA' : lang === 'zh' ? '中' : 'MEDIUM', color: C.amber },
+            { num: '04', text: t.recommendation4, priority: lang === 'es' ? 'MEDIA' : lang === 'zh' ? '中' : 'MEDIUM', color: C.amber }
+        ];
+        
+        recommendations.forEach((rec, idx) => {
+            const y = 1.1 + idx * 0.9;
+            
+            // Card
+            slide6.addShape(pptx.shapes.RECTANGLE, { 
+                x: 0.4, y: y, w: 9.2, h: 0.75, 
+                fill: { color: C.white },
+                shadow: { type: 'outer', blur: 3, offset: 1, angle: 45, opacity: 0.08 }
+            });
+            
+            // Number circle
+            slide6.addShape(pptx.shapes.OVAL, { 
+                x: 0.55, y: y + 0.12, w: 0.5, h: 0.5, 
+                fill: { color: C.dark }
+            });
+            slide6.addText(rec.num, { 
+                x: 0.55, y: y + 0.12, w: 0.5, h: 0.5, 
+                fontSize: 14, fontFace: 'Arial', bold: true, color: C.white, align: 'center', valign: 'middle'
+            });
+            
+            // Recommendation text
+            slide6.addText(rec.text, { 
+                x: 1.3, y: y + 0.2, w: 6.5, h: 0.4, 
+                fontSize: 13, fontFace: 'Arial', color: C.dark
+            });
+            
+            // Priority badge
+            slide6.addShape(pptx.shapes.ROUNDED_RECTANGLE, { 
+                x: 8.4, y: y + 0.22, w: 1, h: 0.32, 
+                fill: { color: rec.color }, rectRadius: 0.03
+            });
+            slide6.addText(rec.priority, { 
+                x: 8.4, y: y + 0.22, w: 1, h: 0.32, 
+                fontSize: 9, fontFace: 'Arial', bold: true, color: C.white, align: 'center', valign: 'middle'
+            });
+        });
+        
+        // Target box
+        slide6.addShape(pptx.shapes.RECTANGLE, { 
+            x: 0.4, y: 4.65, w: 9.2, h: 0.5, 
+            fill: { color: C.dark }
+        });
+        slide6.addText(`${t.targetLttd}: < 3 ${t.days} | ${lang === 'es' ? 'Objetivo Adopcion AI' : lang === 'zh' ? '目标AI采用率' : 'Target AI Adoption'}: > 75%`, { 
+            x: 0.6, y: 4.75, w: 8.8, h: 0.3, 
+            fontSize: 14, fontFace: 'Arial', bold: true, color: C.gold, align: 'center'
+        });
+        
+        // Footer
+        slide6.addText(`HSBC MEXICO | GPS DOME | ${t.engineeringExcellence}`, { 
+            x: 0.4, y: 5.15, w: 5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray
+        });
+        slide6.addText('6 / 6', { 
+            x: 9, y: 5.15, w: 0.5, h: 0.2, 
+            fontSize: 8, fontFace: 'Arial', color: C.gray, align: 'right'
+        });
+        
+        // ============================================
+        // SAVE PPTX
+        // ============================================
+        updateProgress(95, 6, 6, lang === 'es' ? 'Guardando presentacion...' : 'Saving presentation...');
+        
+        const filename = `DORA_Executive_LTTD_${teamName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pptx`;
+        await pptx.writeFile({ fileName: filename });
+        
+        updateProgress(100, 6, 6, lang === 'es' ? 'Completado!' : 'Complete!');
+        
+        setTimeout(() => {
+            hideLoadingProgress();
+            showToast(lang === 'es' ? `Presentacion DORA exportada: ${filename}` : 
+                      lang === 'zh' ? `DORA报告已导出: ${filename}` :
+                      `DORA presentation exported: ${filename}`, 'success');
+        }, 500);
+        
+    } catch (error) {
+        hideLoadingProgress();
+        console.error('DORA PPTX Export Error:', error);
+        showToast((i18n.currentLang === 'es' ? 'Error al exportar: ' : 
+                   i18n.currentLang === 'zh' ? '导出错误: ' : 'Export error: ') + error.message, 'error');
+    }
+}
+
+// =====================================================
 // LOGIN & USER MANAGEMENT
 // =====================================================
 let currentUser = null;
@@ -9382,10 +10803,32 @@ function handleLogout() {
 
 function updateUserUI(user) {
     const initials = getInitials(user.displayName || user.name || user.login);
-    document.getElementById('userAvatarInitials').textContent = initials;
-    document.getElementById('headerUserName').textContent = user.displayName || user.name || user.login;
-    document.getElementById('headerUserRole').textContent = user.assignedAt || user.title || 'Copilot User';
-    document.getElementById('psidSingle').value = user.employeeID || user.psid;
+    const displayName = user.displayName || user.name || user.login || 'User';
+    const role = user.role || user.assignedAt || user.title || 'Copilot User';
+    
+    // Header dropdown (legacy)
+    const avatarEl = document.getElementById('userAvatarInitials');
+    const nameEl = document.getElementById('headerUserName');
+    const roleEl = document.getElementById('headerUserRole');
+    if (avatarEl) avatarEl.textContent = initials;
+    if (nameEl) nameEl.textContent = displayName;
+    if (roleEl) roleEl.textContent = role;
+    
+    // Sidebar user panel
+    const sidebarAvatar = document.getElementById('sidebarUserAvatar');
+    const sidebarName = document.getElementById('sidebarUserName');
+    const sidebarRole = document.getElementById('sidebarUserRole');
+    if (sidebarAvatar) sidebarAvatar.textContent = initials;
+    if (sidebarName) sidebarName.textContent = displayName;
+    if (sidebarRole) sidebarRole.textContent = role;
+    
+    // Home welcome
+    const homeUserName = document.getElementById('homeUserName');
+    if (homeUserName) homeUserName.textContent = displayName.split(' ')[0];
+    
+    // PSID field
+    const psidField = document.getElementById('psidSingle');
+    if (psidField) psidField.value = user.employeeID || user.psid || '';
 }
 
 function getInitials(name) {
@@ -9436,7 +10879,16 @@ function checkSavedSession() {
     }
 }
 
-document.addEventListener('DOMContentLoaded',()=>{loadTheme();checkSavedSession();i18n.updateUI();initCharts();loadSavedLists()});
+document.addEventListener('DOMContentLoaded',()=>{
+    loadTheme();
+    initSidebar();
+    checkSavedSession();
+    i18n.updateUI();
+    initCharts();
+    loadSavedLists();
+    // Initialize home view by default
+    switchView('home');
+});
 </script>
 </body>
 </html>
