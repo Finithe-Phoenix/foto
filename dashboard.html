@@ -3410,12 +3410,14 @@ const i18n = {
 };
 
 function toggleLangDropdown() {
-    document.getElementById('langSelector').classList.toggle('open');
+    const selector = document.getElementById('langSelector');
+    if (selector) selector.classList.toggle('open');
 }
 
 function setLanguage(lang) {
     i18n.setLang(lang);
-    document.getElementById('langSelector').classList.remove('open');
+    const selector = document.getElementById('langSelector');
+    if (selector) selector.classList.remove('open');
 }
 
 // Close dropdown when clicking outside
@@ -4683,7 +4685,6 @@ function renderBulkTable(d){
 }
 function filterTable(){const s=document.getElementById('tableSearch').value.toLowerCase(),f=window.bulkUserStats?.filter(u=>u.name.toLowerCase().includes(s)||u.psid.includes(s)||u.role.toLowerCase().includes(s))||[];renderBulkTable(f)}
 function sortTable(k){if(!window.bulkUserStats)return;if(sortConfig.key===k)sortConfig.dir=sortConfig.dir==='asc'?'desc':'asc';else{sortConfig.key=k;sortConfig.dir='desc'}const s=[...window.bulkUserStats].sort((a,b)=>{let va,vb;switch(k){case'commits':va=a.totalCommits;vb=b.totalCommits;break;case'copilotDays':va=a.copilotDays;vb=b.copilotDays;break;case'adoption':va=a.adoption;vb=b.adoption;break;case'avgWithCopilot':va=a.avgWithCopilot;vb=b.avgWithCopilot;break;case'avgWithoutCopilot':va=a.avgWithoutCopilot;vb=b.avgWithoutCopilot;break;case'boost':va=a.boost;vb=b.boost;break;case'role':va=a.role||'';vb=b.role||'';break;default:va=a[k]||'';vb=b[k]||''}if(typeof va==='string'){va=va.toLowerCase();vb=vb.toLowerCase()}return sortConfig.dir==='asc'?(va>vb?1:-1):(va<vb?1:-1)});renderBulkTable(s)}
-function showLoading(s,t='Cargando...'){document.getElementById('loadingOverlay').classList.toggle('active',s);document.getElementById('loadingText').textContent=t}
 function showToast(m,t='success'){const c=document.getElementById('toastContainer'),e=document.createElement('div');e.className=`toast ${t}`;e.innerHTML=`<span>${t==='success'?'OK':'Error'}</span><span>${m}</span>`;c.appendChild(e);setTimeout(()=>e.remove(),3500)}
 function showTooltip(e,t){const tt=document.getElementById('tooltip');tt.textContent=t;tt.style.left=e.pageX+12+'px';tt.style.top=e.pageY-28+'px';tt.classList.add('active')}
 function hideTooltip(){document.getElementById('tooltip').classList.remove('active')}
@@ -9787,21 +9788,28 @@ async function loadDORAData() {
             await loadRealDORAData();
             showToast('Data loaded from HEET API', 'success');
         } catch (apiError) {
-            console.warn('HEET API unavailable, using fallback data:', apiError.message);
-            updateProgress(30, null, null, 'API unavailable, using cached data...');
-            await simulateDORAAPICall();
-            showToast('Using cached/demo data (HEET API unavailable)', 'warning');
+            console.error('HEET API Error:', apiError.message);
+            hideLoadingProgress();
+            showToast('HEET API Error: ' + apiError.message, 'error');
+            return; // Stop execution - no fake data
         }
         
         updateProgress(50, null, null, 'Processing metrics');
         
-        // Show all sections
-        document.getElementById('doraHero').style.display = 'block';
-        document.getElementById('doraCorrelation').style.display = 'block';
-        document.getElementById('doraInsights').style.display = 'flex';
-        document.getElementById('doraChartsSection').style.display = 'block';
-        document.getElementById('doraChangesSection').style.display = 'block';
-        document.getElementById('doraOutagesSection').style.display = 'block';
+        // Show all sections - with null checks
+        const doraHero = document.getElementById('doraHero');
+        const doraCorrelation = document.getElementById('doraCorrelation');
+        const doraInsights = document.getElementById('doraInsights');
+        const doraChartsSection = document.getElementById('doraChartsSection');
+        const doraChangesSection = document.getElementById('doraChangesSection');
+        const doraOutagesSection = document.getElementById('doraOutagesSection');
+        
+        if (doraHero) doraHero.style.display = 'block';
+        if (doraCorrelation) doraCorrelation.style.display = 'block';
+        if (doraInsights) doraInsights.style.display = 'flex';
+        if (doraChartsSection) doraChartsSection.style.display = 'block';
+        if (doraChangesSection) doraChangesSection.style.display = 'block';
+        if (doraOutagesSection) doraOutagesSection.style.display = 'block';
         
         updateProgress(70, null, null, 'Building charts');
         // Initialize charts if not done
@@ -9906,16 +9914,21 @@ async function fetchHEETAPI(endpoint, params = {}) {
         }
     });
     
-    // Get username for authorization - HEET requires username not PSID
-    const username = currentUser?.name || currentUser?.displayName || 'DanielGonzalez';
+    // Token de autorización para HEET API
+    const authToken = 'DanielGonzalez';
+    
+    console.log('[fetchHEETAPI] Calling:', url.toString());
+    console.log('[fetchHEETAPI] Auth token:', authToken);
     
     const response = await fetch(url.toString(), {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
-            'authorization': username
+            'authorization': authToken
         }
     });
+    
+    console.log('[fetchHEETAPI] Response status:', response.status);
     
     if (!response.ok) {
         throw new Error(`HEET API Error: ${response.status} ${response.statusText}`);
@@ -10212,15 +10225,21 @@ async function simulateDORAAPICall() {
 
 // Update DORA Metrics Display
 function updateDORAMetrics() {
+    // Helper to safely set text content
+    const safeSetText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+    };
+    
     // Check if we have data
     if (doraData.changes.length === 0) {
-        document.getElementById('doraDF').textContent = '--';
-        document.getElementById('doraLTTD').textContent = '--';
-        document.getElementById('doraCFR').textContent = '--';
-        document.getElementById('doraMTTR').textContent = '--';
-        document.getElementById('doraCorrCopilotUsers').textContent = '--';
-        document.getElementById('doraCorrLTTDImprovement').textContent = '--';
-        document.getElementById('doraCorrCFRReduction').textContent = '--';
+        safeSetText('doraDF', '--');
+        safeSetText('doraLTTD', '--');
+        safeSetText('doraCFR', '--');
+        safeSetText('doraMTTR', '--');
+        safeSetText('doraCorrCopilotUsers', '--');
+        safeSetText('doraCorrLTTDImprovement', '--');
+        safeSetText('doraCorrCFRReduction', '--');
         return;
     }
     
@@ -10238,7 +10257,7 @@ function updateDORAMetrics() {
         weeks = Math.max(1, Math.ceil((maxDate - minDate) / (7 * 24 * 60 * 60 * 1000)));
     }
     const df = (successfulChanges.length / weeks).toFixed(1);
-    document.getElementById('doraDF').textContent = df;
+    safeSetText('doraDF', df);
     
     // Lead Time to Deploy (average) - only from changes that have leadTimeDays
     const changesWithLTTD = successfulChanges.filter(c => c.leadTimeDays !== null && c.leadTimeDays !== undefined);
@@ -10246,25 +10265,25 @@ function updateDORAMetrics() {
     if (changesWithLTTD.length > 0) {
         avgLTTD = (changesWithLTTD.reduce((sum, c) => sum + c.leadTimeDays, 0) / changesWithLTTD.length).toFixed(1);
     }
-    document.getElementById('doraLTTD').textContent = avgLTTD !== '--' ? avgLTTD + 'd' : '--';
+    safeSetText('doraLTTD', avgLTTD !== '--' ? avgLTTD + 'd' : '--');
     
     // Change Failure Rate
     const cfr = totalChanges > 0 ? ((failedChanges / totalChanges) * 100).toFixed(1) : '--';
-    document.getElementById('doraCFR').textContent = cfr !== '--' ? cfr + '%' : '--';
+    safeSetText('doraCFR', cfr !== '--' ? cfr + '%' : '--');
     
     // Mean Time to Recovery - from outages data
     if (doraData.outages.length > 0) {
         const totalMins = doraData.outages.reduce((sum, o) => sum + (o.durationMins || 0), 0);
         const mttr = Math.round(totalMins / doraData.outages.length);
-        document.getElementById('doraMTTR').textContent = mttr + 'm';
+        safeSetText('doraMTTR', mttr + 'm');
     } else {
-        document.getElementById('doraMTTR').textContent = '--';
+        safeSetText('doraMTTR', '--');
     }
     
     // Update correlation metrics - calculate from real data
     if (allData && allData.users && allData.users.length > 0) {
         const activeUsers = allData.users.filter(u => u.copilotDays > 0).length;
-        document.getElementById('doraCorrCopilotUsers').textContent = activeUsers;
+        safeSetText('doraCorrCopilotUsers', activeUsers);
         
         // Calculate LTTD improvement if we have correlation data
         if (doraData.copilotCorrelation.length >= 2) {
@@ -10273,28 +10292,30 @@ function updateDORAMetrics() {
             
             if (highAdoption && lowAdoption && highAdoption.lttd && lowAdoption.lttd) {
                 const improvement = ((lowAdoption.lttd - highAdoption.lttd) / lowAdoption.lttd * 100).toFixed(0);
-                document.getElementById('doraCorrLTTDImprovement').textContent = '-' + improvement + '%';
+                safeSetText('doraCorrLTTDImprovement', '-' + improvement + '%');
             } else {
-                document.getElementById('doraCorrLTTDImprovement').textContent = '--';
+                safeSetText('doraCorrLTTDImprovement', '--');
             }
         } else {
-            document.getElementById('doraCorrLTTDImprovement').textContent = '--';
+            safeSetText('doraCorrLTTDImprovement', '--');
         }
         
-        document.getElementById('doraCorrCFRReduction').textContent = '--'; // Need historical data to calculate
+        safeSetText('doraCorrCFRReduction', '--'); // Need historical data to calculate
     } else {
-        document.getElementById('doraCorrCopilotUsers').textContent = '--';
-        document.getElementById('doraCorrLTTDImprovement').textContent = '--';
-        document.getElementById('doraCorrCFRReduction').textContent = '--';
+        safeSetText('doraCorrCopilotUsers', '--');
+        safeSetText('doraCorrLTTDImprovement', '--');
+        safeSetText('doraCorrCFRReduction', '--');
     }
     
     // Update team name
     const buSelect = document.getElementById('doraBUId');
-    document.getElementById('doraTeamName').textContent = buSelect.options[buSelect.selectedIndex].text;
+    if (buSelect) {
+        safeSetText('doraTeamName', buSelect.options[buSelect.selectedIndex].text);
+    }
     
     // Update outages count
     const outageCount = doraData.outages.length;
-    document.getElementById('doraOutagesCount').textContent = outageCount > 0 ? outageCount + ' incidents in period' : 'No incidents loaded';
+    safeSetText('doraOutagesCount', outageCount > 0 ? outageCount + ' incidents in period' : 'No incidents loaded');
 }
 
 // Update DORA Charts with REAL data
@@ -11377,42 +11398,49 @@ function showLoadingProgress(config = {}) {
     
     loadingStartTime = Date.now();
     const overlay = document.getElementById('loadingOverlay');
+    const loadingDetail = document.getElementById('loadingDetail');
+    const loadingUsers = document.getElementById('loadingUsers');
+    const loadingPhrase = document.getElementById('loadingPhrase');
+    const loadingSubtext = document.getElementById('loadingSubtext');
     const lang = i18n?.currentLang || 'en';
     
     // Reset progress
     updateProgress(0);
-    document.getElementById('loadingDetail').style.display = showDetails ? 'block' : 'none';
-    if (totalItems > 0) {
-        document.getElementById('loadingUsers').textContent = `0 / ${totalItems}`;
+    if (loadingDetail) loadingDetail.style.display = showDetails ? 'block' : 'none';
+    if (totalItems > 0 && loadingUsers) {
+        loadingUsers.textContent = `0 / ${totalItems}`;
     }
     
     // Set initial phrase
     const phrases = loadingPhrases[lang] || loadingPhrases.en;
-    document.getElementById('loadingPhrase').textContent = initialPhrase || phrases[0];
-    document.getElementById('loadingSubtext').textContent = getLoadingSubtext(lang);
+    if (loadingPhrase) loadingPhrase.textContent = initialPhrase || phrases[0];
+    if (loadingSubtext) loadingSubtext.textContent = getLoadingSubtext(lang);
     
     // Start phrase rotation
     let phraseIndex = 0;
     if (phraseInterval) clearInterval(phraseInterval);
     phraseInterval = setInterval(() => {
         phraseIndex = (phraseIndex + 1) % phrases.length;
-        document.getElementById('loadingPhrase').textContent = phrases[phraseIndex];
+        if (loadingPhrase) loadingPhrase.textContent = phrases[phraseIndex];
     }, 2500);
     
-    overlay.classList.add('active');
+    if (overlay) overlay.classList.add('active');
 }
 
 function updateProgress(percent, current = null, total = null, task = null) {
     const progressBar = document.getElementById('progressBar');
     const progressPercent = document.getElementById('progressPercent');
     const progressTime = document.getElementById('progressTime');
+    const loadingUsers = document.getElementById('loadingUsers');
+    const loadingDetail = document.getElementById('loadingDetail');
+    const loadingTask = document.getElementById('loadingTask');
     
     // Update progress bar
-    progressBar.style.width = `${Math.min(percent, 100)}%`;
-    progressPercent.textContent = `${Math.round(percent)}%`;
+    if (progressBar) progressBar.style.width = `${Math.min(percent, 100)}%`;
+    if (progressPercent) progressPercent.textContent = `${Math.round(percent)}%`;
     
     // Update time estimate
-    if (loadingStartTime && percent > 5) {
+    if (loadingStartTime && percent > 5 && progressTime) {
         const elapsed = (Date.now() - loadingStartTime) / 1000;
         const estimatedTotal = (elapsed / percent) * 100;
         const remaining = Math.max(0, estimatedTotal - elapsed);
@@ -11421,12 +11449,12 @@ function updateProgress(percent, current = null, total = null, task = null) {
     
     // Update details if provided
     if (current !== null && total !== null) {
-        document.getElementById('loadingUsers').textContent = `${current} / ${total}`;
-        document.getElementById('loadingDetail').style.display = 'block';
+        if (loadingUsers) loadingUsers.textContent = `${current} / ${total}`;
+        if (loadingDetail) loadingDetail.style.display = 'block';
     }
     
-    if (task) {
-        document.getElementById('loadingTask').innerHTML = `<span class="spinner-mini"></span>${task}`;
+    if (task && loadingTask) {
+        loadingTask.innerHTML = `<span class="spinner-mini"></span>${task}`;
     }
 }
 
@@ -11454,7 +11482,7 @@ function getLoadingSubtext(lang) {
 
 function hideLoadingProgress() {
     const overlay = document.getElementById('loadingOverlay');
-    overlay.classList.remove('active');
+    if (overlay) overlay.classList.remove('active');
     
     if (phraseInterval) {
         clearInterval(phraseInterval);
@@ -11632,11 +11660,13 @@ function formatName(name) {
 }
 
 function toggleUserDropdown() {
-    document.getElementById('userDropdown').classList.toggle('open');
+    const dropdown = document.getElementById('userDropdown');
+    if (dropdown) dropdown.classList.toggle('open');
 }
 
 function closeUserDropdown() {
-    document.getElementById('userDropdown').classList.remove('open');
+    const dropdown = document.getElementById('userDropdown');
+    if (dropdown) dropdown.classList.remove('open');
 }
 
 function viewMyProfile() {
