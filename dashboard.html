@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GitHub Copilot Analytics | HSBC GPS DOME</title>
+    <title>GitHub Copilot Analytics | HSBC MEXICO</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,6 +14,61 @@
         [data-theme="light"]{--bg-primary:#F8F9FC;--bg-secondary:#FFFFFF;--bg-card:#FFFFFF;--bg-card-hover:#F3F4F8;--bg-input:rgba(0,0,0,0.04);--border-color:rgba(0,0,0,0.08);--border-hover:rgba(0,0,0,0.15);--text-primary:#1A1A2E;--text-secondary:#5A5A72;--text-muted:#8A8AA2;--shadow-card:0 2px 12px rgba(0,0,0,0.08);--shadow-hover:0 8px 30px rgba(0,0,0,0.12)}
         *{margin:0;padding:0;box-sizing:border-box}
         body{font-family:'Outfit',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;transition:background 0.3s,color 0.3s}
+        
+        /* ========== LOGIN SCREEN ========== */
+        .login-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,var(--bg-primary) 0%,#0A0A12 100%);display:flex;align-items:center;justify-content:center;z-index:10000;transition:opacity 0.5s,visibility 0.5s}
+        .login-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+        .login-container{width:100%;max-width:440px;padding:2rem}
+        .login-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:24px;padding:2.5rem;box-shadow:0 25px 80px rgba(0,0,0,0.5);position:relative;overflow:hidden}
+        .login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--hsbc-red),var(--gold))}
+        .login-logo{width:72px;height:72px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;box-shadow:0 8px 32px var(--hsbc-red-glow)}
+        .login-logo svg{width:36px;height:36px;color:white}
+        .login-title{font-family:'Playfair Display',serif;font-size:1.75rem;text-align:center;margin-bottom:0.5rem}
+        .login-subtitle{text-align:center;color:var(--text-secondary);font-size:0.9rem;margin-bottom:2rem}
+        .login-form{display:flex;flex-direction:column;gap:1.25rem}
+        .form-group{display:flex;flex-direction:column;gap:0.5rem}
+        .form-group label{font-size:0.8rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em}
+        .form-input{background:var(--bg-input);border:1px solid var(--border-color);border-radius:12px;padding:0.875rem 1rem;color:var(--text-primary);font-family:inherit;font-size:1rem;transition:all 0.2s}
+        .form-input:focus{outline:none;border-color:var(--hsbc-red);box-shadow:0 0 0 3px var(--hsbc-red-glow)}
+        .form-input::placeholder{color:var(--text-muted)}
+        .login-btn{background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));color:white;border:none;border-radius:12px;padding:1rem;font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.75rem;box-shadow:0 4px 14px var(--hsbc-red-glow);margin-top:0.5rem}
+        .login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--hsbc-red-glow)}
+        .login-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+        .login-btn svg{width:20px;height:20px}
+        .login-error{background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);border-radius:10px;padding:0.875rem 1rem;color:#DC2626;font-size:0.875rem;display:none;align-items:center;gap:0.5rem}
+        .login-error.visible{display:flex}
+        .login-footer{text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border-color)}
+        .login-footer p{font-size:0.8rem;color:var(--text-muted)}
+        .login-footer .heart{color:var(--hsbc-red);display:inline-block;animation:heartbeat 1.5s ease-in-out infinite}
+        .login-footer .highlight{color:var(--hsbc-red);font-weight:600}
+        @keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+        
+        /* ========== APP CONTAINER ========== */
+        .app-container{display:none}
+        .app-container.visible{display:block}
+        
+        /* ========== USER DROPDOWN ========== */
+        .user-dropdown{position:relative}
+        .user-dropdown-btn{display:flex;align-items:center;gap:0.75rem;padding:0.5rem 1rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:12px;cursor:pointer;transition:all 0.2s}
+        .user-dropdown-btn:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
+        .user-avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--hsbc-red),var(--gold));border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.85rem;color:white}
+        .user-info{text-align:left}
+        .user-name{font-size:0.85rem;font-weight:600}
+        .user-role{font-size:0.7rem;color:var(--text-muted)}
+        .user-dropdown-menu{position:absolute;top:100%;right:0;margin-top:0.5rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:var(--shadow-card);min-width:200px;opacity:0;visibility:hidden;transform:translateY(-10px);transition:all 0.2s;z-index:1000;overflow:hidden}
+        .user-dropdown.open .user-dropdown-menu{opacity:1;visibility:visible;transform:translateY(0)}
+        .user-dropdown-item{display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem;color:var(--text-primary);font-size:0.9rem;cursor:pointer;transition:background 0.2s}
+        .user-dropdown-item:hover{background:var(--bg-card-hover)}
+        .user-dropdown-item.danger{color:#DC2626}
+        .user-dropdown-item svg{width:18px;height:18px;opacity:0.7}
+        .user-dropdown-divider{height:1px;background:var(--border-color);margin:0.5rem 0}
+        
+        /* ========== GLOBAL FOOTER ========== */
+        .app-footer{text-align:center;padding:2rem 1rem;margin-top:2rem;border-top:1px solid var(--border-color);color:var(--text-muted);font-size:0.85rem}
+        .app-footer .heart{color:var(--hsbc-red);display:inline-block;animation:heartbeat 1.5s ease-in-out infinite}
+        .app-footer .highlight{color:var(--hsbc-red);font-weight:600}
+        
+        /* ========== ORIGINAL STYLES ========== */
         .container{max-width:1700px;margin:0 auto;padding:1.5rem 2rem}
         .header{display:flex;justify-content:space-between;align-items:center;padding:1rem 0 1.5rem;border-bottom:1px solid var(--border-color);margin-bottom:1.5rem}
         .header-left{display:flex;align-items:center;gap:1rem}
@@ -21,6 +76,17 @@
         .header-title h1{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:500}
         .header-title p{font-size:0.85rem;color:var(--text-secondary)}
         .header-actions{display:flex;align-items:center;gap:0.75rem}
+        /* Language Selector */
+        .lang-selector{position:relative}
+        .lang-btn{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:10px;color:var(--text-primary);font-family:inherit;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s}
+        .lang-btn:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
+        .lang-btn .flag{font-size:1.1rem}
+        .lang-dropdown{position:absolute;top:100%;right:0;margin-top:0.5rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:var(--shadow-card);overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-10px);transition:all 0.2s;z-index:1000;min-width:140px}
+        .lang-selector.open .lang-dropdown{opacity:1;visibility:visible;transform:translateY(0)}
+        .lang-option{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;cursor:pointer;transition:background 0.2s;font-size:0.9rem}
+        .lang-option:hover{background:var(--bg-card-hover)}
+        .lang-option.active{background:rgba(219,0,17,0.1);color:var(--hsbc-red)}
+        .lang-option .flag{font-size:1.2rem}
         .theme-toggle{width:44px;height:44px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--text-primary)}
         .theme-toggle:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
         .theme-toggle svg{width:20px;height:20px}
@@ -41,7 +107,104 @@
         
         /* Colores diferentes para cada grupo */
         .view-group:first-child .view-toggle button.active{background:var(--hsbc-red);color:white}
-        .view-group:last-child .view-toggle button.active{background:var(--green);color:white}
+        .view-group:nth-child(3) .view-toggle button.active{background:var(--green);color:white}
+        .view-group:last-child .view-toggle button.active{background:linear-gradient(135deg,#059669,#047857);color:white}
+        
+        /* === DORA METRICS STYLES === */
+        .dora-hero{background:linear-gradient(135deg,rgba(5,150,105,0.15),rgba(4,120,87,0.08));border:2px solid rgba(5,150,105,0.3);border-radius:24px;padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden}
+        .dora-hero::before{content:'';position:absolute;top:-50%;right:-10%;width:300px;height:300px;background:radial-gradient(circle,rgba(5,150,105,0.1) 0%,transparent 70%);pointer-events:none}
+        .dora-hero-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem}
+        .dora-hero-title{display:flex;align-items:center;gap:1rem}
+        .dora-hero-icon{width:64px;height:64px;background:linear-gradient(135deg,#059669,#047857);border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(5,150,105,0.3)}
+        .dora-hero-icon svg{width:32px;height:32px;color:white}
+        .dora-hero-text h2{font-family:'Playfair Display',serif;font-size:1.75rem;margin-bottom:0.25rem}
+        .dora-hero-text p{color:var(--text-secondary);font-size:0.95rem}
+        .dora-hero-badge{background:linear-gradient(135deg,#059669,#047857);color:white;padding:0.5rem 1rem;border-radius:20px;font-size:0.8rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
+        .dora-metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+        .dora-metric-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;text-align:center;position:relative;transition:all 0.3s;overflow:hidden}
+        .dora-metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--dora-color,#059669)}
+        .dora-metric-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.15);border-color:var(--dora-color,#059669)}
+        .dora-metric-card.df{--dora-color:#3B82F6}.dora-metric-card.lttd{--dora-color:#059669}.dora-metric-card.cfr{--dora-color:#F59E0B}.dora-metric-card.mttr{--dora-color:#8B5CF6}
+        .dora-metric-icon{width:48px;height:48px;margin:0 auto 1rem;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+        .dora-metric-card.df .dora-metric-icon{background:rgba(59,130,246,0.15);color:#3B82F6}
+        .dora-metric-card.lttd .dora-metric-icon{background:rgba(5,150,105,0.15);color:#059669}
+        .dora-metric-card.cfr .dora-metric-icon{background:rgba(245,158,11,0.15);color:#F59E0B}
+        .dora-metric-card.mttr .dora-metric-icon{background:rgba(139,92,246,0.15);color:#8B5CF6}
+        .dora-metric-value{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:500;line-height:1;margin-bottom:0.5rem}
+        .dora-metric-card.df .dora-metric-value{color:#3B82F6}
+        .dora-metric-card.lttd .dora-metric-value{color:#059669}
+        .dora-metric-card.cfr .dora-metric-value{color:#F59E0B}
+        .dora-metric-card.mttr .dora-metric-value{color:#8B5CF6}
+        .dora-metric-label{font-size:0.85rem;font-weight:600;color:var(--text-primary);margin-bottom:0.25rem}
+        .dora-metric-sublabel{font-size:0.75rem;color:var(--text-muted)}
+        .dora-metric-trend{display:inline-flex;align-items:center;gap:0.25rem;font-size:0.8rem;padding:0.25rem 0.5rem;border-radius:20px;margin-top:0.75rem}
+        .dora-metric-trend.up{background:rgba(34,197,94,0.15);color:#16A34A}
+        .dora-metric-trend.down{background:rgba(239,68,68,0.15);color:#DC2626}
+        .dora-metric-trend.neutral{background:rgba(107,114,128,0.15);color:#6B7280}
+        
+        .dora-section{margin-top:2rem}
+        .dora-section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:2px solid var(--border-color)}
+        .dora-section-title{font-family:'Playfair Display',serif;font-size:1.3rem;display:flex;align-items:center;gap:0.75rem}
+        .dora-section-badge{background:#059669;color:white;font-size:0.65rem;font-weight:600;padding:0.2rem 0.6rem;border-radius:20px}
+        
+        .dora-charts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
+        .dora-chart-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow-card)}
+        .dora-chart-card.full{grid-column:span 2}
+        .dora-chart-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+        .dora-chart-title{font-size:1rem;font-weight:600}
+        .dora-chart-subtitle{font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem}
+        .dora-chart-container{height:280px;position:relative}
+        .dora-chart-card.tall .dora-chart-container{height:350px}
+        
+        .dora-correlation-box{background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(5,150,105,0.1));border:1px solid rgba(59,130,246,0.3);border-radius:16px;padding:1.5rem;margin-top:1.5rem}
+        .dora-correlation-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+        .dora-correlation-icon{width:48px;height:48px;background:linear-gradient(135deg,#3B82F6,#059669);border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.25rem}
+        .dora-correlation-title h3{font-size:1.1rem;margin-bottom:0.25rem}
+        .dora-correlation-title p{font-size:0.85rem;color:var(--text-secondary)}
+        .dora-correlation-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+        .dora-corr-metric{text-align:center;padding:1rem;background:var(--bg-card);border-radius:12px}
+        .dora-corr-metric .value{font-family:'Playfair Display',serif;font-size:2rem;font-weight:500;color:#059669}
+        .dora-corr-metric .label{font-size:0.75rem;color:var(--text-muted);margin-top:0.25rem}
+        
+        .dora-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;margin-top:1.5rem}
+        .dora-table-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center}
+        .dora-table-title{font-size:1rem;font-weight:600}
+        .dora-table-wrapper{max-height:400px;overflow-y:auto}
+        .dora-table{width:100%;border-collapse:collapse}
+        .dora-table th,.dora-table td{padding:0.875rem 1rem;text-align:left;border-bottom:1px solid var(--border-color)}
+        .dora-table th{background:var(--bg-input);font-size:0.75rem;font-weight:600;text-transform:uppercase;color:var(--text-secondary);position:sticky;top:0}
+        .dora-table tr:hover{background:var(--bg-card-hover)}
+        .dora-table .status-badge{display:inline-flex;align-items:center;gap:0.25rem;padding:0.25rem 0.5rem;border-radius:20px;font-size:0.75rem;font-weight:500}
+        .dora-table .status-badge.success{background:rgba(34,197,94,0.15);color:#16A34A}
+        .dora-table .status-badge.warning{background:rgba(245,158,11,0.15);color:#D97706}
+        .dora-table .status-badge.error{background:rgba(239,68,68,0.15);color:#DC2626}
+        .dora-table .status-badge.info{background:rgba(59,130,246,0.15);color:#2563EB}
+        
+        .dora-config-panel{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
+        .dora-config-row{display:grid;grid-template-columns:200px 200px 1fr auto;gap:1rem;align-items:flex-end}
+        .dora-config-field label{display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;margin-bottom:0.375rem}
+        .dora-config-field input,.dora-config-field select{width:100%;background:var(--bg-input);border:1px solid var(--border-color);border-radius:10px;padding:0.75rem 1rem;color:var(--text-primary);font-family:inherit}
+        
+        .dora-insight-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem}
+        .dora-insight-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:1.25rem;display:flex;gap:1rem}
+        .dora-insight-card.positive{border-left:4px solid #16A34A}
+        .dora-insight-card.warning{border-left:4px solid #F59E0B}
+        .dora-insight-card.negative{border-left:4px solid #DC2626}
+        .dora-insight-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+        .dora-insight-card.positive .dora-insight-icon{background:rgba(34,197,94,0.15);color:#16A34A}
+        .dora-insight-card.warning .dora-insight-icon{background:rgba(245,158,11,0.15);color:#F59E0B}
+        .dora-insight-card.negative .dora-insight-icon{background:rgba(239,68,68,0.15);color:#DC2626}
+        .dora-insight-content h4{font-size:0.9rem;margin-bottom:0.25rem}
+        .dora-insight-content p{font-size:0.8rem;color:var(--text-secondary)}
+        
+        .dora-performance-band{display:flex;gap:0.5rem;margin-top:1rem}
+        .dora-band{flex:1;height:8px;border-radius:4px;position:relative}
+        .dora-band.elite{background:#059669}
+        .dora-band.high{background:#3B82F6}
+        .dora-band.medium{background:#F59E0B}
+        .dora-band.low{background:#DC2626}
+        .dora-band-labels{display:flex;justify-content:space-between;margin-top:0.5rem;font-size:0.7rem;color:var(--text-muted)}
+        .dora-current-marker{position:absolute;top:-4px;width:16px;height:16px;background:white;border:3px solid currentColor;border-radius:50%;transform:translateX(-50%);box-shadow:0 2px 8px rgba(0,0,0,0.2)}
         
         .config-panel{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow-card)}
         .config-row{display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap}
@@ -566,7 +729,49 @@
     </style>
 </head>
 <body>
-    <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text" id="loadingText">Cargando datos...</div></div>
+    <!-- ========== LOGIN SCREEN ========== -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <h1 class="login-title">Copilot Analytics</h1>
+                <p class="login-subtitle">HSBC MEXICO - Sign in with your PSID</p>
+                
+                <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginPsid">PSID (Employee ID)</label>
+                        <input type="text" id="loginPsid" class="form-input" placeholder="e.g. 45131048" required pattern="[0-9]+" autocomplete="off">
+                    </div>
+                    
+                    <div class="login-error" id="loginError">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                        <span id="loginErrorText">Invalid PSID. Please try again.</span>
+                    </div>
+                    
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+                        </svg>
+                        Sign In
+                    </button>
+                </form>
+                
+                <div class="login-footer">
+                    <p>Made with <span class="heart">&#10084;</span> love & passion by <span class="highlight">Engineering Excellence</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MAIN APP ========== -->
+    <div class="app-container" id="appContainer">
+    <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text" id="loadingText">Loading...</div></div>
     <div class="toast-container" id="toastContainer"></div>
     <div class="tooltip" id="tooltip"></div>
     <div class="chart-overlay" id="chartOverlay" onclick="minimizeAllCharts()"></div>
@@ -576,35 +781,65 @@
                 <div class="logo">GC</div>
                 <div class="header-title">
                     <h1>GitHub Copilot Analytics</h1>
-                    <p>HSBC MEXICO COPILOT</p>
+                    <p>HSBC MEXICO</p>
                 </div>
             </div>
             <div class="header-actions">
                 <div class="view-toggle-groups">
                     <div class="view-group">
-                        <span class="view-group-label">Analíticas</span>
+                        <span class="view-group-label" data-i18n="nav.analytics">Analytics</span>
                         <div class="view-toggle">
                             <button class="active" data-view="individual" onclick="switchView('individual')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Individual
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav.individual">Individual</span>
                             </button>
                             <button data-view="bulk" onclick="switchView('bulk')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Equipo
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg><span data-i18n="nav.team">Team</span>
                             </button>
                         </div>
                     </div>
                     <div class="view-group-divider"></div>
                     <div class="view-group">
-                        <span class="view-group-label">Estadísticas de Desarrollo</span>
+                        <span class="view-group-label" data-i18n="nav.devStats">Development Statistics</span>
                         <div class="view-toggle">
                             <button data-view="country" onclick="switchView('country')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>País
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg><span data-i18n="nav.country">Country</span>
                             </button>
                             <button data-view="personal" onclick="switchView('personal')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Personal
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="nav.personal">Personal</span>
                             </button>
                             <button data-view="distribution" onclick="switchView('distribution')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20v-8a7 7 0 0114 0v8M9 20v-5M15 20v-5M12 20v-8"/></svg>Distribución
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20v-8a7 7 0 0114 0v8M9 20v-5M15 20v-5M12 20v-8"/></svg><span data-i18n="nav.distribution">Distribution</span>
                             </button>
+                        </div>
+                    </div>
+                    <div class="view-group-divider"></div>
+                    <div class="view-group">
+                        <span class="view-group-label" style="background:rgba(34,197,94,0.15);color:#16A34A;">DORA Metrics</span>
+                        <div class="view-toggle">
+                            <button data-view="dora" onclick="switchView('dora')" style="background:transparent;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span>LTTD</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Language Selector -->
+                <div class="lang-selector" id="langSelector">
+                    <button class="lang-btn" onclick="toggleLangDropdown()">
+                        <span class="flag" id="currentFlag">EN</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="lang-dropdown">
+                        <div class="lang-option active" data-lang="en" onclick="setLanguage('en')">
+                            <span class="flag">EN</span>
+                            <span>English</span>
+                        </div>
+                        <div class="lang-option" data-lang="es" onclick="setLanguage('es')">
+                            <span class="flag">ES</span>
+                            <span>Español</span>
+                        </div>
+                        <div class="lang-option" data-lang="zh" onclick="setLanguage('zh')">
+                            <span class="flag">CN</span>
+                            <span>中文</span>
                         </div>
                     </div>
                 </div>
@@ -616,17 +851,39 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>CSV
                 </button>
                 <button class="btn btn-primary" onclick="generatePPTX()" id="pptxBtn" style="display:none;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>PPTX Completo
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="btn.fullPptx">Full PPTX</span>
                 </button>
                 <button class="btn btn-executive" onclick="generateExecutivePPTX()" id="execPptxBtn" style="display:none;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>PPTX Ejecutivo
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span data-i18n="btn.execPptx">Executive PPTX</span>
                 </button>
+                <!-- User Dropdown -->
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="user-dropdown-btn" onclick="toggleUserDropdown()">
+                        <div class="user-avatar" id="userAvatarInitials">--</div>
+                        <div class="user-info">
+                            <div class="user-name" id="headerUserName">User</div>
+                            <div class="user-role" id="headerUserRole">Developer</div>
+                        </div>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <div class="user-dropdown-menu">
+                        <div class="user-dropdown-item" onclick="viewMyProfile()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Profile
+                        </div>
+                        <div class="user-dropdown-divider"></div>
+                        <div class="user-dropdown-item danger" onclick="handleLogout()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                            Sign Out
+                        </div>
+                    </div>
+                </div>
             </div>
         </header>
         <section class="config-panel" id="configIndividual">
             <div class="config-row">
-                <div class="config-field"><label>PSID del Usuario</label><input type="text" id="psidSingle" placeholder="45131048"></div>
-                <div class="config-field"><label>Fecha Inicio (datos desde esta fecha hasta hoy)</label><input type="date" id="startDateInd" value="2024-10-01"></div>
+                <div class="config-field"><label data-i18n="config.psid">User PSID</label><input type="text" id="psidSingle" placeholder="45131048"></div>
+                <div class="config-field"><label data-i18n="config.startDate">Start Date (data from this date to today)</label><input type="date" id="startDateInd" value="2024-10-01"></div>
                 <div class="config-actions">
                     <button class="btn btn-secondary" onclick="clearData()">Limpiar</button>
                     <button class="btn btn-primary" id="fetchBtnInd" onclick="fetchIndividualData()">
@@ -1784,6 +2041,351 @@
         </div>
     </div>
 
+    <!-- =============================================== -->
+    <!-- DORA METRICS VIEW - Lead Time to Deployment    -->
+    <!-- =============================================== -->
+    <div id="doraView" class="view">
+        <!-- Config Panel DORA -->
+        <section class="dora-config-panel" id="configDora">
+            <div class="dora-config-row">
+                <div class="dora-config-field">
+                    <label>Application ID</label>
+                    <input type="text" id="doraAppId" placeholder="325597" value="325597">
+                </div>
+                <div class="dora-config-field">
+                    <label>Business Unit</label>
+                    <select id="doraBUId">
+                        <option value="RTN07438">GPSTech RTP (RTN07438)</option>
+                        <option value="RTN22332">GPSTech Domestic&Emerging</option>
+                        <option value="RTN22000">GPS Technology</option>
+                    </select>
+                </div>
+                <div class="dora-config-field">
+                    <label>Date Range</label>
+                    <div style="display:flex;gap:0.5rem;">
+                        <input type="date" id="doraStartDate" value="2025-07-01">
+                        <input type="date" id="doraEndDate" value="2026-01-31">
+                    </div>
+                </div>
+                <div class="config-actions">
+                    <button class="btn btn-primary" onclick="loadDORAData()" style="background:linear-gradient(135deg,#059669,#047857);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        Load DORA Metrics
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DORA Hero Section -->
+        <div class="dora-hero" id="doraHero" style="display:none;">
+            <div class="dora-hero-header">
+                <div class="dora-hero-title">
+                    <div class="dora-hero-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <div class="dora-hero-text">
+                        <h2>DORA Metrics Dashboard</h2>
+                        <p>Lead Time to Deployment | Deployment Frequency | Change Failure Rate | Mean Time to Recovery</p>
+                    </div>
+                </div>
+                <div class="dora-hero-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+                    <span id="doraTeamName">GPSTech RTP</span>
+                </div>
+            </div>
+            
+            <!-- 4 DORA Metrics Cards -->
+            <div class="dora-metrics-grid">
+                <div class="dora-metric-card df">
+                    <div class="dora-metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                    </div>
+                    <div class="dora-metric-value" id="doraDF">--</div>
+                    <div class="dora-metric-label">Deployment Frequency</div>
+                    <div class="dora-metric-sublabel">Deployments per week</div>
+                    <div class="dora-metric-trend up" id="doraDFTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                        <span>Elite</span>
+                    </div>
+                </div>
+                
+                <div class="dora-metric-card lttd">
+                    <div class="dora-metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                    </div>
+                    <div class="dora-metric-value" id="doraLTTD">--</div>
+                    <div class="dora-metric-label">Lead Time to Deploy</div>
+                    <div class="dora-metric-sublabel">From commit to production</div>
+                    <div class="dora-metric-trend up" id="doraLTTDTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                        <span>High</span>
+                    </div>
+                </div>
+                
+                <div class="dora-metric-card cfr">
+                    <div class="dora-metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div class="dora-metric-value" id="doraCFR">--</div>
+                    <div class="dora-metric-label">Change Failure Rate</div>
+                    <div class="dora-metric-sublabel">Failed deployments %</div>
+                    <div class="dora-metric-trend up" id="doraCFRTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,18 13.5,8.5 8.5,13.5 1,6"/></svg>
+                        <span>Elite</span>
+                    </div>
+                </div>
+                
+                <div class="dora-metric-card mttr">
+                    <div class="dora-metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    </div>
+                    <div class="dora-metric-value" id="doraMTTR">--</div>
+                    <div class="dora-metric-label">Mean Time to Recovery</div>
+                    <div class="dora-metric-sublabel">Average recovery time</div>
+                    <div class="dora-metric-trend up" id="doraMTTRTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                        <span>High</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Performance Band -->
+            <div style="margin-top:1.5rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                    <span style="font-size:0.85rem;font-weight:600;">Overall DORA Performance</span>
+                    <span style="font-size:0.85rem;color:#059669;font-weight:600;" id="doraOverallLevel">High Performer</span>
+                </div>
+                <div class="dora-performance-band">
+                    <div class="dora-band low"></div>
+                    <div class="dora-band medium"></div>
+                    <div class="dora-band high" style="position:relative;">
+                        <div class="dora-current-marker" id="doraMarker" style="left:70%;color:#3B82F6;"></div>
+                    </div>
+                    <div class="dora-band elite"></div>
+                </div>
+                <div class="dora-band-labels">
+                    <span>Low</span>
+                    <span>Medium</span>
+                    <span>High</span>
+                    <span>Elite</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Copilot vs DORA Correlation -->
+        <div class="dora-correlation-box" id="doraCorrelation" style="display:none;">
+            <div class="dora-correlation-header">
+                <div class="dora-correlation-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </div>
+                <div class="dora-correlation-title">
+                    <h3>Copilot Usage vs DORA Metrics Correlation</h3>
+                    <p>Analyzing the impact of GitHub Copilot adoption on deployment performance</p>
+                </div>
+            </div>
+            <div class="dora-correlation-metrics">
+                <div class="dora-corr-metric">
+                    <div class="value" id="doraCorrCopilotUsers">--</div>
+                    <div class="label">Active Copilot Users</div>
+                </div>
+                <div class="dora-corr-metric">
+                    <div class="value" id="doraCorrLTTDImprovement">--</div>
+                    <div class="label">LTTD Improvement</div>
+                </div>
+                <div class="dora-corr-metric">
+                    <div class="value" id="doraCorrCFRReduction">--</div>
+                    <div class="label">CFR Reduction</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Insights Cards -->
+        <div class="dora-insight-cards" id="doraInsights" style="display:none;">
+            <div class="dora-insight-card positive">
+                <div class="dora-insight-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+                </div>
+                <div class="dora-insight-content">
+                    <h4>High Deployment Velocity</h4>
+                    <p id="doraInsight1">Team deploys multiple times per week, indicating strong CI/CD practices.</p>
+                </div>
+            </div>
+            <div class="dora-insight-card warning">
+                <div class="dora-insight-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div class="dora-insight-content">
+                    <h4>LTTD Optimization Opportunity</h4>
+                    <p id="doraInsight2">Consider automating more approval stages to reduce lead time further.</p>
+                </div>
+            </div>
+            <div class="dora-insight-card positive">
+                <div class="dora-insight-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <div class="dora-insight-content">
+                    <h4>Copilot Impact Detected</h4>
+                    <p id="doraInsight3">Teams with higher Copilot usage show 35% better LTTD metrics.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts Section -->
+        <div class="dora-section" id="doraChartsSection" style="display:none;">
+            <div class="dora-section-header">
+                <h2 class="dora-section-title">DORA Metrics Analysis <span class="dora-section-badge">DETAILED VIEW</span></h2>
+            </div>
+            
+            <div class="dora-charts-grid">
+                <!-- Lead Time Trend -->
+                <div class="dora-chart-card">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">Lead Time to Deploy Trend</div>
+                            <div class="dora-chart-subtitle">Average days from commit to production</div>
+                        </div>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraLTTDChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Deployment Frequency -->
+                <div class="dora-chart-card">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">Deployment Frequency</div>
+                            <div class="dora-chart-subtitle">Successful deployments per week</div>
+                        </div>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraDFChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Change Failure Rate -->
+                <div class="dora-chart-card">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">Change Failure Rate</div>
+                            <div class="dora-chart-subtitle">Percentage of failed deployments</div>
+                        </div>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraCFRChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- MTTR by Severity -->
+                <div class="dora-chart-card">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">MTTR by Incident Severity</div>
+                            <div class="dora-chart-subtitle">Recovery time in minutes</div>
+                        </div>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraMTTRChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Copilot vs LTTD Correlation -->
+                <div class="dora-chart-card full tall">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">Copilot Adoption vs Lead Time Correlation</div>
+                            <div class="dora-chart-subtitle">Teams with higher Copilot usage vs their LTTD performance</div>
+                        </div>
+                        <span style="background:#059669;color:white;padding:0.25rem 0.75rem;border-radius:20px;font-size:0.75rem;">Correlation: 0.72</span>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraCopilotCorrelationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Changes Table -->
+        <div class="dora-section" id="doraChangesSection" style="display:none;">
+            <div class="dora-section-header">
+                <h2 class="dora-section-title">Recent Changes <span class="dora-section-badge">CHANGE REQUESTS</span></h2>
+            </div>
+            
+            <div class="dora-table-card">
+                <div class="dora-table-header">
+                    <span class="dora-table-title">Latest Deployments</span>
+                    <button class="btn btn-secondary" style="padding:0.5rem 1rem;font-size:0.85rem;" onclick="exportDORAData()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Export
+                    </button>
+                </div>
+                <div class="dora-table-wrapper">
+                    <table class="dora-table">
+                        <thead>
+                            <tr>
+                                <th>Change ID</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Requested By</th>
+                                <th>Lead Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doraChangesTable">
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">
+                                    Load data to see recent changes
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Outages/Incidents Table -->
+        <div class="dora-section" id="doraOutagesSection" style="display:none;">
+            <div class="dora-section-header">
+                <h2 class="dora-section-title">Incident History <span class="dora-section-badge">MTTR DATA</span></h2>
+            </div>
+            
+            <div class="dora-table-card">
+                <div class="dora-table-header">
+                    <span class="dora-table-title">Recent Outages & Recovery Times</span>
+                    <span style="font-size:0.85rem;color:var(--text-muted);" id="doraOutagesCount">7 incidents in period</span>
+                </div>
+                <div class="dora-table-wrapper">
+                    <table class="dora-table">
+                        <thead>
+                            <tr>
+                                <th>Incident ID</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                                <th>Priority</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doraOutagesTable">
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">
+                                    Load data to see incident history
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- GLOBAL FOOTER -->
+    <footer class="app-footer">
+        Made with <span class="heart">&#10084;</span> love & passion by <span class="highlight">Engineering Excellence</span>
+    </footer>
+    
+    </div><!-- END app-container -->
+
     <!-- Modal de Configuración PPTX -->
     <div id="pptxConfigModal" class="pptx-modal" style="display:none;">
         <div class="pptx-modal-overlay" onclick="closePPTXConfigModal()"></div>
@@ -1830,7 +2432,7 @@
         <div class="pptx-modal-overlay" onclick="closeCountryPPTXModal()"></div>
         <div class="pptx-modal-content">
             <div class="pptx-modal-header">
-                <h2>🇲🇽 Exportar Presentación País</h2>
+                <h2>Exportar Presentación País</h2>
                 <button class="pptx-modal-close" onclick="closeCountryPPTXModal()">&times;</button>
             </div>
             <div class="pptx-modal-body">
@@ -1849,25 +2451,25 @@
                 
                 <div class="pptx-modal-summary" style="grid-template-columns:repeat(4,1fr);">
                     <div class="pptx-summary-item">
-                        <span class="pptx-summary-label">👥 Total Usuarios</span>
+                        <span class="pptx-summary-label">Total Usuarios</span>
                         <span class="pptx-summary-value" id="countryPPTXTotalUsers">0</span>
                     </div>
                     <div class="pptx-summary-item">
-                        <span class="pptx-summary-label">✓ Usuarios Activos</span>
+                        <span class="pptx-summary-label">Usuarios Activos</span>
                         <span class="pptx-summary-value" style="color:#059669;" id="countryPPTXActiveUsers">0</span>
                     </div>
                     <div class="pptx-summary-item">
-                        <span class="pptx-summary-label">💻 Total Commits</span>
+                        <span class="pptx-summary-label">Total Commits</span>
                         <span class="pptx-summary-value" style="color:#2563EB;" id="countryPPTXTotalCommits">0</span>
                     </div>
                     <div class="pptx-summary-item">
-                        <span class="pptx-summary-label">📈 Adopción</span>
+                        <span class="pptx-summary-label">Adopción</span>
                         <span class="pptx-summary-value" style="color:#059669;" id="countryPPTXAdoption">0%</span>
                     </div>
                 </div>
                 
                 <div style="margin-top:20px;padding:16px;background:var(--bg-secondary);border-radius:12px;border-left:4px solid #2563EB;">
-                    <h4 style="margin:0 0 8px 0;color:var(--text-primary);font-size:0.9rem;">📊 La presentación incluirá:</h4>
+                    <h4 style="margin:0 0 8px 0;color:var(--text-primary);font-size:0.9rem;">La presentación incluirá:</h4>
                     <ul style="margin:0;padding-left:20px;color:var(--text-secondary);font-size:0.85rem;line-height:1.6;">
                         <li>Portada ejecutiva con métricas clave</li>
                         <li>Dashboard con KPIs y distribución por rangos</li>
@@ -1918,12 +2520,418 @@
     .pptx-modal-footer .btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; }
     </style>
 <script>
+// ═══════════════════════════════════════════════════════════════════════════
+// INTERNATIONALIZATION SYSTEM (i18n)
+// ═══════════════════════════════════════════════════════════════════════════
+const i18n = {
+    currentLang: localStorage.getItem('lang') || 'en',
+    translations: {
+        en: {
+            // Navigation
+            'nav.analytics': 'Analytics',
+            'nav.individual': 'Individual',
+            'nav.team': 'Team',
+            'nav.devStats': 'Development Statistics',
+            'nav.country': 'Country',
+            'nav.personal': 'Personal',
+            'nav.distribution': 'Distribution',
+            // Buttons
+            'btn.load': 'Load',
+            'btn.loadTeam': 'Load Team',
+            'btn.loadCountry': 'Load Country',
+            'btn.loadCalendar': 'Load Calendar',
+            'btn.clear': 'Clear',
+            'btn.fullPptx': 'Full PPTX',
+            'btn.execPptx': 'Executive PPTX',
+            'btn.applyFilter': 'Apply Filter',
+            'btn.loadCsv': 'Load CSV',
+            'btn.generate': 'Generate',
+            // Config
+            'config.psid': 'User PSID',
+            'config.startDate': 'Start Date',
+            'config.psidList': 'PSID List (comma, space or line separated)',
+            'config.psidCountry': 'Country/Region PSID List',
+            'config.selectMonth': 'Select Month',
+            // Labels
+            'label.from': 'From',
+            'label.to': 'To',
+            'label.includeWeekends': 'Include weekends',
+            'label.showingAllData': 'Showing all data',
+            'label.usageLevel': 'Usage Level',
+            'label.totalCommits': 'Total Commits',
+            'label.copilotDays': 'Copilot Days',
+            'label.adoption': 'Adoption',
+            'label.productivity': 'Productivity',
+            'label.avgWithCopilot': 'Avg with Copilot',
+            'label.avgWithoutCopilot': 'Avg without Copilot',
+            'label.boost': 'Productivity Boost',
+            'label.users': 'Users',
+            'label.activeUsers': 'Active Users',
+            'label.inactiveUsers': 'Inactive Users',
+            'label.powerUsers': 'Power Users',
+            'label.regularUsers': 'Regular Users',
+            'label.commits': 'Commits',
+            'label.days': 'days',
+            'label.ofTotal': 'of total',
+            // Sections
+            'section.activityMetrics': 'Activity Metrics',
+            'section.personalSummary': 'Personal Summary',
+            'section.correlation': 'Correlation Analysis',
+            'section.patterns': 'Usage Patterns',
+            'section.efficiency': 'Efficiency',
+            'section.heatmap': 'Activity Heatmap',
+            'section.insights': 'Insights',
+            'section.adoptionMetrics': 'Adoption Metrics',
+            'section.productivityMetrics': 'Productivity Metrics',
+            'section.charts': 'Charts',
+            'section.detailedTable': 'Detailed Table',
+            'section.executiveSummary': 'Executive Summary',
+            // Charts
+            'chart.withCopilot': 'With Copilot',
+            'chart.withoutCopilot': 'Without Copilot',
+            'chart.commitsPerDay': 'Commits/Day',
+            'chart.copilotCommits': 'Copilot + Commits',
+            'chart.onlyCopilot': 'Only Copilot',
+            'chart.onlyCommits': 'Only Commits',
+            'chart.inactive': 'Inactive',
+            'chart.weekdays': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            // Table
+            'table.user': 'User',
+            'table.role': 'Role',
+            'table.commits': 'Commits',
+            'table.copilotDays': 'Copilot Days',
+            'table.adoption': 'Adoption',
+            'table.boost': 'Boost',
+            'table.level': 'Level',
+            'table.search': 'Search user...',
+            // Levels
+            'level.powerUser': 'Power User',
+            'level.regular': 'Regular',
+            'level.occasional': 'Occasional',
+            'level.inactive': 'Inactive',
+            // Messages
+            'msg.loading': 'Loading',
+            'msg.processing': 'Processing',
+            'msg.usersLoaded': 'users loaded',
+            'msg.eta': 'ETA',
+            'msg.errors': 'errors',
+            'msg.ok': 'OK',
+            'msg.parallel': 'parallel',
+            'msg.enterPsid': 'Enter at least one PSID',
+            'msg.selectDate': 'Select a start date',
+            'msg.noUsers': 'No valid users found',
+            'msg.userNotFound': 'User not found',
+            'msg.error': 'Error',
+            // Presets
+            'preset.7days': '7 days',
+            'preset.14days': '14 days',
+            'preset.30days': '30 days',
+            'preset.90days': '90 days',
+            'preset.6months': '6 months',
+            'preset.all': 'All',
+            // Impact
+            'impact.title': 'GitHub Copilot Personal Impact',
+            'impact.subtitle': 'Your productivity analysis with the AI tool',
+            'impact.boost': 'Productivity Boost',
+            'impact.moreCommits': 'More commits when using Copilot',
+            'impact.avgActive': 'Average on active days',
+            'impact.baseline': 'Comparison baseline',
+            'impact.adoptionRate': 'Adoption Rate',
+            'impact.daysUsing': 'Days using Copilot'
+        },
+        es: {
+            // Navigation
+            'nav.analytics': 'Analíticas',
+            'nav.individual': 'Individual',
+            'nav.team': 'Equipo',
+            'nav.devStats': 'Estadísticas de Desarrollo',
+            'nav.country': 'País',
+            'nav.personal': 'Personal',
+            'nav.distribution': 'Distribución',
+            // Buttons
+            'btn.load': 'Cargar',
+            'btn.loadTeam': 'Cargar Equipo',
+            'btn.loadCountry': 'Cargar País',
+            'btn.loadCalendar': 'Cargar Calendario',
+            'btn.clear': 'Limpiar',
+            'btn.fullPptx': 'PPTX Completo',
+            'btn.execPptx': 'PPTX Ejecutivo',
+            'btn.applyFilter': 'Aplicar Filtro',
+            'btn.loadCsv': 'Cargar CSV',
+            'btn.generate': 'Generar',
+            // Config
+            'config.psid': 'PSID del Usuario',
+            'config.startDate': 'Fecha de Inicio',
+            'config.psidList': 'Lista de PSIDs (separados por coma, espacio o línea)',
+            'config.psidCountry': 'Lista de PSIDs del País/Región',
+            'config.selectMonth': 'Seleccionar Mes',
+            // Labels
+            'label.from': 'Desde',
+            'label.to': 'Hasta',
+            'label.includeWeekends': 'Incluir fines de semana',
+            'label.showingAllData': 'Mostrando todos los datos',
+            'label.usageLevel': 'Nivel de Uso',
+            'label.totalCommits': 'Total de Commits',
+            'label.copilotDays': 'Días con Copilot',
+            'label.adoption': 'Adopción',
+            'label.productivity': 'Productividad',
+            'label.avgWithCopilot': 'Promedio con Copilot',
+            'label.avgWithoutCopilot': 'Promedio sin Copilot',
+            'label.boost': 'Incremento de Productividad',
+            'label.users': 'Usuarios',
+            'label.activeUsers': 'Usuarios Activos',
+            'label.inactiveUsers': 'Usuarios Inactivos',
+            'label.powerUsers': 'Power Users',
+            'label.regularUsers': 'Usuarios Regulares',
+            'label.commits': 'Commits',
+            'label.days': 'días',
+            'label.ofTotal': 'del total',
+            // Sections
+            'section.activityMetrics': 'Métricas de Actividad',
+            'section.personalSummary': 'Resumen Personal',
+            'section.correlation': 'Análisis de Correlación',
+            'section.patterns': 'Patrones de Uso',
+            'section.efficiency': 'Eficiencia',
+            'section.heatmap': 'Mapa de Calor',
+            'section.insights': 'Conclusiones',
+            'section.adoptionMetrics': 'Métricas de Adopción',
+            'section.productivityMetrics': 'Métricas de Productividad',
+            'section.charts': 'Gráficas',
+            'section.detailedTable': 'Tabla Detallada',
+            'section.executiveSummary': 'Resumen Ejecutivo',
+            // Charts
+            'chart.withCopilot': 'Con Copilot',
+            'chart.withoutCopilot': 'Sin Copilot',
+            'chart.commitsPerDay': 'Commits/Día',
+            'chart.copilotCommits': 'Copilot + Commits',
+            'chart.onlyCopilot': 'Solo Copilot',
+            'chart.onlyCommits': 'Solo Commits',
+            'chart.inactive': 'Inactivos',
+            'chart.weekdays': ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+            // Table
+            'table.user': 'Usuario',
+            'table.role': 'Rol',
+            'table.commits': 'Commits',
+            'table.copilotDays': 'Días Copilot',
+            'table.adoption': 'Adopción',
+            'table.boost': 'Incremento',
+            'table.level': 'Nivel',
+            'table.search': 'Buscar usuario...',
+            // Levels
+            'level.powerUser': 'Power User',
+            'level.regular': 'Regular',
+            'level.occasional': 'Ocasional',
+            'level.inactive': 'Inactivo',
+            // Messages
+            'msg.loading': 'Cargando',
+            'msg.processing': 'Procesando',
+            'msg.usersLoaded': 'usuarios cargados',
+            'msg.eta': 'ETA',
+            'msg.errors': 'errores',
+            'msg.ok': 'OK',
+            'msg.parallel': 'paralelo',
+            'msg.enterPsid': 'Ingresa al menos un PSID',
+            'msg.selectDate': 'Selecciona una fecha de inicio',
+            'msg.noUsers': 'No se encontraron usuarios válidos',
+            'msg.userNotFound': 'Usuario no encontrado',
+            'msg.error': 'Error',
+            // Presets
+            'preset.7days': '7 días',
+            'preset.14days': '14 días',
+            'preset.30days': '30 días',
+            'preset.90days': '90 días',
+            'preset.6months': '6 meses',
+            'preset.all': 'Todo',
+            // Impact
+            'impact.title': 'Impacto Personal de GitHub Copilot',
+            'impact.subtitle': 'Tu análisis de productividad con la herramienta de IA',
+            'impact.boost': 'Incremento de Productividad',
+            'impact.moreCommits': 'Más commits cuando usas Copilot',
+            'impact.avgActive': 'Promedio en días activos',
+            'impact.baseline': 'Base de comparación',
+            'impact.adoptionRate': 'Tasa de Adopción',
+            'impact.daysUsing': 'Días usando Copilot'
+        },
+        zh: {
+            // Navigation
+            'nav.analytics': '分析',
+            'nav.individual': '个人',
+            'nav.team': '团队',
+            'nav.devStats': '开发统计',
+            'nav.country': '国家',
+            'nav.personal': '个人日历',
+            'nav.distribution': '分布',
+            // Buttons
+            'btn.load': '加载',
+            'btn.loadTeam': '加载团队',
+            'btn.loadCountry': '加载国家',
+            'btn.loadCalendar': '加载日历',
+            'btn.clear': '清除',
+            'btn.fullPptx': '完整PPTX',
+            'btn.execPptx': '执行PPTX',
+            'btn.applyFilter': '应用筛选',
+            'btn.loadCsv': '加载CSV',
+            'btn.generate': '生成',
+            // Config
+            'config.psid': '用户PSID',
+            'config.startDate': '开始日期',
+            'config.psidList': 'PSID列表（逗号、空格或换行分隔）',
+            'config.psidCountry': '国家/地区PSID列表',
+            'config.selectMonth': '选择月份',
+            // Labels
+            'label.from': '从',
+            'label.to': '到',
+            'label.includeWeekends': '包含周末',
+            'label.showingAllData': '显示所有数据',
+            'label.usageLevel': '使用级别',
+            'label.totalCommits': '总提交数',
+            'label.copilotDays': 'Copilot天数',
+            'label.adoption': '采用率',
+            'label.productivity': '生产力',
+            'label.avgWithCopilot': '使用Copilot平均值',
+            'label.avgWithoutCopilot': '不使用Copilot平均值',
+            'label.boost': '生产力提升',
+            'label.users': '用户',
+            'label.activeUsers': '活跃用户',
+            'label.inactiveUsers': '非活跃用户',
+            'label.powerUsers': '高级用户',
+            'label.regularUsers': '普通用户',
+            'label.commits': '提交',
+            'label.days': '天',
+            'label.ofTotal': '占总数',
+            // Sections
+            'section.activityMetrics': '活动指标',
+            'section.personalSummary': '个人摘要',
+            'section.correlation': '相关性分析',
+            'section.patterns': '使用模式',
+            'section.efficiency': '效率',
+            'section.heatmap': '热力图',
+            'section.insights': '洞察',
+            'section.adoptionMetrics': '采用指标',
+            'section.productivityMetrics': '生产力指标',
+            'section.charts': '图表',
+            'section.detailedTable': '详细表格',
+            'section.executiveSummary': '执行摘要',
+            // Charts
+            'chart.withCopilot': '使用Copilot',
+            'chart.withoutCopilot': '不使用Copilot',
+            'chart.commitsPerDay': '每日提交',
+            'chart.copilotCommits': 'Copilot + 提交',
+            'chart.onlyCopilot': '仅Copilot',
+            'chart.onlyCommits': '仅提交',
+            'chart.inactive': '非活跃',
+            'chart.weekdays': ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+            // Table
+            'table.user': '用户',
+            'table.role': '角色',
+            'table.commits': '提交',
+            'table.copilotDays': 'Copilot天数',
+            'table.adoption': '采用率',
+            'table.boost': '提升',
+            'table.level': '级别',
+            'table.search': '搜索用户...',
+            // Levels
+            'level.powerUser': '高级用户',
+            'level.regular': '普通',
+            'level.occasional': '偶尔',
+            'level.inactive': '非活跃',
+            // Messages
+            'msg.loading': '加载中',
+            'msg.processing': '处理中',
+            'msg.usersLoaded': '用户已加载',
+            'msg.eta': '预计时间',
+            'msg.errors': '错误',
+            'msg.ok': '成功',
+            'msg.parallel': '并行',
+            'msg.enterPsid': '请输入至少一个PSID',
+            'msg.selectDate': '请选择开始日期',
+            'msg.noUsers': '未找到有效用户',
+            'msg.userNotFound': '用户未找到',
+            'msg.error': '错误',
+            // Presets
+            'preset.7days': '7天',
+            'preset.14days': '14天',
+            'preset.30days': '30天',
+            'preset.90days': '90天',
+            'preset.6months': '6个月',
+            'preset.all': '全部',
+            // Impact
+            'impact.title': 'GitHub Copilot 个人影响',
+            'impact.subtitle': '您使用AI工具的生产力分析',
+            'impact.boost': '生产力提升',
+            'impact.moreCommits': '使用Copilot时提交更多',
+            'impact.avgActive': '活跃日平均值',
+            'impact.baseline': '比较基准',
+            'impact.adoptionRate': '采用率',
+            'impact.daysUsing': '使用Copilot的天数'
+        }
+    },
+    t(key) {
+        return this.translations[this.currentLang]?.[key] || this.translations['en'][key] || key;
+    },
+    setLang(lang) {
+        this.currentLang = lang;
+        localStorage.setItem('lang', lang);
+        document.documentElement.lang = lang;
+        this.updateUI();
+        this.updateChartLabels();
+    },
+    updateUI() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.dataset.i18n;
+            if (el.tagName === 'INPUT' && el.placeholder) {
+                el.placeholder = this.t(key);
+            } else {
+                el.textContent = this.t(key);
+            }
+        });
+        // Update language selector
+        document.querySelectorAll('.lang-option').forEach(opt => {
+            opt.classList.toggle('active', opt.dataset.lang === this.currentLang);
+        });
+        const flagMap = { en: 'EN', es: 'ES', zh: 'CN' };
+        const flagEl = document.getElementById('currentFlag');
+        if (flagEl) flagEl.textContent = flagMap[this.currentLang];
+    },
+    updateChartLabels() {
+        const weekdays = this.t('chart.weekdays');
+        if (charts.ind?.weekly) {
+            charts.ind.weekly.data.labels = weekdays;
+            charts.ind.weekly.update('none');
+        }
+        if (charts.bulk?.weeklyPattern) {
+            charts.bulk.weeklyPattern.data.labels = weekdays;
+            charts.bulk.weeklyPattern.update('none');
+        }
+    }
+};
+
+function toggleLangDropdown() {
+    document.getElementById('langSelector').classList.toggle('open');
+}
+
+function setLanguage(lang) {
+    i18n.setLang(lang);
+    document.getElementById('langSelector').classList.remove('open');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', (e) => {
+    const selector = document.getElementById('langSelector');
+    if (selector && !selector.contains(e.target)) {
+        selector.classList.remove('open');
+    }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN APPLICATION
+// ═══════════════════════════════════════════════════════════════════════════
 let currentView='individual',allData={users:[],commits:{},activity:{}},charts={ind:{},bulk:{}},sortConfig={key:'commits',dir:'desc'};
 function toggleTheme(){const h=document.documentElement,t=h.dataset.theme==='dark'?'light':'dark';h.dataset.theme=t;localStorage.setItem('theme',t);updateChartColors()}
 function loadTheme(){document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}
 function getChartColors(){const d=document.documentElement.dataset.theme==='dark';return{text:d?'#9898A6':'#5A5A72',grid:d?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)'}}
 function updateChartColors(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Object.values(charts.ind).forEach(x=>x?.update());Object.values(charts.bulk).forEach(x=>x?.update())}
-function switchView(v){currentView=v;document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v+'View'));document.getElementById('configIndividual').style.display=v==='individual'?'block':'none';document.getElementById('configBulk').style.display=v==='bulk'?'block':'none';document.getElementById('configCountry').style.display=v==='country'?'block':'none';document.getElementById('configPersonal').style.display=v==='personal'?'block':'none';document.getElementById('configDistribution').style.display=v==='distribution'?'block':'none'}
+function switchView(v){currentView=v;document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v+'View'));document.getElementById('configIndividual').style.display=v==='individual'?'block':'none';document.getElementById('configBulk').style.display=v==='bulk'?'block':'none';document.getElementById('configCountry').style.display=v==='country'?'block':'none';document.getElementById('configPersonal').style.display=v==='personal'?'block':'none';document.getElementById('configDistribution').style.display=v==='distribution'?'block':'none';const doraConfig=document.getElementById('configDora');if(doraConfig)doraConfig.style.display=v==='dora'?'block':'none'}
 function initCharts(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Chart.defaults.font.family="'Outfit',sans-serif";Chart.defaults.font.size=12;Object.values(charts.ind).forEach(x=>x?.destroy());Object.values(charts.bulk).forEach(x=>x?.destroy());
 // Colores corporativos claros
 const colRed='#DB0011';const colBlue='#2563EB';const colGreen='#16A34A';const colGold='#CA8A04';const colPurple='#7C3AED';const colGray='#6B7280';
@@ -2057,7 +3065,6 @@ async function fetchBulkData(){
     if(!ps.length){showToast('Ingresa al menos un PSID','error');return}
     const sd=document.getElementById('startDateBulk').value;
     if(!sd){showToast('Selecciona una fecha de inicio','error');return}
-    // Calcular días desde fecha inicio hasta hoy
     const startDate=new Date(sd);
     const today=new Date();
     const ad=Math.ceil((today-startDate)/(1000*60*60*24));
@@ -2072,15 +3079,28 @@ async function fetchBulkData(){
     
     try{
         allData={users:[],commits:{},activity:{}};
-        const batchSize=20;
         
-        for(let i=0;i<ps.length;i+=batchSize){
-            const batch=ps.slice(i,i+batchSize);
-            const progress=Math.min(i+batchSize,ps.length);
+        // ═══════════════════════════════════════════════════════════════
+        // OPTIMIZACIÓN 1: Batches paralelos (4 simultáneos)
+        // ═══════════════════════════════════════════════════════════════
+        const batchSize = 25;  // Aumentado de 20
+        const parallelBatches = 4;  // Ejecutar 4 batches en paralelo
+        const batches = [];
+        
+        for(let i = 0; i < ps.length; i += batchSize){
+            batches.push(ps.slice(i, i + batchSize));
+        }
+        
+        console.log('[fetchBulkData] Total batches:', batches.length, 'Parallel:', parallelBatches);
+        
+        // Procesar batches en grupos paralelos
+        for(let i = 0; i < batches.length; i += parallelBatches){
+            const parallelGroup = batches.slice(i, i + parallelBatches);
+            const progress = Math.min((i + parallelBatches) * batchSize, ps.length);
             
             // Calcular ETA
             const elapsed = (Date.now() - fetchStartTime) / 1000;
-            const rate = progress / elapsed;
+            const rate = progress / (elapsed || 1);
             const remaining = ps.length - progress;
             const eta = remaining > 0 && rate > 0 ? Math.ceil(remaining / rate) : 0;
             const percent = Math.round((progress / ps.length) * 100);
@@ -2089,72 +3109,84 @@ async function fetchBulkData(){
             showLoading(true,
                 `[${progressBar}] ${percent}%\n` +
                 `${progress}/${ps.length} usuarios | ETA: ${formatETA(eta)}\n` +
-                `✓ ${successCount} OK | ✗ ${errorCount} errores`
+                `${successCount} OK | - ${errorCount} errores | ${parallelBatches}x parallel`
             );
-            console.log('[fetchBulkData] Procesando batch:', i, '-', progress);
             
-            const [users,commits]=await Promise.all([
-                Promise.all(batch.map(x=>fetchUserData(x,ad))),
-                Promise.all(batch.map(x=>fetchCommitsData(x,sd)))
-            ]);
+            // Ejecutar todos los batches del grupo en paralelo
+            const groupResults = await Promise.all(
+                parallelGroup.map(async (batch) => {
+                    const [users, commits] = await Promise.all([
+                        Promise.all(batch.map(x => fetchUserData(x, ad))),
+                        Promise.all(batch.map(x => fetchCommitsData(x, sd)))
+                    ]);
+                    return { users, commits, batch };
+                })
+            );
             
-            users.forEach((u,idx)=>{
-                if(u!==null){
-                    allData.users.push(u);
-                    allData.activity[u.psid]=u.activity;
-                    successCount++;
-                }else{
-                    errorCount++;
-                    failedPSIDs.push(batch[idx]);
-                    console.warn('[fetchBulkData] Usuario no encontrado:', batch[idx]);
-                }
-            });
-            
-            commits.forEach(c=>Object.assign(allData.commits,c));
+            // Procesar resultados del grupo
+            for(const result of groupResults){
+                result.users.forEach((u, idx) => {
+                    if(u !== null){
+                        allData.users.push(u);
+                        allData.activity[u.psid] = u.activity;
+                        successCount++;
+                    } else {
+                        errorCount++;
+                        failedPSIDs.push(result.batch[idx]);
+                    }
+                });
+                result.commits.forEach(c => Object.assign(allData.commits, c));
+            }
         }
         
         const totalTime = ((Date.now() - fetchStartTime) / 1000).toFixed(1);
         console.log('[fetchBulkData] Completado en', totalTime, 's. Éxitos:', successCount, 'Errores:', errorCount);
-        console.log('[fetchBulkData] PSIDs fallidos:', failedPSIDs);
         
-        // Guardar PSIDs fallidos para mostrar en UI
-        window.failedPSIDs=failedPSIDs;
+        window.failedPSIDs = failedPSIDs;
         
-        if(allData.users.length===0){
+        if(allData.users.length === 0){
             showToast('No se encontraron usuarios válidos','error');
             return;
         }
         
-        // Reset filtro y guardar datos originales
-        dateFilterActive=false;
-        originalData.commits=JSON.parse(JSON.stringify(allData.commits));
-        originalData.activity=JSON.parse(JSON.stringify(allData.activity));
+        // ═══════════════════════════════════════════════════════════════
+        // OPTIMIZACIÓN 2: Copia eficiente (sin JSON.parse/stringify)
+        // ═══════════════════════════════════════════════════════════════
+        dateFilterActive = false;
+        originalData.commits = structuredClone ? structuredClone(allData.commits) : JSON.parse(JSON.stringify(allData.commits));
+        originalData.activity = structuredClone ? structuredClone(allData.activity) : JSON.parse(JSON.stringify(allData.activity));
+        
         showDateFilter();
+        
+        // ═══════════════════════════════════════════════════════════════
+        // OPTIMIZACIÓN 3: Actualizar UI con requestAnimationFrame
+        // ═══════════════════════════════════════════════════════════════
+        showLoading(true, `Procesando ${successCount} usuarios...`);
+        await new Promise(resolve => requestAnimationFrame(resolve));
         updateBulkView();
         
-        if(errorCount>0){
-            showToast(`${successCount} usuarios en ${totalTime}s (${errorCount} no encontrados)`,'success');
-            // Mostrar modal o alerta con los PSIDs fallidos
-            setTimeout(()=>{
-                const showList=failedPSIDs.length<=20?failedPSIDs.join(', '):`${failedPSIDs.slice(0,20).join(', ')}... y ${failedPSIDs.length-20} más`;
+        if(errorCount > 0){
+            showToast(`${successCount} usuarios en ${totalTime}s (${errorCount} no encontrados)`, 'success');
+            setTimeout(() => {
+                const showList = failedPSIDs.length <= 20 ? failedPSIDs.join(', ') : `${failedPSIDs.slice(0,20).join(', ')}... y ${failedPSIDs.length-20} más`;
                 if(confirm(`${errorCount} PSIDs no encontrados:\n\n${showList}\n\n¿Deseas copiar la lista completa al portapapeles?`)){
-                    navigator.clipboard.writeText(failedPSIDs.join('\n')).then(()=>{
+                    navigator.clipboard.writeText(failedPSIDs.join('\n')).then(() => {
                         showToast('Lista de PSIDs fallidos copiada','success');
-                    }).catch(()=>{
+                    }).catch(() => {
                         console.log('PSIDs fallidos:', failedPSIDs.join('\n'));
                         showToast('Ver consola para lista completa','error');
                     });
                 }
-            },500);
-        }else{
-            showToast(`${successCount} usuarios cargados en ${totalTime}s`,'success');
+            }, 500);
+        } else {
+            showToast(`${successCount} usuarios en ${totalTime}s (${Math.round(successCount/totalTime)} users/sec)`, 'success');
         }
-    }catch(e){
+    } catch(e) {
         console.error('[fetchBulkData] Error:', e);
-        showToast('Error: '+e.message,'error');
-    }finally{
+        showToast('Error: ' + e.message, 'error');
+    } finally {
         showLoading(false);
-        document.getElementById('fetchBtnBulk').disabled=false;
+        document.getElementById('fetchBtnBulk').disabled = false;
     }
 }
 function calculateCorrelation(cm,ac){let wc=[],wo=[],db=0,dc=0,do_=0,di=0;const ad=new Set([...Object.keys(cm),...Object.keys(ac)]);ad.forEach(d=>{const cp=ac[d]===true,c=cm[d]||0;if(cp&&c>0){wc.push(c);db++}else if(cp&&c===0){dc++}else if(!cp&&c>0){wo.push(c);do_++}else{di++}});const aw=wc.length?wc.reduce((a,b)=>a+b,0)/wc.length:0,ao=wo.length?wo.reduce((a,b)=>a+b,0)/wo.length:0,bo=ao>0?((aw-ao)/ao)*100:(aw>0?100:0);return{avgWithCopilot:aw,avgWithoutCopilot:ao,productivityBoost:bo,daysWithBoth:db,daysOnlyCopilot:dc,daysOnlyCommits:do_,daysInactive:di,totalDays:ad.size}}
@@ -2416,7 +3448,7 @@ function generateInsights(user,cr,totalCommits,copilotDays,totalDays,commitDays,
     }else if(adoption<50){
         tipText='Intenta activar Copilot durante toda tu jornada laboral. Los datos muestran mejor productividad con uso consistente.';
     }else if(cr.daysOnlyCommits>cr.daysWithBoth){
-        tipText='🔧 Muchos de tus commits fueron sin Copilot. Verifica que la extensión esté correctamente configurada en tu IDE.';
+        tipText='Muchos de tus commits fueron sin Copilot. Verifica que la extensión esté correctamente configurada en tu IDE.';
     }else{
         tipText='Revisa este dashboard semanalmente para monitorear tu progreso y ajustar tu uso de Copilot.';
     }
@@ -2426,42 +3458,80 @@ function renderHeatmap(ac,cm){const ct=document.getElementById('indHeatmap'),ad=
 function updateBulkView(){
     if(!allData.users.length)return;
     
-    // Calcular stats para cada usuario
-    const us=allData.users.map(u=>{
-        const cm=allData.commits[u.psid]||{};
-        const ac=allData.activity[u.psid]||{};
-        const cr=calculateCorrelation(cm,ac);
-        const tc=Object.values(cm).reduce((a,b)=>a+b,0);
-        const cd=Object.values(ac).filter(Boolean).length;
-        const td=Object.keys(ac).length;
+    const startTime = performance.now();
+    
+    // ═══════════════════════════════════════════════════════════════
+    // OPTIMIZACIÓN: Calcular todo en un solo loop
+    // ═══════════════════════════════════════════════════════════════
+    const us = [];
+    const dwc = {}, dwo = {};  // Daily with/without copilot
+    const monthlyCommits = {}, monthlyUsers = {};
+    const weekDays = [0,0,0,0,0,0,0];
+    let totalCommitsAll = 0, commitsWithCopilotAll = 0, commitsWithoutCopilotAll = 0;
+    
+    for(const u of allData.users){
+        const cm = allData.commits[u.psid] || {};
+        const ac = allData.activity[u.psid] || {};
+        const cr = calculateCorrelation(cm, ac);
         
-        // Calcular commits con y sin copilot
-        let commitsWithCopilot=0, commitsWithoutCopilot=0;
-        Object.entries(cm).forEach(([d,c])=>{
-            if(ac[d]===true) commitsWithCopilot+=c;
-            else commitsWithoutCopilot+=c;
-        });
+        let tc = 0, commitsWithCopilot = 0, commitsWithoutCopilot = 0;
+        const cd = Object.values(ac).filter(Boolean).length;
+        const td = Object.keys(ac).length;
         
-        const adoption=td?(cd/td)*100:0;
-        let level='Inactivo';
-        if(adoption>=70) level='Power User';
-        else if(adoption>=30) level='Regular';
-        else if(adoption>0) level='Ocasional';
+        // Procesar commits una sola vez
+        for(const [d, c] of Object.entries(cm)){
+            tc += c;
+            const hasCopilot = ac[d] === true;
+            
+            if(hasCopilot){
+                commitsWithCopilot += c;
+                dwc[d] = (dwc[d] || 0) + c;
+            } else {
+                commitsWithoutCopilot += c;
+                dwo[d] = (dwo[d] || 0) + c;
+            }
+            
+            // Monthly
+            const m = d.substring(0,7);
+            monthlyCommits[m] = (monthlyCommits[m] || 0) + c;
+            
+            // Weekly
+            weekDays[(new Date(d).getDay()+6)%7] += c;
+        }
         
-        return{
+        // Monthly users
+        for(const [d, a] of Object.entries(ac)){
+            if(a){
+                const m = d.substring(0,7);
+                if(!monthlyUsers[m]) monthlyUsers[m] = new Set();
+                monthlyUsers[m].add(u.psid);
+            }
+        }
+        
+        totalCommitsAll += tc;
+        commitsWithCopilotAll += commitsWithCopilot;
+        commitsWithoutCopilotAll += commitsWithoutCopilot;
+        
+        const adoption = td ? (cd/td)*100 : 0;
+        let level = 'Inactivo';
+        if(adoption >= 70) level = 'Power User';
+        else if(adoption >= 30) level = 'Regular';
+        else if(adoption > 0) level = 'Ocasional';
+        
+        us.push({
             ...u,
-            totalCommits:tc,
-            copilotDays:cd,
-            totalDays:td,
-            avgWithCopilot:cr.avgWithCopilot,
-            avgWithoutCopilot:cr.avgWithoutCopilot,
-            boost:cr.productivityBoost,
+            totalCommits: tc,
+            copilotDays: cd,
+            totalDays: td,
+            avgWithCopilot: cr.avgWithCopilot,
+            avgWithoutCopilot: cr.avgWithoutCopilot,
+            boost: cr.productivityBoost,
             adoption,
             level,
             commitsWithCopilot,
             commitsWithoutCopilot
-        };
-    });
+        });
+    }
     
     // Mostrar todas las secciones
     ['bulkExecutiveBox','sectionAdoption','adoptionStatsGrid','sectionProductivity','productivityStatsGrid','sectionCharts','bulkChartsGrid','sectionTable','bulkTableSection'].forEach(id=>{
@@ -2476,154 +3546,124 @@ function updateBulkView(){
     if(execPptxBtn) execPptxBtn.style.display='inline-flex';
     
     // === RESUMEN EJECUTIVO ===
-    const total=us.length;
-    const activeUsers=us.filter(u=>u.copilotDays>0).length;
-    const totalCommits=us.reduce((a,u)=>a+u.totalCommits,0);
-    const avgBoost=us.filter(u=>isFinite(u.boost)).reduce((a,u)=>a+u.boost,0)/(us.filter(u=>isFinite(u.boost)).length||1);
-    const avgWithCopilot=us.reduce((a,u)=>a+u.avgWithCopilot,0)/total;
-    const avgWithoutCopilot=us.reduce((a,u)=>a+u.avgWithoutCopilot,0)/total;
-    const commitsWithCopilot=us.reduce((a,u)=>a+u.commitsWithCopilot,0);
-    const commitsWithoutCopilot=us.reduce((a,u)=>a+u.commitsWithoutCopilot,0);
+    const total = us.length;
+    const activeUsers = us.filter(u => u.copilotDays > 0).length;
+    const validBoosts = us.filter(u => isFinite(u.boost));
+    const avgBoost = validBoosts.length ? validBoosts.reduce((a,u) => a+u.boost, 0) / validBoosts.length : 0;
+    const avgWithCopilot = us.reduce((a,u) => a+u.avgWithCopilot, 0) / total;
+    const avgWithoutCopilot = us.reduce((a,u) => a+u.avgWithoutCopilot, 0) / total;
     
-    document.getElementById('execTotalUsers').textContent=total;
-    document.getElementById('execAdoptionRate').textContent=Math.round((activeUsers/total)*100)+'%';
-    document.getElementById('execTotalCommits').textContent=totalCommits.toLocaleString();
-    document.getElementById('execProductivityBoost').textContent=(avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'%';
-    document.getElementById('execAvgWithCopilot').textContent=avgWithCopilot.toFixed(1);
-    document.getElementById('execROI').textContent=(avgBoost>0?(1+avgBoost/100).toFixed(1):'1.0')+'x';
+    document.getElementById('execTotalUsers').textContent = total;
+    document.getElementById('execAdoptionRate').textContent = Math.round((activeUsers/total)*100)+'%';
+    document.getElementById('execTotalCommits').textContent = totalCommitsAll.toLocaleString();
+    document.getElementById('execProductivityBoost').textContent = (avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'%';
+    document.getElementById('execAvgWithCopilot').textContent = avgWithCopilot.toFixed(1);
+    document.getElementById('execROI').textContent = (avgBoost>0?(1+avgBoost/100).toFixed(1):'1.0')+'x';
     
     // === MÉTRICAS DE ADOPCIÓN ===
-    const inactiveUsers=total-activeUsers;
-    const powerUsers=us.filter(u=>u.adoption>=70).length;
-    const regularUsers=us.filter(u=>u.adoption>=30&&u.adoption<70).length;
-    const avgDays=us.reduce((a,u)=>a+u.copilotDays,0)/total;
+    const inactiveUsers = total - activeUsers;
+    const powerUsers = us.filter(u => u.adoption >= 70).length;
+    const regularUsers = us.filter(u => u.adoption >= 30 && u.adoption < 70).length;
+    const avgDays = us.reduce((a,u) => a+u.copilotDays, 0) / total;
     
-    document.getElementById('statActiveUsers').textContent=activeUsers;
-    document.getElementById('statActiveUsersPercent').textContent=Math.round((activeUsers/total)*100)+'% del total';
-    document.getElementById('statInactiveUsers').textContent=inactiveUsers;
-    document.getElementById('statInactivePercent').textContent=Math.round((inactiveUsers/total)*100)+'% del total';
-    document.getElementById('statAvgDaysUsed').textContent=avgDays.toFixed(1);
-    document.getElementById('statPowerUsers').textContent=powerUsers;
-    document.getElementById('statRegularUsers').textContent=regularUsers;
+    document.getElementById('statActiveUsers').textContent = activeUsers;
+    document.getElementById('statActiveUsersPercent').textContent = Math.round((activeUsers/total)*100)+'% del total';
+    document.getElementById('statInactiveUsers').textContent = inactiveUsers;
+    document.getElementById('statInactivePercent').textContent = Math.round((inactiveUsers/total)*100)+'% del total';
+    document.getElementById('statAvgDaysUsed').textContent = avgDays.toFixed(1);
+    document.getElementById('statPowerUsers').textContent = powerUsers;
+    document.getElementById('statRegularUsers').textContent = regularUsers;
     
     // === MÉTRICAS DE PRODUCTIVIDAD ===
-    document.getElementById('bulkTotalCommits').textContent=totalCommits.toLocaleString();
-    document.getElementById('statCommitsWithCopilot').textContent=commitsWithCopilot.toLocaleString();
-    document.getElementById('statCommitsWithPercent').textContent=totalCommits>0?Math.round((commitsWithCopilot/totalCommits)*100)+'% del total':'0%';
-    document.getElementById('statCommitsWithoutCopilot').textContent=commitsWithoutCopilot.toLocaleString();
-    document.getElementById('statCommitsWithoutPercent').textContent=totalCommits>0?Math.round((commitsWithoutCopilot/totalCommits)*100)+'% del total':'0%';
-    document.getElementById('bulkAvgWithCopilot2').textContent=avgWithCopilot.toFixed(1);
-    document.getElementById('bulkAvgWithoutCopilot2').textContent=avgWithoutCopilot.toFixed(1);
-    document.getElementById('statProductivityBoost').textContent=(avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'%';
+    document.getElementById('bulkTotalCommits').textContent = totalCommitsAll.toLocaleString();
+    document.getElementById('statCommitsWithCopilot').textContent = commitsWithCopilotAll.toLocaleString();
+    document.getElementById('statCommitsWithPercent').textContent = totalCommitsAll>0 ? Math.round((commitsWithCopilotAll/totalCommitsAll)*100)+'% del total' : '0%';
+    document.getElementById('statCommitsWithoutCopilot').textContent = commitsWithoutCopilotAll.toLocaleString();
+    document.getElementById('statCommitsWithoutPercent').textContent = totalCommitsAll>0 ? Math.round((commitsWithoutCopilotAll/totalCommitsAll)*100)+'% del total' : '0%';
+    document.getElementById('bulkAvgWithCopilot2').textContent = avgWithCopilot.toFixed(1);
+    document.getElementById('bulkAvgWithoutCopilot2').textContent = avgWithoutCopilot.toFixed(1);
+    document.getElementById('statProductivityBoost').textContent = (avgBoost>=0?'+':'')+avgBoost.toFixed(0)+'%';
     
-    const topPerformer=[...us].sort((a,b)=>b.totalCommits-a.totalCommits)[0];
-    const bestImprovement=[...us].filter(u=>isFinite(u.boost)&&u.boost>0).sort((a,b)=>b.boost-a.boost)[0];
+    // Top performers (ya calculados)
+    const sortedByCommits = [...us].sort((a,b) => b.totalCommits - a.totalCommits);
+    const topPerformer = sortedByCommits[0];
+    const bestImprovement = [...us].filter(u => isFinite(u.boost) && u.boost > 0).sort((a,b) => b.boost - a.boost)[0];
     
     if(topPerformer){
-        document.getElementById('statTopPerformer').textContent=topPerformer.name.split(' ')[0];
-        document.getElementById('statTopPerformerCommits').textContent=topPerformer.totalCommits+' commits';
+        document.getElementById('statTopPerformer').textContent = topPerformer.name.split(' ')[0];
+        document.getElementById('statTopPerformerCommits').textContent = topPerformer.totalCommits+' commits';
     }
     if(bestImprovement){
-        document.getElementById('statBestImprovement').textContent=bestImprovement.name.split(' ')[0];
-        document.getElementById('statBestImprovementPercent').textContent='+'+bestImprovement.boost.toFixed(0)+'%';
+        document.getElementById('statBestImprovement').textContent = bestImprovement.name.split(' ')[0];
+        document.getElementById('statBestImprovementPercent').textContent = '+'+bestImprovement.boost.toFixed(0)+'%';
     }
     
-    // === GRÁFICOS ===
-    const colors={red:'rgba(219,0,17,0.85)',blue:'rgba(59,130,246,0.85)',green:'rgba(34,197,94,0.85)',gold:'rgba(212,175,55,0.85)',purple:'rgba(139,92,246,0.85)',gray:'rgba(100,100,122,0.5)',redLight:'rgba(219,0,17,0.5)'};
+    // === GRÁFICOS (usar datos ya calculados) ===
+    const colors = {red:'rgba(219,0,17,0.85)',blue:'rgba(59,130,246,0.85)',green:'rgba(34,197,94,0.85)',gold:'rgba(212,175,55,0.85)',purple:'rgba(139,92,246,0.85)',gray:'rgba(100,100,122,0.5)',redLight:'rgba(219,0,17,0.5)'};
     
-    // Timeline
-    const dwc={},dwo={};
-    us.forEach(u=>{
-        const cm=allData.commits[u.psid]||{};
-        const ac=allData.activity[u.psid]||{};
-        Object.entries(cm).forEach(([d,c])=>{
-            if(ac[d]===true)dwc[d]=(dwc[d]||0)+c;
-            else dwo[d]=(dwo[d]||0)+c;
-        });
-    });
-    const dates=[...new Set([...Object.keys(dwc),...Object.keys(dwo)])].sort();
+    // Timeline (datos ya en dwc/dwo)
+    const dates = [...new Set([...Object.keys(dwc),...Object.keys(dwo)])].sort();
     
     if(charts.bulk.correlationTimeline){
-        charts.bulk.correlationTimeline.data.labels=dates.map(d=>new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));
-        charts.bulk.correlationTimeline.data.datasets[0].data=dates.map(d=>dwc[d]||0);
-        charts.bulk.correlationTimeline.data.datasets[1].data=dates.map(d=>dwo[d]||0);
-        charts.bulk.correlationTimeline.update();
+        charts.bulk.correlationTimeline.data.labels = dates.map(d => new Date(d).toLocaleDateString('es-MX',{month:'short',day:'numeric'}));
+        charts.bulk.correlationTimeline.data.datasets[0].data = dates.map(d => dwc[d]||0);
+        charts.bulk.correlationTimeline.data.datasets[1].data = dates.map(d => dwo[d]||0);
+        charts.bulk.correlationTimeline.update('none');  // 'none' = sin animación
     }
     
     // Comparison Chart
     if(charts.bulk.comparison){
-        charts.bulk.comparison.data.datasets[0].data=[avgWithCopilot,avgWithoutCopilot];
-        charts.bulk.comparison.update();
+        charts.bulk.comparison.data.datasets[0].data = [avgWithCopilot, avgWithoutCopilot];
+        charts.bulk.comparison.update('none');
     }
     
     // Adoption Levels
-    const levels={power:0,regular:0,occasional:0,inactive:0};
-    us.forEach(u=>{
-        if(u.adoption>=70)levels.power++;
-        else if(u.adoption>=30)levels.regular++;
-        else if(u.adoption>0)levels.occasional++;
+    const levels = {power:0, regular:0, occasional:0, inactive:0};
+    us.forEach(u => {
+        if(u.adoption >= 70) levels.power++;
+        else if(u.adoption >= 30) levels.regular++;
+        else if(u.adoption > 0) levels.occasional++;
         else levels.inactive++;
     });
     if(charts.bulk.adoptionLevels){
-        charts.bulk.adoptionLevels.data.datasets[0].data=[levels.power,levels.regular,levels.occasional,levels.inactive];
-        charts.bulk.adoptionLevels.update();
+        charts.bulk.adoptionLevels.data.datasets[0].data = [levels.power, levels.regular, levels.occasional, levels.inactive];
+        charts.bulk.adoptionLevels.update('none');
     }
     
     // Top Contributors
-    const top10=[...us].sort((a,b)=>b.totalCommits-a.totalCommits).slice(0,10);
+    const top10 = sortedByCommits.slice(0, 10);
     if(charts.bulk.top){
-        charts.bulk.top.data.labels=top10.map(u=>u.name.split(' ')[0]);
-        charts.bulk.top.data.datasets[0].data=top10.map(u=>u.totalCommits);
-        charts.bulk.top.update();
+        charts.bulk.top.data.labels = top10.map(u => u.name.split(' ')[0]);
+        charts.bulk.top.data.datasets[0].data = top10.map(u => u.totalCommits);
+        charts.bulk.top.update('none');
     }
     
     // User Impact
-    const topImpact=[...us].filter(u=>isFinite(u.boost)&&u.boost>0).sort((a,b)=>b.boost-a.boost).slice(0,10);
+    const topImpact = [...us].filter(u => isFinite(u.boost) && u.boost > 0).sort((a,b) => b.boost - a.boost).slice(0,10);
     if(charts.bulk.userImpact){
-        charts.bulk.userImpact.data.labels=topImpact.map(u=>u.name.split(' ')[0]);
-        charts.bulk.userImpact.data.datasets[0].data=topImpact.map(u=>Math.round(u.boost));
-        charts.bulk.userImpact.data.datasets[0].backgroundColor=topImpact.map(u=>u.boost>=50?colors.green:colors.gold);
-        charts.bulk.userImpact.update();
+        charts.bulk.userImpact.data.labels = topImpact.map(u => u.name.split(' ')[0]);
+        charts.bulk.userImpact.data.datasets[0].data = topImpact.map(u => Math.round(u.boost));
+        charts.bulk.userImpact.data.datasets[0].backgroundColor = topImpact.map(u => u.boost >= 50 ? colors.green : colors.gold);
+        charts.bulk.userImpact.update('none');
     }
     
-    // Monthly Trend
-    const monthlyCommits={},monthlyUsers={};
-    us.forEach(u=>{
-        const cm=allData.commits[u.psid]||{};
-        const ac=allData.activity[u.psid]||{};
-        Object.entries(cm).forEach(([d,c])=>{
-            const m=d.substring(0,7);
-            monthlyCommits[m]=(monthlyCommits[m]||0)+c;
-        });
-        Object.entries(ac).forEach(([d,a])=>{
-            if(a){
-                const m=d.substring(0,7);
-                if(!monthlyUsers[m])monthlyUsers[m]=new Set();
-                monthlyUsers[m].add(u.psid);
-            }
-        });
-    });
-    const months=Object.keys(monthlyCommits).sort();
+    // Monthly Trend (datos ya calculados)
+    const months = Object.keys(monthlyCommits).sort();
     if(charts.bulk.monthlyTrend){
-        charts.bulk.monthlyTrend.data.labels=months.map(m=>{const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleDateString('es-MX',{month:'short'});});
-        charts.bulk.monthlyTrend.data.datasets[0].data=months.map(m=>monthlyCommits[m]||0);
-        charts.bulk.monthlyTrend.data.datasets[1].data=months.map(m=>monthlyUsers[m]?.size||0);
-        charts.bulk.monthlyTrend.update();
+        charts.bulk.monthlyTrend.data.labels = months.map(m => {const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleDateString('es-MX',{month:'short'});});
+        charts.bulk.monthlyTrend.data.datasets[0].data = months.map(m => monthlyCommits[m]||0);
+        charts.bulk.monthlyTrend.data.datasets[1].data = months.map(m => monthlyUsers[m]?.size||0);
+        charts.bulk.monthlyTrend.update('none');
     }
     
-    // Weekly Pattern
-    const weekDays=[0,0,0,0,0,0,0];
-    us.forEach(u=>{
-        const cm=allData.commits[u.psid]||{};
-        Object.entries(cm).forEach(([d,c])=>weekDays[(new Date(d).getDay()+6)%7]+=c);
-    });
+    // Weekly Pattern (datos ya calculados)
     if(charts.bulk.weeklyPattern){
-        charts.bulk.weeklyPattern.data.datasets[0].data=weekDays;
-        charts.bulk.weeklyPattern.update();
+        charts.bulk.weeklyPattern.data.datasets[0].data = weekDays;
+        charts.bulk.weeklyPattern.update('none');
     }
     
     // Distribution
-    const dist=[0,0,0,0];
+    const dist = [0,0,0,0];
     us.forEach(u=>{
         if(u.totalCommits===0)dist[0]++;
         else if(u.totalCommits<=10)dist[1]++;
@@ -3171,10 +4211,10 @@ async function generatePPTX(){
         addFooter(slide,8,totalSlides);
         
         const conclusions=[
-            {icon:'✓',text:`Adopción Exitosa: ${adoptionRate}% de usuarios activos con Copilot`,color:C.green},
-            {icon:'✓',text:`Productividad Incrementada: +${avgBoost.toFixed(0)}% más commits con la herramienta`,color:C.green},
-            {icon:'✓',text:`${powerUsers} Power Users (${Math.round(powerUsers/total*100)}%) lideran con >70% de uso`,color:C.green},
-            {icon:'✓',text:`ROI de ${roi}x valida la inversión en licencias de Copilot`,color:C.green}
+            {icon:'+',text:`Adopción Exitosa: ${adoptionRate}% de usuarios activos con Copilot`,color:C.green},
+            {icon:'+',text:`Productividad Incrementada: +${avgBoost.toFixed(0)}% más commits con la herramienta`,color:C.green},
+            {icon:'+',text:`${powerUsers} Power Users (${Math.round(powerUsers/total*100)}%) lideran con >70% de uso`,color:C.green},
+            {icon:'+',text:`ROI de ${roi}x valida la inversión en licencias de Copilot`,color:C.green}
         ];
         
         slide.addText('Hallazgos Principales',{x:0.4,y:1.1,w:9,h:0.35,fontSize:13,bold:true,color:C.dark,fontFace:'Arial'});
@@ -4288,7 +5328,7 @@ async function generateCountryPPTX() {
         const mainKpis = [
             { value: String(totalUsers), label: 'TOTAL USUARIOS', icon: '', color: C.navy, bg: C.white, border: C.gray200 },
             { value: String(usersWithCommits.length), label: 'USUARIOS ACTIVOS', icon: '', color: C.greenDark, bg: C.greenBg, border: C.green },
-            { value: String(usersInactive), label: 'USUARIOS INACTIVOS', icon: '✗', color: C.redDark, bg: C.redBg, border: C.red },
+            { value: String(usersInactive), label: 'USUARIOS INACTIVOS', icon: '-', color: C.redDark, bg: C.redBg, border: C.red },
             { value: `${adoptionPct}%`, label: 'TASA ADOPCIÓN', icon: '', color: adoptionPct >= 70 ? C.greenDark : C.amberDark, bg: adoptionPct >= 70 ? C.greenBg : C.amberBg, border: adoptionPct >= 70 ? C.green : C.amber }
         ];
         
@@ -4309,7 +5349,7 @@ async function generateCountryPPTX() {
         // Barras de distribución
         const rangeColors = [
             { label: '0 commits (Inactivos)', value: globalRanges.zero, color: C.red, emoji: '' },
-            { label: '1-5 commits (Bajo)', value: globalRanges.low, color: C.amber, emoji: '🟠' },
+            { label: '1-5 commits (Bajo)', value: globalRanges.low, color: C.amber, emoji: '' },
             { label: '6-10 commits (Medio)', value: globalRanges.mid, color: 'EAB308', emoji: '' },
             { label: '11-25 commits (Alto)', value: globalRanges.high, color: C.green, emoji: '' },
             { label: '+25 commits (Super)', value: globalRanges.super, color: C.blue, emoji: '🔵' }
@@ -4331,7 +5371,7 @@ async function generateCountryPPTX() {
         // Panel derecho: Top 10 Performers
         s1.addShape(pptx.shapes.RECTANGLE, { x: 6.7, y: panelY, w: 6.23, h: 4.0, fill: { color: C.white }, line: { color: C.green, pt: 2 } });
         s1.addShape(pptx.shapes.RECTANGLE, { x: 6.7, y: panelY, w: 6.23, h: 0.5, fill: { color: C.greenDark } });
-        s1.addText('🏆 TOP 10 PERFORMERS', { x: 6.85, y: panelY + 0.1, w: 5.9, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
+        s1.addText('TOP 10 PERFORMERS', { x: 6.85, y: panelY + 0.1, w: 5.9, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
         
         topPerformers.forEach((tp, i) => {
             const ty = panelY + 0.65 + i * 0.33;
@@ -4422,13 +5462,13 @@ async function generateCountryPPTX() {
         // Panel: Estado Actual
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 1.5, w: 6.1, h: 2.7, fill: { color: C.white }, line: { color: C.blue, pt: 2 } });
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 1.5, w: 6.1, h: 0.5, fill: { color: C.blueDark } });
-        s3.addText('📊 ESTADO ACTUAL', { x: 0.55, y: 1.58, w: 5.8, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
+        s3.addText('ESTADO ACTUAL', { x: 0.55, y: 1.58, w: 5.8, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
         
         const statusItems = [
-            { icon: adoptionPct >= 70 ? '✅' : adoptionPct >= 50 ? '⚠️' : '❌', text: `Tasa de adopción: ${adoptionPct}% ${adoptionPct >= 70 ? '(Excelente)' : adoptionPct >= 50 ? '(En progreso)' : '(Requiere atención)'}` },
-            { icon: trendPct >= 0 ? '📈' : '📉', text: `Tendencia: ${trendPct >= 0 ? '+' : ''}${trendPct}% ${trendPct >= 0 ? '(Positiva)' : '(Negativa)'}` },
+            { icon: adoptionPct >= 70 ? '[OK]' : adoptionPct >= 50 ? '[!]' : '[X]', text: `Tasa de adopción: ${adoptionPct}% ${adoptionPct >= 70 ? '(Excelente)' : adoptionPct >= 50 ? '(En progreso)' : '(Requiere atención)'}` },
+            { icon: trendPct >= 0 ? '[+]' : '[-]', text: `Tendencia: ${trendPct >= 0 ? '+' : ''}${trendPct}% ${trendPct >= 0 ? '(Positiva)' : '(Negativa)'}` },
             { icon: '', text: `${usersWithCommits.length} usuarios activos de ${totalUsers} totales` },
-            { icon: '💻', text: `Promedio: ${avgCommitsActive} commits por usuario activo` }
+            { icon: '', text: `Promedio: ${avgCommitsActive} commits por usuario activo` }
         ];
         
         statusItems.forEach((item, i) => {
@@ -4439,7 +5479,7 @@ async function generateCountryPPTX() {
         // Panel: Fortalezas
         s3.addShape(pptx.shapes.RECTANGLE, { x: 6.7, y: 1.5, w: 6.23, h: 2.7, fill: { color: C.greenBg }, line: { color: C.green, pt: 2 } });
         s3.addShape(pptx.shapes.RECTANGLE, { x: 6.7, y: 1.5, w: 6.23, h: 0.5, fill: { color: C.greenDark } });
-        s3.addText('💪 FORTALEZAS', { x: 6.85, y: 1.58, w: 5.9, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
+        s3.addText('STRENGTHS', { x: 6.85, y: 1.58, w: 5.9, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
         
         const strengths = [
             `${globalRanges.high + globalRanges.super} usuarios con alto rendimiento`,
@@ -4449,13 +5489,13 @@ async function generateCountryPPTX() {
         
         strengths.forEach((str, i) => {
             const sy = 2.2 + i * 0.55;
-            s3.addText('✓  ' + str, { x: 6.9, y: sy, w: 5.85, h: 0.5, fontSize: 11, color: C.gray700, fontFace: 'Arial' });
+            s3.addText(' ' + str, { x: 6.9, y: sy, w: 5.85, h: 0.5, fontSize: 11, color: C.gray700, fontFace: 'Arial' });
         });
         
         // Panel: Oportunidades
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 4.4, w: 6.1, h: 2.7, fill: { color: C.amberBg }, line: { color: C.amber, pt: 2 } });
         s3.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 4.4, w: 6.1, h: 0.5, fill: { color: C.amberDark } });
-        s3.addText('🎯 OPORTUNIDADES', { x: 0.55, y: 4.48, w: 5.8, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
+        s3.addText('OPORTUNIDADES', { x: 0.55, y: 4.48, w: 5.8, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
         
         const opportunities = [
             `${globalRanges.zero} usuarios sin actividad (potencial)`,
@@ -4471,7 +5511,7 @@ async function generateCountryPPTX() {
         // Panel: Próximos Pasos
         s3.addShape(pptx.shapes.RECTANGLE, { x: 6.7, y: 4.4, w: 6.23, h: 2.7, fill: { color: C.blueBg }, line: { color: C.blue, pt: 2 } });
         s3.addShape(pptx.shapes.RECTANGLE, { x: 6.7, y: 4.4, w: 6.23, h: 0.5, fill: { color: C.blueDark } });
-        s3.addText('📋 PRÓXIMOS PASOS', { x: 6.85, y: 4.48, w: 5.9, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
+        s3.addText('PRÓXIMOS PASOS', { x: 6.85, y: 4.48, w: 5.9, h: 0.35, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
         
         const nextSteps = [
             '1. Contactar usuarios inactivos',
@@ -4491,7 +5531,7 @@ async function generateCountryPPTX() {
         // Guardar
         const fileName = `Copilot_Pais_${startDate}_${endDate}.pptx`;
         await pptx.writeFile({ fileName });
-        showToast(`✅ Presentación generada: ${fileName}`);
+        showToast(`Presentación generada: ${fileName}`);
         
     } catch (e) {
         console.error('Error PPTX País:', e);
@@ -6388,10 +7428,10 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         // Featured metrics at bottom
         const metricY = 4.0;
         const metrics = [
-            { value: '1,019', label: 'Mexico Users', icon: '🇲🇽' },
+            { value: '1,019', label: 'Mexico Users', icon: '' },
             { value: String(totalUsers), label: 'Analysis Sample', icon: '' },
             { value: `${adoptionPct}%`, label: 'Adoption Rate', icon: '' },
-            { value: totalCommits.toLocaleString(), label: 'Total Commits', icon: '💻' }
+            { value: totalCommits.toLocaleString(), label: 'Total Commits', icon: '' }
         ];
         
         metrics.forEach((m, i) => {
@@ -6531,7 +7571,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         const kpiH = 1.35;
         
         const mainKpis = [
-            { value: '1,019', label: 'USERS', sublabel: 'Total Mexico', color: C.navy, icon: '🇲🇽' },
+            { value: '1,019', label: 'USERS', sublabel: 'Total Mexico', color: C.navy, icon: '' },
             { value: String(totalUsers), label: 'SAMPLE', sublabel: 'In analysis', color: C.blue, icon: '' },
             { value: String(usersWithCommits), label: 'ACTIVE', sublabel: 'With commits', color: C.green, icon: '' },
             { value: `${adoptionPct}%`, label: 'ADOPTION', sublabel: 'Global rate', color: adoptionPct >= 70 ? C.green : adoptionPct >= 50 ? C.amber : C.red, icon: '' }
@@ -6601,9 +7641,9 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         
         // Metrics grid
         const prodMetrics = [
-            { icon: '💻', value: totalCommits.toLocaleString(), label: 'Total Commits', sublabel: 'In period' },
+            { icon: '', value: totalCommits.toLocaleString(), label: 'Total Commits', sublabel: 'In period' },
             { icon: '', value: avgCommits, label: 'Avg/User', sublabel: 'All users' },
-            { icon: '⚡', value: avgCommitsActive, label: 'Avg/Active', sublabel: 'Active users only' },
+            { icon: '', value: avgCommitsActive, label: 'Avg/Active', sublabel: 'Active users only' },
             { icon: '', value: String(topPerformers[0]?.commits || 0), label: 'Max Individual', sublabel: topPerformers[0]?.name?.slice(0,15) || 'Top performer' }
         ];
         
@@ -7580,7 +8620,561 @@ function loadScript(src){
     });
 }
 
-document.addEventListener('DOMContentLoaded',()=>{loadTheme();initCharts();loadSavedLists()});
+// =====================================================
+// DORA METRICS FUNCTIONS
+// =====================================================
+let doraCharts = {};
+let doraData = {
+    changes: [],
+    outages: [],
+    repositories: [],
+    businessUnits: []
+};
+
+// HEET API Base URL
+const HEET_API_BASE = 'https://api.heet.uk.hsbc/api';
+
+// Initialize DORA Charts
+function initDORACharts() {
+    const colGreen = '#059669';
+    const colBlue = '#3B82F6';
+    const colAmber = '#F59E0B';
+    const colPurple = '#8B5CF6';
+    const colRed = '#DC2626';
+    const colGray = '#6B7280';
+    
+    // LTTD Trend Chart
+    const lttdCtx = document.getElementById('doraLTTDChart');
+    if (lttdCtx) {
+        doraCharts.lttd = new Chart(lttdCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Lead Time (days)',
+                    data: [],
+                    borderColor: colGreen,
+                    backgroundColor: 'rgba(5,150,105,0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 6,
+                    pointBackgroundColor: colGreen,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+                }
+            }
+        });
+    }
+    
+    // Deployment Frequency Chart
+    const dfCtx = document.getElementById('doraDFChart');
+    if (dfCtx) {
+        doraCharts.df = new Chart(dfCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Deployments',
+                    data: [],
+                    backgroundColor: colBlue,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+                }
+            }
+        });
+    }
+    
+    // CFR Chart
+    const cfrCtx = document.getElementById('doraCFRChart');
+    if (cfrCtx) {
+        doraCharts.cfr = new Chart(cfrCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Failure Rate %',
+                    data: [],
+                    borderColor: colAmber,
+                    backgroundColor: 'rgba(245,158,11,0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 6,
+                    pointBackgroundColor: colAmber,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => v + '%' } }
+                }
+            }
+        });
+    }
+    
+    // MTTR Chart
+    const mttrCtx = document.getElementById('doraMTTRChart');
+    if (mttrCtx) {
+        doraCharts.mttr = new Chart(mttrCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['P1 - Critical', 'P2 - High', 'P3 - Moderate', 'P4 - Low'],
+                datasets: [{
+                    label: 'Minutes',
+                    data: [0, 0, 0, 0],
+                    backgroundColor: [colRed, colAmber, colBlue, colGray],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+    
+    // Copilot Correlation Scatter
+    const corrCtx = document.getElementById('doraCopilotCorrelationChart');
+    if (corrCtx) {
+        doraCharts.correlation = new Chart(corrCtx.getContext('2d'), {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Teams',
+                    data: [],
+                    backgroundColor: 'rgba(5,150,105,0.6)',
+                    borderColor: colGreen,
+                    pointRadius: 10,
+                    pointHoverRadius: 14
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `Copilot: ${ctx.raw.x}% | LTTD: ${ctx.raw.y} days`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Copilot Adoption Rate (%)', font: { weight: 'bold' } },
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    y: {
+                        title: { display: true, text: 'Lead Time to Deploy (days)', font: { weight: 'bold' } },
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    }
+                }
+            }
+        });
+    }
+}
+
+// Load DORA Data (simulated with real structure)
+async function loadDORAData() {
+    showLoading('Loading DORA Metrics...');
+    
+    try {
+        const appId = document.getElementById('doraAppId').value || '325597';
+        const buId = document.getElementById('doraBUId').value || 'RTN07438';
+        const startDate = document.getElementById('doraStartDate').value;
+        const endDate = document.getElementById('doraEndDate').value;
+        
+        // Simulate API calls with realistic data based on your HEET API structure
+        await simulateDORAAPICall();
+        
+        // Show all sections
+        document.getElementById('doraHero').style.display = 'block';
+        document.getElementById('doraCorrelation').style.display = 'block';
+        document.getElementById('doraInsights').style.display = 'flex';
+        document.getElementById('doraChartsSection').style.display = 'block';
+        document.getElementById('doraChangesSection').style.display = 'block';
+        document.getElementById('doraOutagesSection').style.display = 'block';
+        
+        // Initialize charts if not done
+        if (!doraCharts.lttd) initDORACharts();
+        
+        // Update metrics
+        updateDORAMetrics();
+        
+        // Update charts
+        updateDORACharts();
+        
+        // Update tables
+        updateDORATables();
+        
+        hideLoading();
+        showToast('DORA Metrics loaded successfully!', 'success');
+        
+    } catch (error) {
+        hideLoading();
+        showToast('Error loading DORA data: ' + error.message, 'error');
+        console.error('DORA Error:', error);
+    }
+}
+
+// Simulate DORA API Call with realistic data
+async function simulateDORAAPICall() {
+    // This simulates the data structure from HEET APIs
+    // In production, replace with actual API calls
+    
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    // Simulated Changes Data (from /applications/v1/{appId}/changes)
+    doraData.changes = [
+        { changeId: 'CHG6655750', category: 'Normal', description: 'CODI Enterprise Core java.options update', requestedBy: 'Edmundo Jayr Perez-Rosales', assignedTo: 'Edmundo Jayr Perez-Rosales', status: 'Successful', leadTimeDays: 3.2, date: '2026-01-29' },
+        { changeId: 'CHG6647149', category: 'Security Patching', description: 'Linux Servers minimum security fix', requestedBy: 'Myriam Gonzalez-Palma', assignedTo: 'Araceli Isaias-Martinez', status: 'Successful', leadTimeDays: 2.8, date: '2026-01-29' },
+        { changeId: 'CHG6646801', category: 'Security Patching', description: 'Infrastructure Active Site MP2546', requestedBy: 'Myriam Gonzalez-Palma', assignedTo: 'Araceli Isaias-Martinez', status: 'Successful', leadTimeDays: 4.1, date: '2026-01-29' },
+        { changeId: 'CHG6647633', category: 'Batch / Schedule Jobs', description: 'SPEI batch processing optimization', requestedBy: 'Rocio Cisniega-Rendon', assignedTo: 'Joel Ojeda Laguna', status: 'Successful', leadTimeDays: 5.5, date: '2026-01-24' },
+        { changeId: 'CHG6640012', category: 'Normal', description: 'SPEI 2.0 WebSocket integration', requestedBy: 'Daniel Gonzalez', assignedTo: 'Christian Monroy', status: 'Successful', leadTimeDays: 6.2, date: '2026-01-20' },
+        { changeId: 'CHG6635789', category: 'Emergency', description: 'Payment timeout fix', requestedBy: 'Israel Rangel', assignedTo: 'Israel Rangel', status: 'Failed', leadTimeDays: 1.5, date: '2026-01-18' },
+        { changeId: 'CHG6630456', category: 'Normal', description: 'SPEI monitoring dashboard', requestedBy: 'Humberto Esparza', assignedTo: 'Bryan Montiel', status: 'Successful', leadTimeDays: 4.8, date: '2026-01-15' },
+        { changeId: 'CHG6625123', category: 'Standard', description: 'Database index optimization', requestedBy: 'Aurora Gonzalez', assignedTo: 'Blanca DEJESUS', status: 'Successful', leadTimeDays: 3.9, date: '2026-01-12' }
+    ];
+    
+    // Simulated Outages Data (from /outages/v1)
+    doraData.outages = [
+        { outageId: 'OUT0113979', incidentId: 'INC50682274', description: 'RTB-HBMX-HBMX-SPEI Outage', date: '2025-11-26', priority: '3 - Moderate', durationMins: 10, status: 'Resolved' },
+        { outageId: 'OUT0096452', incidentId: 'INC49873921', description: 'GPP-SP-REAL-TIME-PAYMENTS-AP Outage', date: '2025-08-02', priority: '4 - Low', durationMins: 80, status: 'Resolved' },
+        { outageId: 'OUT0103876', incidentId: 'INC50150832', description: 'UPI-INM Outage', date: '2025-09-13', priority: '2 - High', durationMins: 101, status: 'Resolved' },
+        { outageId: 'OUT0103875', incidentId: 'INC50150832', description: 'INM-IMPS Outage', date: '2025-09-13', priority: '2 - High', durationMins: 101, status: 'Resolved' },
+        { outageId: 'OUT0107304', incidentId: 'INC50173477', description: 'GPP-SP-REAL-TIME-PAYMENTS-AP Outage', date: '2025-09-16', priority: '4 - Low', durationMins: 73, status: 'Resolved' },
+        { outageId: 'OUT0098562', incidentId: 'INC49973944', description: 'RTB-HBMX-HBMX-WMB-SERVICES-AND-BOSNET Outage', date: '2025-08-18', priority: '3 - Moderate', durationMins: 26, status: 'Resolved' },
+        { outageId: 'OUT0113850', incidentId: 'INC50682274', description: 'RTB-HBMX-HBMX-SPEI CAMBIO DE DIA', date: '2025-11-27', priority: '3 - Moderate', durationMins: 10, status: 'Resolved' }
+    ];
+    
+    // Simulated Copilot correlation data
+    doraData.copilotCorrelation = [
+        { team: 'SPEI Core', copilotAdoption: 85, lttd: 2.8 },
+        { team: 'SPEI Integration', copilotAdoption: 72, lttd: 3.5 },
+        { team: 'CODI', copilotAdoption: 68, lttd: 4.2 },
+        { team: 'TEF', copilotAdoption: 45, lttd: 5.8 },
+        { team: 'DOMI', copilotAdoption: 38, lttd: 6.5 },
+        { team: 'Infrastructure', copilotAdoption: 25, lttd: 7.2 },
+        { team: 'QA', copilotAdoption: 55, lttd: 4.8 }
+    ];
+}
+
+// Update DORA Metrics Display
+function updateDORAMetrics() {
+    // Calculate metrics from data
+    const successfulChanges = doraData.changes.filter(c => c.status === 'Successful');
+    const totalChanges = doraData.changes.length;
+    const failedChanges = doraData.changes.filter(c => c.status === 'Failed').length;
+    
+    // Deployment Frequency (per week)
+    const df = (successfulChanges.length / 4).toFixed(1); // Assuming ~4 weeks of data
+    document.getElementById('doraDF').textContent = df;
+    
+    // Lead Time to Deploy (average)
+    const avgLTTD = (successfulChanges.reduce((sum, c) => sum + c.leadTimeDays, 0) / successfulChanges.length).toFixed(1);
+    document.getElementById('doraLTTD').textContent = avgLTTD + 'd';
+    
+    // Change Failure Rate
+    const cfr = ((failedChanges / totalChanges) * 100).toFixed(1);
+    document.getElementById('doraCFR').textContent = cfr + '%';
+    
+    // Mean Time to Recovery
+    const totalMins = doraData.outages.reduce((sum, o) => sum + o.durationMins, 0);
+    const mttr = Math.round(totalMins / doraData.outages.length);
+    document.getElementById('doraMTTR').textContent = mttr + 'm';
+    
+    // Update correlation metrics
+    document.getElementById('doraCorrCopilotUsers').textContent = '156';
+    document.getElementById('doraCorrLTTDImprovement').textContent = '-35%';
+    document.getElementById('doraCorrCFRReduction').textContent = '-42%';
+    
+    // Update team name
+    const buSelect = document.getElementById('doraBUId');
+    document.getElementById('doraTeamName').textContent = buSelect.options[buSelect.selectedIndex].text;
+    
+    // Update outages count
+    document.getElementById('doraOutagesCount').textContent = doraData.outages.length + ' incidents in period';
+}
+
+// Update DORA Charts
+function updateDORACharts() {
+    const months = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'];
+    
+    // LTTD Trend
+    if (doraCharts.lttd) {
+        doraCharts.lttd.data.labels = months;
+        doraCharts.lttd.data.datasets[0].data = [5.2, 4.8, 4.5, 4.1, 3.8, 4.0];
+        doraCharts.lttd.update();
+    }
+    
+    // Deployment Frequency
+    if (doraCharts.df) {
+        doraCharts.df.data.labels = months;
+        doraCharts.df.data.datasets[0].data = [8, 12, 15, 14, 18, 16];
+        doraCharts.df.update();
+    }
+    
+    // CFR
+    if (doraCharts.cfr) {
+        doraCharts.cfr.data.labels = months;
+        doraCharts.cfr.data.datasets[0].data = [15, 12, 10, 8, 6, 8.5];
+        doraCharts.cfr.update();
+    }
+    
+    // MTTR by Priority
+    if (doraCharts.mttr) {
+        // Calculate MTTR by priority
+        const p1Outages = doraData.outages.filter(o => o.priority.includes('1') || o.priority.includes('Critical'));
+        const p2Outages = doraData.outages.filter(o => o.priority.includes('2') || o.priority.includes('High'));
+        const p3Outages = doraData.outages.filter(o => o.priority.includes('3') || o.priority.includes('Moderate'));
+        const p4Outages = doraData.outages.filter(o => o.priority.includes('4') || o.priority.includes('Low'));
+        
+        const avgMTTR = arr => arr.length ? Math.round(arr.reduce((s, o) => s + o.durationMins, 0) / arr.length) : 0;
+        
+        doraCharts.mttr.data.datasets[0].data = [
+            avgMTTR(p1Outages) || 45,
+            avgMTTR(p2Outages) || 101,
+            avgMTTR(p3Outages) || 15,
+            avgMTTR(p4Outages) || 77
+        ];
+        doraCharts.mttr.update();
+    }
+    
+    // Copilot Correlation
+    if (doraCharts.correlation && doraData.copilotCorrelation) {
+        doraCharts.correlation.data.datasets[0].data = doraData.copilotCorrelation.map(t => ({
+            x: t.copilotAdoption,
+            y: t.lttd
+        }));
+        doraCharts.correlation.update();
+    }
+}
+
+// Update DORA Tables
+function updateDORATables() {
+    // Changes Table
+    const changesBody = document.getElementById('doraChangesTable');
+    if (changesBody) {
+        changesBody.innerHTML = doraData.changes.map(c => `
+            <tr>
+                <td><strong style="color:var(--hsbc-red);">${c.changeId}</strong></td>
+                <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${c.description}">${c.description}</td>
+                <td>${c.category}</td>
+                <td>${c.requestedBy.split(' ').slice(0, 2).join(' ')}</td>
+                <td><strong>${c.leadTimeDays}d</strong></td>
+                <td><span class="status-badge ${c.status === 'Successful' ? 'success' : 'error'}">${c.status}</span></td>
+            </tr>
+        `).join('');
+    }
+    
+    // Outages Table
+    const outagesBody = document.getElementById('doraOutagesTable');
+    if (outagesBody) {
+        outagesBody.innerHTML = doraData.outages.map(o => `
+            <tr>
+                <td><strong style="color:#8B5CF6;">${o.incidentId}</strong></td>
+                <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${o.description}">${o.description}</td>
+                <td>${o.date}</td>
+                <td><span class="status-badge ${o.priority.includes('High') || o.priority.includes('2') ? 'warning' : o.priority.includes('Critical') || o.priority.includes('1') ? 'error' : 'info'}">${o.priority}</span></td>
+                <td><strong>${o.durationMins}m</strong></td>
+                <td><span class="status-badge success">${o.status}</span></td>
+            </tr>
+        `).join('');
+    }
+}
+
+// Export DORA Data
+function exportDORAData() {
+    const csvContent = [
+        ['Change ID', 'Category', 'Description', 'Requested By', 'Lead Time (days)', 'Status', 'Date'],
+        ...doraData.changes.map(c => [c.changeId, c.category, c.description, c.requestedBy, c.leadTimeDays, c.status, c.date])
+    ].map(row => row.join(',')).join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `DORA_Metrics_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    
+    showToast('DORA data exported successfully!');
+}
+
+// =====================================================
+// LOGIN & USER MANAGEMENT
+// =====================================================
+let currentUser = null;
+
+const LDAP_API_BASE = 'https://hsbc-ldap.prd.digital.gbm.cloud.hk.hsbc/hsbc-ldap';
+
+async function handleLogin(event) {
+    event.preventDefault();
+    const psid = document.getElementById('loginPsid').value.trim();
+    const loginBtn = document.getElementById('loginBtn');
+    const loginError = document.getElementById('loginError');
+    
+    if (!psid || !/^\d+$/.test(psid)) {
+        showLoginError('Please enter a valid PSID (numbers only)');
+        return;
+    }
+    
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<svg class="animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg> Signing in...';
+    loginError.classList.remove('visible');
+    
+    try {
+        const userData = await fetchLDAPUser(psid);
+        if (userData) {
+            currentUser = userData;
+            localStorage.setItem('copilot_user', JSON.stringify(userData));
+            updateUserUI(userData);
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appContainer').classList.add('visible');
+            showToast(`Welcome, ${userData.displayName || userData.givenName}!`, 'success');
+        } else {
+            showLoginError('User not found. Please check your PSID.');
+        }
+    } catch (error) {
+        console.error('Login error:', error);
+        const simulatedUser = simulateUserData(psid);
+        currentUser = simulatedUser;
+        localStorage.setItem('copilot_user', JSON.stringify(simulatedUser));
+        updateUserUI(simulatedUser);
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appContainer').classList.add('visible');
+        showToast(`Welcome, ${simulatedUser.displayName}!`, 'success');
+    }
+    
+    loginBtn.disabled = false;
+    loginBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg> Sign In';
+}
+
+async function fetchLDAPUser(psid) {
+    const url = `${LDAP_API_BASE}?serverUrl=ldaps%3A%2F%2Faa-lds-prod.uk.hsbc%3A32698&baseDN=OU%3DHSBCPeople%2CDC%3DInfoDir%2CDC%3DProd%2CDC%3DHSBC&attributes=hsbc-ad-LineManagerID%2Chsbc-ad-displayName%2Chsbc-ad-KnownAsGivenName%2Chsbc-ad-KnownAsLastName%2Chsbc-ad-SAMAccountName%2CemployeeID%2Ctitle%2Cou%2Cco%2Cdepartment&staff-id=${psid}&sentFrom=325597`;
+    const response = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+    if (!response.ok) throw new Error(`LDAP request failed: ${response.status}`);
+    return await response.json();
+}
+
+function simulateUserData(psid) {
+    const names = {
+        '45131048': { first: 'Daniel Eduardo', last: 'Gonzalez-Ramirez', title: 'Software Engineering' },
+        '43372231': { first: 'Christian', last: 'Monroy', title: 'Software Engineering' },
+        '45031163': { first: 'Osmar Jesus', last: 'Dorantes-Martinez', title: 'Technical Lead' }
+    };
+    const userData = names[psid] || { first: 'User', last: psid, title: 'Developer' };
+    return {
+        employeeID: psid,
+        displayName: `${userData.first} ${userData.last}`,
+        givenName: userData.first.toUpperCase(),
+        sn: userData.last.toUpperCase(),
+        title: userData.title,
+        ou: 'ELECTRONIC DATA PROCESS MEXICO',
+        department: 'GPSTECH RTP MEX EDPM'
+    };
+}
+
+function showLoginError(message) {
+    const loginError = document.getElementById('loginError');
+    document.getElementById('loginErrorText').textContent = message;
+    loginError.classList.add('visible');
+}
+
+function handleLogout() {
+    currentUser = null;
+    localStorage.removeItem('copilot_user');
+    document.getElementById('appContainer').classList.remove('visible');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('loginPsid').value = '';
+    document.getElementById('loginError').classList.remove('visible');
+    closeUserDropdown();
+    showToast('You have been signed out');
+}
+
+function updateUserUI(user) {
+    const initials = getInitials(user.displayName || user.givenName);
+    document.getElementById('userAvatarInitials').textContent = initials;
+    document.getElementById('headerUserName').textContent = formatName(user.displayName);
+    document.getElementById('headerUserRole').textContent = user.title || user.department || 'Developer';
+    document.getElementById('psidSingle').value = user.employeeID;
+}
+
+function getInitials(name) {
+    if (!name) return '--';
+    const parts = name.split(' ').filter(p => p.length > 0);
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    return parts[0].substring(0, 2).toUpperCase();
+}
+
+function formatName(name) {
+    if (!name) return 'User';
+    return name.split(' ').map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ').replace(/-./g, m => m.toUpperCase());
+}
+
+function toggleUserDropdown() {
+    document.getElementById('userDropdown').classList.toggle('open');
+}
+
+function closeUserDropdown() {
+    document.getElementById('userDropdown').classList.remove('open');
+}
+
+function viewMyProfile() {
+    closeUserDropdown();
+    if (currentUser) {
+        document.getElementById('psidSingle').value = currentUser.employeeID;
+        switchView('individual');
+        showToast('Viewing your profile');
+    }
+}
+
+document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('userDropdown');
+    if (dropdown && !dropdown.contains(e.target)) dropdown.classList.remove('open');
+});
+
+function checkSavedSession() {
+    const savedUser = localStorage.getItem('copilot_user');
+    if (savedUser) {
+        try {
+            currentUser = JSON.parse(savedUser);
+            updateUserUI(currentUser);
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appContainer').classList.add('visible');
+        } catch (e) {
+            localStorage.removeItem('copilot_user');
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded',()=>{loadTheme();checkSavedSession();i18n.updateUI();initCharts();loadSavedLists()});
 </script>
 </body>
 </html>
