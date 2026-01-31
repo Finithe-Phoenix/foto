@@ -1019,6 +1019,11 @@
                     <span class="nav-label">Executive PPTX</span>
                     <span class="nav-badge gold">Pro</span>
                 </div>
+                <div class="nav-item" onclick="exportDORAPPTX()" id="sidebarDoraPptxBtn" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+                    <span class="nav-label">DORA Executive</span>
+                    <span class="nav-badge green">New</span>
+                </div>
             </div>
         </nav>
         
@@ -1292,20 +1297,18 @@
             <div class="tooltip" id="tooltip"></div>
             <div class="chart-overlay" id="chartOverlay" onclick="minimizeAllCharts()"></div>
             
-            <!-- INDIVIDUAL VIEW -->
-            <div class="view" id="individualView" style="display:none;">
-                <section class="config-panel" id="configIndividual">
-                    <div class="config-row">
-                        <div class="config-field"><label data-i18n="config.psid">User PSID</label><input type="text" id="psidSingle" placeholder="45131048"></div>
-                        <div class="config-field"><label data-i18n="config.startDate">Start Date (data from this date to today)</label><input type="date" id="startDateInd" value="2024-10-01"></div>
-                        <div class="config-actions">
-                            <button class="btn btn-secondary" onclick="clearData()">Clear</button>
-                            <button class="btn btn-primary" id="fetchBtnInd" onclick="fetchIndividualData()">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Load User
-                            </button>
-                        </div>
-                    </div>
-                </section>
+        <section class="config-panel" id="configIndividual" style="display:none;">
+            <div class="config-row">
+                <div class="config-field"><label data-i18n="config.psid">User PSID</label><input type="text" id="psidSingle" placeholder="45131048"></div>
+                <div class="config-field"><label data-i18n="config.startDate">Start Date (data from this date to today)</label><input type="date" id="startDateInd" value="2024-10-01"></div>
+                <div class="config-actions">
+                    <button class="btn btn-secondary" onclick="clearData()">Clear</button>
+                    <button class="btn btn-primary" id="fetchBtnInd" onclick="fetchIndividualData()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Load User
+                    </button>
+                </div>
+            </div>
+        </section>
         <section class="config-panel" id="configBulk" style="display:none;">
             <div class="config-row">
                 <div class="config-field"><label>Fecha Inicio (datos desde esta fecha hasta hoy)</label><input type="date" id="startDateBulk" value="2024-10-01"></div>
@@ -1383,7 +1386,7 @@
         </div>
         
         <!-- INDIVIDUAL VIEW -->
-        <div id="individualView" class="view active">
+        <div id="individualView" class="view" style="display:none;">
             <!-- PERFIL DEL USUARIO EXPANDIDO -->
             <div class="user-profile-expanded" id="userProfile" style="display:none;">
                 <div class="profile-header">
@@ -1742,7 +1745,7 @@
             </section>
         </div>
         <!-- BULK VIEW -->
-        <div id="bulkView" class="view">
+        <div id="bulkView" class="view" style="display:none;">
             <!-- RESUMEN EJECUTIVO -->
             <div class="executive-box" id="bulkExecutiveBox" style="display:none;">
                 <h3>Resumen Ejecutivo para Alta Dirección</h3>
@@ -1998,7 +2001,7 @@
         </div>
         
         <!-- COUNTRY VIEW - VISTA PAÍS -->
-        <div id="countryView" class="view">
+        <div id="countryView" class="view" style="display:none;">
             <div class="section-divider" id="countryHeader" style="display:none;">
                 <h2>Vista País - México <span class="section-badge">CONSOLIDADO NACIONAL</span></h2>
                 <button class="btn btn-primary" onclick="openCountryPPTXConfigModal()" style="margin-left:auto;">
@@ -2124,7 +2127,7 @@
         </div>
         
         <!-- PERSONAL VIEW - VISTA PERSONAL -->
-        <div id="personalView" class="view">
+        <div id="personalView" class="view" style="display:none;">
             <div class="section-divider" id="personalHeader" style="display:none;">
                 <h2>Vista Personal <span class="section-badge">CALENDARIO INDIVIDUAL</span></h2>
             </div>
@@ -2213,7 +2216,7 @@
         </div>
         
         <!-- DISTRIBUTION VIEW - VISTA DISTRIBUCIÓN -->
-        <div id="distributionView" class="view">
+        <div id="distributionView" class="view" style="display:none;">
             <!-- Config Panel -->
             <section class="config-panel" id="configDistribution">
                 <div class="config-row">
@@ -2458,7 +2461,7 @@
     <!-- =============================================== -->
     <!-- DORA METRICS VIEW - Lead Time to Deployment    -->
     <!-- =============================================== -->
-    <div id="doraView" class="view">
+    <div id="doraView" class="view" style="display:none;">
         <!-- Config Panel DORA -->
         <section class="dora-config-panel" id="configDora">
             <div class="dora-config-row">
@@ -3460,10 +3463,10 @@ function loadHomeData() {
         }
     }
     
-    // Initialize home activity chart
+    // Initialize home activity chart with real data
     initHomeChart();
     
-    // Load recent activity
+    // Load recent activity from real data
     loadRecentActivity();
 }
 
@@ -3473,17 +3476,39 @@ function initHomeChart() {
     
     if (homeChart) homeChart.destroy();
     
+    // Get real data from personalData or allData
     const last7Days = [];
     const commitData = [];
     const copilotData = [];
     
+    // Build last 7 days labels
     for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
         last7Days.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
-        commitData.push(Math.floor(Math.random() * 8) + 1);
-        copilotData.push(Math.random() > 0.3 ? 1 : 0);
+        
+        const dateStr = d.toISOString().split('T')[0];
+        
+        // Try to get real commit data
+        let commits = 0;
+        let hasCopilot = false;
+        
+        if (personalData && personalData.commits && personalData.commits[dateStr] !== undefined) {
+            commits = personalData.commits[dateStr];
+            hasCopilot = personalData.activity && personalData.activity[dateStr];
+        } else if (allData && allData.commits && allData.commits[dateStr] !== undefined) {
+            // Sum commits from all users for this date
+            commits = Object.values(allData.commits).reduce((sum, userCommits) => {
+                return sum + (userCommits[dateStr] || 0);
+            }, 0);
+        }
+        
+        commitData.push(commits);
+        copilotData.push(hasCopilot ? 1 : 0);
     }
+    
+    // Check if we have any real data
+    const hasRealData = commitData.some(c => c > 0);
     
     homeChart = new Chart(ctx.getContext('2d'), {
         type: 'bar',
@@ -3492,35 +3517,113 @@ function initHomeChart() {
             datasets: [{
                 label: 'Commits',
                 data: commitData,
-                backgroundColor: '#DB0011',
+                backgroundColor: hasRealData ? '#DB0011' : 'rgba(219,0,17,0.3)',
                 borderRadius: 6
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            plugins: { 
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => hasRealData ? `${ctx.raw} commits` : 'No data loaded - Load user data first'
+                    }
+                }
+            },
             scales: {
                 x: { grid: { display: false } },
                 y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
             }
         }
     });
+    
+    // Show message if no data
+    if (!hasRealData) {
+        const chartContainer = ctx.parentElement;
+        if (chartContainer && !chartContainer.querySelector('.no-data-message')) {
+            const msg = document.createElement('div');
+            msg.className = 'no-data-message';
+            msg.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--text-muted);font-size:0.85rem;';
+            msg.innerHTML = '<p>No data loaded yet</p><p style="font-size:0.75rem;">Load user data from Individual or Team Analysis</p>';
+            chartContainer.style.position = 'relative';
+            chartContainer.appendChild(msg);
+        }
+    } else {
+        // Remove no data message if exists
+        const chartContainer = ctx.parentElement;
+        const existingMsg = chartContainer?.querySelector('.no-data-message');
+        if (existingMsg) existingMsg.remove();
+    }
 }
 
 function loadRecentActivity() {
     const container = document.getElementById('homeRecentActivity');
     if (!container) return;
     
-    const activities = [
-        { type: 'copilot', text: 'Copilot assisted 12 code completions', time: 'Today, 2:30 PM' },
-        { type: 'commit', text: 'Pushed 3 commits to spei-2.0-integration', time: 'Today, 11:45 AM' },
-        { type: 'deploy', text: 'Deployment successful - SPEI Batch Service', time: 'Yesterday, 4:20 PM' },
-        { type: 'commit', text: 'Merged PR #234 - WebSocket handler update', time: 'Yesterday, 10:15 AM' },
-        { type: 'copilot', text: 'Copilot session - 45 minutes active', time: '2 days ago' }
-    ];
+    const activities = [];
     
-    container.innerHTML = activities.map(a => `
+    // Build activity from real data
+    // From personalData commits
+    if (personalData && personalData.commits) {
+        const sortedDates = Object.keys(personalData.commits).sort().reverse().slice(0, 5);
+        sortedDates.forEach(date => {
+            const commits = personalData.commits[date];
+            if (commits > 0) {
+                const hasCopilot = personalData.activity && personalData.activity[date];
+                activities.push({
+                    type: hasCopilot ? 'copilot' : 'commit',
+                    text: `${commits} commit${commits > 1 ? 's' : ''} on ${new Date(date).toLocaleDateString()}${hasCopilot ? ' (with Copilot)' : ''}`,
+                    time: formatRelativeDate(date),
+                    date: date
+                });
+            }
+        });
+    }
+    
+    // From DORA changes
+    if (doraData && doraData.changes && doraData.changes.length > 0) {
+        doraData.changes.slice(0, 3).forEach(change => {
+            activities.push({
+                type: 'deploy',
+                text: `${change.changeId}: ${change.description?.substring(0, 50) || 'Change deployed'}...`,
+                time: formatRelativeDate(change.date),
+                date: change.date
+            });
+        });
+    }
+    
+    // From DORA outages
+    if (doraData && doraData.outages && doraData.outages.length > 0) {
+        doraData.outages.slice(0, 2).forEach(outage => {
+            activities.push({
+                type: 'deploy',
+                text: `Incident: ${outage.description?.substring(0, 40) || outage.outageId} - ${outage.durationMins}min`,
+                time: formatRelativeDate(outage.date),
+                date: outage.date
+            });
+        });
+    }
+    
+    // Sort by date and limit
+    activities.sort((a, b) => new Date(b.date) - new Date(a.date));
+    const recentActivities = activities.slice(0, 5);
+    
+    if (recentActivities.length === 0) {
+        container.innerHTML = `
+            <div class="activity-item">
+                <div class="activity-dot commit"></div>
+                <div class="activity-content">
+                    <div class="activity-text" style="color:var(--text-muted);">No activity data loaded</div>
+                    <div class="activity-time">Load data from Individual, Team, or DORA views</div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = recentActivities.map(a => `
         <div class="activity-item">
             <div class="activity-dot ${a.type}"></div>
             <div class="activity-content">
@@ -3529,6 +3632,19 @@ function loadRecentActivity() {
             </div>
         </div>
     `).join('');
+}
+
+function formatRelativeDate(dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffDays = Math.floor((now - date) / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    return date.toLocaleDateString();
 }
 
 // Updated switchView function
@@ -3545,51 +3661,119 @@ function switchView(v) {
         b.classList.toggle('active', b.dataset.view === v);
     });
     
-    // Hide all views
-    document.querySelectorAll('.view, .home-view').forEach(x => {
-        x.style.display = 'none';
-        x.classList.remove('active');
+    // Hide ALL views including home
+    const allViews = ['home', 'individual', 'bulk', 'country', 'personal', 'distribution', 'dora'];
+    allViews.forEach(viewName => {
+        const viewEl = document.getElementById(viewName + 'View');
+        if (viewEl) {
+            viewEl.style.display = 'none';
+            viewEl.classList.remove('active');
+        }
     });
     
     // Show selected view
-    if (v === 'home') {
-        const homeView = document.getElementById('homeView');
-        if (homeView) {
-            homeView.style.display = 'block';
-            homeView.classList.add('active');
-            loadHomeData();
-        }
-    } else {
-        const viewEl = document.getElementById(v + 'View');
-        if (viewEl) {
-            viewEl.style.display = 'block';
-            viewEl.classList.add('active');
-        }
+    const selectedView = document.getElementById(v + 'View');
+    if (selectedView) {
+        selectedView.style.display = 'block';
+        selectedView.classList.add('active');
     }
     
-    // Update config panels
-    document.getElementById('configIndividual').style.display = v === 'individual' ? 'block' : 'none';
-    document.getElementById('configBulk').style.display = v === 'bulk' ? 'block' : 'none';
-    document.getElementById('configCountry').style.display = v === 'country' ? 'block' : 'none';
-    document.getElementById('configPersonal').style.display = v === 'personal' ? 'block' : 'none';
-    document.getElementById('configDistribution').style.display = v === 'distribution' ? 'block' : 'none';
-    const doraConfig = document.getElementById('configDora');
-    if (doraConfig) doraConfig.style.display = v === 'dora' ? 'block' : 'none';
+    // Special handling per view - refresh data when switching
+    switch(v) {
+        case 'home':
+            loadHomeData();
+            break;
+        case 'individual':
+            // Refresh individual charts if data exists
+            if (personalData && Object.keys(personalData).length > 0) {
+                updateIndividualUI();
+            }
+            break;
+        case 'bulk':
+            // Refresh bulk charts if data exists
+            if (allData && allData.users && allData.users.length > 0) {
+                updateBulkUI();
+            }
+            break;
+        case 'country':
+            // Refresh country view if data exists
+            if (allData && allData.users && allData.users.length > 0) {
+                updateCountryUI();
+            }
+            break;
+        case 'personal':
+            // Refresh calendar if data exists
+            if (personalData && Object.keys(personalData).length > 0) {
+                updatePersonalCalendar();
+            }
+            break;
+        case 'distribution':
+            // Refresh distribution charts if data exists
+            if (allData && allData.users && allData.users.length > 0) {
+                updateDistributionUI();
+            }
+            break;
+        case 'dora':
+            // Refresh DORA metrics if data exists
+            if (doraData.changes.length > 0 || doraData.outages.length > 0) {
+                updateDORAMetrics();
+                updateDORACharts();
+                updateDORATables();
+            }
+            break;
+    }
+    
+    // Update config panels - hide all first
+    const configPanels = ['configIndividual', 'configBulk', 'configCountry', 'configPersonal', 'configDistribution', 'configDora'];
+    configPanels.forEach(id => {
+        const panel = document.getElementById(id);
+        if (panel) panel.style.display = 'none';
+    });
+    
+    // Show relevant config panel
+    const configMap = {
+        'individual': 'configIndividual',
+        'bulk': 'configBulk',
+        'country': 'configCountry',
+        'personal': 'configPersonal',
+        'distribution': 'configDistribution',
+        'dora': 'configDora'
+    };
+    
+    if (configMap[v]) {
+        const configPanel = document.getElementById(configMap[v]);
+        if (configPanel) configPanel.style.display = 'block';
+    }
     
     // Update breadcrumb
     updateBreadcrumb(v);
     
-    // Show/hide PPTX buttons based on view
-    const showPptx = v === 'individual' || v === 'bulk';
+    // Show/hide PPTX buttons based on view and available data
     const pptxBtn = document.getElementById('pptxBtn');
     const execBtn = document.getElementById('execPptxBtn');
     const sidebarPptx = document.getElementById('sidebarPptxBtn');
     const sidebarExec = document.getElementById('sidebarExecPptxBtn');
+    const sidebarDora = document.getElementById('sidebarDoraPptxBtn');
     
-    if (pptxBtn) pptxBtn.style.display = showPptx ? 'flex' : 'none';
-    if (execBtn) execBtn.style.display = showPptx ? 'flex' : 'none';
-    if (sidebarPptx) sidebarPptx.style.display = showPptx ? 'flex' : 'none';
-    if (sidebarExec) sidebarExec.style.display = showPptx ? 'flex' : 'none';
+    // Copilot PPTX buttons - show for individual/bulk when data is available
+    const showCopilotPptx = (v === 'individual' || v === 'bulk') && window.bulkUserStats && window.bulkUserStats.length > 0;
+    if (pptxBtn) pptxBtn.style.display = showCopilotPptx ? 'flex' : 'none';
+    if (execBtn) execBtn.style.display = showCopilotPptx ? 'flex' : 'none';
+    if (sidebarPptx) sidebarPptx.style.display = showCopilotPptx ? 'flex' : 'none';
+    if (sidebarExec) sidebarExec.style.display = showCopilotPptx ? 'flex' : 'none';
+    
+    // DORA PPTX button - show for DORA view when data is available
+    const showDoraPptx = v === 'dora' && doraData.changes && doraData.changes.length > 0;
+    if (sidebarDora) sidebarDora.style.display = showDoraPptx ? 'flex' : 'none';
+    
+    // Show date filter bar for relevant views
+    const dateFilterBar = document.getElementById('dateFilterBar');
+    if (dateFilterBar) {
+        const showDateFilter = ['individual', 'bulk', 'country', 'personal'].includes(v);
+        dateFilterBar.style.display = showDateFilter ? 'flex' : 'none';
+    }
+    
+    console.log('Switched to view:', v);
 }
 function initCharts(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Chart.defaults.font.family="'Outfit',sans-serif";Chart.defaults.font.size=12;Object.values(charts.ind).forEach(x=>x?.destroy());Object.values(charts.bulk).forEach(x=>x?.destroy());
 // Colores corporativos claros
@@ -4212,6 +4396,12 @@ function updateBulkView(){
     if(pptxBtn) pptxBtn.style.display='inline-flex';
     const execPptxBtn=document.getElementById('execPptxBtn');
     if(execPptxBtn) execPptxBtn.style.display='inline-flex';
+    
+    // Mostrar botones PPTX en sidebar
+    const sidebarPptx=document.getElementById('sidebarPptxBtn');
+    if(sidebarPptx) sidebarPptx.style.display='flex';
+    const sidebarExec=document.getElementById('sidebarExecPptxBtn');
+    if(sidebarExec) sidebarExec.style.display='flex';
     
     // === RESUMEN EJECUTIVO ===
     const total = us.length;
@@ -9481,11 +9671,24 @@ async function loadDORAData() {
         const startDate = document.getElementById('doraStartDate').value;
         const endDate = document.getElementById('doraEndDate').value;
         
-        updateProgress(20, null, null, 'Fetching changes data');
-        // Simulate API calls with realistic data based on your HEET API structure
-        await simulateDORAAPICall();
+        // Reset data arrays
+        doraData.changes = [];
+        doraData.outages = [];
+        doraData.copilotCorrelation = [];
         
-        updateProgress(50, null, null, 'Processing outages');
+        // Try to load real data from HEET API
+        try {
+            await loadRealDORAData();
+            showToast('Data loaded from HEET API', 'success');
+        } catch (apiError) {
+            console.warn('HEET API unavailable, using fallback data:', apiError.message);
+            updateProgress(30, null, null, 'API unavailable, using cached data...');
+            await simulateDORAAPICall();
+            showToast('Using cached/demo data (HEET API unavailable)', 'warning');
+        }
+        
+        updateProgress(50, null, null, 'Processing metrics');
+        
         // Show all sections
         document.getElementById('doraHero').style.display = 'block';
         document.getElementById('doraCorrelation').style.display = 'block';
@@ -9510,7 +9713,19 @@ async function loadDORAData() {
         
         updateProgress(100, null, null, 'Complete!');
         hideLoadingProgress();
-        showToast('DORA Metrics loaded successfully!', 'success');
+        
+        // Show DORA PPTX button in sidebar if data loaded
+        const sidebarDora = document.getElementById('sidebarDoraPptxBtn');
+        if (sidebarDora && doraData.changes.length > 0) {
+            sidebarDora.style.display = 'flex';
+        }
+        
+        // Log data summary
+        console.log('DORA Data Summary:', {
+            changes: doraData.changes.length,
+            outages: doraData.outages.length,
+            correlation: doraData.copilotCorrelation.length
+        });
         
     } catch (error) {
         hideLoadingProgress();
@@ -9519,125 +9734,451 @@ async function loadDORAData() {
     }
 }
 
-// Simulate DORA API Call with realistic data
+// Real DORA API Calls to HEET
+const HEET_API_BASE = 'https://api.heet.uk.hsbc/api';
+
+async function fetchHEETAPI(endpoint, params = {}) {
+    const url = new URL(HEET_API_BASE + endpoint);
+    Object.keys(params).forEach(key => {
+        if (params[key] !== undefined && params[key] !== '') {
+            url.searchParams.append(key, params[key]);
+        }
+    });
+    
+    const response = await fetch(url.toString(), {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'authorization': currentUser?.psid || currentUser?.employeeID || ''
+        }
+    });
+    
+    if (!response.ok) {
+        throw new Error(`HEET API Error: ${response.status} ${response.statusText}`);
+    }
+    
+    return response.json();
+}
+
+async function loadRealDORAData() {
+    const appId = document.getElementById('doraAppId').value || '325597';
+    const buId = document.getElementById('doraBUId').value || 'RTN07438';
+    const startDate = document.getElementById('doraStartDate').value;
+    const endDate = document.getElementById('doraEndDate').value;
+    
+    // Format dates for HEET API
+    const fromDate = startDate || new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    const toDate = endDate || new Date().toISOString().split('T')[0];
+    
+    updateProgress(15, null, null, 'Fetching application changes from HEET...');
+    
+    // 1. Get App Changes - /applications/v1/{appId}/changes
+    try {
+        const changesResponse = await fetchHEETAPI(`/applications/v1/${appId}/changes`, {
+            afterDate: fromDate,
+            beforeDate: toDate
+        });
+        
+        // Process changes data
+        if (changesResponse && Array.isArray(changesResponse)) {
+            doraData.changes = changesResponse.map(change => ({
+                changeId: change.changeId,
+                category: change.category || 'Normal',
+                description: change.description || change.shortDescription || '',
+                requestedBy: change.requestedBy?.name || 'Unknown',
+                requestedByPsid: change.requestedBy?.psid,
+                assignedTo: change.assignedTo?.name || 'Unknown',
+                assignedToPsid: change.assignedTo?.psid,
+                status: change.closeCode || change.status || 'Unknown',
+                // Calculate LTTD from timestamps
+                leadTimeDays: calculateLeadTime(change.firstSubmissionDate, change.actualEndDate),
+                date: change.actualEndDate?.split('T')[0] || change.plannedEndDate?.split('T')[0] || '',
+                firstSubmissionDate: change.firstSubmissionDate,
+                actualEndDate: change.actualEndDate,
+                openedDate: change.openedDate,
+                approvalStatusDate: change.approvalStatusDate
+            }));
+        }
+        console.log(`Loaded ${doraData.changes.length} changes from HEET API`);
+    } catch (error) {
+        console.warn('Could not fetch changes from HEET API, using cached/simulated data:', error.message);
+        // Keep existing simulated data if API fails
+    }
+    
+    updateProgress(40, null, null, 'Fetching outages data from HEET...');
+    
+    // 2. Get Outages - /outages/v1
+    try {
+        const outagesResponse = await fetchHEETAPI('/outages/v1', {
+            fromDate: fromDate,
+            toDate: toDate,
+            businessUnitId: buId
+        });
+        
+        // Process outages data - HEET returns nested structure
+        const processedOutages = [];
+        if (outagesResponse && outagesResponse.orgLevel4Outages) {
+            outagesResponse.orgLevel4Outages.forEach(level4 => {
+                if (level4.orgLevel5Outages) {
+                    level4.orgLevel5Outages.forEach(level5 => {
+                        if (level5.outages) {
+                            // Outages are grouped by date
+                            Object.entries(level5.outages).forEach(([date, outagesList]) => {
+                                if (Array.isArray(outagesList)) {
+                                    outagesList.forEach(outage => {
+                                        processedOutages.push({
+                                            outageId: outage.outageId,
+                                            incidentId: outage.incidentId,
+                                            description: outage.shortDesc || outage.message || 'Unknown',
+                                            date: outage.outageStart || date,
+                                            priority: outage.incidentPriority || 'Unknown',
+                                            durationMins: outage.durationMins || 0,
+                                            status: 'Resolved',
+                                            severity: outage.incidentSeverityCode,
+                                            impact: outage.incidentImpact,
+                                            createdBy: outage.sysCreatedBy,
+                                            createdById: outage.sysCreatedById
+                                        });
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+        }
+        
+        if (processedOutages.length > 0) {
+            doraData.outages = processedOutages;
+        }
+        
+        // Store aggregate data
+        doraData.outagesSummary = {
+            totalCount: outagesResponse?.outageCount || processedOutages.length,
+            severeCount: outagesResponse?.severeIncidentCount || 0,
+            totalDurationMins: outagesResponse?.outageDurationInMin || processedOutages.reduce((sum, o) => sum + o.durationMins, 0)
+        };
+        
+        console.log(`Loaded ${doraData.outages.length} outages from HEET API`);
+    } catch (error) {
+        console.warn('Could not fetch outages from HEET API, using cached/simulated data:', error.message);
+    }
+    
+    updateProgress(60, null, null, 'Fetching application details...');
+    
+    // 3. Get Application Details - /applications/v2/{appId}
+    try {
+        const appResponse = await fetchHEETAPI(`/applications/v2/${appId}`);
+        
+        if (appResponse) {
+            doraData.application = {
+                id: appResponse.businessApplicationId,
+                name: appResponse.name,
+                criticality: appResponse.criticality,
+                numberOfChanges: appResponse.numberOfChanges,
+                numberOfRepositories: appResponse.numberOfRepositories,
+                numberOfServers: appResponse.numberOfServers,
+                itso: appResponse.itso,
+                compliance: appResponse.compliance
+            };
+        }
+        console.log(`Loaded application details for ${doraData.application?.name}`);
+    } catch (error) {
+        console.warn('Could not fetch application details:', error.message);
+    }
+    
+    updateProgress(75, null, null, 'Calculating Copilot correlation...');
+    
+    // 4. Build Copilot Correlation
+    // Get PSIDs from changes and correlate with Copilot data
+    await buildCopilotCorrelation();
+    
+    updateProgress(90, null, null, 'Finalizing metrics...');
+}
+
+function calculateLeadTime(firstSubmission, actualEnd) {
+    if (!firstSubmission || !actualEnd) return null;
+    
+    const start = new Date(firstSubmission);
+    const end = new Date(actualEnd);
+    const diffMs = end - start;
+    const diffDays = diffMs / (1000 * 60 * 60 * 24);
+    
+    return Math.round(diffDays * 10) / 10; // Round to 1 decimal
+}
+
+async function buildCopilotCorrelation() {
+    // Extract unique PSIDs from changes
+    const psidsFromChanges = new Set();
+    doraData.changes.forEach(change => {
+        if (change.requestedByPsid) psidsFromChanges.add(change.requestedByPsid);
+        if (change.assignedToPsid) psidsFromChanges.add(change.assignedToPsid);
+    });
+    
+    // Group changes by PSID to calculate individual LTTD
+    const ltteByPsid = {};
+    doraData.changes.forEach(change => {
+        const psid = change.assignedToPsid || change.requestedByPsid;
+        if (psid && change.leadTimeDays !== null) {
+            if (!ltteByPsid[psid]) ltteByPsid[psid] = [];
+            ltteByPsid[psid].push(change.leadTimeDays);
+        }
+    });
+    
+    // Calculate average LTTD per PSID
+    const avgLttdByPsid = {};
+    Object.entries(ltteByPsid).forEach(([psid, lttds]) => {
+        avgLttdByPsid[psid] = lttds.reduce((a, b) => a + b, 0) / lttds.length;
+    });
+    
+    // Try to correlate with Copilot data if available
+    // This uses the allData from bulk analysis if loaded
+    const correlationData = [];
+    
+    if (allData && allData.users && allData.users.length > 0) {
+        allData.users.forEach(user => {
+            const psid = user.psid;
+            const copilotDays = user.copilotDays || 0;
+            const totalDays = user.totalDays || 90;
+            const copilotAdoption = totalDays > 0 ? Math.round((copilotDays / totalDays) * 100) : 0;
+            const avgLttd = avgLttdByPsid[psid];
+            
+            if (avgLttd !== undefined) {
+                correlationData.push({
+                    psid: psid,
+                    name: user.userName || `User ${psid}`,
+                    copilotAdoption: copilotAdoption,
+                    copilotDays: copilotDays,
+                    lttd: avgLttd,
+                    changesCount: ltteByPsid[psid]?.length || 0
+                });
+            }
+        });
+    }
+    
+    // If we have correlation data, use it; otherwise leave empty
+    if (correlationData.length > 0) {
+        // Group by adoption quartiles
+        correlationData.sort((a, b) => b.copilotAdoption - a.copilotAdoption);
+        
+        const q1 = correlationData.filter(d => d.copilotAdoption >= 75);
+        const q2 = correlationData.filter(d => d.copilotAdoption >= 50 && d.copilotAdoption < 75);
+        const q3 = correlationData.filter(d => d.copilotAdoption >= 25 && d.copilotAdoption < 50);
+        const q4 = correlationData.filter(d => d.copilotAdoption < 25);
+        
+        const avgLttd = (arr) => arr.length > 0 ? arr.reduce((s, d) => s + d.lttd, 0) / arr.length : null;
+        
+        doraData.copilotCorrelation = [];
+        
+        if (q1.length > 0) doraData.copilotCorrelation.push({ team: 'Q1 (75%+ AI)', copilotAdoption: 85, lttd: avgLttd(q1), count: q1.length });
+        if (q2.length > 0) doraData.copilotCorrelation.push({ team: 'Q2 (50-75% AI)', copilotAdoption: 62, lttd: avgLttd(q2), count: q2.length });
+        if (q3.length > 0) doraData.copilotCorrelation.push({ team: 'Q3 (25-50% AI)', copilotAdoption: 37, lttd: avgLttd(q3), count: q3.length });
+        if (q4.length > 0) doraData.copilotCorrelation.push({ team: 'Q4 (<25% AI)', copilotAdoption: 12, lttd: avgLttd(q4), count: q4.length });
+        
+        doraData.correlationDetails = correlationData;
+    } else {
+        // No correlation data available - need to load Team Analysis first
+        doraData.copilotCorrelation = [];
+        console.log('No Copilot correlation data - Load Team Analysis data first to see AI adoption vs LTTD correlation');
+    }
+}
+
+// Fallback function when HEET API is unavailable - NO SIMULATED DATA
 async function simulateDORAAPICall() {
-    // This simulates the data structure from HEET APIs
-    // In production, replace with actual API calls
+    // This function is called when HEET API fails
+    // Instead of showing fake data, we show empty state with instructions
     
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    await new Promise(resolve => setTimeout(resolve, 200));
     
-    // Simulated Changes Data (from /applications/v1/{appId}/changes)
-    doraData.changes = [
-        { changeId: 'CHG6655750', category: 'Normal', description: 'CODI Enterprise Core java.options update', requestedBy: 'Edmundo Jayr Perez-Rosales', assignedTo: 'Edmundo Jayr Perez-Rosales', status: 'Successful', leadTimeDays: 3.2, date: '2026-01-29' },
-        { changeId: 'CHG6647149', category: 'Security Patching', description: 'Linux Servers minimum security fix', requestedBy: 'Myriam Gonzalez-Palma', assignedTo: 'Araceli Isaias-Martinez', status: 'Successful', leadTimeDays: 2.8, date: '2026-01-29' },
-        { changeId: 'CHG6646801', category: 'Security Patching', description: 'Infrastructure Active Site MP2546', requestedBy: 'Myriam Gonzalez-Palma', assignedTo: 'Araceli Isaias-Martinez', status: 'Successful', leadTimeDays: 4.1, date: '2026-01-29' },
-        { changeId: 'CHG6647633', category: 'Batch / Schedule Jobs', description: 'SPEI batch processing optimization', requestedBy: 'Rocio Cisniega-Rendon', assignedTo: 'Joel Ojeda Laguna', status: 'Successful', leadTimeDays: 5.5, date: '2026-01-24' },
-        { changeId: 'CHG6640012', category: 'Normal', description: 'SPEI 2.0 WebSocket integration', requestedBy: 'Daniel Gonzalez', assignedTo: 'Christian Monroy', status: 'Successful', leadTimeDays: 6.2, date: '2026-01-20' },
-        { changeId: 'CHG6635789', category: 'Emergency', description: 'Payment timeout fix', requestedBy: 'Israel Rangel', assignedTo: 'Israel Rangel', status: 'Failed', leadTimeDays: 1.5, date: '2026-01-18' },
-        { changeId: 'CHG6630456', category: 'Normal', description: 'SPEI monitoring dashboard', requestedBy: 'Humberto Esparza', assignedTo: 'Bryan Montiel', status: 'Successful', leadTimeDays: 4.8, date: '2026-01-15' },
-        { changeId: 'CHG6625123', category: 'Standard', description: 'Database index optimization', requestedBy: 'Aurora Gonzalez', assignedTo: 'Blanca DEJESUS', status: 'Successful', leadTimeDays: 3.9, date: '2026-01-12' }
-    ];
+    // Don't populate with fake data - leave arrays empty
+    // The UI will show appropriate "no data" messages
     
-    // Simulated Outages Data (from /outages/v1)
-    doraData.outages = [
-        { outageId: 'OUT0113979', incidentId: 'INC50682274', description: 'RTB-HBMX-HBMX-SPEI Outage', date: '2025-11-26', priority: '3 - Moderate', durationMins: 10, status: 'Resolved' },
-        { outageId: 'OUT0096452', incidentId: 'INC49873921', description: 'GPP-SP-REAL-TIME-PAYMENTS-AP Outage', date: '2025-08-02', priority: '4 - Low', durationMins: 80, status: 'Resolved' },
-        { outageId: 'OUT0103876', incidentId: 'INC50150832', description: 'UPI-INM Outage', date: '2025-09-13', priority: '2 - High', durationMins: 101, status: 'Resolved' },
-        { outageId: 'OUT0103875', incidentId: 'INC50150832', description: 'INM-IMPS Outage', date: '2025-09-13', priority: '2 - High', durationMins: 101, status: 'Resolved' },
-        { outageId: 'OUT0107304', incidentId: 'INC50173477', description: 'GPP-SP-REAL-TIME-PAYMENTS-AP Outage', date: '2025-09-16', priority: '4 - Low', durationMins: 73, status: 'Resolved' },
-        { outageId: 'OUT0098562', incidentId: 'INC49973944', description: 'RTB-HBMX-HBMX-WMB-SERVICES-AND-BOSNET Outage', date: '2025-08-18', priority: '3 - Moderate', durationMins: 26, status: 'Resolved' },
-        { outageId: 'OUT0113850', incidentId: 'INC50682274', description: 'RTB-HBMX-HBMX-SPEI CAMBIO DE DIA', date: '2025-11-27', priority: '3 - Moderate', durationMins: 10, status: 'Resolved' }
-    ];
+    console.warn('HEET API unavailable - DORA metrics will show no data until API is accessible');
     
-    // Simulated Copilot correlation data
-    doraData.copilotCorrelation = [
-        { team: 'SPEI Core', copilotAdoption: 85, lttd: 2.8 },
-        { team: 'SPEI Integration', copilotAdoption: 72, lttd: 3.5 },
-        { team: 'CODI', copilotAdoption: 68, lttd: 4.2 },
-        { team: 'TEF', copilotAdoption: 45, lttd: 5.8 },
-        { team: 'DOMI', copilotAdoption: 38, lttd: 6.5 },
-        { team: 'Infrastructure', copilotAdoption: 25, lttd: 7.2 },
-        { team: 'QA', copilotAdoption: 55, lttd: 4.8 }
-    ];
+    // Only set empty arrays if not already populated
+    if (doraData.changes.length === 0) {
+        doraData.changes = [];
+    }
+    
+    if (doraData.outages.length === 0) {
+        doraData.outages = [];
+    }
+    
+    if (doraData.copilotCorrelation.length === 0) {
+        doraData.copilotCorrelation = [];
+    }
 }
 
 // Update DORA Metrics Display
 function updateDORAMetrics() {
-    // Calculate metrics from data
-    const successfulChanges = doraData.changes.filter(c => c.status === 'Successful');
-    const totalChanges = doraData.changes.length;
-    const failedChanges = doraData.changes.filter(c => c.status === 'Failed').length;
+    // Check if we have data
+    if (doraData.changes.length === 0) {
+        document.getElementById('doraDF').textContent = '--';
+        document.getElementById('doraLTTD').textContent = '--';
+        document.getElementById('doraCFR').textContent = '--';
+        document.getElementById('doraMTTR').textContent = '--';
+        document.getElementById('doraCorrCopilotUsers').textContent = '--';
+        document.getElementById('doraCorrLTTDImprovement').textContent = '--';
+        document.getElementById('doraCorrCFRReduction').textContent = '--';
+        return;
+    }
     
-    // Deployment Frequency (per week)
-    const df = (successfulChanges.length / 4).toFixed(1); // Assuming ~4 weeks of data
+    // Calculate metrics from REAL data
+    const successfulChanges = doraData.changes.filter(c => c.status === 'Successful' || c.status === 'Implemented without impact');
+    const totalChanges = doraData.changes.length;
+    const failedChanges = doraData.changes.filter(c => c.status === 'Failed' || c.status === 'Unsuccessful').length;
+    
+    // Deployment Frequency - calculate actual weeks from date range
+    const dates = doraData.changes.map(c => new Date(c.date)).filter(d => !isNaN(d));
+    let weeks = 4; // default
+    if (dates.length >= 2) {
+        const minDate = new Date(Math.min(...dates));
+        const maxDate = new Date(Math.max(...dates));
+        weeks = Math.max(1, Math.ceil((maxDate - minDate) / (7 * 24 * 60 * 60 * 1000)));
+    }
+    const df = (successfulChanges.length / weeks).toFixed(1);
     document.getElementById('doraDF').textContent = df;
     
-    // Lead Time to Deploy (average)
-    const avgLTTD = (successfulChanges.reduce((sum, c) => sum + c.leadTimeDays, 0) / successfulChanges.length).toFixed(1);
-    document.getElementById('doraLTTD').textContent = avgLTTD + 'd';
+    // Lead Time to Deploy (average) - only from changes that have leadTimeDays
+    const changesWithLTTD = successfulChanges.filter(c => c.leadTimeDays !== null && c.leadTimeDays !== undefined);
+    let avgLTTD = '--';
+    if (changesWithLTTD.length > 0) {
+        avgLTTD = (changesWithLTTD.reduce((sum, c) => sum + c.leadTimeDays, 0) / changesWithLTTD.length).toFixed(1);
+    }
+    document.getElementById('doraLTTD').textContent = avgLTTD !== '--' ? avgLTTD + 'd' : '--';
     
     // Change Failure Rate
-    const cfr = ((failedChanges / totalChanges) * 100).toFixed(1);
-    document.getElementById('doraCFR').textContent = cfr + '%';
+    const cfr = totalChanges > 0 ? ((failedChanges / totalChanges) * 100).toFixed(1) : '--';
+    document.getElementById('doraCFR').textContent = cfr !== '--' ? cfr + '%' : '--';
     
-    // Mean Time to Recovery
-    const totalMins = doraData.outages.reduce((sum, o) => sum + o.durationMins, 0);
-    const mttr = Math.round(totalMins / doraData.outages.length);
-    document.getElementById('doraMTTR').textContent = mttr + 'm';
+    // Mean Time to Recovery - from outages data
+    if (doraData.outages.length > 0) {
+        const totalMins = doraData.outages.reduce((sum, o) => sum + (o.durationMins || 0), 0);
+        const mttr = Math.round(totalMins / doraData.outages.length);
+        document.getElementById('doraMTTR').textContent = mttr + 'm';
+    } else {
+        document.getElementById('doraMTTR').textContent = '--';
+    }
     
-    // Update correlation metrics
-    document.getElementById('doraCorrCopilotUsers').textContent = '156';
-    document.getElementById('doraCorrLTTDImprovement').textContent = '-35%';
-    document.getElementById('doraCorrCFRReduction').textContent = '-42%';
+    // Update correlation metrics - calculate from real data
+    if (allData && allData.users && allData.users.length > 0) {
+        const activeUsers = allData.users.filter(u => u.copilotDays > 0).length;
+        document.getElementById('doraCorrCopilotUsers').textContent = activeUsers;
+        
+        // Calculate LTTD improvement if we have correlation data
+        if (doraData.copilotCorrelation.length >= 2) {
+            const highAdoption = doraData.copilotCorrelation.find(c => c.copilotAdoption >= 70);
+            const lowAdoption = doraData.copilotCorrelation.find(c => c.copilotAdoption < 30);
+            
+            if (highAdoption && lowAdoption && highAdoption.lttd && lowAdoption.lttd) {
+                const improvement = ((lowAdoption.lttd - highAdoption.lttd) / lowAdoption.lttd * 100).toFixed(0);
+                document.getElementById('doraCorrLTTDImprovement').textContent = '-' + improvement + '%';
+            } else {
+                document.getElementById('doraCorrLTTDImprovement').textContent = '--';
+            }
+        } else {
+            document.getElementById('doraCorrLTTDImprovement').textContent = '--';
+        }
+        
+        document.getElementById('doraCorrCFRReduction').textContent = '--'; // Need historical data to calculate
+    } else {
+        document.getElementById('doraCorrCopilotUsers').textContent = '--';
+        document.getElementById('doraCorrLTTDImprovement').textContent = '--';
+        document.getElementById('doraCorrCFRReduction').textContent = '--';
+    }
     
     // Update team name
     const buSelect = document.getElementById('doraBUId');
     document.getElementById('doraTeamName').textContent = buSelect.options[buSelect.selectedIndex].text;
     
     // Update outages count
-    document.getElementById('doraOutagesCount').textContent = doraData.outages.length + ' incidents in period';
+    const outageCount = doraData.outages.length;
+    document.getElementById('doraOutagesCount').textContent = outageCount > 0 ? outageCount + ' incidents in period' : 'No incidents loaded';
 }
 
-// Update DORA Charts
+// Update DORA Charts with REAL data
 function updateDORACharts() {
-    const months = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'];
+    // Build months from actual data
+    const monthsData = {};
     
-    // LTTD Trend
+    // Group changes by month
+    doraData.changes.forEach(change => {
+        if (change.date) {
+            const month = change.date.substring(0, 7); // YYYY-MM
+            if (!monthsData[month]) {
+                monthsData[month] = { changes: [], lttds: [], failures: 0 };
+            }
+            monthsData[month].changes.push(change);
+            if (change.leadTimeDays !== null && change.leadTimeDays !== undefined) {
+                monthsData[month].lttds.push(change.leadTimeDays);
+            }
+            if (change.status === 'Failed' || change.status === 'Unsuccessful') {
+                monthsData[month].failures++;
+            }
+        }
+    });
+    
+    // Sort months and get labels
+    const sortedMonths = Object.keys(monthsData).sort();
+    const monthLabels = sortedMonths.map(m => {
+        const [year, month] = m.split('-');
+        return new Date(year, parseInt(month) - 1).toLocaleDateString('en-US', { month: 'short' });
+    });
+    
+    // If no data, show empty state
+    if (sortedMonths.length === 0) {
+        monthLabels.push('No Data');
+    }
+    
+    // LTTD Trend - calculate average LTTD per month
     if (doraCharts.lttd) {
-        doraCharts.lttd.data.labels = months;
-        doraCharts.lttd.data.datasets[0].data = [5.2, 4.8, 4.5, 4.1, 3.8, 4.0];
+        const lttdData = sortedMonths.map(m => {
+            const lttds = monthsData[m].lttds;
+            return lttds.length > 0 ? lttds.reduce((a, b) => a + b, 0) / lttds.length : null;
+        });
+        
+        doraCharts.lttd.data.labels = monthLabels;
+        doraCharts.lttd.data.datasets[0].data = lttdData.length > 0 ? lttdData : [0];
         doraCharts.lttd.update();
     }
     
-    // Deployment Frequency
+    // Deployment Frequency - count per month
     if (doraCharts.df) {
-        doraCharts.df.data.labels = months;
-        doraCharts.df.data.datasets[0].data = [8, 12, 15, 14, 18, 16];
+        const dfData = sortedMonths.map(m => monthsData[m].changes.filter(c => c.status === 'Successful' || c.status === 'Implemented without impact').length);
+        
+        doraCharts.df.data.labels = monthLabels;
+        doraCharts.df.data.datasets[0].data = dfData.length > 0 ? dfData : [0];
         doraCharts.df.update();
     }
     
-    // CFR
+    // CFR - failure rate per month
     if (doraCharts.cfr) {
-        doraCharts.cfr.data.labels = months;
-        doraCharts.cfr.data.datasets[0].data = [15, 12, 10, 8, 6, 8.5];
+        const cfrData = sortedMonths.map(m => {
+            const total = monthsData[m].changes.length;
+            const failures = monthsData[m].failures;
+            return total > 0 ? (failures / total * 100) : 0;
+        });
+        
+        doraCharts.cfr.data.labels = monthLabels;
+        doraCharts.cfr.data.datasets[0].data = cfrData.length > 0 ? cfrData : [0];
         doraCharts.cfr.update();
     }
     
-    // MTTR by Priority
+    // MTTR by Priority - calculate from REAL data only
     if (doraCharts.mttr) {
-        // Calculate MTTR by priority
-        const p1Outages = doraData.outages.filter(o => o.priority.includes('1') || o.priority.includes('Critical'));
-        const p2Outages = doraData.outages.filter(o => o.priority.includes('2') || o.priority.includes('High'));
-        const p3Outages = doraData.outages.filter(o => o.priority.includes('3') || o.priority.includes('Moderate'));
-        const p4Outages = doraData.outages.filter(o => o.priority.includes('4') || o.priority.includes('Low'));
+        // Calculate MTTR by priority from real outages
+        const p1Outages = doraData.outages.filter(o => o.priority && (o.priority.includes('1') || o.priority.includes('Critical')));
+        const p2Outages = doraData.outages.filter(o => o.priority && (o.priority.includes('2') || o.priority.includes('High')));
+        const p3Outages = doraData.outages.filter(o => o.priority && (o.priority.includes('3') || o.priority.includes('Moderate')));
+        const p4Outages = doraData.outages.filter(o => o.priority && (o.priority.includes('4') || o.priority.includes('Low')));
         
-        const avgMTTR = arr => arr.length ? Math.round(arr.reduce((s, o) => s + o.durationMins, 0) / arr.length) : 0;
+        const avgMTTR = arr => arr.length ? Math.round(arr.reduce((s, o) => s + (o.durationMins || 0), 0) / arr.length) : 0;
         
         doraCharts.mttr.data.datasets[0].data = [
-            avgMTTR(p1Outages) || 45,
-            avgMTTR(p2Outages) || 101,
-            avgMTTR(p3Outages) || 15,
-            avgMTTR(p4Outages) || 77
+            avgMTTR(p1Outages),
+            avgMTTR(p2Outages),
+            avgMTTR(p3Outages),
+            avgMTTR(p4Outages)
         ];
         doraCharts.mttr.update();
     }
@@ -9652,36 +10193,56 @@ function updateDORACharts() {
     }
 }
 
-// Update DORA Tables
+// Update DORA Tables with REAL data
 function updateDORATables() {
     // Changes Table
     const changesBody = document.getElementById('doraChangesTable');
     if (changesBody) {
-        changesBody.innerHTML = doraData.changes.map(c => `
-            <tr>
-                <td><strong style="color:var(--hsbc-red);">${c.changeId}</strong></td>
-                <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${c.description}">${c.description}</td>
-                <td>${c.category}</td>
-                <td>${c.requestedBy.split(' ').slice(0, 2).join(' ')}</td>
-                <td><strong>${c.leadTimeDays}d</strong></td>
-                <td><span class="status-badge ${c.status === 'Successful' ? 'success' : 'error'}">${c.status}</span></td>
-            </tr>
-        `).join('');
+        if (doraData.changes.length === 0) {
+            changesBody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">
+                        No change data loaded. Click "Load DORA Data" to fetch from HEET API.
+                    </td>
+                </tr>
+            `;
+        } else {
+            changesBody.innerHTML = doraData.changes.map(c => `
+                <tr>
+                    <td><strong style="color:var(--hsbc-red);">${c.changeId || '--'}</strong></td>
+                    <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${c.description || ''}">${c.description || '--'}</td>
+                    <td>${c.category || '--'}</td>
+                    <td>${(c.requestedBy || '--').split(' ').slice(0, 2).join(' ')}</td>
+                    <td><strong>${c.leadTimeDays !== null && c.leadTimeDays !== undefined ? c.leadTimeDays + 'd' : '--'}</strong></td>
+                    <td><span class="status-badge ${c.status === 'Successful' || c.status === 'Implemented without impact' ? 'success' : 'error'}">${c.status || '--'}</span></td>
+                </tr>
+            `).join('');
+        }
     }
     
     // Outages Table
     const outagesBody = document.getElementById('doraOutagesTable');
     if (outagesBody) {
-        outagesBody.innerHTML = doraData.outages.map(o => `
-            <tr>
-                <td><strong style="color:#8B5CF6;">${o.incidentId}</strong></td>
-                <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${o.description}">${o.description}</td>
-                <td>${o.date}</td>
-                <td><span class="status-badge ${o.priority.includes('High') || o.priority.includes('2') ? 'warning' : o.priority.includes('Critical') || o.priority.includes('1') ? 'error' : 'info'}">${o.priority}</span></td>
-                <td><strong>${o.durationMins}m</strong></td>
-                <td><span class="status-badge success">${o.status}</span></td>
-            </tr>
-        `).join('');
+        if (doraData.outages.length === 0) {
+            outagesBody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">
+                        No outage data loaded. Click "Load DORA Data" to fetch from HEET API.
+                    </td>
+                </tr>
+            `;
+        } else {
+            outagesBody.innerHTML = doraData.outages.map(o => `
+                <tr>
+                    <td><strong style="color:#8B5CF6;">${o.incidentId || o.outageId || '--'}</strong></td>
+                    <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${o.description || ''}">${o.description || '--'}</td>
+                    <td>${o.date || '--'}</td>
+                    <td><span class="status-badge ${(o.priority || '').includes('High') || (o.priority || '').includes('2') ? 'warning' : (o.priority || '').includes('Critical') || (o.priority || '').includes('1') ? 'error' : 'info'}">${o.priority || '--'}</span></td>
+                    <td><strong>${o.durationMins || 0}m</strong></td>
+                    <td><span class="status-badge success">${o.status || 'Resolved'}</span></td>
+                </tr>
+            `).join('');
+        }
     }
 }
 
@@ -9706,7 +10267,7 @@ function exportDORAData() {
 // =====================================================
 async function exportDORAPPTX() {
     if (!doraData.changes || doraData.changes.length === 0) {
-        showToast(i18n[i18n.currentLang].loadFirst || 'Please load DORA data first', 'error');
+        showToast(i18n[i18n.currentLang]?.loadFirst || 'Please load DORA data first', 'error');
         return;
     }
     
@@ -9719,6 +10280,11 @@ async function exportDORAPPTX() {
     });
     
     try {
+        // Load PptxGenJS library if not loaded
+        if (typeof PptxGenJS === 'undefined') {
+            await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+        }
+        
         const pptx = new PptxGenJS();
         pptx.layout = 'LAYOUT_16x9';
         pptx.author = 'HSBC GPS DOME - Engineering Excellence';
@@ -9729,14 +10295,35 @@ async function exportDORAPPTX() {
         // Get current language
         const lang = i18n.currentLang || 'en';
         
-        // Calculate metrics
-        const successfulChanges = doraData.changes.filter(c => c.status === 'Successful');
+        // Calculate metrics from REAL data
+        const successfulChanges = doraData.changes.filter(c => 
+            c.status === 'Successful' || c.status === 'Implemented without impact'
+        );
         const totalChanges = doraData.changes.length;
-        const failedChanges = doraData.changes.filter(c => c.status === 'Failed').length;
-        const avgLTTD = (successfulChanges.reduce((sum, c) => sum + c.leadTimeDays, 0) / successfulChanges.length);
-        const deploymentFrequency = (successfulChanges.length / 4);
-        const changeFailureRate = (failedChanges / totalChanges) * 100;
-        const totalOutageMins = doraData.outages.reduce((sum, o) => sum + o.durationMins, 0);
+        const failedChanges = doraData.changes.filter(c => 
+            c.status === 'Failed' || c.status === 'Unsuccessful'
+        ).length;
+        
+        // Calculate LTTD only from changes that have valid leadTimeDays
+        const changesWithLTTD = successfulChanges.filter(c => 
+            c.leadTimeDays !== null && c.leadTimeDays !== undefined && !isNaN(c.leadTimeDays)
+        );
+        const avgLTTD = changesWithLTTD.length > 0 
+            ? changesWithLTTD.reduce((sum, c) => sum + c.leadTimeDays, 0) / changesWithLTTD.length 
+            : 0;
+        
+        // Calculate deployment frequency based on actual date range
+        const dates = doraData.changes.map(c => new Date(c.date)).filter(d => !isNaN(d));
+        let weeks = 4;
+        if (dates.length >= 2) {
+            const minDate = new Date(Math.min(...dates));
+            const maxDate = new Date(Math.max(...dates));
+            weeks = Math.max(1, Math.ceil((maxDate - minDate) / (7 * 24 * 60 * 60 * 1000)));
+        }
+        const deploymentFrequency = successfulChanges.length / weeks;
+        
+        const changeFailureRate = totalChanges > 0 ? (failedChanges / totalChanges) * 100 : 0;
+        const totalOutageMins = doraData.outages.reduce((sum, o) => sum + (o.durationMins || 0), 0);
         const mttr = doraData.outages.length > 0 ? Math.round(totalOutageMins / doraData.outages.length) : 0;
         
         // Get team name
