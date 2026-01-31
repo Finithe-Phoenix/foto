@@ -63,6 +63,30 @@
         .user-dropdown-item svg{width:18px;height:18px;opacity:0.7}
         .user-dropdown-divider{height:1px;background:var(--border-color);margin:0.5rem 0}
         
+        /* ========== ENHANCED LOADING OVERLAY ========== */
+        .loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(5,5,7,0.95);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9999;backdrop-filter:blur(8px)}
+        .loading-overlay.active{display:flex}
+        .loading-content{text-align:center;max-width:400px;padding:2rem}
+        .loading-logo{width:80px;height:80px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;box-shadow:0 8px 32px var(--hsbc-red-glow);animation:pulse 2s ease-in-out infinite}
+        .loading-logo svg{width:40px;height:40px;color:white}
+        @keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 8px 32px var(--hsbc-red-glow)}50%{transform:scale(1.05);box-shadow:0 12px 48px var(--hsbc-red-glow)}}
+        .loading-phrase{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--text-primary);margin-bottom:0.5rem;min-height:2rem}
+        .loading-subtext{font-size:0.9rem;color:var(--text-secondary);margin-bottom:2rem}
+        .progress-container{width:100%;background:var(--bg-input);border-radius:12px;height:12px;overflow:hidden;margin-bottom:1rem;border:1px solid var(--border-color)}
+        .progress-bar{height:100%;background:linear-gradient(90deg,var(--hsbc-red),var(--hsbc-red-light),var(--gold));border-radius:12px;transition:width 0.3s ease;position:relative;overflow:hidden}
+        .progress-bar::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);animation:shimmer 1.5s infinite}
+        @keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+        .progress-stats{display:flex;justify-content:space-between;align-items:center;font-size:0.85rem}
+        .progress-percent{font-weight:700;color:var(--hsbc-red);font-size:1.1rem}
+        .progress-time{color:var(--text-muted)}
+        .loading-detail{margin-top:1.5rem;padding:1rem;background:var(--bg-card);border-radius:12px;border:1px solid var(--border-color)}
+        .loading-detail-row{display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--border-color)}
+        .loading-detail-row:last-child{border-bottom:none}
+        .loading-detail-label{font-size:0.8rem;color:var(--text-muted)}
+        .loading-detail-value{font-size:0.85rem;font-weight:600;color:var(--text-primary)}
+        .spinner-mini{width:16px;height:16px;border:2px solid var(--border-color);border-top-color:var(--hsbc-red);border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;margin-right:0.5rem}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        
         /* ========== GLOBAL FOOTER ========== */
         .app-footer{text-align:center;padding:2rem 1rem;margin-top:2rem;border-top:1px solid var(--border-color);color:var(--text-muted);font-size:0.85rem}
         .app-footer .heart{color:var(--hsbc-red);display:inline-block;animation:heartbeat 1.5s ease-in-out infinite}
@@ -771,7 +795,34 @@
 
     <!-- ========== MAIN APP ========== -->
     <div class="app-container" id="appContainer">
-    <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text" id="loadingText">Loading...</div></div>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="loading-phrase" id="loadingPhrase">Analyzing data...</div>
+            <div class="loading-subtext" id="loadingSubtext">Please wait while we process your request</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-stats">
+                <span class="progress-percent" id="progressPercent">0%</span>
+                <span class="progress-time" id="progressTime">Estimating...</span>
+            </div>
+            <div class="loading-detail" id="loadingDetail" style="display:none;">
+                <div class="loading-detail-row">
+                    <span class="loading-detail-label">Users processed</span>
+                    <span class="loading-detail-value" id="loadingUsers">0 / 0</span>
+                </div>
+                <div class="loading-detail-row">
+                    <span class="loading-detail-label">Current task</span>
+                    <span class="loading-detail-value" id="loadingTask"><span class="spinner-mini"></span>Initializing</span>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="toast-container" id="toastContainer"></div>
     <div class="tooltip" id="tooltip"></div>
     <div class="chart-overlay" id="chartOverlay" onclick="minimizeAllCharts()"></div>
@@ -3023,15 +3074,23 @@ async function fetchIndividualData(){
     const ad=Math.ceil((today-startDate)/(1000*60*60*24));
     if(ad<=0){showToast('La fecha debe ser anterior a hoy','error');return}
     console.log('[fetchIndividualData] Fecha inicio:', sd, 'Días calculados:', ad);
-    showLoading(true,`Cargando ${ad} días de datos...`);
+    
+    // Usar nuevo sistema de progreso
+    showLoadingProgress({ totalItems: 1, showDetails: true });
+    updateProgress(10, 0, 1, 'Connecting to API');
     document.getElementById('fetchBtnInd').disabled=true;
+    
     try{
         allData={users:[],commits:{},activity:{}};
         console.log('[fetchIndividualData] Llamando APIs...');
+        
+        updateProgress(30, 0, 1, 'Fetching user data');
         const [u,c]=await Promise.all([
             Promise.all(ps.map(x=>fetchUserData(x,ad))),
             Promise.all(ps.map(x=>fetchCommitsData(x,sd)))
         ]);
+        
+        updateProgress(70, 1, 1, 'Processing results');
         console.log('[fetchIndividualData] Usuarios recibidos:', u);
         console.log('[fetchIndividualData] Commits recibidos:', c);
         u.filter(x=>x!==null).forEach(x=>{
@@ -3040,6 +3099,8 @@ async function fetchIndividualData(){
         });
         c.forEach(x=>Object.assign(allData.commits,x));
         console.log('[fetchIndividualData] allData final:', allData);
+        
+        updateProgress(90, 1, 1, 'Building charts');
         if(allData.users.length===0){
             showToast('No se encontró el usuario','error');
             return;
@@ -3050,12 +3111,14 @@ async function fetchIndividualData(){
         originalData.activity=JSON.parse(JSON.stringify(allData.activity));
         showDateFilter();
         updateIndividualView();
+        
+        updateProgress(100, 1, 1, 'Complete!');
         showToast(`Usuario cargado (${ad} días)`);
     }catch(e){
         console.error('[fetchIndividualData] Error:', e);
         showToast('Error: '+e.message,'error');
     }finally{
-        showLoading(false);
+        hideLoadingProgress();
         document.getElementById('fetchBtnInd').disabled=false;
     }
 }
@@ -3070,7 +3133,9 @@ async function fetchBulkData(){
     const ad=Math.ceil((today-startDate)/(1000*60*60*24));
     if(ad<=0){showToast('La fecha debe ser anterior a hoy','error');return}
     console.log('[fetchBulkData] Fecha inicio:', sd, 'Días calculados:', ad);
-    showLoading(true,`Iniciando carga de ${ps.length} usuarios...\n${ad} días de datos por usuario`);
+    
+    // Usar nuevo sistema de progreso
+    showLoadingProgress({ totalItems: ps.length, showDetails: true });
     document.getElementById('fetchBtnBulk').disabled=true;
     
     let successCount=0, errorCount=0;
@@ -3097,19 +3162,14 @@ async function fetchBulkData(){
         for(let i = 0; i < batches.length; i += parallelBatches){
             const parallelGroup = batches.slice(i, i + parallelBatches);
             const progress = Math.min((i + parallelBatches) * batchSize, ps.length);
+            const percent = (progress / ps.length) * 100;
             
-            // Calcular ETA
-            const elapsed = (Date.now() - fetchStartTime) / 1000;
-            const rate = progress / (elapsed || 1);
-            const remaining = ps.length - progress;
-            const eta = remaining > 0 && rate > 0 ? Math.ceil(remaining / rate) : 0;
-            const percent = Math.round((progress / ps.length) * 100);
-            const progressBar = '█'.repeat(Math.floor(percent / 5)) + '░'.repeat(20 - Math.floor(percent / 5));
-            
-            showLoading(true,
-                `[${progressBar}] ${percent}%\n` +
-                `${progress}/${ps.length} usuarios | ETA: ${formatETA(eta)}\n` +
-                `${successCount} OK | - ${errorCount} errores | ${parallelBatches}x parallel`
+            // Actualizar progreso con nuevo sistema
+            updateProgress(
+                percent,
+                progress,
+                ps.length,
+                `Fetching data (${parallelBatches}x parallel)`
             );
             
             // Ejecutar todos los batches del grupo en paralelo
@@ -3185,7 +3245,7 @@ async function fetchBulkData(){
         console.error('[fetchBulkData] Error:', e);
         showToast('Error: ' + e.message, 'error');
     } finally {
-        showLoading(false);
+        hideLoadingProgress();
         document.getElementById('fetchBtnBulk').disabled = false;
     }
 }
@@ -8804,7 +8864,8 @@ function initDORACharts() {
 
 // Load DORA Data (simulated with real structure)
 async function loadDORAData() {
-    showLoading('Loading DORA Metrics...');
+    showLoadingProgress({ showDetails: true });
+    updateProgress(5, null, null, 'Connecting to HEET API');
     
     try {
         const appId = document.getElementById('doraAppId').value || '325597';
@@ -8812,9 +8873,11 @@ async function loadDORAData() {
         const startDate = document.getElementById('doraStartDate').value;
         const endDate = document.getElementById('doraEndDate').value;
         
+        updateProgress(20, null, null, 'Fetching changes data');
         // Simulate API calls with realistic data based on your HEET API structure
         await simulateDORAAPICall();
         
+        updateProgress(50, null, null, 'Processing outages');
         // Show all sections
         document.getElementById('doraHero').style.display = 'block';
         document.getElementById('doraCorrelation').style.display = 'block';
@@ -8823,23 +8886,26 @@ async function loadDORAData() {
         document.getElementById('doraChangesSection').style.display = 'block';
         document.getElementById('doraOutagesSection').style.display = 'block';
         
+        updateProgress(70, null, null, 'Building charts');
         // Initialize charts if not done
         if (!doraCharts.lttd) initDORACharts();
         
         // Update metrics
         updateDORAMetrics();
         
+        updateProgress(85, null, null, 'Rendering visualizations');
         // Update charts
         updateDORACharts();
         
         // Update tables
         updateDORATables();
         
-        hideLoading();
+        updateProgress(100, null, null, 'Complete!');
+        hideLoadingProgress();
         showToast('DORA Metrics loaded successfully!', 'success');
         
     } catch (error) {
-        hideLoading();
+        hideLoadingProgress();
         showToast('Error loading DORA data: ' + error.message, 'error');
         console.error('DORA Error:', error);
     }
@@ -9032,7 +9098,183 @@ function exportDORAData() {
 // =====================================================
 let currentUser = null;
 
-const LDAP_API_BASE = 'https://hsbc-ldap.prd.digital.gbm.cloud.hk.hsbc/hsbc-ldap';
+// =====================================================
+// LOADING PROGRESS SYSTEM
+// =====================================================
+const loadingPhrases = {
+    en: [
+        "Analyzing data...",
+        "Crunching numbers...",
+        "Making magic happen...",
+        "Fetching insights...",
+        "Processing information...",
+        "Generating analytics...",
+        "Almost there...",
+        "Loading brilliance...",
+        "Connecting the dots...",
+        "Unlocking potential...",
+        "Brewing excellence...",
+        "Assembling results...",
+        "Transforming data...",
+        "Creating your dashboard...",
+        "Making things happen..."
+    ],
+    es: [
+        "Analizando datos...",
+        "Procesando números...",
+        "Haciendo magia...",
+        "Obteniendo insights...",
+        "Procesando información...",
+        "Generando analytics...",
+        "Casi listo...",
+        "Cargando brillantez...",
+        "Conectando los puntos...",
+        "Desbloqueando potencial...",
+        "Preparando excelencia...",
+        "Ensamblando resultados...",
+        "Transformando datos...",
+        "Creando tu dashboard...",
+        "Haciendo que las cosas sucedan..."
+    ],
+    zh: [
+        "正在分析数据...",
+        "处理数字中...",
+        "创造奇迹中...",
+        "获取洞察...",
+        "处理信息...",
+        "生成分析...",
+        "即将完成...",
+        "加载精彩...",
+        "连接数据点...",
+        "释放潜力...",
+        "酝酿卓越...",
+        "整合结果...",
+        "转换数据...",
+        "创建仪表板...",
+        "让事情发生..."
+    ]
+};
+
+let progressInterval = null;
+let phraseInterval = null;
+let loadingStartTime = null;
+
+function showLoadingProgress(config = {}) {
+    const {
+        totalItems = 0,
+        showDetails = false,
+        initialPhrase = null
+    } = config;
+    
+    loadingStartTime = Date.now();
+    const overlay = document.getElementById('loadingOverlay');
+    const lang = i18n?.currentLang || 'en';
+    
+    // Reset progress
+    updateProgress(0);
+    document.getElementById('loadingDetail').style.display = showDetails ? 'block' : 'none';
+    if (totalItems > 0) {
+        document.getElementById('loadingUsers').textContent = `0 / ${totalItems}`;
+    }
+    
+    // Set initial phrase
+    const phrases = loadingPhrases[lang] || loadingPhrases.en;
+    document.getElementById('loadingPhrase').textContent = initialPhrase || phrases[0];
+    document.getElementById('loadingSubtext').textContent = getLoadingSubtext(lang);
+    
+    // Start phrase rotation
+    let phraseIndex = 0;
+    if (phraseInterval) clearInterval(phraseInterval);
+    phraseInterval = setInterval(() => {
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        document.getElementById('loadingPhrase').textContent = phrases[phraseIndex];
+    }, 2500);
+    
+    overlay.classList.add('active');
+}
+
+function updateProgress(percent, current = null, total = null, task = null) {
+    const progressBar = document.getElementById('progressBar');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressTime = document.getElementById('progressTime');
+    
+    // Update progress bar
+    progressBar.style.width = `${Math.min(percent, 100)}%`;
+    progressPercent.textContent = `${Math.round(percent)}%`;
+    
+    // Update time estimate
+    if (loadingStartTime && percent > 5) {
+        const elapsed = (Date.now() - loadingStartTime) / 1000;
+        const estimatedTotal = (elapsed / percent) * 100;
+        const remaining = Math.max(0, estimatedTotal - elapsed);
+        progressTime.textContent = formatTimeRemaining(remaining);
+    }
+    
+    // Update details if provided
+    if (current !== null && total !== null) {
+        document.getElementById('loadingUsers').textContent = `${current} / ${total}`;
+        document.getElementById('loadingDetail').style.display = 'block';
+    }
+    
+    if (task) {
+        document.getElementById('loadingTask').innerHTML = `<span class="spinner-mini"></span>${task}`;
+    }
+}
+
+function formatTimeRemaining(seconds) {
+    const lang = i18n?.currentLang || 'en';
+    if (seconds < 5) {
+        return { en: 'Almost done!', es: '¡Casi listo!', zh: '即将完成！' }[lang];
+    } else if (seconds < 60) {
+        const s = Math.round(seconds);
+        return { en: `~${s}s remaining`, es: `~${s}s restantes`, zh: `剩余约${s}秒` }[lang];
+    } else {
+        const m = Math.round(seconds / 60);
+        return { en: `~${m}m remaining`, es: `~${m}m restantes`, zh: `剩余约${m}分钟` }[lang];
+    }
+}
+
+function getLoadingSubtext(lang) {
+    const subtexts = {
+        en: 'Please wait while we process your request',
+        es: 'Por favor espera mientras procesamos tu solicitud',
+        zh: '请稍候，我们正在处理您的请求'
+    };
+    return subtexts[lang] || subtexts.en;
+}
+
+function hideLoadingProgress() {
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.remove('active');
+    
+    if (phraseInterval) {
+        clearInterval(phraseInterval);
+        phraseInterval = null;
+    }
+    if (progressInterval) {
+        clearInterval(progressInterval);
+        progressInterval = null;
+    }
+    loadingStartTime = null;
+}
+
+// Legacy compatibility
+function showLoading(show, text = 'Loading...') {
+    if (show) {
+        showLoadingProgress({ initialPhrase: text });
+    } else {
+        hideLoadingProgress();
+    }
+}
+
+function hideLoading() {
+    hideLoadingProgress();
+}
+
+// =====================================================
+// AUTHENTICATION USING COPILOT API (HEET)
+// =====================================================
+const COPILOT_API_BASE = 'https://api.heet.uk.hsbc/api/code-assistants/copilot/v1';
 
 async function handleLogin(event) {
     event.preventDefault();
@@ -9046,59 +9288,85 @@ async function handleLogin(event) {
     }
     
     loginBtn.disabled = true;
-    loginBtn.innerHTML = '<svg class="animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg> Signing in...';
+    loginBtn.innerHTML = '<svg class="spinner-mini" style="width:20px;height:20px;border-width:2px;margin-right:8px;"></svg> Validating...';
     loginError.classList.remove('visible');
     
     try {
-        const userData = await fetchLDAPUser(psid);
+        // Validate user exists using Copilot API
+        const userData = await validateUserWithCopilotAPI(psid);
+        
         if (userData) {
             currentUser = userData;
             localStorage.setItem('copilot_user', JSON.stringify(userData));
             updateUserUI(userData);
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('appContainer').classList.add('visible');
-            showToast(`Welcome, ${userData.displayName || userData.givenName}!`, 'success');
+            showToast(`Welcome, ${userData.displayName || userData.name}!`, 'success');
         } else {
-            showLoginError('User not found. Please check your PSID.');
+            showLoginError('User not found in Copilot system. Please verify your PSID.');
         }
     } catch (error) {
         console.error('Login error:', error);
-        const simulatedUser = simulateUserData(psid);
-        currentUser = simulatedUser;
-        localStorage.setItem('copilot_user', JSON.stringify(simulatedUser));
-        updateUserUI(simulatedUser);
-        document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('appContainer').classList.add('visible');
-        showToast(`Welcome, ${simulatedUser.displayName}!`, 'success');
+        showLoginError('Authentication failed. Please try again or contact support.');
     }
     
     loginBtn.disabled = false;
     loginBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg> Sign In';
 }
 
-async function fetchLDAPUser(psid) {
-    const url = `${LDAP_API_BASE}?serverUrl=ldaps%3A%2F%2Faa-lds-prod.uk.hsbc%3A32698&baseDN=OU%3DHSBCPeople%2CDC%3DInfoDir%2CDC%3DProd%2CDC%3DHSBC&attributes=hsbc-ad-LineManagerID%2Chsbc-ad-displayName%2Chsbc-ad-KnownAsGivenName%2Chsbc-ad-KnownAsLastName%2Chsbc-ad-SAMAccountName%2CemployeeID%2Ctitle%2Cou%2Cco%2Cdepartment&staff-id=${psid}&sentFrom=325597`;
-    const response = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
-    if (!response.ok) throw new Error(`LDAP request failed: ${response.status}`);
-    return await response.json();
+async function validateUserWithCopilotAPI(psid) {
+    try {
+        // Call Copilot API to validate user exists
+        const url = `${COPILOT_API_BASE}/seats/${psid}?activityDays=30`;
+        
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (!response.ok) {
+            if (response.status === 404) {
+                return null; // User not found
+            }
+            throw new Error(`API error: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        // Extract user info from Copilot API response
+        if (data && data.login) {
+            return {
+                employeeID: psid,
+                psid: psid,
+                login: data.login,
+                name: data.login.name || data.login,
+                displayName: formatNameFromLogin(data.login.name || data.login),
+                email: data.login.email || `${psid}@hsbc.com`,
+                title: 'Copilot User',
+                department: 'HSBC Mexico',
+                lastActivity: data.last_activity_at,
+                assignedAt: data.assigning_team?.name || 'Unknown Team'
+            };
+        }
+        
+        return null;
+    } catch (error) {
+        console.error('Copilot API validation error:', error);
+        throw error;
+    }
 }
 
-function simulateUserData(psid) {
-    const names = {
-        '45131048': { first: 'Daniel Eduardo', last: 'Gonzalez-Ramirez', title: 'Software Engineering' },
-        '43372231': { first: 'Christian', last: 'Monroy', title: 'Software Engineering' },
-        '45031163': { first: 'Osmar Jesus', last: 'Dorantes-Martinez', title: 'Technical Lead' }
-    };
-    const userData = names[psid] || { first: 'User', last: psid, title: 'Developer' };
-    return {
-        employeeID: psid,
-        displayName: `${userData.first} ${userData.last}`,
-        givenName: userData.first.toUpperCase(),
-        sn: userData.last.toUpperCase(),
-        title: userData.title,
-        ou: 'ELECTRONIC DATA PROCESS MEXICO',
-        department: 'GPSTECH RTP MEX EDPM'
-    };
+function formatNameFromLogin(login) {
+    if (!login) return 'User';
+    // Convert "john.doe" or "john-doe" to "John Doe"
+    return login
+        .replace(/[-_.]/g, ' ')
+        .split(' ')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .join(' ');
 }
 
 function showLoginError(message) {
@@ -9119,11 +9387,11 @@ function handleLogout() {
 }
 
 function updateUserUI(user) {
-    const initials = getInitials(user.displayName || user.givenName);
+    const initials = getInitials(user.displayName || user.name || user.login);
     document.getElementById('userAvatarInitials').textContent = initials;
-    document.getElementById('headerUserName').textContent = formatName(user.displayName);
-    document.getElementById('headerUserRole').textContent = user.title || user.department || 'Developer';
-    document.getElementById('psidSingle').value = user.employeeID;
+    document.getElementById('headerUserName').textContent = user.displayName || user.name || user.login;
+    document.getElementById('headerUserRole').textContent = user.assignedAt || user.title || 'Copilot User';
+    document.getElementById('psidSingle').value = user.employeeID || user.psid;
 }
 
 function getInitials(name) {
@@ -9149,7 +9417,7 @@ function closeUserDropdown() {
 function viewMyProfile() {
     closeUserDropdown();
     if (currentUser) {
-        document.getElementById('psidSingle').value = currentUser.employeeID;
+        document.getElementById('psidSingle').value = currentUser.employeeID || currentUser.psid;
         switchView('individual');
         showToast('Viewing your profile');
     }
