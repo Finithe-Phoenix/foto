@@ -9288,7 +9288,7 @@ async function handleLogin(event) {
     }
     
     loginBtn.disabled = true;
-    loginBtn.innerHTML = '<svg class="spinner-mini" style="width:20px;height:20px;border-width:2px;margin-right:8px;"></svg> Validating...';
+    loginBtn.innerHTML = '<span class="spinner-mini" style="width:20px;height:20px;border-width:2px;margin-right:8px;"></span> Validating...';
     loginError.classList.remove('visible');
     
     try {
@@ -9301,7 +9301,7 @@ async function handleLogin(event) {
             updateUserUI(userData);
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('appContainer').classList.add('visible');
-            showToast(`Welcome, ${userData.displayName || userData.name}!`, 'success');
+            showToast(`Welcome, ${userData.name}!`, 'success');
         } else {
             showLoginError('User not found in Copilot system. Please verify your PSID.');
         }
@@ -9316,8 +9316,10 @@ async function handleLogin(event) {
 
 async function validateUserWithCopilotAPI(psid) {
     try {
-        // Call Copilot API to validate user exists
+        // Call Copilot API to validate user exists (same API used for data fetching)
         const url = `${COPILOT_API_BASE}/seats/${psid}?activityDays=30`;
+        
+        console.log('[validateUserWithCopilotAPI] Calling:', url);
         
         const response = await fetch(url, {
             method: 'GET',
@@ -9327,46 +9329,38 @@ async function validateUserWithCopilotAPI(psid) {
             }
         });
         
+        console.log('[validateUserWithCopilotAPI] Response status:', response.status);
+        
         if (!response.ok) {
             if (response.status === 404) {
+                console.log('[validateUserWithCopilotAPI] User not found (404)');
                 return null; // User not found
             }
             throw new Error(`API error: ${response.status}`);
         }
         
         const data = await response.json();
+        console.log('[validateUserWithCopilotAPI] Data received:', data);
         
-        // Extract user info from Copilot API response
-        if (data && data.login) {
+        // API returns: { psid, name, role, country, activity, ... }
+        if (data && (data.psid || data.name)) {
             return {
-                employeeID: psid,
-                psid: psid,
-                login: data.login,
-                name: data.login.name || data.login,
-                displayName: formatNameFromLogin(data.login.name || data.login),
-                email: data.login.email || `${psid}@hsbc.com`,
-                title: 'Copilot User',
+                employeeID: data.psid || psid,
+                psid: data.psid || psid,
+                name: data.name || `User ${psid}`,
+                displayName: data.name || `User ${psid}`,
+                role: data.role || 'Copilot User',
+                country: data.country || 'Mexico',
                 department: 'HSBC Mexico',
-                lastActivity: data.last_activity_at,
-                assignedAt: data.assigning_team?.name || 'Unknown Team'
+                activity: data.activity || {}
             };
         }
         
         return null;
     } catch (error) {
-        console.error('Copilot API validation error:', error);
+        console.error('[validateUserWithCopilotAPI] Error:', error);
         throw error;
     }
-}
-
-function formatNameFromLogin(login) {
-    if (!login) return 'User';
-    // Convert "john.doe" or "john-doe" to "John Doe"
-    return login
-        .replace(/[-_.]/g, ' ')
-        .split(' ')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-        .join(' ');
 }
 
 function showLoginError(message) {
