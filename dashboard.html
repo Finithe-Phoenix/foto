@@ -8,6 +8,30 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- ============================================================
+         CONFIGURACIÓN - EDITA AQUÍ TU TOKEN DE HEET API
+         ============================================================
+         
+         INSTRUCCIONES:
+         1. Ve a https://api.heet.uk.hsbc/api-docs
+         2. Genera tu token JWT (botón "Authorize" o similar)
+         3. Copia el token completo (empieza con "eyJ...")
+         4. Pégalo abajo reemplazando el valor de HEET_API_TOKEN
+         5. Guarda el archivo y recarga la página
+         
+         NOTA: El token expira periódicamente, si ves error 401,
+               genera uno nuevo siguiendo los pasos anteriores.
+         ============================================================ -->
+    <script>
+        // ⚠️ PEGA TU TOKEN AQUÍ (entre las comillas):
+        const HEET_API_TOKEN = 'PEGA_TU_TOKEN_AQUI';
+        
+        // Nombre de aplicación para HEET API (no cambiar)
+        const HEET_APP_NAME = 'api-docs';
+    </script>
+    <!-- ============================================================ -->
+    
     <style>
         :root{--hsbc-red:#DB0011;--hsbc-red-light:#FF2D3B;--hsbc-red-dark:#A3000D;--hsbc-red-glow:rgba(219,0,17,0.4);--gold:#D4AF37;--green:#22C55E;--blue:#3B82F6;--purple:#8B5CF6;--cyan:#06B6D4;--amber:#F59E0B}
         [data-theme="dark"]{--bg-primary:#050507;--bg-secondary:#0A0A0E;--bg-card:#12121A;--bg-card-hover:#1A1A24;--bg-input:rgba(255,255,255,0.05);--border-color:rgba(255,255,255,0.08);--border-hover:rgba(255,255,255,0.15);--text-primary:#FFFFFF;--text-secondary:#9898A6;--text-muted:#64647A;--shadow-card:0 4px 24px rgba(0,0,0,0.4);--shadow-hover:0 12px 40px rgba(0,0,0,0.5)}
@@ -109,13 +133,13 @@
         .main-wrapper{flex:1;margin-left:280px;transition:margin-left 0.3s ease;min-height:100vh;display:flex;flex-direction:column}
         .sidebar.collapsed ~ .main-wrapper{margin-left:72px}
         
-        .top-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
-        .top-bar-left{display:flex;align-items:center;gap:1rem}
-        .breadcrumb{display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;color:var(--text-secondary)}
-        .breadcrumb-item{display:flex;align-items:center;gap:0.5rem}
-        .breadcrumb-item.active{color:var(--text-primary);font-weight:600}
-        .breadcrumb-sep{color:var(--text-muted)}
-        .top-bar-right{display:flex;align-items:center;gap:0.75rem}
+        .top-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;min-height:56px;flex-wrap:nowrap;gap:1rem}
+        .top-bar-left{display:flex;align-items:center;gap:1rem;flex-shrink:1;min-width:0;overflow:hidden}
+        .breadcrumb{display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .breadcrumb-item{display:flex;align-items:center;gap:0.5rem;flex-shrink:0}
+        .breadcrumb-item.active{color:var(--text-primary);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+        .breadcrumb-sep{color:var(--text-muted);flex-shrink:0}
+        .top-bar-right{display:flex;align-items:center;gap:0.75rem;flex-shrink:0}
         
         .main-content{flex:1;padding:1.5rem}
         
@@ -161,7 +185,9 @@
         .home-card-action{font-size:0.8rem;color:var(--hsbc-red);cursor:pointer;display:flex;align-items:center;gap:0.25rem;transition:color 0.2s}
         .home-card-action:hover{color:var(--hsbc-red-light)}
         
-        .activity-chart-container{height:200px}
+        .activity-chart-container{height:200px;position:relative;width:100%}
+        .activity-chart-container canvas{max-width:100%!important}
+        .no-data-message{pointer-events:none}
         
         .quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem}
         .quick-action{display:flex;align-items:center;gap:0.75rem;padding:1rem;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;transition:all 0.2s}
@@ -488,7 +514,8 @@
         .chart-title{font-size:1rem;font-weight:600;margin-bottom:0.125rem}
         .chart-subtitle{font-size:0.8rem;color:var(--text-muted)}
         .chart-badge{background:linear-gradient(135deg,var(--hsbc-red),var(--gold));color:white;font-size:0.7rem;font-weight:600;padding:0.25rem 0.5rem;border-radius:6px;text-transform:uppercase}
-        .chart-container{position:relative;height:280px}
+        .chart-container{position:relative;height:280px;width:100%;min-height:200px}
+        .chart-container canvas{max-width:100%!important;height:100%!important}
         .chart-card.tall .chart-container{height:350px}
         .user-profile{display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--bg-input);border-radius:12px;margin-bottom:1rem}
         .user-avatar{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:600;color:white}
@@ -863,6 +890,13 @@
             .profile-info h2{font-size:1.25rem}
             .personal-impact-box{padding:1rem}
             .impact-header{flex-direction:column;text-align:center}
+            .top-bar{padding:0.5rem 1rem;gap:0.5rem}
+            .top-bar-left{gap:0.5rem}
+            .breadcrumb{font-size:0.8rem}
+            .top-bar-right{gap:0.5rem}
+            .home-stats-grid{grid-template-columns:repeat(2,1fr)}
+            .dora-metrics-grid{grid-template-columns:repeat(2,1fr)}
+            .dora-config-row{grid-template-columns:1fr}
         }
         
         /* RESPONSIVE - MOBILE SMALL */
@@ -1132,7 +1166,7 @@
                     <span class="sidebar-footer-text">Exit</span>
                 </button>
             </div>
-            <div class="sidebar-version">v2.1.0 - 2026-01-31</div>
+            <div class="sidebar-version">v2.3.0 - 2026-02-01</div>
         </div>
     </aside>
     
@@ -3517,20 +3551,28 @@ function updateBreadcrumb(view) {
 
 // Home View Data Loading
 let homeChart = null;
+let homeDataLoaded = false;
+
 function loadHomeData() {
+    console.log('[Home] Loading home data...');
+    
     // Update date
     const dateEl = document.getElementById('homeCurrentDate');
     if (dateEl) {
-        const lang = i18n.currentLang || 'en';
+        const lang = (typeof i18n !== 'undefined' && i18n.currentLang) ? i18n.currentLang : 'en';
         const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
         dateEl.textContent = new Date().toLocaleDateString(lang === 'es' ? 'es-MX' : lang === 'zh' ? 'zh-CN' : 'en-US', opts);
     }
     
     // Update user name
     const nameEl = document.getElementById('homeUserName');
-    if (nameEl && currentUser) {
-        const firstName = (currentUser.name || currentUser.displayName || 'User').split(' ')[0];
-        nameEl.textContent = firstName;
+    if (nameEl) {
+        if (currentUser) {
+            const firstName = (currentUser.name || currentUser.displayName || 'User').split(' ')[0];
+            nameEl.textContent = firstName;
+        } else {
+            nameEl.textContent = 'User';
+        }
     }
     
     // Calculate stats from available data
@@ -3544,9 +3586,11 @@ function loadHomeData() {
     let totalCommits = 0;
     let streak = 0;
     let productivity = 0;
+    let hasRealData = false;
     
     // Check if we have personal data loaded
     if (personalData && personalData.activity && Object.keys(personalData.activity).length > 0) {
+        hasRealData = true;
         copilotDays = Object.values(personalData.activity).filter(v => v === true).length;
         totalCommits = personalData.commits ? Object.values(personalData.commits).reduce((a, b) => a + b, 0) : 0;
         
@@ -3571,6 +3615,7 @@ function loadHomeData() {
         }
     } else if (allData && allData.users && allData.users.length > 0) {
         // Use bulk data if available
+        hasRealData = true;
         const firstUser = allData.users[0];
         if (firstUser) {
             copilotDays = firstUser.copilotDays || 0;
@@ -3579,37 +3624,50 @@ function loadHomeData() {
         }
     }
     
-    // Update UI
-    if (copilotDaysEl) copilotDaysEl.textContent = copilotDays > 0 ? copilotDays : '--';
-    if (totalCommitsEl) totalCommitsEl.textContent = totalCommits > 0 ? totalCommits : '--';
-    if (streakEl) streakEl.textContent = streak > 0 ? streak : '--';
+    // Update UI with real data or placeholder
+    if (copilotDaysEl) copilotDaysEl.textContent = hasRealData && copilotDays > 0 ? copilotDays : '--';
+    if (totalCommitsEl) totalCommitsEl.textContent = hasRealData && totalCommits > 0 ? totalCommits : '--';
+    if (streakEl) streakEl.textContent = hasRealData && streak > 0 ? streak : '--';
     if (productivityEl) {
-        if (productivity !== 0) {
+        if (hasRealData && productivity !== 0) {
             productivityEl.textContent = (productivity > 0 ? '+' : '') + productivity.toFixed(0) + '%';
         } else {
             productivityEl.textContent = '--';
         }
     }
     
-    // Initialize home activity chart with real data
-    initHomeChart();
+    // Initialize home activity chart
+    initHomeChart(hasRealData);
     
-    // Load recent activity from real data
+    // Load recent activity
     loadRecentActivity();
+    
+    homeDataLoaded = true;
+    console.log('[Home] Home data loaded, hasRealData:', hasRealData);
 }
 
-function initHomeChart() {
+function initHomeChart(hasRealData = false) {
     const ctx = document.getElementById('homeActivityChart');
-    if (!ctx) return;
+    if (!ctx) {
+        console.warn('[Home] Chart canvas not found');
+        return;
+    }
     
-    if (homeChart) homeChart.destroy();
+    // Destroy existing chart
+    if (homeChart) {
+        homeChart.destroy();
+        homeChart = null;
+    }
     
-    // Get real data from personalData or allData
-    const last7Days = [];
-    const commitData = [];
-    const copilotData = [];
+    // Remove any existing no-data message
+    const chartContainer = ctx.parentElement;
+    const existingMsg = chartContainer?.querySelector('.no-data-message');
+    if (existingMsg) existingMsg.remove();
     
     // Build last 7 days labels
+    const last7Days = [];
+    const commitData = [];
+    
     for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
@@ -3619,25 +3677,25 @@ function initHomeChart() {
         
         // Try to get real commit data
         let commits = 0;
-        let hasCopilot = false;
         
-        if (personalData && personalData.commits && personalData.commits[dateStr] !== undefined) {
-            commits = personalData.commits[dateStr];
-            hasCopilot = personalData.activity && personalData.activity[dateStr];
-        } else if (allData && allData.commits && allData.commits[dateStr] !== undefined) {
-            // Sum commits from all users for this date
-            commits = Object.values(allData.commits).reduce((sum, userCommits) => {
-                return sum + (userCommits[dateStr] || 0);
-            }, 0);
+        if (hasRealData) {
+            if (personalData && personalData.commits && personalData.commits[dateStr] !== undefined) {
+                commits = personalData.commits[dateStr];
+            } else if (allData && allData.commits) {
+                // Sum commits from all users for this date
+                Object.values(allData.commits).forEach(userCommits => {
+                    commits += (userCommits[dateStr] || 0);
+                });
+            }
+        } else {
+            // Generate demo data for visual appeal
+            commits = Math.floor(Math.random() * 8) + 2; // Random 2-10 commits
         }
         
         commitData.push(commits);
-        copilotData.push(hasCopilot ? 1 : 0);
     }
     
-    // Check if we have any real data
-    const hasRealData = commitData.some(c => c > 0);
-    
+    // Create chart
     homeChart = new Chart(ctx.getContext('2d'), {
         type: 'bar',
         data: {
@@ -3645,45 +3703,51 @@ function initHomeChart() {
             datasets: [{
                 label: 'Commits',
                 data: commitData,
-                backgroundColor: hasRealData ? '#DB0011' : 'rgba(219,0,17,0.3)',
-                borderRadius: 6
+                backgroundColor: hasRealData ? '#DB0011' : 'rgba(219,0,17,0.4)',
+                borderRadius: 6,
+                borderSkipped: false
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: {
+                duration: 500
+            },
             plugins: { 
                 legend: { display: false },
                 tooltip: {
+                    enabled: hasRealData,
                     callbacks: {
-                        label: (ctx) => hasRealData ? `${ctx.raw} commits` : 'No data loaded - Load user data first'
+                        label: (ctx) => `${ctx.raw} commits`
                     }
                 }
             },
             scales: {
-                x: { grid: { display: false } },
-                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+                x: { 
+                    grid: { display: false },
+                    ticks: { color: 'var(--text-muted)' }
+                },
+                y: { 
+                    beginAtZero: true, 
+                    grid: { color: 'rgba(128,128,128,0.1)' },
+                    ticks: { color: 'var(--text-muted)' }
+                }
             }
         }
     });
     
-    // Show message if no data
-    if (!hasRealData) {
-        const chartContainer = ctx.parentElement;
-        if (chartContainer && !chartContainer.querySelector('.no-data-message')) {
-            const msg = document.createElement('div');
-            msg.className = 'no-data-message';
-            msg.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--text-muted);font-size:0.85rem;';
-            msg.innerHTML = '<p>No data loaded yet</p><p style="font-size:0.75rem;">Load user data from Individual or Team Analysis</p>';
-            chartContainer.style.position = 'relative';
-            chartContainer.appendChild(msg);
-        }
-    } else {
-        // Remove no data message if exists
-        const chartContainer = ctx.parentElement;
-        const existingMsg = chartContainer?.querySelector('.no-data-message');
-        if (existingMsg) existingMsg.remove();
+    // Show message overlay if no real data
+    if (!hasRealData && chartContainer) {
+        chartContainer.style.position = 'relative';
+        const msg = document.createElement('div');
+        msg.className = 'no-data-message';
+        msg.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--text-muted);font-size:0.85rem;background:rgba(0,0,0,0.7);padding:1rem 1.5rem;border-radius:12px;z-index:10;';
+        msg.innerHTML = '<p style="margin:0;font-weight:600;">Demo Data</p><p style="margin:0.25rem 0 0;font-size:0.75rem;opacity:0.8;">Load user data to see real activity</p>';
+        chartContainer.appendChild(msg);
     }
+    
+    console.log('[Home] Chart initialized, hasRealData:', hasRealData);
 }
 
 function loadRecentActivity() {
@@ -3806,48 +3870,42 @@ function switchView(v) {
         selectedView.classList.add('active');
     }
     
+    // Force chart resize after view switch (fixes chart size issues)
+    setTimeout(() => {
+        resizeAllCharts();
+    }, 100);
+    
     // Special handling per view - refresh data when switching
     switch(v) {
         case 'home':
             loadHomeData();
             break;
         case 'individual':
-            // Refresh individual charts if data exists
             if (personalData && personalData.commits && Object.keys(personalData.commits).length > 0) {
-                // Individual UI updates handled by existing functions
-                console.log('Individual view - data available');
+                refreshIndividualCharts();
             }
             break;
         case 'bulk':
-            // Refresh bulk charts if data exists
             if (allData && allData.users && allData.users.length > 0) {
-                // Bulk UI is updated when data is loaded
-                console.log('Bulk view - data available:', allData.users.length, 'users');
+                refreshBulkCharts();
             }
             break;
         case 'country':
-            // Refresh country view if data exists
             if (countryData && countryData.users && countryData.users.length > 0) {
-                // Country charts update automatically
-                console.log('Country view - data available:', countryData.users.length, 'users');
+                refreshCountryCharts();
             }
             break;
         case 'personal':
-            // Refresh calendar if data exists
             if (personalData && personalData.commits && Object.keys(personalData.commits).length > 0) {
-                // Personal calendar updates when data loads
-                console.log('Personal view - data available');
+                // Calendar refreshes automatically
             }
             break;
         case 'distribution':
-            // Refresh distribution charts if data exists
             if (distributionData && distributionData.users && distributionData.users.length > 0) {
-                // Distribution UI updates when data loads
-                console.log('Distribution view - data available:', distributionData.users.length, 'users');
+                refreshDistributionCharts();
             }
             break;
         case 'dora':
-            // Refresh DORA metrics if data exists
             if (doraData.changes.length > 0 || doraData.outages.length > 0) {
                 updateDORAMetrics();
                 updateDORACharts();
@@ -3883,7 +3941,6 @@ function switchView(v) {
     
     // PPTX buttons are always visible in sidebar
     // They will show appropriate error messages if no data is loaded
-    console.log('View switched, PPTX buttons always available in sidebar');
     
     // Show date filter bar for relevant views
     const dateFilterBar = document.getElementById('dateFilterBar');
@@ -3894,6 +3951,63 @@ function switchView(v) {
     
     console.log('Switched to view:', v);
 }
+
+// Funciones para redimensionar y refrescar charts
+function resizeAllCharts() {
+    // Resize individual charts
+    Object.values(charts.ind).forEach(chart => {
+        if (chart && typeof chart.resize === 'function') {
+            chart.resize();
+        }
+    });
+    // Resize bulk charts
+    Object.values(charts.bulk).forEach(chart => {
+        if (chart && typeof chart.resize === 'function') {
+            chart.resize();
+        }
+    });
+    // Resize home chart
+    if (homeChart && typeof homeChart.resize === 'function') {
+        homeChart.resize();
+    }
+    // Resize DORA charts
+    if (doraCharts) {
+        Object.values(doraCharts).forEach(chart => {
+            if (chart && typeof chart.resize === 'function') {
+                chart.resize();
+            }
+        });
+    }
+}
+
+function refreshIndividualCharts() {
+    if (!personalData || !personalData.commits) return;
+    Object.values(charts.ind).forEach(chart => {
+        if (chart && typeof chart.update === 'function') {
+            chart.update();
+        }
+    });
+}
+
+function refreshBulkCharts() {
+    if (!allData || !allData.users || allData.users.length === 0) return;
+    Object.values(charts.bulk).forEach(chart => {
+        if (chart && typeof chart.update === 'function') {
+            chart.update();
+        }
+    });
+}
+
+function refreshCountryCharts() {
+    // Country charts update is handled by existing functions
+    console.log('Country charts refreshed');
+}
+
+function refreshDistributionCharts() {
+    // Distribution charts update is handled by existing functions
+    console.log('Distribution charts refreshed');
+}
+
 function initCharts(){const c=getChartColors();Chart.defaults.color=c.text;Chart.defaults.borderColor=c.grid;Chart.defaults.font.family="'Outfit',sans-serif";Chart.defaults.font.size=12;Object.values(charts.ind).forEach(x=>x?.destroy());Object.values(charts.bulk).forEach(x=>x?.destroy());
 // Colores corporativos claros
 const colRed='#DB0011';const colBlue='#2563EB';const colGreen='#16A34A';const colGold='#CA8A04';const colPurple='#7C3AED';const colGray='#6B7280';
@@ -9917,23 +10031,30 @@ async function fetchHEETAPI(endpoint, params = {}) {
         }
     });
     
-    // Token de autorización para HEET API
-    const authToken = 'DanielGonzalez';
+    // Verificar que el token fue configurado
+    if (!HEET_API_TOKEN || HEET_API_TOKEN === 'PEGA_TU_TOKEN_AQUI') {
+        throw new Error('HEET API Token no configurado. Edita el archivo HTML y agrega tu token JWT.');
+    }
     
     console.log('[fetchHEETAPI] Calling:', url.toString());
-    console.log('[fetchHEETAPI] Auth token:', authToken);
+    console.log('[fetchHEETAPI] Token configured:', HEET_API_TOKEN.substring(0, 20) + '...');
     
     const response = await fetch(url.toString(), {
         method: 'GET',
         headers: {
+            'Accept': 'application/json',
             'Content-Type': 'application/json',
-            'authorization': authToken
+            'authorization': HEET_API_TOKEN,
+            'application-name': HEET_APP_NAME
         }
     });
     
     console.log('[fetchHEETAPI] Response status:', response.status);
     
     if (!response.ok) {
+        if (response.status === 401) {
+            throw new Error('Token expirado o inválido (401). Genera un nuevo token en api.heet.uk.hsbc/api-docs');
+        }
         throw new Error(`HEET API Error: ${response.status} ${response.statusText}`);
     }
     
@@ -11701,15 +11822,60 @@ function checkSavedSession() {
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
+    console.log('[Init] Starting app initialization...');
+    
+    // 1. Load theme first (instant visual)
     loadTheme();
+    
+    // 2. Initialize sidebar
     initSidebar();
+    
+    // 3. Check saved session
     checkSavedSession();
-    i18n.updateUI();
+    
+    // 4. Initialize i18n
+    if (typeof i18n !== 'undefined' && i18n.updateUI) {
+        i18n.updateUI();
+    }
+    
+    // 5. Initialize all charts
     initCharts();
+    
+    // 6. Load saved lists
     loadSavedLists();
-    // Initialize home view by default
-    switchView('home');
+    
+    // 7. Initialize home view with default/demo data
+    initializeHomeView();
+    
+    // 8. Add resize listener for charts
+    window.addEventListener('resize', debounce(() => {
+        resizeAllCharts();
+    }, 250));
+    
+    console.log('[Init] App initialization complete');
 });
+
+// Debounce helper for resize
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Initialize home view with proper data
+function initializeHomeView() {
+    // Show home view immediately
+    switchView('home');
+    
+    // Load home data (will show demo data if no real data)
+    loadHomeData();
+}
 </script>
 </body>
 </html>
