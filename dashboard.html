@@ -26,21 +26,168 @@
     <script>
         // ⚠️ PEGA TU TOKEN AQUÍ (entre las comillas):
         const HEET_API_TOKEN = 'PEGA_TU_TOKEN_AQUI';
-        
+
         // Nombre de aplicación para HEET API (no cambiar)
         const HEET_APP_NAME = 'api-docs';
+
+        // ═══════════════════════════════════════════════════════════════
+        // OPTIMIZACIÓN: Sistema de Cache con IndexedDB (5 min TTL)
+        // ═══════════════════════════════════════════════════════════════
+        const CACHE_CONFIG = {
+            DB_NAME: 'CopilotDashboardCache',
+            DB_VERSION: 1,
+            STORE_NAME: 'apiCache',
+            TTL_MS: 5 * 60 * 1000 // 5 minutos
+        };
+
+        let cacheDB = null;
+
+        async function initCacheDB() {
+            if (cacheDB) return cacheDB;
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(CACHE_CONFIG.DB_NAME, CACHE_CONFIG.DB_VERSION);
+                request.onerror = () => {
+                    console.warn('[Cache] IndexedDB no disponible, usando memoria');
+                    resolve(null);
+                };
+                request.onsuccess = () => {
+                    cacheDB = request.result;
+                    resolve(cacheDB);
+                };
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(CACHE_CONFIG.STORE_NAME)) {
+                        db.createObjectStore(CACHE_CONFIG.STORE_NAME, { keyPath: 'key' });
+                    }
+                };
+            });
+        }
+
+        async function getCachedData(key) {
+            const db = await initCacheDB();
+            if (!db) return null;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(CACHE_CONFIG.STORE_NAME, 'readonly');
+                    const store = tx.objectStore(CACHE_CONFIG.STORE_NAME);
+                    const request = store.get(key);
+                    request.onsuccess = () => {
+                        const result = request.result;
+                        if (result && (Date.now() - result.timestamp) < CACHE_CONFIG.TTL_MS) {
+                            console.log('[Cache] HIT:', key);
+                            resolve(result.data);
+                        } else {
+                            resolve(null);
+                        }
+                    };
+                    request.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function setCachedData(key, data) {
+            const db = await initCacheDB();
+            if (!db) return;
+            try {
+                const tx = db.transaction(CACHE_CONFIG.STORE_NAME, 'readwrite');
+                const store = tx.objectStore(CACHE_CONFIG.STORE_NAME);
+                store.put({ key, data, timestamp: Date.now() });
+            } catch (e) {
+                console.warn('[Cache] Error guardando:', e);
+            }
+        }
+
+        async function clearCache() {
+            const db = await initCacheDB();
+            if (!db) return;
+            try {
+                const tx = db.transaction(CACHE_CONFIG.STORE_NAME, 'readwrite');
+                const store = tx.objectStore(CACHE_CONFIG.STORE_NAME);
+                store.clear();
+                console.log('[Cache] Limpiado');
+            } catch (e) {
+                console.warn('[Cache] Error limpiando:', e);
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // OPTIMIZACIÓN: Sistema de Reintentos con Exponential Backoff
+        // ═══════════════════════════════════════════════════════════════
+        const RETRY_CONFIG = {
+            MAX_RETRIES: 3,
+            BASE_DELAY_MS: 1000,
+            MAX_DELAY_MS: 10000
+        };
+
+        async function fetchWithRetry(url, options = {}, retryCount = 0) {
+            try {
+                const response = await fetch(url, options);
+                if (response.status === 429 || response.status >= 500) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                return response;
+            } catch (error) {
+                if (retryCount < RETRY_CONFIG.MAX_RETRIES && !options.signal?.aborted) {
+                    const delay = Math.min(
+                        RETRY_CONFIG.BASE_DELAY_MS * Math.pow(2, retryCount),
+                        RETRY_CONFIG.MAX_DELAY_MS
+                    );
+                    console.log(`[Retry] Intento ${retryCount + 1}/${RETRY_CONFIG.MAX_RETRIES} en ${delay}ms`);
+                    await new Promise(r => setTimeout(r, delay));
+                    return fetchWithRetry(url, options, retryCount + 1);
+                }
+                throw error;
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // OPTIMIZACIÓN: Cola de Concurrencia Limitada
+        // ═══════════════════════════════════════════════════════════════
+        const CONCURRENCY_CONFIG = {
+            MAX_CONCURRENT_USERS: 15,
+            COMMITS_BATCH_SIZE: 50
+        };
+
+        class ConcurrencyQueue {
+            constructor(maxConcurrent) {
+                this.maxConcurrent = maxConcurrent;
+                this.running = 0;
+                this.queue = [];
+            }
+
+            async add(fn) {
+                if (this.running >= this.maxConcurrent) {
+                    await new Promise(resolve => this.queue.push(resolve));
+                }
+                this.running++;
+                try {
+                    return await fn();
+                } finally {
+                    this.running--;
+                    if (this.queue.length > 0) {
+                        const next = this.queue.shift();
+                        next();
+                    }
+                }
+            }
+        }
+
+        // AbortController global para cancelación
+        let currentFetchController = null;
     </script>
     <!-- ============================================================ -->
     
     <style>
-        :root{--hsbc-red:#DB0011;--hsbc-red-light:#FF2D3B;--hsbc-red-dark:#A3000D;--hsbc-red-glow:rgba(219,0,17,0.4);--gold:#D4AF37;--green:#22C55E;--blue:#3B82F6;--purple:#8B5CF6;--cyan:#06B6D4;--amber:#F59E0B}
+        :root{--hsbc-red:#DB0011;--hsbc-red-light:#FF2D3B;--hsbc-red-dark:#A3000D;--hsbc-red-glow:rgba(219,0,17,0.4);--gold:#D4AF37;--green:#22C55E;--blue:#3B82F6;--purple:#8B5CF6;--cyan:#06B6D4;--amber:#F59E0B;--z-topbar:50;--z-sidebar:100;--z-mobile-overlay:500;--z-dropdown:1000;--z-chart-overlay:1000;--z-chart-maximized:1001;--z-modal:9000;--z-loading:9500;--z-toast:10000;--z-tooltip:10000;--z-login:10001;--overlay-light:rgba(0,0,0,0.5);--overlay-medium:rgba(0,0,0,0.75);--overlay-heavy:rgba(5,5,7,0.92);--overlay-blur-sm:4px;--overlay-blur-lg:8px}
         [data-theme="dark"]{--bg-primary:#050507;--bg-secondary:#0A0A0E;--bg-card:#12121A;--bg-card-hover:#1A1A24;--bg-input:rgba(255,255,255,0.05);--border-color:rgba(255,255,255,0.08);--border-hover:rgba(255,255,255,0.15);--text-primary:#FFFFFF;--text-secondary:#9898A6;--text-muted:#64647A;--shadow-card:0 4px 24px rgba(0,0,0,0.4);--shadow-hover:0 12px 40px rgba(0,0,0,0.5)}
         [data-theme="light"]{--bg-primary:#F8F9FC;--bg-secondary:#FFFFFF;--bg-card:#FFFFFF;--bg-card-hover:#F3F4F8;--bg-input:rgba(0,0,0,0.04);--border-color:rgba(0,0,0,0.08);--border-hover:rgba(0,0,0,0.15);--text-primary:#1A1A2E;--text-secondary:#5A5A72;--text-muted:#8A8AA2;--shadow-card:0 2px 12px rgba(0,0,0,0.08);--shadow-hover:0 8px 30px rgba(0,0,0,0.12)}
         *{margin:0;padding:0;box-sizing:border-box}
         body{font-family:'Outfit',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;transition:background 0.3s,color 0.3s}
         
         /* ========== LOGIN SCREEN ========== */
-        .login-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,var(--bg-primary) 0%,#0A0A12 100%);display:flex;align-items:center;justify-content:center;z-index:10000;transition:opacity 0.5s,visibility 0.5s}
+        .login-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,var(--bg-primary) 0%,#0A0A12 100%);display:flex;align-items:center;justify-content:center;z-index:var(--z-login);transition:opacity 0.5s,visibility 0.5s}
         .login-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
         .login-container{width:100%;max-width:440px;padding:2rem}
         .login-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:24px;padding:2.5rem;box-shadow:0 25px 80px rgba(0,0,0,0.5);position:relative;overflow:hidden}
@@ -72,7 +219,7 @@
         .app-container.visible{display:flex;min-height:100vh}
         
         /* ========== SLIDE MENU (SIDEBAR) ========== */
-        .sidebar{width:280px;min-width:280px;background:var(--bg-secondary);border-right:1px solid var(--border-color);display:flex;flex-direction:column;transition:all 0.3s ease;position:fixed;left:0;top:0;bottom:0;z-index:100;overflow:hidden}
+        .sidebar{width:280px;min-width:280px;background:var(--bg-secondary);border-right:1px solid var(--border-color);display:flex;flex-direction:column;transition:all 0.3s ease;position:fixed;left:0;top:0;bottom:0;z-index:var(--z-sidebar);overflow:hidden}
         .sidebar.collapsed{width:72px;min-width:72px}
         .sidebar.collapsed .sidebar-brand-text,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-group-title,.sidebar.collapsed .user-panel-info,.sidebar.collapsed .sidebar-footer-text{display:none}
         .sidebar.collapsed .nav-item{justify-content:center;padding:0.875rem}
@@ -133,7 +280,7 @@
         .main-wrapper{flex:1;margin-left:280px;transition:margin-left 0.3s ease;min-height:100vh;display:flex;flex-direction:column}
         .sidebar.collapsed ~ .main-wrapper{margin-left:72px}
         
-        .top-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;min-height:56px;flex-wrap:nowrap;gap:1rem}
+        .top-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:var(--z-topbar);min-height:56px;flex-wrap:nowrap;gap:1rem}
         .top-bar-left{display:flex;align-items:center;gap:1rem;flex-shrink:1;min-width:0;overflow:hidden}
         .breadcrumb{display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .breadcrumb-item{display:flex;align-items:center;gap:0.5rem;flex-shrink:0}
@@ -223,7 +370,7 @@
         .user-info{text-align:left}
         .user-name{font-size:0.85rem;font-weight:600}
         .user-role{font-size:0.7rem;color:var(--text-muted)}
-        .user-dropdown-menu{position:absolute;top:100%;right:0;margin-top:0.5rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:var(--shadow-card);min-width:200px;opacity:0;visibility:hidden;transform:translateY(-10px);transition:all 0.2s;z-index:1000;overflow:hidden}
+        .user-dropdown-menu{position:absolute;top:100%;right:0;margin-top:0.5rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:var(--shadow-card);min-width:200px;opacity:0;visibility:hidden;transform:translateY(-10px);transition:all 0.2s;z-index:var(--z-dropdown);overflow:hidden}
         .user-dropdown.open .user-dropdown-menu{opacity:1;visibility:visible;transform:translateY(0)}
         .user-dropdown-item{display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem;color:var(--text-primary);font-size:0.9rem;cursor:pointer;transition:background 0.2s}
         .user-dropdown-item:hover{background:var(--bg-card-hover)}
@@ -232,7 +379,7 @@
         .user-dropdown-divider{height:1px;background:var(--border-color);margin:0.5rem 0}
         
         /* ========== ENHANCED LOADING OVERLAY ========== */
-        .loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(5,5,7,0.95);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9999;backdrop-filter:blur(8px)}
+        .loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--overlay-heavy);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:var(--z-loading);backdrop-filter:blur(var(--overlay-blur-lg))}
         .loading-overlay.active{display:flex}
         .loading-content{text-align:center;max-width:400px;padding:2rem}
         .loading-logo{width:80px;height:80px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;box-shadow:0 8px 32px var(--hsbc-red-glow);animation:pulse 2s ease-in-out infinite}
@@ -254,7 +401,14 @@
         .loading-detail-value{font-size:0.85rem;font-weight:600;color:var(--text-primary)}
         .spinner-mini{width:16px;height:16px;border:2px solid var(--border-color);border-top-color:var(--hsbc-red);border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;margin-right:0.5rem}
         @keyframes spin{to{transform:rotate(360deg)}}
-        
+        .spinner{width:56px;height:56px;border:3px solid rgba(255,255,255,0.2);border-top-color:var(--hsbc-red);border-radius:50%;animation:spin 0.8s linear infinite}
+        .loading-text{color:white;font-size:0.95rem;text-align:center;white-space:pre-line;line-height:1.8;font-family:'SF Mono','Fira Code',monospace;background:rgba(0,0,0,0.5);padding:1.25rem 2rem;border-radius:12px;max-width:450px;min-width:320px}
+        .cancel-btn{margin-top:1.5rem;padding:0.75rem 1.5rem;background:rgba(220,38,38,0.15);border:1px solid rgba(220,38,38,0.3);color:#DC2626;border-radius:10px;font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+        .cancel-btn:hover{background:rgba(220,38,38,0.25);border-color:rgba(220,38,38,0.5)}
+        .cancel-btn svg{width:18px;height:18px}
+        .cache-indicator{display:inline-flex;align-items:center;gap:0.25rem;font-size:0.75rem;color:var(--green);padding:0.25rem 0.5rem;background:rgba(34,197,94,0.1);border-radius:6px;margin-left:0.5rem}
+        .cache-indicator svg{width:12px;height:12px}
+
         /* ========== GLOBAL FOOTER ========== */
         .app-footer{text-align:center;padding:2rem 1rem;margin-top:2rem;border-top:1px solid var(--border-color);color:var(--text-muted);font-size:0.85rem}
         .app-footer .heart{color:var(--hsbc-red);display:inline-block;animation:heartbeat 1.5s ease-in-out infinite}
@@ -273,7 +427,7 @@
         .lang-btn{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:10px;color:var(--text-primary);font-family:inherit;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s}
         .lang-btn:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
         .lang-btn .flag{font-size:1.1rem}
-        .lang-dropdown{position:absolute;top:100%;right:0;margin-top:0.5rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:var(--shadow-card);overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-10px);transition:all 0.2s;z-index:1000;min-width:140px}
+        .lang-dropdown{position:absolute;top:100%;right:0;margin-top:0.5rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:var(--shadow-card);overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-10px);transition:all 0.2s;z-index:var(--z-dropdown);min-width:140px}
         .lang-selector.open .lang-dropdown{opacity:1;visibility:visible;transform:translateY(0)}
         .lang-option{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;cursor:pointer;transition:background 0.2s;font-size:0.9rem}
         .lang-option:hover{background:var(--bg-card-hover)}
@@ -503,9 +657,9 @@
         .chart-card:hover .chart-actions{opacity:1}
         .chart-action-btn{width:28px;height:28px;border:none;border-radius:6px;background:var(--bg-secondary);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:14px}
         .chart-action-btn:hover{background:var(--hsbc-red);color:white}
-        .chart-card.maximized{position:fixed!important;top:20px!important;left:20px!important;right:20px!important;bottom:20px!important;width:auto!important;height:auto!important;z-index:1001;grid-column:span 1!important;resize:none}
+        .chart-card.maximized{position:fixed!important;top:20px!important;left:20px!important;right:20px!important;bottom:20px!important;width:auto!important;height:auto!important;z-index:var(--z-chart-maximized);grid-column:span 1!important;resize:none}
         .chart-card.maximized .chart-container{height:calc(100% - 100px)!important}
-        .chart-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:1000}
+        .chart-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--overlay-medium);backdrop-filter:blur(var(--overlay-blur-sm));z-index:var(--z-chart-overlay)}
         .chart-overlay.active{display:block}
         .chart-card:hover{box-shadow:var(--shadow-hover)}
         .chart-card.span-12{grid-column:span 12}.chart-card.span-8{grid-column:span 8}.chart-card.span-6{grid-column:span 6}.chart-card.span-4{grid-column:span 4}.chart-card.span-3{grid-column:span 3}
@@ -779,16 +933,11 @@
         .badge.low{background:rgba(239,68,68,0.2);color:#EF4444}
         .badge.neutral{background:var(--bg-input);color:var(--text-muted)}
         .view{display:none}.view.active{display:block}
-        .loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.5rem;z-index:9999}
-        .loading-overlay.active{display:flex}
-        .spinner{width:56px;height:56px;border:3px solid rgba(255,255,255,0.2);border-top-color:var(--hsbc-red);border-radius:50%;animation:spin 0.8s linear infinite}
-        @keyframes spin{to{transform:rotate(360deg)}}
-        .loading-text{color:white;font-size:0.95rem;text-align:center;white-space:pre-line;line-height:1.8;font-family:'SF Mono','Fira Code',monospace;background:rgba(0,0,0,0.5);padding:1.25rem 2rem;border-radius:12px;max-width:450px;min-width:320px}
-        .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:10000;display:flex;flex-direction:column;gap:0.5rem}
+        .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:var(--z-toast);display:flex;flex-direction:column;gap:0.5rem}
         .toast{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:0.875rem 1.25rem;display:flex;align-items:center;gap:0.75rem;box-shadow:var(--shadow-hover);animation:slideIn 0.3s ease}
         .toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--hsbc-red)}
         @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
-        .tooltip{position:fixed;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:0.5rem 0.75rem;font-size:0.8rem;pointer-events:none;z-index:10000;box-shadow:var(--shadow-hover);opacity:0;transition:opacity 0.15s;max-width:250px}
+        .tooltip{position:fixed;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:0.5rem 0.75rem;font-size:0.8rem;pointer-events:none;z-index:var(--z-tooltip);box-shadow:var(--shadow-hover);opacity:0;transition:opacity 0.15s;max-width:250px}
         .tooltip.active{opacity:1}
         .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem;color:var(--text-secondary);text-align:center}
         
@@ -931,7 +1080,7 @@
             .sidebar .nav-item{justify-content:flex-start;padding:0.65rem 1rem}
             .main-content{margin-left:0}
             .mobile-menu-btn{display:flex !important}
-            .mobile-overlay{display:block;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;opacity:0;visibility:hidden;transition:all 0.3s}
+            .mobile-overlay{display:block;position:fixed;inset:0;background:var(--overlay-light);z-index:var(--z-mobile-overlay);opacity:0;visibility:hidden;transition:all 0.3s}
             .mobile-overlay.active{opacity:1;visibility:visible}
         }
         
@@ -995,6 +1144,130 @@
             .nav-divider{display:none}
             .nav-group-buttons button{padding:0.4rem 0.75rem;font-size:0.8rem}
             .nav-group-buttons button span{display:none}
+        }
+
+        /* ========== HELP SECTION STYLES ========== */
+        .help-section{padding:2rem;max-width:1200px;margin:0 auto}
+        .help-header{background:linear-gradient(135deg,var(--bg-card) 0%,var(--bg-card-hover) 100%);border:1px solid var(--border-color);border-radius:20px;padding:2rem;margin-bottom:2rem;display:flex;align-items:center}
+        .help-header-content{display:flex;align-items:center;gap:1.5rem}
+        .help-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px var(--hsbc-red-glow)}
+        .help-icon svg{width:32px;height:32px;color:white}
+        .help-title{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:0.25rem}
+        .help-subtitle{color:var(--text-secondary);font-size:1rem}
+
+        .help-toc{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;margin-bottom:2rem}
+        .help-toc h3{font-size:1rem;margin-bottom:1rem;color:var(--text-secondary)}
+        .help-toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem}
+        .help-toc-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:10px;color:var(--text-primary);text-decoration:none;transition:all 0.2s;cursor:pointer}
+        .help-toc-item:hover{background:var(--bg-card-hover);border-color:var(--hsbc-red);transform:translateY(-2px)}
+        .help-toc-number{width:24px;height:24px;background:var(--hsbc-red);color:white;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700}
+
+        .help-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;margin-bottom:1.5rem;overflow:hidden}
+        .help-card-header{display:flex;align-items:center;gap:1rem;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border-color);background:var(--bg-input)}
+        .help-card-icon{font-size:1.5rem}
+        .help-card-header h2{font-size:1.25rem;font-weight:600}
+        .help-card-body{padding:1.5rem}
+        .help-intro{font-size:1rem;color:var(--text-secondary);margin-bottom:1.5rem;line-height:1.6}
+
+        .help-data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:1.5rem}
+        .help-data-box{border:1px solid var(--border-color);border-radius:12px;overflow:hidden}
+        .help-data-header{padding:0.75rem 1rem;font-family:'SF Mono','Fira Code',monospace;font-size:0.85rem;display:flex;align-items:center;gap:0.75rem}
+        .help-data-header.api-seats{background:linear-gradient(135deg,rgba(219,0,17,0.15),rgba(219,0,17,0.05))}
+        .help-data-header.api-commits{background:linear-gradient(135deg,rgba(59,130,246,0.15),rgba(59,130,246,0.05))}
+        .help-api-badge{background:var(--hsbc-red);color:white;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.7rem;font-weight:700}
+        .help-data-content{padding:1rem}
+        .help-data-content h4{font-size:1rem;margin-bottom:0.5rem}
+        .help-data-content p{font-size:0.9rem;color:var(--text-secondary);margin-bottom:1rem}
+        .help-data-example{background:var(--bg-input);border-radius:8px;padding:0.75rem;margin-bottom:0.75rem}
+        .help-data-example pre{font-family:'SF Mono','Fira Code',monospace;font-size:0.8rem;color:var(--text-primary);white-space:pre-wrap;margin:0.5rem 0 0}
+        .help-label{font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
+
+        .help-note{padding:1rem;border-radius:10px;font-size:0.9rem;display:flex;flex-direction:column;gap:0.5rem}
+        .help-note.info{background:rgba(59,130,246,0.1);border-left:4px solid #3B82F6}
+        .help-note.warning{background:rgba(245,158,11,0.1);border-left:4px solid #F59E0B}
+        .help-note.success{background:rgba(34,197,94,0.1);border-left:4px solid #22C55E}
+        .help-note ul{margin:0.5rem 0 0 1.5rem}
+        .help-note li{margin-bottom:0.25rem}
+
+        .help-correlation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1.5rem}
+        .help-corr-box{border:1px solid var(--border-color);border-radius:12px;padding:1.25rem;text-align:center}
+        .help-corr-box.with-both{background:linear-gradient(135deg,rgba(34,197,94,0.1),rgba(34,197,94,0.02));border-color:rgba(34,197,94,0.3)}
+        .help-corr-box.only-copilot{background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.02));border-color:rgba(245,158,11,0.3)}
+        .help-corr-box.only-commits{background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(59,130,246,0.02));border-color:rgba(59,130,246,0.3)}
+        .help-corr-box.inactive{background:linear-gradient(135deg,rgba(107,114,128,0.1),rgba(107,114,128,0.02));border-color:rgba(107,114,128,0.3)}
+        .help-corr-icon{font-size:1.75rem;margin-bottom:0.5rem}
+        .help-corr-box h4{font-size:1rem;margin-bottom:0.5rem}
+        .help-corr-condition{font-family:'SF Mono','Fira Code',monospace;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem}
+        .help-corr-meaning{font-size:0.9rem;color:var(--text-secondary);margin-bottom:0.5rem}
+        .help-corr-example{font-size:0.8rem;color:var(--text-muted);font-style:italic}
+
+        .help-formula-box{background:var(--bg-input);border:1px solid var(--border-color);border-radius:12px;padding:1.25rem}
+        .help-formula-box h4{font-size:1rem;margin-bottom:1rem}
+        .help-formula-grid{display:flex;flex-direction:column;gap:0.75rem}
+        .help-formula{display:flex;flex-direction:column;gap:0.25rem}
+        .help-formula-name{font-size:0.85rem;font-weight:600;color:var(--text-secondary)}
+        .help-formula code{font-family:'SF Mono','Fira Code',monospace;font-size:0.85rem;background:var(--bg-card);padding:0.5rem 0.75rem;border-radius:6px;border:1px solid var(--border-color)}
+
+        .help-metrics-table{overflow-x:auto}
+        .help-metrics-table table{width:100%;border-collapse:collapse}
+        .help-metrics-table th,.help-metrics-table td{padding:1rem;text-align:left;border-bottom:1px solid var(--border-color)}
+        .help-metrics-table th{background:var(--bg-input);font-weight:600;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted)}
+        .help-metrics-table td{font-size:0.9rem}
+        .help-metrics-table code{font-family:'SF Mono','Fira Code',monospace;font-size:0.8rem;background:var(--bg-input);padding:0.25rem 0.5rem;border-radius:4px}
+        .help-metric-meaning{display:block;margin-bottom:0.5rem;color:var(--text-secondary)}
+        .help-metric-example{font-size:0.85rem;background:var(--bg-input);padding:0.75rem;border-radius:6px;margin-top:0.5rem}
+
+        .help-adoption-formula{background:var(--bg-input);border:1px solid var(--border-color);border-radius:10px;padding:1rem;text-align:center;margin-bottom:1.5rem}
+        .help-adoption-formula code{font-family:'SF Mono','Fira Code',monospace;font-size:1rem}
+
+        .help-levels-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+        .help-level{border:1px solid var(--border-color);border-radius:12px;padding:1.25rem}
+        .help-level-header{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem}
+        .help-level-icon{font-size:1.25rem}
+        .help-level-name{font-size:1rem;font-weight:600}
+        .help-level-range{font-family:'SF Mono','Fira Code',monospace;font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem;padding:0.25rem 0.5rem;background:var(--bg-input);border-radius:4px;display:inline-block}
+        .help-level p{font-size:0.9rem;color:var(--text-secondary);line-height:1.5}
+        .help-level.power-user{background:linear-gradient(135deg,rgba(34,197,94,0.1),transparent);border-color:rgba(34,197,94,0.3)}
+        .help-level.regular{background:linear-gradient(135deg,rgba(59,130,246,0.1),transparent);border-color:rgba(59,130,246,0.3)}
+        .help-level.occasional{background:linear-gradient(135deg,rgba(245,158,11,0.1),transparent);border-color:rgba(245,158,11,0.3)}
+        .help-level.inactive{background:linear-gradient(135deg,rgba(107,114,128,0.1),transparent);border-color:rgba(107,114,128,0.3)}
+
+        .help-team-metrics{display:flex;flex-direction:column;gap:1rem}
+        .help-team-metric{display:flex;gap:1rem;padding:1rem;background:var(--bg-input);border-radius:10px;border:1px solid var(--border-color)}
+        .help-team-icon{font-size:1.5rem;flex-shrink:0}
+        .help-team-content{flex:1}
+        .help-team-content h4{font-size:1rem;margin-bottom:0.5rem}
+        .help-team-content code{font-family:'SF Mono','Fira Code',monospace;font-size:0.8rem;background:var(--bg-card);padding:0.25rem 0.5rem;border-radius:4px;display:block;margin-bottom:0.5rem}
+        .help-team-content p{font-size:0.85rem;color:var(--text-secondary)}
+        .help-mini-table{width:100%;font-size:0.85rem;margin-top:0.5rem}
+        .help-mini-table td{padding:0.25rem 0.5rem;border-bottom:1px solid var(--border-color)}
+        .help-mini-table td:first-child{font-weight:500}
+        .help-mini-table td:last-child{color:var(--text-muted);text-align:right}
+
+        .help-example-box{background:var(--bg-input);border:1px solid var(--border-color);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+        .help-example-box h4{font-size:1.1rem;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border-color)}
+        .help-example-data{display:grid;grid-template-columns:1fr 1.5fr;gap:1.5rem;margin-bottom:1rem}
+        .help-example-input h5,.help-example-calc h5{font-size:0.9rem;color:var(--text-muted);margin-bottom:0.75rem}
+        .help-example-input ul{margin:0;padding-left:1.25rem}
+        .help-example-input li{margin-bottom:0.5rem;font-size:0.9rem}
+        .help-calc-step{display:flex;align-items:baseline;gap:0.5rem;margin-bottom:0.5rem;font-size:0.9rem}
+        .help-calc-step span{color:var(--text-muted);min-width:130px}
+        .help-calc-step code{font-family:'SF Mono','Fira Code',monospace;font-size:0.85rem}
+        .help-calc-step.highlight{background:rgba(34,197,94,0.1);padding:0.5rem 0.75rem;border-radius:6px;margin:0.5rem 0}
+        .help-calc-step.highlight code{color:#22C55E}
+
+        .help-quick-ref{border:2px solid var(--hsbc-red)}
+        .help-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0.75rem}
+        .help-quick-item{display:flex;justify-content:space-between;align-items:center;padding:0.75rem 1rem;background:var(--bg-input);border-radius:8px}
+        .help-quick-label{font-weight:600;font-size:0.9rem}
+        .help-quick-meaning{font-size:0.85rem;color:var(--text-secondary)}
+
+        @media(max-width:768px){
+            .help-section{padding:1rem}
+            .help-header{padding:1.5rem}
+            .help-title{font-size:1.5rem}
+            .help-data-grid,.help-correlation-grid,.help-levels-grid{grid-template-columns:1fr}
+            .help-example-data{grid-template-columns:1fr}
         }
     </style>
 </head>
@@ -1116,6 +1389,16 @@
                 </div>
             </div>
             
+            <!-- HELP & DOCS -->
+            <div class="nav-group">
+                <div class="nav-group-title">Documentation</div>
+                <div class="nav-item" data-view="help" onclick="switchView('help')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+                    <span class="nav-label">Metrics Guide</span>
+                    <span class="nav-badge blue">Help</span>
+                </div>
+            </div>
+
             <!-- EXPORTS -->
             <div class="nav-group">
                 <div class="nav-group-title">Reports & Exports</div>
@@ -1404,7 +1687,15 @@
                             <span class="loading-detail-label">Current task</span>
                             <span class="loading-detail-value" id="loadingTask"><span class="spinner-mini"></span>Initializing</span>
                         </div>
+                        <div class="loading-detail-row" id="cacheStatusRow" style="display:none;">
+                            <span class="loading-detail-label">Cache status</span>
+                            <span class="loading-detail-value" id="cacheStatus">-</span>
+                        </div>
                     </div>
+                    <button class="cancel-btn" id="cancelFetchBtn" onclick="cancelCurrentFetch()" style="display:none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+                        Cancelar operación
+                    </button>
                 </div>
             </div>
             
@@ -2916,12 +3207,484 @@
             </div>
         </div>
     </div>
-    
+
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <!-- HELP SECTION - METRICS GUIDE                                                 -->
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <div class="help-section" id="helpSection" style="display:none;">
+        <div class="help-header">
+            <div class="help-header-content">
+                <div class="help-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+                </div>
+                <div>
+                    <h1 class="help-title">Metrics Guide</h1>
+                    <p class="help-subtitle">Guía completa para entender las métricas de GitHub Copilot Analytics</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="help-toc">
+            <h3>📚 Contenido</h3>
+            <div class="help-toc-grid">
+                <a href="#help-data-sources" class="help-toc-item">
+                    <span class="help-toc-number">1</span>
+                    <span>Fuentes de Datos</span>
+                </a>
+                <a href="#help-correlation" class="help-toc-item">
+                    <span class="help-toc-number">2</span>
+                    <span>Cálculo de Correlación</span>
+                </a>
+                <a href="#help-productivity" class="help-toc-item">
+                    <span class="help-toc-number">3</span>
+                    <span>Métricas de Productividad</span>
+                </a>
+                <a href="#help-adoption" class="help-toc-item">
+                    <span class="help-toc-number">4</span>
+                    <span>Niveles de Adopción</span>
+                </a>
+                <a href="#help-bulk" class="help-toc-item">
+                    <span class="help-toc-number">5</span>
+                    <span>Métricas de Equipo</span>
+                </a>
+                <a href="#help-examples" class="help-toc-item">
+                    <span class="help-toc-number">6</span>
+                    <span>Ejemplos Prácticos</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Section 1: Data Sources -->
+        <div class="help-card" id="help-data-sources">
+            <div class="help-card-header">
+                <span class="help-card-icon">📊</span>
+                <h2>1. Fuentes de Datos</h2>
+            </div>
+            <div class="help-card-body">
+                <p class="help-intro">El dashboard obtiene datos de dos APIs principales de HEET:</p>
+
+                <div class="help-data-grid">
+                    <div class="help-data-box">
+                        <div class="help-data-header api-seats">
+                            <span class="help-api-badge">API</span>
+                            <code>/copilot/v1/seats/{psid}</code>
+                        </div>
+                        <div class="help-data-content">
+                            <h4>Datos de Actividad Copilot</h4>
+                            <p>Indica qué días el usuario tuvo Copilot <strong>activo</strong> en su IDE.</p>
+                            <div class="help-data-example">
+                                <span class="help-label">Estructura:</span>
+                                <pre>activity: {
+  "2024-01-15": true,   // Copilot ACTIVO
+  "2024-01-16": false,  // Copilot INACTIVO
+  "2024-01-17": true    // Copilot ACTIVO
+}</pre>
+                            </div>
+                            <div class="help-note info">
+                                <strong>⚠️ Importante:</strong> <code>true</code> significa que Copilot estuvo habilitado y el usuario interactuó con sugerencias ese día.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="help-data-box">
+                        <div class="help-data-header api-commits">
+                            <span class="help-api-badge">API</span>
+                            <code>/source-code/v1/calendars/commits</code>
+                        </div>
+                        <div class="help-data-content">
+                            <h4>Datos de Commits</h4>
+                            <p>Cantidad de commits realizados por el usuario cada día.</p>
+                            <div class="help-data-example">
+                                <span class="help-label">Estructura:</span>
+                                <pre>commits: {
+  "2024-01-15": 5,   // 5 commits
+  "2024-01-16": 0,   // Sin commits
+  "2024-01-17": 12   // 12 commits
+}</pre>
+                            </div>
+                            <div class="help-note warning">
+                                <strong>📝 Nota:</strong> Un día sin registro en commits equivale a 0 commits.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Correlation Calculation -->
+        <div class="help-card" id="help-correlation">
+            <div class="help-card-header">
+                <span class="help-card-icon">🔗</span>
+                <h2>2. Cálculo de Correlación</h2>
+            </div>
+            <div class="help-card-body">
+                <p class="help-intro">El núcleo del análisis es clasificar cada día en 4 categorías basándose en la combinación de actividad Copilot y commits:</p>
+
+                <div class="help-correlation-grid">
+                    <div class="help-corr-box with-both">
+                        <div class="help-corr-icon">✅ + 📝</div>
+                        <h4>Días Con Ambos</h4>
+                        <p class="help-corr-condition">Copilot = <strong>true</strong> Y Commits > 0</p>
+                        <p class="help-corr-meaning">Días productivos CON asistencia de Copilot</p>
+                        <div class="help-corr-example">Ejemplo: Copilot activo + 5 commits</div>
+                    </div>
+
+                    <div class="help-corr-box only-copilot">
+                        <div class="help-corr-icon">✅ + ⭕</div>
+                        <h4>Solo Copilot</h4>
+                        <p class="help-corr-condition">Copilot = <strong>true</strong> Y Commits = 0</p>
+                        <p class="help-corr-meaning">Copilot activo pero sin producción de código</p>
+                        <div class="help-corr-example">Ejemplo: Revisando código, meetings, etc.</div>
+                    </div>
+
+                    <div class="help-corr-box only-commits">
+                        <div class="help-corr-icon">❌ + 📝</div>
+                        <h4>Solo Commits</h4>
+                        <p class="help-corr-condition">Copilot = <strong>false</strong> Y Commits > 0</p>
+                        <p class="help-corr-meaning">Productivo SIN Copilot (línea base)</p>
+                        <div class="help-corr-example">Ejemplo: 8 commits sin usar Copilot</div>
+                    </div>
+
+                    <div class="help-corr-box inactive">
+                        <div class="help-corr-icon">❌ + ⭕</div>
+                        <h4>Días Inactivos</h4>
+                        <p class="help-corr-condition">Copilot = <strong>false</strong> Y Commits = 0</p>
+                        <p class="help-corr-meaning">Sin actividad registrada</p>
+                        <div class="help-corr-example">Ejemplo: Vacaciones, fines de semana</div>
+                    </div>
+                </div>
+
+                <div class="help-formula-box">
+                    <h4>📐 Fórmulas de Cálculo</h4>
+                    <div class="help-formula-grid">
+                        <div class="help-formula">
+                            <span class="help-formula-name">Promedio CON Copilot</span>
+                            <code>avgWithCopilot = Σ(commits en días "Con Ambos") / count(días "Con Ambos")</code>
+                        </div>
+                        <div class="help-formula">
+                            <span class="help-formula-name">Promedio SIN Copilot</span>
+                            <code>avgWithoutCopilot = Σ(commits en días "Solo Commits") / count(días "Solo Commits")</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Productivity Metrics -->
+        <div class="help-card" id="help-productivity">
+            <div class="help-card-header">
+                <span class="help-card-icon">📈</span>
+                <h2>3. Métricas de Productividad</h2>
+            </div>
+            <div class="help-card-body">
+                <div class="help-metrics-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Métrica</th>
+                                <th>Fórmula</th>
+                                <th>Interpretación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Productivity Boost</strong></td>
+                                <td><code>((avgWith - avgWithout) / avgWithout) × 100</code></td>
+                                <td>
+                                    <span class="help-metric-meaning">% de mejora en productividad con Copilot</span>
+                                    <div class="help-metric-example">
+                                        Si avgWith=8 y avgWithout=5:<br>
+                                        Boost = ((8-5)/5)×100 = <strong>60%</strong>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Commits Adicionales</strong></td>
+                                <td><code>(avgWith - avgWithout) × días "Con Ambos"</code></td>
+                                <td>
+                                    <span class="help-metric-meaning">Commits extra atribuidos a Copilot</span>
+                                    <div class="help-metric-example">
+                                        Si diferencia=3 y días=20:<br>
+                                        Extra = 3 × 20 = <strong>60 commits</strong>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Eficiencia Diaria</strong></td>
+                                <td><code>totalCommits / díasConCommits</code></td>
+                                <td>
+                                    <span class="help-metric-meaning">Promedio de commits por día activo</span>
+                                    <div class="help-metric-example">
+                                        Si total=150 y días=30:<br>
+                                        Eficiencia = <strong>5 commits/día</strong>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>ROI (Return on Investment)</strong></td>
+                                <td><code>1 + (avgBoost / 100)</code></td>
+                                <td>
+                                    <span class="help-metric-meaning">Multiplicador de productividad</span>
+                                    <div class="help-metric-example">
+                                        Si boost=50%:<br>
+                                        ROI = 1 + 0.5 = <strong>1.5x</strong>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="help-note success">
+                    <strong>💡 Interpretación del Boost:</strong>
+                    <ul>
+                        <li><strong>0-20%:</strong> Mejora marginal, explorar más funciones de Copilot</li>
+                        <li><strong>20-50%:</strong> Mejora significativa, buen aprovechamiento</li>
+                        <li><strong>50%+:</strong> Mejora excepcional, usuario avanzado</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Adoption Levels -->
+        <div class="help-card" id="help-adoption">
+            <div class="help-card-header">
+                <span class="help-card-icon">🎯</span>
+                <h2>4. Niveles de Adopción</h2>
+            </div>
+            <div class="help-card-body">
+                <p class="help-intro">Los usuarios se clasifican según el porcentaje de días con Copilot activo:</p>
+
+                <div class="help-adoption-formula">
+                    <code>% Adopción = (días con Copilot activo / días totales en el período) × 100</code>
+                </div>
+
+                <div class="help-levels-grid">
+                    <div class="help-level power-user">
+                        <div class="help-level-header">
+                            <span class="help-level-icon">🏆</span>
+                            <span class="help-level-name">Power User</span>
+                        </div>
+                        <div class="help-level-range">≥ 70% adopción</div>
+                        <p>Usuario avanzado que aprovecha Copilot consistentemente. Máximo beneficio de la herramienta.</p>
+                    </div>
+
+                    <div class="help-level regular">
+                        <div class="help-level-header">
+                            <span class="help-level-icon">👤</span>
+                            <span class="help-level-name">Regular</span>
+                        </div>
+                        <div class="help-level-range">30% - 69% adopción</div>
+                        <p>Uso moderado de Copilot. Oportunidad de incrementar uso para mayor beneficio.</p>
+                    </div>
+
+                    <div class="help-level occasional">
+                        <div class="help-level-header">
+                            <span class="help-level-icon">⏰</span>
+                            <span class="help-level-name">Ocasional</span>
+                        </div>
+                        <div class="help-level-range">1% - 29% adopción</div>
+                        <p>Uso esporádico. Puede necesitar entrenamiento o soporte técnico.</p>
+                    </div>
+
+                    <div class="help-level inactive">
+                        <div class="help-level-header">
+                            <span class="help-level-icon">💤</span>
+                            <span class="help-level-name">Inactivo</span>
+                        </div>
+                        <div class="help-level-range">0% adopción</div>
+                        <p>Sin uso de Copilot en el período. Verificar licencia o configuración.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: Team Metrics -->
+        <div class="help-card" id="help-bulk">
+            <div class="help-card-header">
+                <span class="help-card-icon">👥</span>
+                <h2>5. Métricas de Equipo (Bulk)</h2>
+            </div>
+            <div class="help-card-body">
+                <p class="help-intro">Cuando cargas múltiples usuarios, estas métricas agregan los datos de todo el equipo:</p>
+
+                <div class="help-team-metrics">
+                    <div class="help-team-metric">
+                        <span class="help-team-icon">📊</span>
+                        <div class="help-team-content">
+                            <h4>Boost Promedio del Equipo</h4>
+                            <code>avgBoost = Σ(boost de cada usuario) / count(usuarios con boost válido)</code>
+                            <p>Solo considera usuarios que tienen días con Y sin Copilot (para comparación válida).</p>
+                        </div>
+                    </div>
+
+                    <div class="help-team-metric">
+                        <span class="help-team-icon">👥</span>
+                        <div class="help-team-content">
+                            <h4>Usuarios Activos</h4>
+                            <code>activeUsers = count(usuarios donde díasCopilot > 0)</code>
+                            <p>Usuarios que han usado Copilot al menos un día en el período.</p>
+                        </div>
+                    </div>
+
+                    <div class="help-team-metric">
+                        <span class="help-team-icon">📈</span>
+                        <div class="help-team-content">
+                            <h4>Timeline de Correlación</h4>
+                            <code>Por cada día: sum(commits con Copilot) vs sum(commits sin Copilot)</code>
+                            <p>Visualiza la distribución temporal de commits con y sin asistencia de AI.</p>
+                        </div>
+                    </div>
+
+                    <div class="help-team-metric">
+                        <span class="help-team-icon">📉</span>
+                        <div class="help-team-content">
+                            <h4>Distribución de Commits</h4>
+                            <table class="help-mini-table">
+                                <tr><td>Inactivos</td><td>0 commits</td></tr>
+                                <tr><td>Bajo</td><td>1-10 commits</td></tr>
+                                <tr><td>Medio</td><td>11-50 commits</td></tr>
+                                <tr><td>Alto</td><td>50+ commits</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 6: Practical Examples -->
+        <div class="help-card" id="help-examples">
+            <div class="help-card-header">
+                <span class="help-card-icon">💡</span>
+                <h2>6. Ejemplos Prácticos</h2>
+            </div>
+            <div class="help-card-body">
+                <div class="help-example-box">
+                    <h4>Ejemplo: Usuario "María García"</h4>
+                    <div class="help-example-data">
+                        <div class="help-example-input">
+                            <h5>Datos de entrada (30 días):</h5>
+                            <ul>
+                                <li>Días con Copilot activo: <strong>21 días</strong></li>
+                                <li>Días con commits: <strong>25 días</strong></li>
+                                <li>Total commits: <strong>150</strong></li>
+                                <li>Commits en días con Copilot: <strong>126</strong> (en 18 días)</li>
+                                <li>Commits en días sin Copilot: <strong>24</strong> (en 7 días)</li>
+                            </ul>
+                        </div>
+                        <div class="help-example-calc">
+                            <h5>Cálculos:</h5>
+                            <div class="help-calc-step">
+                                <span>1. Adopción:</span>
+                                <code>(21/30) × 100 = <strong>70%</strong> → Power User</code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>2. Avg con Copilot:</span>
+                                <code>126 / 18 = <strong>7.0 commits/día</strong></code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>3. Avg sin Copilot:</span>
+                                <code>24 / 7 = <strong>3.4 commits/día</strong></code>
+                            </div>
+                            <div class="help-calc-step highlight">
+                                <span>4. Productivity Boost:</span>
+                                <code>((7.0 - 3.4) / 3.4) × 100 = <strong>+105%</strong></code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>5. Commits adicionales:</span>
+                                <code>(7.0 - 3.4) × 18 = <strong>65 commits extra</strong></code>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="help-note success">
+                        <strong>📊 Interpretación:</strong> María es una Power User con un boost del 105%. Copilot le ayudó a generar aproximadamente 65 commits adicionales que no habría producido sin la herramienta.
+                    </div>
+                </div>
+
+                <div class="help-example-box">
+                    <h4>Ejemplo: Usuario "Carlos López"</h4>
+                    <div class="help-example-data">
+                        <div class="help-example-input">
+                            <h5>Datos de entrada (30 días):</h5>
+                            <ul>
+                                <li>Días con Copilot activo: <strong>5 días</strong></li>
+                                <li>Días con commits: <strong>22 días</strong></li>
+                                <li>Total commits: <strong>88</strong></li>
+                                <li>Commits en días con Copilot: <strong>25</strong> (en 5 días)</li>
+                                <li>Commits en días sin Copilot: <strong>63</strong> (en 17 días)</li>
+                            </ul>
+                        </div>
+                        <div class="help-example-calc">
+                            <h5>Cálculos:</h5>
+                            <div class="help-calc-step">
+                                <span>1. Adopción:</span>
+                                <code>(5/30) × 100 = <strong>17%</strong> → Ocasional</code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>2. Avg con Copilot:</span>
+                                <code>25 / 5 = <strong>5.0 commits/día</strong></code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>3. Avg sin Copilot:</span>
+                                <code>63 / 17 = <strong>3.7 commits/día</strong></code>
+                            </div>
+                            <div class="help-calc-step highlight">
+                                <span>4. Productivity Boost:</span>
+                                <code>((5.0 - 3.7) / 3.7) × 100 = <strong>+35%</strong></code>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="help-note warning">
+                        <strong>📋 Recomendación:</strong> Carlos muestra un boost del 35% cuando usa Copilot, pero su adopción es baja (17%). Incrementar su uso de Copilot podría mejorar significativamente su productividad.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Reference Card -->
+        <div class="help-card help-quick-ref">
+            <div class="help-card-header">
+                <span class="help-card-icon">⚡</span>
+                <h2>Referencia Rápida</h2>
+            </div>
+            <div class="help-card-body">
+                <div class="help-quick-grid">
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Boost Positivo</span>
+                        <span class="help-quick-meaning">Más productivo CON Copilot</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Boost Negativo</span>
+                        <span class="help-quick-meaning">Más productivo SIN Copilot (revisar uso)</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Boost = 0%</span>
+                        <span class="help-quick-meaning">Sin diferencia medible</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">ROI > 1.0</span>
+                        <span class="help-quick-meaning">Retorno positivo de la inversión</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Power User ≥70%</span>
+                        <span class="help-quick-meaning">Alta adopción y consistencia</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Días Inactivos altos</span>
+                        <span class="help-quick-meaning">Considerar fines de semana/vacaciones</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- END help-section -->
+
     <!-- GLOBAL FOOTER -->
     <footer class="app-footer">
         Made with <span class="heart">&#10084;</span> love & passion by <span class="highlight">Engineering Excellence</span>
     </footer>
-    
+
         </main><!-- END main-content -->
     </div><!-- END main-wrapper -->
     </div><!-- END app-container -->
@@ -3029,8 +3792,8 @@
     </div>
 
     <style>
-    .pptx-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; display: flex; align-items: center; justify-content: center; }
-    .pptx-modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
+    .pptx-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; }
+    .pptx-modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay-medium); backdrop-filter: blur(var(--overlay-blur-sm)); }
     .pptx-modal-content { position: relative; background: var(--bg-primary); border-radius: 16px; width: 90%; max-width: 700px; max-height: 85vh; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.3); border: 1px solid var(--border-color); }
     .pptx-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--border-color); background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary)); }
     .pptx-modal-header h2 { margin: 0; font-size: 1.25rem; color: var(--text-primary); }
@@ -3513,7 +4276,7 @@ window.addEventListener('resize', () => {
 // ═══════════════════════════════════════════════════════════════════════════
 // MAIN APPLICATION
 // ═══════════════════════════════════════════════════════════════════════════
-let currentView='individual',allData={users:[],commits:{},activity:{}},charts={ind:{},bulk:{}},sortConfig={key:'commits',dir:'desc'};
+let currentView='home',allData={users:[],commits:{},activity:{}},charts={ind:{},bulk:{}},sortConfig={key:'commits',dir:'desc'};
 function toggleTheme(){const h=document.documentElement,t=h.dataset.theme==='dark'?'light':'dark';h.dataset.theme=t;localStorage.setItem('theme',t);updateChartColors()}
 function loadTheme(){document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}
 function getChartColors(){const d=document.documentElement.dataset.theme==='dark';return{text:d?'#9898A6':'#5A5A72',grid:d?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)'}}
@@ -3839,46 +4602,68 @@ function formatRelativeDate(dateStr) {
     return date.toLocaleDateString();
 }
 
-// Updated switchView function
+// Updated switchView function - optimized for performance
 function switchView(v) {
+    // Skip if already on this view
+    if (currentView === v) return;
+
+    const previousView = currentView;
     currentView = v;
-    
-    // Update sidebar nav items
-    document.querySelectorAll('.nav-item[data-view]').forEach(item => {
-        item.classList.toggle('active', item.dataset.view === v);
-    });
-    
-    // Legacy view toggle buttons (if any remain)
-    document.querySelectorAll('.view-toggle button').forEach(b => {
-        b.classList.toggle('active', b.dataset.view === v);
-    });
-    
-    // Hide ALL views including home
-    const allViews = ['home', 'individual', 'bulk', 'country', 'personal', 'distribution', 'dora'];
-    allViews.forEach(viewName => {
-        const viewEl = document.getElementById(viewName + 'View');
-        if (viewEl) {
-            viewEl.style.display = 'none';
-            viewEl.classList.remove('active');
+
+    // Batch DOM updates
+    requestAnimationFrame(() => {
+        // Update sidebar nav items
+        document.querySelectorAll('.nav-item[data-view]').forEach(item => {
+            item.classList.toggle('active', item.dataset.view === v);
+        });
+
+        // Legacy view toggle buttons (if any remain)
+        document.querySelectorAll('.view-toggle button').forEach(b => {
+            b.classList.toggle('active', b.dataset.view === v);
+        });
+
+        // Hide ALL views including home and help
+        const allViews = ['home', 'individual', 'bulk', 'country', 'personal', 'distribution', 'dora'];
+        allViews.forEach(viewName => {
+            const viewEl = document.getElementById(viewName + 'View');
+            if (viewEl) {
+                viewEl.style.display = 'none';
+                viewEl.classList.remove('active');
+            }
+        });
+
+        // Also hide help section (different structure)
+        const helpSection = document.getElementById('helpSection');
+        if (helpSection) helpSection.style.display = 'none';
+
+        // Show selected view
+        if (v === 'help') {
+            // Help uses helpSection instead of helpView
+            if (helpSection) helpSection.style.display = 'block';
+        } else {
+            const selectedView = document.getElementById(v + 'View');
+            if (selectedView) {
+                selectedView.style.display = 'block';
+                selectedView.classList.add('active');
+            }
         }
+
+        // Resize charts after DOM update
+        requestAnimationFrame(() => {
+            resizeAllCharts();
+        });
     });
-    
-    // Show selected view
-    const selectedView = document.getElementById(v + 'View');
-    if (selectedView) {
-        selectedView.style.display = 'block';
-        selectedView.classList.add('active');
-    }
-    
-    // Force chart resize after view switch (fixes chart size issues)
-    setTimeout(() => {
-        resizeAllCharts();
-    }, 100);
     
     // Special handling per view - refresh data when switching
     switch(v) {
         case 'home':
-            loadHomeData();
+            // Only reload home data if not already loaded or if we have new data
+            if (!homeDataLoaded) {
+                loadHomeData();
+            } else if (homeChart) {
+                // Just resize existing chart
+                homeChart.resize();
+            }
             break;
         case 'individual':
             if (personalData && personalData.commits && Object.keys(personalData.commits).length > 0) {
@@ -4041,50 +4826,140 @@ if(wvEl)charts.ind.workVolume=new Chart(wvEl.getContext('2d'),{type:'bar',data:{
 }
 function parsePSIDsSingle(){const i=document.getElementById('psidSingle').value.trim();return i&&/^\d+$/.test(i)?[i]:[]}
 function parsePSIDsBulk(){return[...new Set(document.getElementById('psidBulkInput').value.split(/[\n,\s]+/).map(x=>x.trim()).filter(x=>x&&/^\d+$/.test(x)))]}
-async function fetchUserData(p,d){
-    const url=`https://api.heet.uk.hsbc/api/code-assistants/copilot/v1/seats/${p}?activityDays=${d}`;
-    try{
-        const res=await fetch(url);
-        if(res.status===404){
+async function fetchUserData(p, d, signal = null){
+    const cacheKey = `user_${p}_${d}`;
+
+    // Intentar obtener del cache
+    const cached = await getCachedData(cacheKey);
+    if (cached) return cached;
+
+    const url = `https://api.heet.uk.hsbc/api/code-assistants/copilot/v1/seats/${p}?activityDays=${d}`;
+    try {
+        const res = await fetchWithRetry(url, { signal });
+        if (res.status === 404) {
             console.log('[fetchUserData] PSID no encontrado (404):', p);
             return null;
         }
-        if(!res.ok){
+        if (!res.ok) {
             console.log('[fetchUserData] Error HTTP para PSID:', p, 'Status:', res.status);
             return null;
         }
-        const data=await res.json();
-        console.log('[fetchUserData] OK:', p, '-', data.name);
-        return{
-            psid:data.psid||p,
-            name:data.name||'Usuario '+p,
-            role:data.role||'N/A',
-            country:data.country||'',
-            activity:data.activity||{}
+        const data = await res.json();
+        const result = {
+            psid: data.psid || p,
+            name: data.name || 'Usuario ' + p,
+            role: data.role || 'N/A',
+            country: data.country || '',
+            activity: data.activity || {}
         };
-    }catch(e){
+        // Guardar en cache
+        await setCachedData(cacheKey, result);
+        console.log('[fetchUserData] OK:', p, '-', data.name);
+        return result;
+    } catch (e) {
+        if (e.name === 'AbortError') {
+            console.log('[fetchUserData] Cancelado para PSID', p);
+            throw e;
+        }
         console.log('[fetchUserData] Error de red para PSID', p);
         return null;
     }
 }
-async function fetchCommitsData(p,s){
-    const url=`https://api.heet.uk.hsbc/api/contributions/source-code/v1/calendars/commits?committedAfter=${s}&psids=${p}`;
-    try{
-        const res=await fetch(url);
-        if(res.status===404){
+// Fetch commits para un solo PSID (usado en vista individual)
+async function fetchCommitsData(p, s, signal = null){
+    const cacheKey = `commits_${p}_${s}`;
+
+    // Intentar obtener del cache
+    const cached = await getCachedData(cacheKey);
+    if (cached) return cached;
+
+    const url = `https://api.heet.uk.hsbc/api/contributions/source-code/v1/calendars/commits?committedAfter=${s}&psids=${p}`;
+    try {
+        const res = await fetchWithRetry(url, { signal });
+        if (res.status === 404) {
             console.log('[fetchCommitsData] Sin commits (404) para PSID:', p);
-            return {[p]:{}};
+            return {[p]: {}};
         }
-        if(!res.ok){
+        if (!res.ok) {
             console.log('[fetchCommitsData] Error HTTP para PSID:', p);
-            return {[p]:{}};
+            return {[p]: {}};
         }
-        const data=await res.json();
+        const data = await res.json();
+        // Guardar en cache
+        await setCachedData(cacheKey, data);
         console.log('[fetchCommitsData] OK:', p);
         return data;
-    }catch(e){
+    } catch (e) {
+        if (e.name === 'AbortError') throw e;
         console.log('[fetchCommitsData] Error de red para PSID', p);
-        return {[p]:{}};
+        return {[p]: {}};
+    }
+}
+
+// Fetch commits en BATCH (hasta 50 PSIDs por request) - OPTIMIZADO
+async function fetchCommitsBatch(psids, startDate, signal = null){
+    if (!psids || psids.length === 0) return {};
+
+    // Verificar cache para PSIDs individuales
+    const results = {};
+    const uncachedPSIDs = [];
+
+    for (const p of psids) {
+        const cacheKey = `commits_${p}_${startDate}`;
+        const cached = await getCachedData(cacheKey);
+        if (cached) {
+            Object.assign(results, cached);
+        } else {
+            uncachedPSIDs.push(p);
+        }
+    }
+
+    if (uncachedPSIDs.length === 0) {
+        console.log('[fetchCommitsBatch] 100% cache hit para', psids.length, 'PSIDs');
+        return results;
+    }
+
+    // Hacer request batch para los no cacheados
+    const psidList = uncachedPSIDs.join(',');
+    const url = `https://api.heet.uk.hsbc/api/contributions/source-code/v1/calendars/commits?committedAfter=${startDate}&psids=${psidList}`;
+
+    try {
+        const res = await fetchWithRetry(url, { signal });
+        if (!res.ok && res.status !== 404) {
+            console.log('[fetchCommitsBatch] Error HTTP:', res.status);
+            // Retornar objetos vacíos para los que fallaron
+            uncachedPSIDs.forEach(p => { results[p] = {}; });
+            return results;
+        }
+
+        const data = res.status === 404 ? {} : await res.json();
+
+        // Guardar cada PSID en cache individualmente
+        for (const p of uncachedPSIDs) {
+            const psidData = { [p]: data[p] || {} };
+            await setCachedData(`commits_${p}_${startDate}`, psidData);
+            Object.assign(results, psidData);
+        }
+
+        console.log('[fetchCommitsBatch] OK:', uncachedPSIDs.length, 'PSIDs (', psids.length - uncachedPSIDs.length, 'from cache)');
+        return results;
+    } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        console.log('[fetchCommitsBatch] Error de red para batch');
+        uncachedPSIDs.forEach(p => { results[p] = {}; });
+        return results;
+    }
+}
+
+// Función de cancelación
+function cancelCurrentFetch() {
+    if (currentFetchController) {
+        currentFetchController.abort();
+        console.log('[Cancel] Operación cancelada por el usuario');
+        showToast('Operación cancelada', 'error');
+        hideLoadingProgress();
+        document.getElementById('fetchBtnBulk').disabled = false;
+        document.getElementById('cancelFetchBtn').style.display = 'none';
     }
 }
 async function fetchIndividualData(){
@@ -4148,130 +5023,178 @@ async function fetchIndividualData(){
     }
 }
 async function fetchBulkData(){
-    const ps=parsePSIDsBulk();
+    const ps = parsePSIDsBulk();
     console.log('[fetchBulkData] PSIDs a procesar:', ps.length);
-    if(!ps.length){showToast('Ingresa al menos un PSID','error');return}
-    const sd=document.getElementById('startDateBulk').value;
-    if(!sd){showToast('Selecciona una fecha de inicio','error');return}
-    const startDate=new Date(sd);
-    const today=new Date();
-    const ad=Math.ceil((today-startDate)/(1000*60*60*24));
-    if(ad<=0){showToast('La fecha debe ser anterior a hoy','error');return}
+    if (!ps.length) { showToast('Ingresa al menos un PSID', 'error'); return; }
+    const sd = document.getElementById('startDateBulk').value;
+    if (!sd) { showToast('Selecciona una fecha de inicio', 'error'); return; }
+    const startDate = new Date(sd);
+    const today = new Date();
+    const ad = Math.ceil((today - startDate) / (1000 * 60 * 60 * 24));
+    if (ad <= 0) { showToast('La fecha debe ser anterior a hoy', 'error'); return; }
     console.log('[fetchBulkData] Fecha inicio:', sd, 'Días calculados:', ad);
-    
-    // Usar nuevo sistema de progreso
+
+    // ═══════════════════════════════════════════════════════════════
+    // SISTEMA OPTIMIZADO: AbortController + Cache + Batch + Queue
+    // ═══════════════════════════════════════════════════════════════
+
+    // Crear AbortController para cancelación
+    currentFetchController = new AbortController();
+    const signal = currentFetchController.signal;
+
+    // Mostrar overlay con botón de cancelar
     showLoadingProgress({ totalItems: ps.length, showDetails: true });
-    document.getElementById('fetchBtnBulk').disabled=true;
-    
-    let successCount=0, errorCount=0;
-    let failedPSIDs=[];
+    document.getElementById('fetchBtnBulk').disabled = true;
+    document.getElementById('cancelFetchBtn').style.display = 'flex';
+
+    // Mostrar estado del cache
+    const cacheStatusRow = document.getElementById('cacheStatusRow');
+    const cacheStatusEl = document.getElementById('cacheStatus');
+    if (cacheStatusRow) cacheStatusRow.style.display = 'flex';
+
+    let successCount = 0, errorCount = 0, cacheHits = 0;
+    let failedPSIDs = [];
     const fetchStartTime = Date.now();
-    
-    try{
-        allData={users:[],commits:{},activity:{}};
-        
+
+    // Cola de concurrencia para usuarios (15 simultáneos)
+    const userQueue = new ConcurrencyQueue(CONCURRENCY_CONFIG.MAX_CONCURRENT_USERS);
+
+    try {
+        allData = { users: [], commits: {}, activity: {} };
+
         // ═══════════════════════════════════════════════════════════════
-        // OPTIMIZACIÓN 1: Batches paralelos (4 simultáneos)
+        // PASO 1: Fetch usuarios con concurrencia controlada
         // ═══════════════════════════════════════════════════════════════
-        const batchSize = 25;  // Aumentado de 20
-        const parallelBatches = 4;  // Ejecutar 4 batches en paralelo
-        const batches = [];
-        
-        for(let i = 0; i < ps.length; i += batchSize){
-            batches.push(ps.slice(i, i + batchSize));
-        }
-        
-        console.log('[fetchBulkData] Total batches:', batches.length, 'Parallel:', parallelBatches);
-        
-        // Procesar batches en grupos paralelos
-        for(let i = 0; i < batches.length; i += parallelBatches){
-            const parallelGroup = batches.slice(i, i + parallelBatches);
-            const progress = Math.min((i + parallelBatches) * batchSize, ps.length);
-            const percent = (progress / ps.length) * 100;
-            
-            // Actualizar progreso con nuevo sistema
-            updateProgress(
-                percent,
-                progress,
-                ps.length,
-                `Fetching data (${parallelBatches}x parallel)`
-            );
-            
-            // Ejecutar todos los batches del grupo en paralelo
-            const groupResults = await Promise.all(
-                parallelGroup.map(async (batch) => {
-                    const [users, commits] = await Promise.all([
-                        Promise.all(batch.map(x => fetchUserData(x, ad))),
-                        Promise.all(batch.map(x => fetchCommitsData(x, sd)))
-                    ]);
-                    return { users, commits, batch };
-                })
-            );
-            
-            // Procesar resultados del grupo
-            for(const result of groupResults){
-                result.users.forEach((u, idx) => {
-                    if(u !== null){
-                        allData.users.push(u);
-                        allData.activity[u.psid] = u.activity;
-                        successCount++;
-                    } else {
-                        errorCount++;
-                        failedPSIDs.push(result.batch[idx]);
+        console.log('[fetchBulkData] Iniciando fetch de usuarios (max', CONCURRENCY_CONFIG.MAX_CONCURRENT_USERS, 'concurrent)');
+
+        const userPromises = ps.map((psid, idx) =>
+            userQueue.add(async () => {
+                if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+
+                const user = await fetchUserData(psid, ad, signal);
+
+                // Progressive update cada 10 usuarios
+                const processed = idx + 1;
+                if (processed % 10 === 0 || processed === ps.length) {
+                    const percent = (processed / ps.length) * 50; // 0-50% para usuarios
+                    updateProgress(percent, processed, ps.length, 'Fetching user data');
+                    if (cacheStatusEl) {
+                        cacheStatusEl.textContent = `${cacheHits} cache hits`;
                     }
-                });
-                result.commits.forEach(c => Object.assign(allData.commits, c));
+                }
+
+                return { psid, user };
+            })
+        );
+
+        const userResults = await Promise.all(userPromises);
+
+        // Procesar resultados de usuarios
+        for (const { psid, user } of userResults) {
+            if (user !== null) {
+                allData.users.push(user);
+                allData.activity[user.psid] = user.activity;
+                successCount++;
+            } else {
+                errorCount++;
+                failedPSIDs.push(psid);
             }
         }
-        
+
+        if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+
+        // ═══════════════════════════════════════════════════════════════
+        // PASO 2: Fetch commits en BATCH (50 PSIDs por request)
+        // ═══════════════════════════════════════════════════════════════
+        const validPSIDs = allData.users.map(u => u.psid);
+        const commitBatchSize = CONCURRENCY_CONFIG.COMMITS_BATCH_SIZE;
+        const commitBatches = [];
+
+        for (let i = 0; i < validPSIDs.length; i += commitBatchSize) {
+            commitBatches.push(validPSIDs.slice(i, i + commitBatchSize));
+        }
+
+        console.log('[fetchBulkData] Fetching commits en', commitBatches.length, 'batches de', commitBatchSize);
+        updateProgress(55, successCount, ps.length, `Fetching commits (${commitBatches.length} batches)`);
+
+        // Procesar batches de commits (3 simultáneos máximo)
+        const commitQueue = new ConcurrencyQueue(3);
+        const commitPromises = commitBatches.map((batch, batchIdx) =>
+            commitQueue.add(async () => {
+                if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+
+                const commits = await fetchCommitsBatch(batch, sd, signal);
+
+                // Update progress
+                const progress = 55 + ((batchIdx + 1) / commitBatches.length) * 35;
+                updateProgress(progress, successCount, ps.length, `Commits batch ${batchIdx + 1}/${commitBatches.length}`);
+
+                return commits;
+            })
+        );
+
+        const commitResults = await Promise.all(commitPromises);
+        commitResults.forEach(c => Object.assign(allData.commits, c));
+
+        if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+
+        // ═══════════════════════════════════════════════════════════════
+        // PASO 3: Finalizar y actualizar UI
+        // ═══════════════════════════════════════════════════════════════
         const totalTime = ((Date.now() - fetchStartTime) / 1000).toFixed(1);
         console.log('[fetchBulkData] Completado en', totalTime, 's. Éxitos:', successCount, 'Errores:', errorCount);
-        
+
         window.failedPSIDs = failedPSIDs;
-        
-        if(allData.users.length === 0){
-            showToast('No se encontraron usuarios válidos','error');
+
+        if (allData.users.length === 0) {
+            showToast('No se encontraron usuarios válidos', 'error');
             return;
         }
-        
-        // ═══════════════════════════════════════════════════════════════
-        // OPTIMIZACIÓN 2: Copia eficiente (sin JSON.parse/stringify)
-        // ═══════════════════════════════════════════════════════════════
+
+        // Guardar datos originales (usar referencia directa, solo copiar si se filtra)
         dateFilterActive = false;
-        originalData.commits = structuredClone ? structuredClone(allData.commits) : JSON.parse(JSON.stringify(allData.commits));
-        originalData.activity = structuredClone ? structuredClone(allData.activity) : JSON.parse(JSON.stringify(allData.activity));
-        
+        originalData.commits = allData.commits;
+        originalData.activity = allData.activity;
+
         showDateFilter();
-        
-        // ═══════════════════════════════════════════════════════════════
-        // OPTIMIZACIÓN 3: Actualizar UI con requestAnimationFrame
-        // ═══════════════════════════════════════════════════════════════
-        showLoading(true, `Procesando ${successCount} usuarios...`);
+
+        updateProgress(95, successCount, ps.length, 'Building charts');
         await new Promise(resolve => requestAnimationFrame(resolve));
         updateBulkView();
-        
-        if(errorCount > 0){
+
+        updateProgress(100, successCount, ps.length, 'Complete!');
+
+        // Mostrar resultado final
+        const speed = (successCount / parseFloat(totalTime)).toFixed(1);
+        if (errorCount > 0) {
             showToast(`${successCount} usuarios en ${totalTime}s (${errorCount} no encontrados)`, 'success');
             setTimeout(() => {
-                const showList = failedPSIDs.length <= 20 ? failedPSIDs.join(', ') : `${failedPSIDs.slice(0,20).join(', ')}... y ${failedPSIDs.length-20} más`;
-                if(confirm(`${errorCount} PSIDs no encontrados:\n\n${showList}\n\n¿Deseas copiar la lista completa al portapapeles?`)){
+                const showList = failedPSIDs.length <= 20 ? failedPSIDs.join(', ') : `${failedPSIDs.slice(0, 20).join(', ')}... y ${failedPSIDs.length - 20} más`;
+                if (confirm(`${errorCount} PSIDs no encontrados:\n\n${showList}\n\n¿Deseas copiar la lista completa al portapapeles?`)) {
                     navigator.clipboard.writeText(failedPSIDs.join('\n')).then(() => {
-                        showToast('Lista de PSIDs fallidos copiada','success');
+                        showToast('Lista de PSIDs fallidos copiada', 'success');
                     }).catch(() => {
                         console.log('PSIDs fallidos:', failedPSIDs.join('\n'));
-                        showToast('Ver consola para lista completa','error');
+                        showToast('Ver consola para lista completa', 'error');
                     });
                 }
             }, 500);
         } else {
-            showToast(`${successCount} usuarios en ${totalTime}s (${Math.round(successCount/totalTime)} users/sec)`, 'success');
+            showToast(`${successCount} usuarios en ${totalTime}s (${speed} users/sec)`, 'success');
         }
-    } catch(e) {
+    } catch (e) {
+        if (e.name === 'AbortError') {
+            console.log('[fetchBulkData] Operación cancelada');
+            return;
+        }
         console.error('[fetchBulkData] Error:', e);
         showToast('Error: ' + e.message, 'error');
     } finally {
         hideLoadingProgress();
         document.getElementById('fetchBtnBulk').disabled = false;
+        document.getElementById('cancelFetchBtn').style.display = 'none';
+        if (cacheStatusRow) cacheStatusRow.style.display = 'none';
+        currentFetchController = null;
     }
 }
 function calculateCorrelation(cm,ac){let wc=[],wo=[],db=0,dc=0,do_=0,di=0;const ad=new Set([...Object.keys(cm),...Object.keys(ac)]);ad.forEach(d=>{const cp=ac[d]===true,c=cm[d]||0;if(cp&&c>0){wc.push(c);db++}else if(cp&&c===0){dc++}else if(!cp&&c>0){wo.push(c);do_++}else{di++}});const aw=wc.length?wc.reduce((a,b)=>a+b,0)/wc.length:0,ao=wo.length?wo.reduce((a,b)=>a+b,0)/wo.length:0,bo=ao>0?((aw-ao)/ao)*100:(aw>0?100:0);return{avgWithCopilot:aw,avgWithoutCopilot:ao,productivityBoost:bo,daysWithBoth:db,daysOnlyCopilot:dc,daysOnlyCommits:do_,daysInactive:di,totalDays:ad.size}}
@@ -11551,35 +12474,48 @@ function showLoadingProgress(config = {}) {
     if (overlay) overlay.classList.add('active');
 }
 
+// Cache DOM references for performance
+let cachedProgressElements = null;
+function getProgressElements() {
+    if (!cachedProgressElements) {
+        cachedProgressElements = {
+            bar: document.getElementById('progressBar'),
+            percent: document.getElementById('progressPercent'),
+            time: document.getElementById('progressTime'),
+            users: document.getElementById('loadingUsers'),
+            detail: document.getElementById('loadingDetail'),
+            task: document.getElementById('loadingTask')
+        };
+    }
+    return cachedProgressElements;
+}
+
 function updateProgress(percent, current = null, total = null, task = null) {
-    const progressBar = document.getElementById('progressBar');
-    const progressPercent = document.getElementById('progressPercent');
-    const progressTime = document.getElementById('progressTime');
-    const loadingUsers = document.getElementById('loadingUsers');
-    const loadingDetail = document.getElementById('loadingDetail');
-    const loadingTask = document.getElementById('loadingTask');
-    
-    // Update progress bar
-    if (progressBar) progressBar.style.width = `${Math.min(percent, 100)}%`;
-    if (progressPercent) progressPercent.textContent = `${Math.round(percent)}%`;
-    
-    // Update time estimate
-    if (loadingStartTime && percent > 5 && progressTime) {
-        const elapsed = (Date.now() - loadingStartTime) / 1000;
-        const estimatedTotal = (elapsed / percent) * 100;
-        const remaining = Math.max(0, estimatedTotal - elapsed);
-        progressTime.textContent = formatTimeRemaining(remaining);
-    }
-    
-    // Update details if provided
-    if (current !== null && total !== null) {
-        if (loadingUsers) loadingUsers.textContent = `${current} / ${total}`;
-        if (loadingDetail) loadingDetail.style.display = 'block';
-    }
-    
-    if (task && loadingTask) {
-        loadingTask.innerHTML = `<span class="spinner-mini"></span>${task}`;
-    }
+    requestAnimationFrame(() => {
+        const el = getProgressElements();
+
+        // Update progress bar
+        if (el.bar) el.bar.style.width = `${Math.min(percent, 100)}%`;
+        if (el.percent) el.percent.textContent = `${Math.round(percent)}%`;
+
+        // Update time estimate
+        if (loadingStartTime && percent > 5 && el.time) {
+            const elapsed = (Date.now() - loadingStartTime) / 1000;
+            const estimatedTotal = (elapsed / percent) * 100;
+            const remaining = Math.max(0, estimatedTotal - elapsed);
+            el.time.textContent = formatTimeRemaining(remaining);
+        }
+
+        // Update details if provided
+        if (current !== null && total !== null) {
+            if (el.users) el.users.textContent = `${current} / ${total}`;
+            if (el.detail) el.detail.style.display = 'block';
+        }
+
+        if (task && el.task) {
+            el.task.innerHTML = `<span class="spinner-mini"></span>${task}`;
+        }
+    });
 }
 
 function formatTimeRemaining(seconds) {
@@ -11607,7 +12543,7 @@ function getLoadingSubtext(lang) {
 function hideLoadingProgress() {
     const overlay = document.getElementById('loadingOverlay');
     if (overlay) overlay.classList.remove('active');
-    
+
     if (phraseInterval) {
         clearInterval(phraseInterval);
         phraseInterval = null;
@@ -11617,6 +12553,7 @@ function hideLoadingProgress() {
         progressInterval = null;
     }
     loadingStartTime = null;
+    cachedProgressElements = null; // Reset cache
 }
 
 // Legacy compatibility
