@@ -11688,12 +11688,17 @@ async function exportDORAPPTX() {
         ).length;
         
         // Calculate LTTD only from changes that have valid leadTimeDays
-        const changesWithLTTD = successfulChanges.filter(c => 
+        const changesWithLTTD = successfulChanges.filter(c =>
             c.leadTimeDays !== null && c.leadTimeDays !== undefined && !isNaN(c.leadTimeDays)
         );
-        const avgLTTD = changesWithLTTD.length > 0 
-            ? changesWithLTTD.reduce((sum, c) => sum + c.leadTimeDays, 0) / changesWithLTTD.length 
+        let avgLTTD = changesWithLTTD.length > 0
+            ? changesWithLTTD.reduce((sum, c) => sum + c.leadTimeDays, 0) / changesWithLTTD.length
             : 0;
+
+        // Safety check: ensure avgLTTD is a valid number
+        if (isNaN(avgLTTD) || avgLTTD === null || avgLTTD === undefined) {
+            avgLTTD = 0;
+        }
         
         // Calculate deployment frequency based on actual date range
         const dates = doraData.changes.map(c => new Date(c.date)).filter(d => !isNaN(d));
@@ -11705,13 +11710,23 @@ async function exportDORAPPTX() {
         }
         const deploymentFrequency = successfulChanges.length / weeks;
         
-        const changeFailureRate = totalChanges > 0 ? (failedChanges / totalChanges) * 100 : 0;
-        const totalOutageMins = doraData.outages.reduce((sum, o) => sum + (o.durationMins || 0), 0);
-        const mttr = doraData.outages.length > 0 ? Math.round(totalOutageMins / doraData.outages.length) : 0;
+        let changeFailureRate = totalChanges > 0 ? (failedChanges / totalChanges) * 100 : 0;
+
+        // Safety check: ensure changeFailureRate is a valid number
+        if (isNaN(changeFailureRate) || changeFailureRate === null || changeFailureRate === undefined) {
+            changeFailureRate = 0;
+        }
+
+        const totalOutageMins = doraData.outages && Array.isArray(doraData.outages)
+            ? doraData.outages.reduce((sum, o) => sum + (o.durationMins || 0), 0)
+            : 0;
+        const mttr = (doraData.outages && Array.isArray(doraData.outages) && doraData.outages.length > 0)
+            ? Math.round(totalOutageMins / doraData.outages.length)
+            : 0;
         
-        // Get team name
-        const buSelect = document.getElementById('doraBUId');
-        const teamName = buSelect ? buSelect.options[buSelect.selectedIndex].text : 'GPSTech RTP';
+        // Get team name from BU Name input field
+        const buNameInput = document.getElementById('doraBUName');
+        const teamName = (buNameInput && buNameInput.value) ? buNameInput.value : 'GPSTech RTP';
         const dateStr = new Date().toLocaleDateString(lang === 'es' ? 'es-MX' : lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
         
         // Color palette - Premium Executive
@@ -12175,15 +12190,17 @@ async function exportDORAPPTX() {
             fontSize: 10, fontFace: 'Arial', color: C.gray
         });
         
-        // Team data table
-        const teams = doraData.copilotCorrelation || [
-            { team: 'SPEI Core', copilotAdoption: 85, lttd: 2.8 },
-            { team: 'SPEI Integration', copilotAdoption: 72, lttd: 3.5 },
-            { team: 'CODI', copilotAdoption: 68, lttd: 4.2 },
-            { team: 'TEF', copilotAdoption: 45, lttd: 5.8 },
-            { team: 'DOMI', copilotAdoption: 38, lttd: 6.5 },
-            { team: 'Infrastructure', copilotAdoption: 25, lttd: 7.2 }
-        ];
+        // Team data table - with safety checks
+        const teams = (doraData.copilotCorrelation && Array.isArray(doraData.copilotCorrelation) && doraData.copilotCorrelation.length > 0)
+            ? doraData.copilotCorrelation
+            : [
+                { team: 'SPEI Core', copilotAdoption: 85, lttd: 2.8 },
+                { team: 'SPEI Integration', copilotAdoption: 72, lttd: 3.5 },
+                { team: 'CODI', copilotAdoption: 68, lttd: 4.2 },
+                { team: 'TEF', copilotAdoption: 45, lttd: 5.8 },
+                { team: 'DOMI', copilotAdoption: 38, lttd: 6.5 },
+                { team: 'Infrastructure', copilotAdoption: 25, lttd: 7.2 }
+            ];
         
         // Table header
         slide4.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: 1.05, w: 9.2, h: 0.45, fill: { color: C.dark } });
@@ -12208,28 +12225,31 @@ async function exportDORAPPTX() {
         teams.slice(0, 6).forEach((team, idx) => {
             const y = 1.55 + idx * 0.55;
             const bgColor = idx % 2 === 0 ? C.white : C.lightGray;
-            const perfLevel = team.lttd < 3 ? t.elite : team.lttd < 5 ? t.high : team.lttd < 7 ? t.medium : t.low;
-            const perfColor = team.lttd < 3 ? C.green : team.lttd < 5 ? C.blue : team.lttd < 7 ? C.amber : C.hsbcRed;
-            
+            const teamName = team.team || team.name || 'Unknown Team';
+            const teamLttd = team.lttd !== null && team.lttd !== undefined ? team.lttd : 5.0;
+            const teamAdoption = team.copilotAdoption !== null && team.copilotAdoption !== undefined ? team.copilotAdoption : 0;
+            const perfLevel = teamLttd < 3 ? t.elite : teamLttd < 5 ? t.high : teamLttd < 7 ? t.medium : t.low;
+            const perfColor = teamLttd < 3 ? C.green : teamLttd < 5 ? C.blue : teamLttd < 7 ? C.amber : C.hsbcRed;
+
             slide4.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: y, w: 9.2, h: 0.5, fill: { color: bgColor } });
-            
+
             // Team name
-            slide4.addText(team.team, { 
-                x: 0.5, y: y + 0.08, w: 2.5, h: 0.35, 
+            slide4.addText(teamName, {
+                x: 0.5, y: y + 0.08, w: 2.5, h: 0.35,
                 fontSize: 11, fontFace: 'Arial', bold: true, color: C.dark
             });
-            
+
             // AI Adoption with mini bar
             slide4.addShape(pptx.shapes.RECTANGLE, { x: 3.3, y: y + 0.18, w: 1.2, h: 0.15, fill: { color: C.lightGray } });
-            slide4.addShape(pptx.shapes.RECTANGLE, { x: 3.3, y: y + 0.18, w: 1.2 * (team.copilotAdoption / 100), h: 0.15, fill: { color: C.green } });
-            slide4.addText(`${team.copilotAdoption}%`, { 
-                x: 4.6, y: y + 0.08, w: 0.6, h: 0.35, 
+            slide4.addShape(pptx.shapes.RECTANGLE, { x: 3.3, y: y + 0.18, w: 1.2 * (teamAdoption / 100), h: 0.15, fill: { color: C.green } });
+            slide4.addText(`${teamAdoption}%`, {
+                x: 4.6, y: y + 0.08, w: 0.6, h: 0.35,
                 fontSize: 10, fontFace: 'Arial', color: C.dark
             });
-            
+
             // LTTD
-            slide4.addText(`${team.lttd}d`, { 
-                x: 5.5, y: y + 0.08, w: 1.5, h: 0.35, 
+            slide4.addText(`${teamLttd}d`, {
+                x: 5.5, y: y + 0.08, w: 1.5, h: 0.35,
                 fontSize: 12, fontFace: 'Arial', bold: true, color: perfColor, align: 'center'
             });
             
