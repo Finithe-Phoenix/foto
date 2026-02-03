@@ -2870,26 +2870,44 @@
     <div id="doraView" class="view" style="display:none;">
         <!-- Config Panel DORA -->
         <section class="dora-config-panel" id="configDora">
+            <div class="dora-config-note" style="background:rgba(59,130,246,0.1);border-left:4px solid #3B82F6;padding:1rem;margin-bottom:1rem;border-radius:8px;">
+                <strong>📋 API de Changes:</strong> Ingresa la información de tu Business Unit y la jerarquía organizacional (Level 2-5) para filtrar los cambios correctamente.
+            </div>
+            <div class="dora-config-row" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+                <div class="dora-config-field">
+                    <label>Business Unit ID</label>
+                    <input type="text" id="doraBUId" placeholder="RTN07438" value="RTN07438">
+                </div>
+                <div class="dora-config-field">
+                    <label>Business Unit Name</label>
+                    <input type="text" id="doraBUName" placeholder="GPSTech RTP" value="GPSTech RTP">
+                </div>
+                <div class="dora-config-field">
+                    <label>Level 2 (Org)</label>
+                    <input type="text" id="doraLevel2" placeholder="CIB & HBEU Technology" value="CIB & HBEU Technology">
+                </div>
+                <div class="dora-config-field">
+                    <label>Level 3 (Org)</label>
+                    <input type="text" id="doraLevel3" placeholder="GPS Technology" value="GPS Technology">
+                </div>
+                <div class="dora-config-field">
+                    <label>Level 4 (Org)</label>
+                    <input type="text" id="doraLevel4" placeholder="GPSTech Domestic&Emerging" value="GPSTech Domestic&Emerging">
+                </div>
+                <div class="dora-config-field">
+                    <label>Level 5 (Org)</label>
+                    <input type="text" id="doraLevel5" placeholder="GPSTech RTP" value="GPSTech RTP">
+                </div>
+                <div class="dora-config-field">
+                    <label>Start Date</label>
+                    <input type="date" id="doraStartDate" value="2025-07-01">
+                </div>
+                <div class="dora-config-field">
+                    <label>End Date</label>
+                    <input type="date" id="doraEndDate" value="2026-01-31">
+                </div>
+            </div>
             <div class="dora-config-row">
-                <div class="dora-config-field">
-                    <label>Application ID</label>
-                    <input type="text" id="doraAppId" placeholder="325597" value="325597">
-                </div>
-                <div class="dora-config-field">
-                    <label>Business Unit</label>
-                    <select id="doraBUId">
-                        <option value="RTN07438">GPSTech RTP (RTN07438)</option>
-                        <option value="RTN22332">GPSTech Domestic&Emerging</option>
-                        <option value="RTN22000">GPS Technology</option>
-                    </select>
-                </div>
-                <div class="dora-config-field">
-                    <label>Date Range</label>
-                    <div style="display:flex;gap:0.5rem;">
-                        <input type="date" id="doraStartDate" value="2025-07-01">
-                        <input type="date" id="doraEndDate" value="2026-01-31">
-                    </div>
-                </div>
                 <div class="config-actions">
                     <button class="btn btn-primary" onclick="loadDORAData()" style="background:linear-gradient(135deg,#059669,#047857);">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
@@ -10985,63 +11003,111 @@ async function fetchHEETAPI(endpoint, params = {}) {
 }
 
 async function loadRealDORAData() {
-    const appId = document.getElementById('doraAppId')?.value || '325597';
     const buId = document.getElementById('doraBUId')?.value || 'RTN07438';
+    const buName = document.getElementById('doraBUName')?.value || 'GPSTech RTP';
+    const level2 = document.getElementById('doraLevel2')?.value || 'CIB & HBEU Technology';
+    const level3 = document.getElementById('doraLevel3')?.value || 'GPS Technology';
+    const level4 = document.getElementById('doraLevel4')?.value || 'GPSTech Domestic&Emerging';
+    const level5 = document.getElementById('doraLevel5')?.value || 'GPSTech RTP';
     const startDate = document.getElementById('doraStartDate')?.value;
     const endDate = document.getElementById('doraEndDate')?.value;
-    
-    // Format dates for HEET API (YYYY-MM-DD format)
+
+    // Format dates for HEET API (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ)
     const fromDate = startDate || new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
     const toDate = endDate || new Date().toISOString().split('T')[0];
-    
-    console.log('Loading DORA data for App:', appId, 'BU:', buId, 'Period:', fromDate, 'to', toDate);
-    
-    updateProgress(15, null, null, 'Fetching application changes from HEET...');
-    
-    // 1. Get App Changes - using correct endpoint /applications/v2/{appId}
+    const afterDateTime = fromDate + 'T00:00:00Z';
+    const beforeDateTime = toDate + 'T23:59:59Z';
+
+    console.log('[loadRealDORAData] Loading for BU:', buId, buName, 'Period:', fromDate, 'to', toDate);
+
+    updateProgress(15, null, null, 'Fetching changes from HEET API...');
+
+    // ═══════════════════════════════════════════════════════════════
+    // 1. Get Changes from /api/changes/v1
+    // ═══════════════════════════════════════════════════════════════
     try {
-        // First get app details to confirm it exists
-        const appResponse = await fetchHEETAPI(`/applications/v2/${appId}`);
-        console.log('Loaded application details for:', appResponse?.name || appId);
-        
-        // Store app name for display
-        if (appResponse?.name) {
-            const teamNameEl = document.getElementById('doraTeamName');
-            if (teamNameEl) teamNameEl.textContent = appResponse.name;
-        }
-        
-        // Get changes for this app - note: changes endpoint may vary
-        // Try the list endpoint with app filter
-        const changesResponse = await fetchHEETAPI(`/changes/v1`, {
-            applicationId: appId,
-            fromDate: fromDate,
-            toDate: toDate
+        const changesResponse = await fetchHEETAPI('/changes/v1', {
+            businessUnitId: buId,
+            businessUnitName: buName,
+            level2: level2,
+            level3: level3,
+            level4: level4,
+            level5: level5,
+            afterDateTime: afterDateTime,
+            beforeDateTime: beforeDateTime,
+            type: 'normal'  // normal, emergency, standard
         });
-        
-        // Process changes data
+
+        console.log('[loadRealDORAData] Changes API response:', changesResponse);
+
+        // Process changes data - API returns array of change objects
         if (changesResponse && Array.isArray(changesResponse)) {
-            doraData.changes = changesResponse.map(change => ({
-                changeId: change.changeId,
-                category: change.category || 'Normal',
-                description: change.description || change.shortDescription || '',
-                requestedBy: change.requestedBy?.name || 'Unknown',
-                requestedByPsid: change.requestedBy?.psid,
-                assignedTo: change.assignedTo?.name || 'Unknown',
-                assignedToPsid: change.assignedTo?.psid,
-                status: change.closeCode || change.status || 'Unknown',
-                leadTimeDays: calculateLeadTime(change.firstSubmissionDate, change.actualEndDate),
-                date: change.actualEndDate?.split('T')[0] || change.plannedEndDate?.split('T')[0] || '',
-                firstSubmissionDate: change.firstSubmissionDate,
-                actualEndDate: change.actualEndDate,
-                openedDate: change.openedDate,
-                approvalStatusDate: change.approvalStatusDate
-            }));
+            doraData.changes = changesResponse.map(change => {
+                // Calculate Lead Time to Deploy
+                const leadTime = calculateLeadTime(
+                    change.plannedStartDate || change.actualStartDate,
+                    change.plannedEndDate || change.actualEndDate
+                );
+
+                // Determine deployment status
+                let deployStatus = 'Unknown';
+                const lttdStatus = change.leadTimeToDeploy?.status || '';
+
+                // Map status values from API
+                if (change.status === 'Implement') {
+                    deployStatus = 'Successful';
+                } else if (change.status === 'New' || change.status === 'Scheduled') {
+                    deployStatus = 'Pending';
+                } else if (lttdStatus === 'CHANGE_NOT_ELIGIBLE') {
+                    deployStatus = 'Not Eligible';
+                } else {
+                    deployStatus = change.status || 'Unknown';
+                }
+
+                return {
+                    changeId: change.changeId || 'N/A',
+                    category: change.category || 'Normal',
+                    description: change.description || change.purpose || '',
+                    requestedBy: change.requestedBy?.name || 'Unknown',
+                    requestedByPsid: change.requestedBy?.psid || '',
+                    assignedTo: change.assignedTo?.name || 'Unknown',
+                    assignedToPsid: change.assignedTo?.psid || '',
+                    status: deployStatus,
+                    leadTimeDays: leadTime,
+                    date: (change.actualEndDate || change.plannedEndDate || '').split('T')[0],
+                    plannedStartDate: change.plannedStartDate,
+                    plannedEndDate: change.plannedEndDate,
+                    actualStartDate: change.actualStartDate,
+                    actualEndDate: change.actualEndDate,
+                    assignmentGroup: change.assignmentGroup || '',
+                    businessService: change.businessService || '',
+                    purpose: change.purpose || '',
+                    impact: change.impact || '',
+                    risk: change.risk || '',
+                    productionSystem: change.productionSystem || false,
+                    contributors: change.sourceCode?.contributors || [],
+                    contributorsUsedCopilot: change.contributorsUsedCopilot || false,
+                    numberOfArtifacts: change.numberOfArtifacts || 0,
+                    numberOfChangedApplications: change.numberOfChangedApplications || 0,
+                    organisation: change.organisation || {},
+                    leadTimeToDeployStatus: lttdStatus
+                };
+            });
+
+            console.log(`[loadRealDORAData] Loaded ${doraData.changes.length} changes from HEET API`);
+
+            // Display BU name if available
+            if (buName) {
+                const teamNameEl = document.getElementById('doraTeamName');
+                if (teamNameEl) teamNameEl.textContent = buName;
+            }
+        } else {
+            console.warn('[loadRealDORAData] Invalid response format:', changesResponse);
+            throw new Error('Invalid response format from changes API');
         }
-        console.log(`Loaded ${doraData.changes.length} changes from HEET API`);
     } catch (error) {
-        console.warn('Could not fetch changes from HEET API:', error.message);
-        // Generate sample data for demo if API fails
-        generateSampleDORAData(fromDate, toDate);
+        console.error('[loadRealDORAData] Changes API error:', error.message);
+        throw error; // Propagate error to stop execution
     }
     
     updateProgress(40, null, null, 'Fetching outages data from HEET...');
