@@ -10829,24 +10829,20 @@ function initDORACharts() {
 async function loadDORAData() {
     showLoadingProgress({ showDetails: true });
     updateProgress(5, null, null, 'Connecting to HEET API');
-    
+
     try {
-        const appId = document.getElementById('doraAppId').value || '325597';
-        const buId = document.getElementById('doraBUId').value || 'RTN07438';
-        const startDate = document.getElementById('doraStartDate').value;
-        const endDate = document.getElementById('doraEndDate').value;
-        
         // Reset data arrays
         doraData.changes = [];
         doraData.outages = [];
         doraData.copilotCorrelation = [];
-        
+
         // Try to load real data from HEET API
         try {
             await loadRealDORAData();
             showToast('Data loaded from HEET API', 'success');
         } catch (apiError) {
             console.error('HEET API Error:', apiError.message);
+            console.error('Full error:', apiError);
             hideLoadingProgress();
             showToast('HEET API Error: ' + apiError.message, 'error');
             return; // Stop execution - no fake data
@@ -10901,8 +10897,9 @@ async function loadDORAData() {
         
     } catch (error) {
         hideLoadingProgress();
+        console.error('❌ DORA Error:', error);
+        console.error('Error stack:', error.stack);
         showToast('Error loading DORA data: ' + error.message, 'error');
-        console.error('DORA Error:', error);
     }
 }
 
@@ -11003,14 +11000,36 @@ async function fetchHEETAPI(endpoint, params = {}) {
 }
 
 async function loadRealDORAData() {
-    const buId = document.getElementById('doraBUId')?.value || 'RTN07438';
-    const buName = document.getElementById('doraBUName')?.value || 'GPSTech RTP';
-    const level2 = document.getElementById('doraLevel2')?.value || 'CIB & HBEU Technology';
-    const level3 = document.getElementById('doraLevel3')?.value || 'GPS Technology';
-    const level4 = document.getElementById('doraLevel4')?.value || 'GPSTech Domestic&Emerging';
-    const level5 = document.getElementById('doraLevel5')?.value || 'GPSTech RTP';
-    const startDate = document.getElementById('doraStartDate')?.value;
-    const endDate = document.getElementById('doraEndDate')?.value;
+    // Read config values with null checks
+    const buIdEl = document.getElementById('doraBUId');
+    const buNameEl = document.getElementById('doraBUName');
+    const level2El = document.getElementById('doraLevel2');
+    const level3El = document.getElementById('doraLevel3');
+    const level4El = document.getElementById('doraLevel4');
+    const level5El = document.getElementById('doraLevel5');
+    const startDateEl = document.getElementById('doraStartDate');
+    const endDateEl = document.getElementById('doraEndDate');
+
+    // Log which elements were found
+    console.log('[loadRealDORAData] DOM elements:', {
+        buIdEl: !!buIdEl,
+        buNameEl: !!buNameEl,
+        level2El: !!level2El,
+        level3El: !!level3El,
+        level4El: !!level4El,
+        level5El: !!level5El,
+        startDateEl: !!startDateEl,
+        endDateEl: !!endDateEl
+    });
+
+    const buId = buIdEl?.value || 'RTN07438';
+    const buName = buNameEl?.value || 'GPSTech RTP';
+    const level2 = level2El?.value || 'CIB & HBEU Technology';
+    const level3 = level3El?.value || 'GPS Technology';
+    const level4 = level4El?.value || 'GPSTech Domestic&Emerging';
+    const level5 = level5El?.value || 'GPSTech RTP';
+    const startDate = startDateEl?.value;
+    const endDate = endDateEl?.value;
 
     // Format dates for HEET API (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ)
     const fromDate = startDate || new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
@@ -11026,6 +11045,18 @@ async function loadRealDORAData() {
     // 1. Get Changes from /api/changes/v1
     // ═══════════════════════════════════════════════════════════════
     try {
+        console.log('[loadRealDORAData] Fetching changes with params:', {
+            businessUnitId: buId,
+            businessUnitName: buName,
+            level2: level2,
+            level3: level3,
+            level4: level4,
+            level5: level5,
+            afterDateTime: afterDateTime,
+            beforeDateTime: beforeDateTime,
+            type: 'normal'
+        });
+
         const changesResponse = await fetchHEETAPI('/changes/v1', {
             businessUnitId: buId,
             businessUnitName: buName,
@@ -11039,71 +11070,92 @@ async function loadRealDORAData() {
         });
 
         console.log('[loadRealDORAData] Changes API response:', changesResponse);
+        console.log('[loadRealDORAData] Response type:', typeof changesResponse, 'Is Array:', Array.isArray(changesResponse));
 
         // Process changes data - API returns array of change objects
-        if (changesResponse && Array.isArray(changesResponse)) {
-            doraData.changes = changesResponse.map(change => {
-                // Calculate Lead Time to Deploy
-                const leadTime = calculateLeadTime(
-                    change.plannedStartDate || change.actualStartDate,
-                    change.plannedEndDate || change.actualEndDate
-                );
+        if (!changesResponse) {
+            console.error('[loadRealDORAData] No response from changes API');
+            throw new Error('No response from changes API');
+        }
 
-                // Determine deployment status
-                let deployStatus = 'Unknown';
-                const lttdStatus = change.leadTimeToDeploy?.status || '';
+        if (!Array.isArray(changesResponse)) {
+            console.error('[loadRealDORAData] Response is not an array:', changesResponse);
+            throw new Error('Invalid response format - expected array');
+        }
 
-                // Map status values from API
-                if (change.status === 'Implement') {
-                    deployStatus = 'Successful';
-                } else if (change.status === 'New' || change.status === 'Scheduled') {
-                    deployStatus = 'Pending';
-                } else if (lttdStatus === 'CHANGE_NOT_ELIGIBLE') {
-                    deployStatus = 'Not Eligible';
-                } else {
-                    deployStatus = change.status || 'Unknown';
-                }
+        console.log(`[loadRealDORAData] Processing ${changesResponse.length} changes from API`);
 
-                return {
-                    changeId: change.changeId || 'N/A',
-                    category: change.category || 'Normal',
-                    description: change.description || change.purpose || '',
-                    requestedBy: change.requestedBy?.name || 'Unknown',
-                    requestedByPsid: change.requestedBy?.psid || '',
-                    assignedTo: change.assignedTo?.name || 'Unknown',
-                    assignedToPsid: change.assignedTo?.psid || '',
-                    status: deployStatus,
-                    leadTimeDays: leadTime,
-                    date: (change.actualEndDate || change.plannedEndDate || '').split('T')[0],
-                    plannedStartDate: change.plannedStartDate,
-                    plannedEndDate: change.plannedEndDate,
-                    actualStartDate: change.actualStartDate,
-                    actualEndDate: change.actualEndDate,
-                    assignmentGroup: change.assignmentGroup || '',
-                    businessService: change.businessService || '',
-                    purpose: change.purpose || '',
-                    impact: change.impact || '',
-                    risk: change.risk || '',
-                    productionSystem: change.productionSystem || false,
-                    contributors: change.sourceCode?.contributors || [],
-                    contributorsUsedCopilot: change.contributorsUsedCopilot || false,
-                    numberOfArtifacts: change.numberOfArtifacts || 0,
-                    numberOfChangedApplications: change.numberOfChangedApplications || 0,
-                    organisation: change.organisation || {},
-                    leadTimeToDeployStatus: lttdStatus
-                };
+        doraData.changes = changesResponse.map((change, index) => {
+            console.log(`[loadRealDORAData] Processing change ${index + 1}:`, {
+                changeId: change.changeId,
+                status: change.status,
+                plannedStartDate: change.plannedStartDate,
+                plannedEndDate: change.plannedEndDate,
+                actualStartDate: change.actualStartDate,
+                actualEndDate: change.actualEndDate
             });
 
-            console.log(`[loadRealDORAData] Loaded ${doraData.changes.length} changes from HEET API`);
+            // Calculate Lead Time to Deploy
+            const leadTime = calculateLeadTime(
+                change.plannedStartDate || change.actualStartDate,
+                change.plannedEndDate || change.actualEndDate
+            );
 
-            // Display BU name if available
-            if (buName) {
-                const teamNameEl = document.getElementById('doraTeamName');
-                if (teamNameEl) teamNameEl.textContent = buName;
+            // Determine deployment status
+            let deployStatus = 'Unknown';
+            const lttdStatus = change.leadTimeToDeploy?.status || '';
+
+            // Map status values from API
+            if (change.status === 'Implement') {
+                deployStatus = 'Successful';
+            } else if (change.status === 'New' || change.status === 'Scheduled') {
+                deployStatus = 'Pending';
+            } else if (lttdStatus === 'CHANGE_NOT_ELIGIBLE') {
+                deployStatus = 'Not Eligible';
+            } else {
+                deployStatus = change.status || 'Unknown';
             }
-        } else {
-            console.warn('[loadRealDORAData] Invalid response format:', changesResponse);
-            throw new Error('Invalid response format from changes API');
+
+            return {
+                changeId: change.changeId || 'N/A',
+                category: change.category || 'Normal',
+                description: change.description || change.purpose || 'No description',
+                requestedBy: change.requestedBy?.name || 'Unknown',
+                requestedByPsid: change.requestedBy?.psid || '',
+                assignedTo: change.assignedTo?.name || 'Unknown',
+                assignedToPsid: change.assignedTo?.psid || '',
+                status: deployStatus,
+                leadTimeDays: leadTime,
+                date: (change.actualEndDate || change.plannedEndDate || '').split('T')[0],
+                plannedStartDate: change.plannedStartDate,
+                plannedEndDate: change.plannedEndDate,
+                actualStartDate: change.actualStartDate,
+                actualEndDate: change.actualEndDate,
+                assignmentGroup: change.assignmentGroup || '',
+                businessService: change.businessService || '',
+                purpose: change.purpose || '',
+                impact: change.impact || '',
+                risk: change.risk || '',
+                productionSystem: change.productionSystem || false,
+                contributors: change.sourceCode?.contributors || [],
+                contributorsUsedCopilot: change.contributorsUsedCopilot || false,
+                numberOfArtifacts: change.numberOfArtifacts || 0,
+                numberOfChangedApplications: change.numberOfChangedApplications || 0,
+                organisation: change.organisation || {},
+                leadTimeToDeployStatus: lttdStatus
+            };
+        });
+
+        console.log(`[loadRealDORAData] ✅ Successfully loaded ${doraData.changes.length} changes`);
+        console.log('[loadRealDORAData] Sample change:', doraData.changes[0]);
+
+        // Display BU name if available
+        if (buName) {
+            const teamNameEl = document.getElementById('doraTeamName');
+            if (teamNameEl) {
+                teamNameEl.textContent = buName;
+                console.log('[loadRealDORAData] Set team name to:', buName);
+            }
         }
     } catch (error) {
         console.error('[loadRealDORAData] Changes API error:', error.message);
@@ -11189,29 +11241,6 @@ async function loadRealDORAData() {
             }
             console.log(`Generated ${doraData.outages.length} sample outages`);
         }
-    }
-    
-    updateProgress(60, null, null, 'Fetching application details...');
-    
-    // 3. Get Application Details - /applications/v2/{appId}
-    try {
-        const appResponse = await fetchHEETAPI(`/applications/v2/${appId}`);
-        
-        if (appResponse) {
-            doraData.application = {
-                id: appResponse.businessApplicationId,
-                name: appResponse.name,
-                criticality: appResponse.criticality,
-                numberOfChanges: appResponse.numberOfChanges,
-                numberOfRepositories: appResponse.numberOfRepositories,
-                numberOfServers: appResponse.numberOfServers,
-                itso: appResponse.itso,
-                compliance: appResponse.compliance
-            };
-        }
-        console.log(`Loaded application details for ${doraData.application?.name}`);
-    } catch (error) {
-        console.warn('Could not fetch application details:', error.message);
     }
     
     updateProgress(75, null, null, 'Calculating Copilot correlation...');
