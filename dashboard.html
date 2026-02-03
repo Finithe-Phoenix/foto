@@ -11254,12 +11254,18 @@ async function loadRealDORAData() {
 
 function calculateLeadTime(firstSubmission, actualEnd) {
     if (!firstSubmission || !actualEnd) return null;
-    
+
     const start = new Date(firstSubmission);
     const end = new Date(actualEnd);
+
+    // Validate dates are valid
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        return null;
+    }
+
     const diffMs = end - start;
     const diffDays = diffMs / (1000 * 60 * 60 * 24);
-    
+
     return Math.round(diffDays * 10) / 10; // Round to 1 decimal
 }
 
@@ -11284,7 +11290,9 @@ async function buildCopilotCorrelation() {
     // Calculate average LTTD per PSID
     const avgLttdByPsid = {};
     Object.entries(ltteByPsid).forEach(([psid, lttds]) => {
-        avgLttdByPsid[psid] = lttds.reduce((a, b) => a + b, 0) / lttds.length;
+        if (lttds && lttds.length > 0) {
+            avgLttdByPsid[psid] = lttds.reduce((a, b) => a + b, 0) / lttds.length;
+        }
     });
     
     // Try to correlate with Copilot data if available
@@ -11432,7 +11440,7 @@ function updateDORAMetrics() {
             const highAdoption = doraData.copilotCorrelation.find(c => c.copilotAdoption >= 70);
             const lowAdoption = doraData.copilotCorrelation.find(c => c.copilotAdoption < 30);
             
-            if (highAdoption && lowAdoption && highAdoption.lttd && lowAdoption.lttd) {
+            if (highAdoption && lowAdoption && highAdoption.lttd && lowAdoption.lttd && lowAdoption.lttd !== 0) {
                 const improvement = ((lowAdoption.lttd - highAdoption.lttd) / lowAdoption.lttd * 100).toFixed(0);
                 safeSetText('doraCorrLTTDImprovement', '-' + improvement + '%');
             } else {
@@ -11449,10 +11457,10 @@ function updateDORAMetrics() {
         safeSetText('doraCorrCFRReduction', '--');
     }
     
-    // Update team name
-    const buSelect = document.getElementById('doraBUId');
-    if (buSelect) {
-        safeSetText('doraTeamName', buSelect.options[buSelect.selectedIndex].text);
+    // Update team name - now using BU Name field instead of select
+    const buNameInput = document.getElementById('doraBUName');
+    if (buNameInput && buNameInput.value) {
+        safeSetText('doraTeamName', buNameInput.value);
     }
     
     // Update outages count
@@ -11467,7 +11475,7 @@ function updateDORACharts() {
     
     // Group changes by month
     doraData.changes.forEach(change => {
-        if (change.date) {
+        if (change.date && change.date.length >= 7) {
             const month = change.date.substring(0, 7); // YYYY-MM
             if (!monthsData[month]) {
                 monthsData[month] = { changes: [], lttds: [], failures: 0 };
@@ -11481,11 +11489,13 @@ function updateDORACharts() {
             }
         }
     });
-    
+
     // Sort months and get labels
     const sortedMonths = Object.keys(monthsData).sort();
     const monthLabels = sortedMonths.map(m => {
-        const [year, month] = m.split('-');
+        const parts = m.split('-');
+        if (parts.length < 2) return 'Invalid';
+        const [year, month] = parts;
         return new Date(year, parseInt(month) - 1).toLocaleDateString('en-US', { month: 'short' });
     });
     
@@ -11508,8 +11518,12 @@ function updateDORACharts() {
     
     // Deployment Frequency - count per month
     if (doraCharts.df) {
-        const dfData = sortedMonths.map(m => monthsData[m].changes.filter(c => c.status === 'Successful' || c.status === 'Implemented without impact').length);
-        
+        const dfData = sortedMonths.map(m => {
+            const monthData = monthsData[m];
+            if (!monthData || !monthData.changes) return 0;
+            return monthData.changes.filter(c => c.status === 'Successful' || c.status === 'Implemented without impact').length;
+        });
+
         doraCharts.df.data.labels = monthLabels;
         doraCharts.df.data.datasets[0].data = dfData.length > 0 ? dfData : [0];
         doraCharts.df.update();
@@ -11518,11 +11532,13 @@ function updateDORACharts() {
     // CFR - failure rate per month
     if (doraCharts.cfr) {
         const cfrData = sortedMonths.map(m => {
-            const total = monthsData[m].changes.length;
-            const failures = monthsData[m].failures;
+            const monthData = monthsData[m];
+            if (!monthData || !monthData.changes) return 0;
+            const total = monthData.changes.length;
+            const failures = monthData.failures || 0;
             return total > 0 ? (failures / total * 100) : 0;
         });
-        
+
         doraCharts.cfr.data.labels = monthLabels;
         doraCharts.cfr.data.datasets[0].data = cfrData.length > 0 ? cfrData : [0];
         doraCharts.cfr.update();
@@ -11548,11 +11564,13 @@ function updateDORACharts() {
     }
     
     // Copilot Correlation
-    if (doraCharts.correlation && doraData.copilotCorrelation) {
-        doraCharts.correlation.data.datasets[0].data = doraData.copilotCorrelation.map(t => ({
-            x: t.copilotAdoption,
-            y: t.lttd
-        }));
+    if (doraCharts.correlation && doraData.copilotCorrelation && doraData.copilotCorrelation.length > 0) {
+        doraCharts.correlation.data.datasets[0].data = doraData.copilotCorrelation
+            .filter(t => t.copilotAdoption !== undefined && t.copilotAdoption !== null && t.lttd !== null && t.lttd !== undefined)
+            .map(t => ({
+                x: t.copilotAdoption || 0,
+                y: t.lttd
+            }));
         doraCharts.correlation.update();
     }
 }
