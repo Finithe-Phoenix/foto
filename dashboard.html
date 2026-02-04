@@ -202,8 +202,9 @@
         .form-input{background:var(--bg-input);border:1px solid var(--border-color);border-radius:12px;padding:0.875rem 1rem;color:var(--text-primary);font-family:inherit;font-size:1rem;transition:all 0.2s}
         .form-input:focus{outline:none;border-color:var(--hsbc-red);box-shadow:0 0 0 3px var(--hsbc-red-glow)}
         .form-input::placeholder{color:var(--text-muted)}
-        .login-btn{background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));color:white;border:none;border-radius:12px;padding:1rem;font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.75rem;box-shadow:0 4px 14px var(--hsbc-red-glow);margin-top:0.5rem}
-        .login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--hsbc-red-glow)}
+        .login-btn{background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));color:white;border:none;border-radius:12px;padding:1rem;font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.2s ease;display:flex;align-items:center;justify-content:center;gap:0.75rem;box-shadow:0 4px 14px var(--hsbc-red-glow);margin-top:0.5rem;width:100%}
+        .login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--hsbc-red-glow);background:linear-gradient(135deg,var(--hsbc-red-light),var(--hsbc-red))}
+        .login-btn:active{transform:translateY(0)}
         .login-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
         .login-btn svg{width:20px;height:20px}
         .login-error{background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);border-radius:10px;padding:0.875rem 1rem;color:#DC2626;font-size:0.875rem;display:none;align-items:center;gap:0.5rem}
@@ -234,8 +235,9 @@
         .sidebar-brand-text{display:flex;flex-direction:column}
         .sidebar-brand-text h2{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:500;white-space:nowrap}
         .sidebar-brand-text span{font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
-        .sidebar-toggle{width:32px;height:32px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);transition:all 0.2s;flex-shrink:0}
-        .sidebar-toggle:hover{background:var(--bg-card-hover);color:var(--text-primary)}
+        .sidebar-toggle{width:32px;height:32px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);transition:all 0.2s ease;flex-shrink:0}
+        .sidebar-toggle:hover{background:var(--bg-card-hover);color:var(--text-primary);border-color:var(--border-hover)}
+        .sidebar-toggle:active{transform:scale(0.95)}
         .sidebar-toggle svg{width:18px;height:18px;transition:transform 0.3s}
         .sidebar.collapsed .sidebar-toggle svg{transform:rotate(180deg)}
         
@@ -261,8 +263,9 @@
         
         .sidebar-footer{padding:0.75rem;border-top:1px solid var(--border-color)}
         .sidebar-footer-actions{display:flex;gap:0.5rem;justify-content:center}
-        .sidebar-footer-btn{flex:1;padding:0.6rem;border-radius:8px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;color:var(--text-secondary);font-size:0.8rem;transition:all 0.2s}
-        .sidebar-footer-btn:hover{background:var(--bg-card-hover);color:var(--text-primary)}
+        .sidebar-footer-btn{flex:1;padding:0.6rem;border-radius:10px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;color:var(--text-secondary);font-size:0.8rem;transition:all 0.2s ease;font-weight:500}
+        .sidebar-footer-btn:hover{background:var(--bg-card-hover);color:var(--text-primary);border-color:var(--border-hover);transform:translateY(-1px)}
+        .sidebar-footer-btn:active{transform:translateY(0)}
         .sidebar-footer-btn svg{width:16px;height:16px}
         .sidebar-footer-text{white-space:nowrap}
         .sidebar.collapsed .sidebar-footer-btn{flex:none;width:40px;height:40px;padding:0}
@@ -288,11 +291,12 @@
         .breadcrumb-sep{color:var(--text-muted);flex-shrink:0}
         .top-bar-right{display:flex;align-items:center;gap:0.75rem;flex-shrink:0}
         
-        .main-content{flex:1;padding:1.5rem}
-        
+        .main-content{flex:1;padding:1.5rem;display:flex;flex-direction:column;min-height:calc(100vh - 60px)}
+        .main-content > .app-footer{margin-top:auto}
+
         /* ========== HOME DASHBOARD ========== */
-        .home-view{display:none}
-        .home-view.active{display:block}
+        .home-view,.individual-view,.bulk-view,.country-view,.personal-view,.distribution-view,.dora-view,.help-section{display:none}
+        .home-view.active,.individual-view.active,.bulk-view.active,.country-view.active,.personal-view.active,.distribution-view.active,.dora-view.active,.help-section.active{display:block;flex:1}
         
         .home-welcome{background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));border:1px solid var(--border-color);border-radius:20px;padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden}
         .home-welcome::before{content:'';position:absolute;top:-50%;right:-10%;width:400px;height:400px;background:radial-gradient(circle,var(--hsbc-red-glow) 0%,transparent 70%);pointer-events:none;opacity:0.3}
@@ -337,8 +341,9 @@
         .no-data-message{pointer-events:none}
         
         .quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem}
-        .quick-action{display:flex;align-items:center;gap:0.75rem;padding:1rem;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;transition:all 0.2s}
-        .quick-action:hover{background:var(--bg-card-hover);border-color:var(--border-hover);transform:translateX(4px)}
+        .quick-action{display:flex;align-items:center;gap:0.75rem;padding:1rem;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;transition:all 0.2s ease}
+        .quick-action:hover{background:var(--bg-card-hover);border-color:var(--border-hover);transform:translateX(4px);box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+        .quick-action:active{transform:translateX(2px)}
         .quick-action-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
         .quick-action-icon svg{width:20px;height:20px}
         .quick-action-icon.red{background:rgba(219,0,17,0.1);color:var(--hsbc-red)}
@@ -403,8 +408,9 @@
         @keyframes spin{to{transform:rotate(360deg)}}
         .spinner{width:56px;height:56px;border:3px solid rgba(255,255,255,0.2);border-top-color:var(--hsbc-red);border-radius:50%;animation:spin 0.8s linear infinite}
         .loading-text{color:white;font-size:0.95rem;text-align:center;white-space:pre-line;line-height:1.8;font-family:'SF Mono','Fira Code',monospace;background:rgba(0,0,0,0.5);padding:1.25rem 2rem;border-radius:12px;max-width:450px;min-width:320px}
-        .cancel-btn{margin-top:1.5rem;padding:0.75rem 1.5rem;background:rgba(220,38,38,0.15);border:1px solid rgba(220,38,38,0.3);color:#DC2626;border-radius:10px;font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.5rem}
-        .cancel-btn:hover{background:rgba(220,38,38,0.25);border-color:rgba(220,38,38,0.5)}
+        .cancel-btn{margin-top:1.5rem;padding:0.75rem 1.5rem;background:rgba(220,38,38,0.15);border:1px solid rgba(220,38,38,0.3);color:#DC2626;border-radius:10px;font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s ease;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+        .cancel-btn:hover{background:rgba(220,38,38,0.25);border-color:rgba(220,38,38,0.5);transform:translateY(-1px)}
+        .cancel-btn:active{transform:translateY(0)}
         .cancel-btn svg{width:18px;height:18px}
         .cache-indicator{display:inline-flex;align-items:center;gap:0.25rem;font-size:0.75rem;color:var(--green);padding:0.25rem 0.5rem;background:rgba(34,197,94,0.1);border-radius:6px;margin-left:0.5rem}
         .cache-indicator svg{width:12px;height:12px}
@@ -433,15 +439,16 @@
         .lang-option:hover{background:var(--bg-card-hover)}
         .lang-option.active{background:rgba(219,0,17,0.1);color:var(--hsbc-red)}
         .lang-option .flag{font-size:1.2rem}
-        .theme-toggle{width:44px;height:44px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--text-primary)}
-        .theme-toggle:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
+        .theme-toggle{width:44px;height:44px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease;color:var(--text-primary)}
+        .theme-toggle:hover{background:var(--bg-card-hover);border-color:var(--border-hover);transform:scale(1.05)}
+        .theme-toggle:active{transform:scale(0.95)}
         .theme-toggle svg{width:20px;height:20px}
         .theme-toggle .sun{display:none}.theme-toggle .moon{display:block}
         [data-theme="light"] .theme-toggle .sun{display:block}[data-theme="light"] .theme-toggle .moon{display:none}
-        .view-toggle{display:flex;background:var(--bg-input);border-radius:12px;padding:4px;border:1px solid var(--border-color)}
-        .view-toggle button{padding:0.5rem 1rem;border:none;background:transparent;color:var(--text-secondary);font-family:inherit;font-size:0.9rem;font-weight:500;cursor:pointer;border-radius:8px;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem}
-        .view-toggle button.active{background:var(--hsbc-red);color:white}
-        .view-toggle button:not(.active):hover{background:var(--bg-card-hover)}
+        .view-toggle{display:flex;background:var(--bg-input);border-radius:10px;padding:4px;border:1px solid var(--border-color);gap:2px}
+        .view-toggle button{padding:0.5rem 1rem;border:none;background:transparent;color:var(--text-secondary);font-family:inherit;font-size:0.85rem;font-weight:500;cursor:pointer;border-radius:8px;transition:all 0.2s ease;display:flex;align-items:center;gap:0.5rem}
+        .view-toggle button.active{background:var(--hsbc-red);color:white;box-shadow:0 2px 8px var(--hsbc-red-glow)}
+        .view-toggle button:not(.active):hover{background:rgba(255,255,255,0.08);color:var(--text-primary)}
         
         /* GRUPOS DE VISTAS */
         .view-toggle-groups{display:flex;align-items:center;gap:1rem}
@@ -561,14 +568,104 @@
         .config-field textarea{min-height:60px;resize:vertical;font-family:'SF Mono','Fira Code',monospace;font-size:0.85rem}
         .config-field input:focus,.config-field textarea:focus{outline:none;border-color:var(--hsbc-red);box-shadow:0 0 0 3px var(--hsbc-red-glow)}
         .config-actions{display:flex;gap:0.75rem}
-        .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.75rem 1.5rem;border-radius:10px;font-family:inherit;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;white-space:nowrap}
-        .btn svg{width:18px;height:18px}
+
+        /* ========== UNIFIED BUTTON SYSTEM ========== */
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.75rem 1.5rem;border-radius:10px;font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s ease;border:1px solid transparent;white-space:nowrap;text-decoration:none;position:relative;overflow:hidden}
+        .btn svg{width:18px;height:18px;flex-shrink:0}
+        .btn:focus{outline:none;box-shadow:0 0 0 3px var(--hsbc-red-glow)}
+        .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none !important;pointer-events:none}
+        .btn:active:not(:disabled){transform:scale(0.98)}
+
+        /* Button Sizes */
+        .btn-xs{padding:0.35rem 0.75rem;font-size:0.75rem;border-radius:6px;gap:0.35rem}
+        .btn-xs svg{width:14px;height:14px}
+        .btn-sm{padding:0.5rem 1rem;font-size:0.8rem;border-radius:8px;gap:0.4rem}
+        .btn-sm svg{width:16px;height:16px}
+        .btn-lg{padding:1rem 2rem;font-size:1rem;border-radius:12px}
+        .btn-lg svg{width:20px;height:20px}
+
+        /* Primary Button (HSBC Red) */
         .btn-primary{background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));color:white;box-shadow:0 4px 14px var(--hsbc-red-glow)}
-        .btn-executive{background:linear-gradient(135deg,#B8860B,#8B6914);color:white;box-shadow:0 4px 14px rgba(184,134,11,0.3)}
-        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--hsbc-red-glow)}
+        .btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px var(--hsbc-red-glow);background:linear-gradient(135deg,var(--hsbc-red-light),var(--hsbc-red))}
+
+        /* Secondary Button (Outline) */
         .btn-secondary{background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color)}
-        .btn-secondary:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
-        .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none !important}
+        .btn-secondary:hover:not(:disabled){background:var(--bg-card-hover);border-color:var(--border-hover);transform:translateY(-1px)}
+
+        /* Ghost Button (Transparent) */
+        .btn-ghost{background:transparent;color:var(--text-secondary);border:none}
+        .btn-ghost:hover:not(:disabled){background:var(--bg-input);color:var(--text-primary)}
+
+        /* Outline Variants */
+        .btn-outline-primary{background:transparent;color:var(--hsbc-red);border:1px solid var(--hsbc-red)}
+        .btn-outline-primary:hover:not(:disabled){background:rgba(219,0,17,0.1);transform:translateY(-1px)}
+
+        /* Executive (Gold) */
+        .btn-executive{background:linear-gradient(135deg,#B8860B,#8B6914);color:white;box-shadow:0 4px 14px rgba(184,134,11,0.3)}
+        .btn-executive:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px rgba(184,134,11,0.4);background:linear-gradient(135deg,#D4AF37,#B8860B)}
+
+        /* Success (Green) */
+        .btn-success{background:linear-gradient(135deg,#059669,#047857);color:white;box-shadow:0 4px 14px rgba(5,150,105,0.3)}
+        .btn-success:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px rgba(5,150,105,0.4)}
+
+        /* Danger (Red) */
+        .btn-danger{background:rgba(220,38,38,0.15);color:#DC2626;border:1px solid rgba(220,38,38,0.3)}
+        .btn-danger:hover:not(:disabled){background:rgba(220,38,38,0.25);border-color:rgba(220,38,38,0.5)}
+
+        /* Info (Blue) */
+        .btn-info{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:white;box-shadow:0 4px 14px rgba(37,99,235,0.3)}
+        .btn-info:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px rgba(37,99,235,0.4)}
+
+        /* Icon-only Buttons */
+        .btn-icon{width:40px;height:40px;padding:0;border-radius:10px;background:var(--bg-input);border:1px solid var(--border-color);color:var(--text-secondary)}
+        .btn-icon:hover:not(:disabled){background:var(--bg-card-hover);color:var(--text-primary);border-color:var(--border-hover)}
+        .btn-icon svg{width:20px;height:20px;margin:0}
+        .btn-icon.btn-sm{width:32px;height:32px;border-radius:8px}
+        .btn-icon.btn-sm svg{width:16px;height:16px}
+        .btn-icon.btn-xs{width:28px;height:28px;border-radius:6px}
+        .btn-icon.btn-xs svg{width:14px;height:14px}
+        .btn-icon.btn-primary{background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));color:white;border:none}
+
+        /* Button Groups */
+        .btn-group{display:inline-flex;background:var(--bg-input);border-radius:10px;padding:4px;border:1px solid var(--border-color);gap:2px}
+        .btn-group .btn{padding:0.5rem 1rem;border-radius:8px;background:transparent;color:var(--text-secondary);border:none;box-shadow:none;font-size:0.85rem}
+        .btn-group .btn:hover:not(.active):not(:disabled){background:rgba(255,255,255,0.05);color:var(--text-primary)}
+        .btn-group .btn.active{background:var(--hsbc-red);color:white;box-shadow:0 2px 8px var(--hsbc-red-glow)}
+        .btn-group.green .btn.active{background:var(--green);box-shadow:0 2px 8px rgba(5,150,105,0.3)}
+        .btn-group.blue .btn.active{background:var(--blue);box-shadow:0 2px 8px rgba(59,130,246,0.3)}
+
+        /* Full Width */
+        .btn-block{width:100%}
+
+        /* ========== UNIFIED DROPDOWN SYSTEM ========== */
+        .dropdown{position:relative;display:inline-block}
+        .dropdown-trigger{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.875rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:10px;color:var(--text-primary);font-family:inherit;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s}
+        .dropdown-trigger:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
+        .dropdown-trigger svg{width:16px;height:16px;color:var(--text-muted);transition:transform 0.2s}
+        .dropdown.open .dropdown-trigger svg.chevron{transform:rotate(180deg)}
+        .dropdown-menu{position:absolute;top:100%;right:0;margin-top:0.5rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.25);min-width:180px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:all 0.2s ease;z-index:var(--z-dropdown);overflow:hidden}
+        .dropdown.open .dropdown-menu{opacity:1;visibility:visible;transform:translateY(0)}
+        .dropdown-menu.left{right:auto;left:0}
+        .dropdown-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;color:var(--text-primary);font-size:0.875rem;cursor:pointer;transition:all 0.15s}
+        .dropdown-item:hover{background:var(--bg-card-hover)}
+        .dropdown-item.active{background:rgba(219,0,17,0.1);color:var(--hsbc-red)}
+        .dropdown-item.danger{color:#DC2626}
+        .dropdown-item.danger:hover{background:rgba(220,38,38,0.1)}
+        .dropdown-item svg{width:18px;height:18px;opacity:0.7}
+        .dropdown-divider{height:1px;background:var(--border-color);margin:0.5rem 0}
+        .dropdown-header{padding:0.5rem 1rem;font-size:0.7rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
+
+        /* ========== UNIFIED INPUT SYSTEM ========== */
+        .input{background:var(--bg-input);border:1px solid var(--border-color);border-radius:10px;padding:0.75rem 1rem;color:var(--text-primary);font-family:inherit;font-size:0.9rem;transition:all 0.2s;width:100%}
+        .input:focus{outline:none;border-color:var(--hsbc-red);box-shadow:0 0 0 3px var(--hsbc-red-glow)}
+        .input::placeholder{color:var(--text-muted)}
+        .input-sm{padding:0.5rem 0.75rem;font-size:0.8rem;border-radius:8px}
+        .input-group{display:flex;gap:0.5rem;align-items:center}
+        .input-group .input{flex:1}
+        .input-icon{position:relative}
+        .input-icon .input{padding-left:2.5rem}
+        .input-icon svg{position:absolute;left:0.875rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-muted);pointer-events:none}
+
         .correlation-insight{background:linear-gradient(135deg,rgba(219,0,17,0.1),rgba(212,175,55,0.1));border:1px solid rgba(219,0,17,0.3);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.5rem}
         .correlation-insight .icon{width:56px;height:56px;background:linear-gradient(135deg,var(--hsbc-red),var(--gold));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
         .correlation-insight .content h3{font-size:1.1rem;font-weight:600;margin-bottom:0.25rem}
@@ -655,8 +752,9 @@
         .chart-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;box-shadow:var(--shadow-card);transition:all 0.3s;position:relative;resize:both;overflow:hidden;min-height:280px;min-width:280px}
         .chart-card .chart-actions{position:absolute;top:12px;right:12px;display:flex;gap:6px;opacity:0;transition:opacity 0.2s;z-index:10}
         .chart-card:hover .chart-actions{opacity:1}
-        .chart-action-btn{width:28px;height:28px;border:none;border-radius:6px;background:var(--bg-secondary);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:14px}
-        .chart-action-btn:hover{background:var(--hsbc-red);color:white}
+        .chart-action-btn{width:28px;height:28px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-card);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease;font-size:14px;backdrop-filter:blur(8px)}
+        .chart-action-btn:hover{background:var(--hsbc-red);color:white;border-color:var(--hsbc-red);transform:scale(1.05)}
+        .chart-action-btn:active{transform:scale(0.95)}
         .chart-card.maximized{position:fixed!important;top:20px!important;left:20px!important;right:20px!important;bottom:20px!important;width:auto!important;height:auto!important;z-index:var(--z-chart-maximized);grid-column:span 1!important;resize:none}
         .chart-card.maximized .chart-container{height:calc(100% - 100px)!important}
         .chart-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--overlay-medium);backdrop-filter:blur(var(--overlay-blur-sm));z-index:var(--z-chart-overlay)}
@@ -711,9 +809,10 @@
         .calendar-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:1.25rem;overflow:hidden}
         .calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
         .calendar-header h3{font-size:1rem;font-weight:600;color:var(--text-primary)}
-        .calendar-toggle{padding:0.375rem 0.75rem;font-size:0.75rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:6px;color:var(--text-secondary);cursor:pointer}
-        .calendar-toggle:hover{border-color:var(--hsbc-red);color:var(--hsbc-red)}
-        .calendar-toggle.active{background:var(--hsbc-red);color:white;border-color:var(--hsbc-red)}
+        .calendar-toggle{padding:0.4rem 0.875rem;font-size:0.75rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:8px;color:var(--text-secondary);cursor:pointer;transition:all 0.2s ease;font-weight:500}
+        .calendar-toggle:hover:not(.active){border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover);transform:translateY(-1px)}
+        .calendar-toggle:active{transform:translateY(0)}
+        .calendar-toggle.active{background:var(--hsbc-red);color:white;border-color:var(--hsbc-red);box-shadow:0 2px 8px var(--hsbc-red-glow)}
         .calendar-grid-wrapper{overflow-x:auto;overflow-y:visible;width:100%}
         .calendar-grid{display:grid;gap:3px;width:100%}
         .calendar-week-header{display:grid;gap:3px;margin-bottom:4px}
@@ -743,25 +842,28 @@
         .calendar-legend-item .dot.copilot-or{background:#D4AF37}
         .calendar-legend-item .dot.copilot-and{background:#0D9488}
         
-        /* BOTONES PRESET */
-        .preset-btn{padding:0.35rem 0.75rem;font-size:0.75rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:6px;color:var(--text-secondary);cursor:pointer;transition:all 0.2s}
-        .preset-btn:hover{border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover)}
+        /* BOTONES PRESET - Unified */
+        .preset-btn{padding:0.4rem 0.875rem;font-size:0.75rem;background:var(--bg-input);border:1px solid var(--border-color);border-radius:8px;color:var(--text-secondary);cursor:pointer;transition:all 0.2s ease;font-weight:500}
+        .preset-btn:hover{border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover);transform:translateY(-1px)}
+        .preset-btn:active{transform:translateY(0)}
+        .preset-btn.active{background:var(--hsbc-red);color:white;border-color:var(--hsbc-red)}
         .predefined-lists{padding:0.5rem 0;border-top:1px dashed var(--border-color)}
-        
-        /* NAVEGACIÓN DE PERÍODO */
-        .period-navigation{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem}
+
+        /* NAVEGACIÓN DE PERÍODO - Unified */
+        .period-navigation{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
         .period-nav-header{display:flex;align-items:center;gap:1rem}
         .period-nav-label{font-size:0.85rem;color:var(--text-secondary);font-weight:500}
-        .period-nav-buttons{display:flex;background:var(--bg-input);border-radius:8px;padding:3px;border:1px solid var(--border-color)}
-        .period-btn{padding:0.5rem 1rem;border:none;background:transparent;color:var(--text-secondary);font-size:0.85rem;font-weight:500;cursor:pointer;border-radius:6px;transition:all 0.2s}
-        .period-btn:hover{color:var(--text-primary)}
-        .period-btn.active{background:var(--hsbc-red);color:white}
+        .period-nav-buttons{display:flex;background:var(--bg-input);border-radius:10px;padding:4px;border:1px solid var(--border-color);gap:2px}
+        .period-btn{padding:0.5rem 1rem;border:none;background:transparent;color:var(--text-secondary);font-size:0.85rem;font-weight:500;cursor:pointer;border-radius:8px;transition:all 0.2s ease}
+        .period-btn:hover:not(.active){color:var(--text-primary);background:rgba(255,255,255,0.05)}
+        .period-btn.active{background:var(--hsbc-red);color:white;box-shadow:0 2px 8px var(--hsbc-red-glow)}
         .period-nav-controls{display:flex;align-items:center;gap:0.75rem}
-        .period-arrow{width:36px;height:36px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
-        .period-arrow:hover{border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover)}
+        .period-arrow{width:36px;height:36px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease}
+        .period-arrow:hover{border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover);transform:translateY(-1px)}
+        .period-arrow:active{transform:translateY(0)}
         .period-current{font-size:1rem;font-weight:600;color:var(--text-primary);min-width:180px;text-align:center}
-        .period-today{padding:0.5rem 1rem;border:1px solid var(--hsbc-red);background:transparent;color:var(--hsbc-red);font-size:0.85rem;font-weight:500;border-radius:6px;cursor:pointer;transition:all 0.2s}
-        .period-today:hover{background:var(--hsbc-red);color:white}
+        .period-today{padding:0.5rem 1rem;border:1px solid var(--hsbc-red);background:transparent;color:var(--hsbc-red);font-size:0.85rem;font-weight:600;border-radius:8px;cursor:pointer;transition:all 0.2s ease}
+        .period-today:hover{background:var(--hsbc-red);color:white;transform:translateY(-1px);box-shadow:0 4px 12px var(--hsbc-red-glow)}
         
         /* TOP USERS SECTION */
         .top-users-section{margin-top:1.5rem}
@@ -885,13 +987,16 @@
         .quartile-filter{display:flex;align-items:center;gap:1rem;justify-content:center;padding:1rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px}
         .quartile-filter-label{font-size:0.85rem;font-weight:500;color:var(--text-secondary)}
         .quartile-filter-btns{display:flex;gap:0.5rem}
-        .qf-btn{padding:0.5rem 1rem;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);font-size:0.8rem;font-weight:600;border-radius:8px;cursor:pointer;transition:all 0.2s}
-        .qf-btn:hover{border-color:var(--text-muted);color:var(--text-primary)}
-        .qf-btn.active{background:var(--hsbc-red);border-color:var(--hsbc-red);color:white}
-        .qf-btn.q1.active{background:#DC2626;border-color:#DC2626}
-        .qf-btn.q2.active{background:#F59E0B;border-color:#F59E0B}
-        .qf-btn.q3.active{background:#10B981;border-color:#10B981}
-        .qf-btn.q4.active{background:#3B82F6;border-color:#3B82F6}
+        /* Quartile Filter Buttons - Unified */
+        .qf-btn{padding:0.5rem 1rem;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-secondary);font-size:0.8rem;font-weight:600;border-radius:8px;cursor:pointer;transition:all 0.2s ease}
+        .qf-btn:hover:not(.active){border-color:var(--text-muted);color:var(--text-primary);background:var(--bg-card-hover);transform:translateY(-1px)}
+        .qf-btn:active{transform:scale(0.98)}
+        .qf-btn.active{color:white;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+        .qf-btn.active,.qf-btn.all.active{background:var(--hsbc-red);border-color:var(--hsbc-red)}
+        .qf-btn.q1.active{background:linear-gradient(135deg,#DC2626,#B91C1C);border-color:#DC2626}
+        .qf-btn.q2.active{background:linear-gradient(135deg,#F59E0B,#D97706);border-color:#F59E0B}
+        .qf-btn.q3.active{background:linear-gradient(135deg,#10B981,#059669);border-color:#10B981}
+        .qf-btn.q4.active{background:linear-gradient(135deg,#3B82F6,#2563EB);border-color:#3B82F6}
         
         /* Table Card */
         .quartile-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden}
@@ -948,12 +1053,13 @@
         .date-filter-group label{font-size:0.8rem;color:var(--text-secondary);font-weight:500}
         .date-filter-group input[type="date"]{background:var(--bg-input);border:1px solid var(--border-color);border-radius:8px;padding:0.5rem 0.75rem;color:var(--text-primary);font-family:inherit;font-size:0.85rem}
         .date-filter-group input[type="date"]:focus{outline:none;border-color:var(--hsbc-red)}
-        .date-presets{display:flex;gap:0.5rem}
-        .date-preset-btn{padding:0.4rem 0.75rem;border-radius:6px;font-size:0.75rem;font-weight:500;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-secondary);cursor:pointer;transition:all 0.2s}
-        .date-preset-btn:hover{border-color:var(--hsbc-red);color:var(--hsbc-red)}
-        .date-preset-btn.active{background:var(--hsbc-red);border-color:var(--hsbc-red);color:white}
-        .date-filter-apply{padding:0.5rem 1rem;border-radius:8px;font-size:0.8rem;font-weight:600;border:none;background:var(--hsbc-red);color:white;cursor:pointer;transition:all 0.2s}
-        .date-filter-apply:hover{background:var(--hsbc-red-dark)}
+        .date-presets{display:flex;gap:0.5rem;flex-wrap:wrap}
+        .date-preset-btn{padding:0.4rem 0.875rem;border-radius:8px;font-size:0.75rem;font-weight:500;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-secondary);cursor:pointer;transition:all 0.2s ease}
+        .date-preset-btn:hover:not(.active){border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover);transform:translateY(-1px)}
+        .date-preset-btn:active{transform:translateY(0)}
+        .date-preset-btn.active{background:var(--hsbc-red);border-color:var(--hsbc-red);color:white;box-shadow:0 2px 8px var(--hsbc-red-glow)}
+        .date-filter-apply{padding:0.5rem 1.25rem;border-radius:8px;font-size:0.8rem;font-weight:600;border:none;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));color:white;cursor:pointer;transition:all 0.2s ease;box-shadow:0 2px 8px var(--hsbc-red-glow)}
+        .date-filter-apply:hover{transform:translateY(-1px);box-shadow:0 4px 12px var(--hsbc-red-glow)}
         .date-filter-info{font-size:0.75rem;color:var(--text-muted);margin-left:auto}
         
         /* TOGGLE SWITCH */
@@ -1085,7 +1191,9 @@
         }
         
         /* === MOBILE MENU BUTTON === */
-        .mobile-menu-btn{display:none;position:fixed;top:1rem;left:1rem;z-index:101;width:44px;height:44px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-color);align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-card)}
+        .mobile-menu-btn{display:none;position:fixed;top:1rem;left:1rem;z-index:101;width:44px;height:44px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-color);align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-card);transition:all 0.2s ease}
+        .mobile-menu-btn:hover{background:var(--bg-card-hover);border-color:var(--border-hover);transform:scale(1.05)}
+        .mobile-menu-btn:active{transform:scale(0.98)}
         .mobile-menu-btn svg{width:24px;height:24px;color:var(--text-primary)}
         
         /* === RESPONSIVE DORA VIEW === */
@@ -1129,16 +1237,16 @@
             .progress-container{width:100%}
         }
         
-        /* === GRUPOS DE NAVEGACIÓN === */
+        /* === GRUPOS DE NAVEGACIÓN - Unified === */
         .nav-groups{display:flex;gap:1.5rem;align-items:center}
-        .nav-group{display:flex;flex-direction:column;gap:0.25rem}
+        .nav-group{display:flex;flex-direction:column;gap:0.35rem}
         .nav-group-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);font-weight:600;padding-left:0.5rem}
-        .nav-group-buttons{display:flex;background:var(--bg-input);border-radius:10px;padding:3px;gap:2px}
-        .nav-group-buttons button{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 1rem;border:none;background:transparent;color:var(--text-secondary);font-size:0.85rem;font-weight:500;border-radius:8px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
-        .nav-group-buttons button:hover{color:var(--text-primary);background:rgba(255,255,255,0.05)}
-        .nav-group-buttons button.active{background:var(--bg-card);color:var(--hsbc-red);box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+        .nav-group-buttons{display:flex;background:var(--bg-input);border-radius:10px;padding:4px;gap:2px;border:1px solid var(--border-color)}
+        .nav-group-buttons button{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 1rem;border:none;background:transparent;color:var(--text-secondary);font-size:0.85rem;font-weight:500;border-radius:8px;cursor:pointer;transition:all 0.2s ease;white-space:nowrap}
+        .nav-group-buttons button:hover:not(.active){color:var(--text-primary);background:rgba(255,255,255,0.08)}
+        .nav-group-buttons button.active{background:var(--hsbc-red);color:white;box-shadow:0 2px 8px var(--hsbc-red-glow)}
         .nav-group-buttons button svg{width:16px;height:16px;flex-shrink:0}
-        .nav-divider{width:1px;height:50px;background:var(--border-color);margin:0 0.5rem}
+        .nav-divider{width:1px;height:50px;background:linear-gradient(to bottom,transparent,var(--border-color),transparent);margin:0 0.5rem}
         @media(max-width:900px){
             .nav-groups{flex-direction:column;gap:0.75rem;align-items:flex-start}
             .nav-divider{display:none}
@@ -5823,9 +5931,15 @@ async function downloadChartPPTX(btn){
     const chartTitle=titleEl?.textContent||'Gráfica';
     const chartSubtitle=subtitleEl?.textContent||'';
     const chartExplanation=explanationEl?.textContent||'';
-    
-    showLoading(true,'Generando PPTX de gráfica...');
-    
+
+    showLoadingProgress({
+        totalItems: 3,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? 'Generando PPTX de gráfica...' :
+                       i18n.currentLang === 'zh' ? '生成图表PPTX...' :
+                       'Generating chart PPTX...'
+    });
+
     try{
         if(!window.PptxGenJS){
             await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
@@ -5890,7 +6004,7 @@ async function downloadChartPPTX(btn){
         console.error('Error descargando gráfica:',e);
         showToast('Error al descargar: '+e.message,'error');
     }finally{
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 // Observar cambios de tamaño en chart-cards
@@ -5916,9 +6030,15 @@ async function generatePPTX(){
         showToast('Primero carga datos del equipo','error');
         return;
     }
-    
-    showLoading(true,'Generando presentación ejecutiva...');
-    
+
+    showLoadingProgress({
+        totalItems: 8,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? 'Generando presentación ejecutiva...' :
+                       i18n.currentLang === 'zh' ? '生成执行报告...' :
+                       'Generating executive presentation...'
+    });
+
     try{
         if(!window.PptxGenJS){
             await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
@@ -6304,7 +6424,7 @@ async function generatePPTX(){
         console.error('Error generando PPTX:',e);
         showToast('Error al generar presentación: '+e.message,'error');
     }finally{
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 
@@ -6314,9 +6434,15 @@ async function generateExecutivePPTX(){
         showToast('Primero carga datos del equipo','error');
         return;
     }
-    
-    showLoading(true,'Generando presentación ejecutiva...');
-    
+
+    showLoadingProgress({
+        totalItems: 6,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? 'Generando presentación ejecutiva...' :
+                       i18n.currentLang === 'zh' ? '生成执行报告...' :
+                       'Generating executive presentation...'
+    });
+
     try{
         if(!window.PptxGenJS){
             await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
@@ -6706,12 +6832,12 @@ async function generateExecutivePPTX(){
         const filename=`Copilot-Executive-Dashboard-${new Date().toISOString().split('T')[0]}.pptx`;
         await pptx.writeFile({fileName:filename});
         showToast('Dashboard Ejecutivo generado (2 slides)');
-        
+
     }catch(e){
         console.error('Error generando PPTX Ejecutivo:',e);
         showToast('Error al generar presentación: '+e.message,'error');
     }finally{
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 
@@ -6918,11 +7044,18 @@ async function fetchCountryData(){
     // Calcular días desde startDate
     const daysDiff = Math.ceil((new Date() - new Date(startDate)) / (1000 * 60 * 60 * 24));
     
-    showLoading(true,`Iniciando carga de ${psids.length} usuarios (${CONCURRENCY_LIMIT} en paralelo)...`);
+    const totalUsers = psids.length;
+    showLoadingProgress({
+        totalItems: totalUsers,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? `Cargando ${totalUsers} usuarios...` :
+                       i18n.currentLang === 'zh' ? `加载 ${totalUsers} 个用户...` :
+                       `Loading ${totalUsers} users...`
+    });
     countryData={users:[],commits:{},activity:{}};
-    
+
     const startTime = Date.now();
-    
+
     try{
         // Función de fetch para cada PSID usando las APIs correctas de HSBC
         const fetchPsidData = async (psid) => {
@@ -6932,15 +7065,14 @@ async function fetchCountryData(){
             ]);
             return { psid, userData, commitsData };
         };
-        
+
         // Callback de progreso
         const onProgress = (completed, total, eta, currentPsid) => {
             const percent = Math.round((completed / total) * 100);
-            const progressBar = '█'.repeat(Math.floor(percent / 5)) + '░'.repeat(20 - Math.floor(percent / 5));
-            showLoading(true, 
-                `[${progressBar}] ${percent}%\n` +
-                `${completed}/${total} usuarios | ETA: ${formatETA(eta)}\n` +
-                `Procesando: ${currentPsid}`
+            updateProgress(percent, completed, total,
+                i18n.currentLang === 'es' ? `Procesando: ${currentPsid}` :
+                i18n.currentLang === 'zh' ? `处理中: ${currentPsid}` :
+                `Processing: ${currentPsid}`
             );
         };
         
@@ -6974,7 +7106,7 @@ async function fetchCountryData(){
     }catch(e){
         showToast('Error al cargar datos: '+e.message,'error');
     }finally{
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 
@@ -7181,8 +7313,14 @@ function updateCountryPPTXSummary() {
 
 async function generateCountryPPTX() {
     closeCountryPPTXModal();
-    showLoading(true, 'Generando presentación del país...');
-    
+    showLoadingProgress({
+        totalItems: 5,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? 'Generando presentación del país...' :
+                       i18n.currentLang === 'zh' ? '生成国家报告...' :
+                       'Generating country presentation...'
+    });
+
     try {
         await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
         
@@ -7568,7 +7706,7 @@ async function generateCountryPPTX() {
         console.error('Error PPTX País:', e);
         showToast('Error: ' + e.message, 'error');
     } finally {
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 
@@ -7887,13 +8025,20 @@ async function checkAndLoadCountryData() {
 // Cargar datos adicionales para un período específico
 async function fetchCountryDataForPeriod(startDate, endDate) {
     if (!countryData.users.length) return;
-    
-    showLoading(true, 'Cargando datos del período...');
-    
+
+    const totalUsers = countryData.users.length;
+    showLoadingProgress({
+        totalItems: totalUsers,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? 'Cargando datos del período...' :
+                       i18n.currentLang === 'zh' ? '加载期间数据...' :
+                       'Loading period data...'
+    });
+
     try {
         const psids = countryData.users.map(u => u.psid);
         const daysDiff = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)) + 30;
-        
+
         // Cargar datos en paralelo
         const fetchPsidData = async (psid) => {
             const [userData, commitsData] = await Promise.all([
@@ -7902,9 +8047,14 @@ async function fetchCountryDataForPeriod(startDate, endDate) {
             ]);
             return { psid, userData, commitsData };
         };
-        
+
         const results = await fetchInParallel(psids, fetchPsidData, (completed, total) => {
-            showLoading(true, `Cargando período: ${completed}/${total}`);
+            const percent = Math.round((completed / total) * 100);
+            updateProgress(percent, completed, total,
+                i18n.currentLang === 'es' ? `Cargando período: ${completed}/${total}` :
+                i18n.currentLang === 'zh' ? `加载期间: ${completed}/${total}` :
+                `Loading period: ${completed}/${total}`
+            );
         });
         
         // Merge con datos existentes
@@ -7928,7 +8078,7 @@ async function fetchCountryDataForPeriod(startDate, endDate) {
         console.error('Error cargando período:', e);
         showToast('Error al cargar datos del período', 'error');
     } finally {
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 
@@ -8178,9 +8328,15 @@ async function fetchPersonalData(customStartDate = null, customEndDate = null){
     
     // Calcular días
     const daysDiff = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)) + 30; // +30 para tener margen
-    
-    showLoading(true,'Cargando datos personales...');
-    
+
+    showLoadingProgress({
+        totalItems: 2,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? 'Cargando datos personales...' :
+                       i18n.currentLang === 'zh' ? '加载个人数据...' :
+                       'Loading personal data...'
+    });
+
     try{
         // Usar las APIs correctas de HSBC
         const [userData, commitsData] = await Promise.all([
@@ -8217,7 +8373,7 @@ async function fetchPersonalData(customStartDate = null, customEndDate = null){
     }catch(e){
         showToast('Error: '+e.message,'error');
     }finally{
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 
@@ -8225,9 +8381,15 @@ async function fetchPersonalData(customStartDate = null, customEndDate = null){
 async function fetchPersonalDataForPeriod(startDate, endDate) {
     const psid = window.personalPsid;
     if (!psid) return;
-    
-    showLoading(true, 'Cargando período...');
-    
+
+    showLoadingProgress({
+        totalItems: 2,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? 'Cargando período...' :
+                       i18n.currentLang === 'zh' ? '加载期间...' :
+                       'Loading period...'
+    });
+
     try {
         const [userData, commitsData] = await Promise.all([
             fetchUserData(psid, 365), // Cargar hasta 1 año de actividad
@@ -8247,7 +8409,7 @@ async function fetchPersonalDataForPeriod(startDate, endDate) {
     } catch (e) {
         console.error('Error cargando período:', e);
     } finally {
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 
@@ -8653,10 +8815,17 @@ async function fetchDistributionData() {
     }
     
     const daysDiff = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)) + 30;
-    
-    showLoading(true, `Analizando ${psids.length} usuarios...`);
+    const totalUsers = psids.length;
+
+    showLoadingProgress({
+        totalItems: totalUsers,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? `Analizando ${totalUsers} usuarios...` :
+                       i18n.currentLang === 'zh' ? `分析 ${totalUsers} 个用户...` :
+                       `Analyzing ${totalUsers} users...`
+    });
     distributionData = { users: [], commits: {}, startDate, endDate };
-    
+
     try {
         const fetchPsidData = async (psid) => {
             const [userData, commitsData] = await Promise.all([
@@ -8665,11 +8834,16 @@ async function fetchDistributionData() {
             ]);
             return { psid, userData, commitsData };
         };
-        
+
         const onProgress = (completed, total, eta) => {
-            showLoading(true, `Analizando: ${completed}/${total} usuarios`);
+            const percent = Math.round((completed / total) * 100);
+            updateProgress(percent, completed, total,
+                i18n.currentLang === 'es' ? `Analizando usuario ${completed} de ${total}` :
+                i18n.currentLang === 'zh' ? `分析用户 ${completed}/${total}` :
+                `Analyzing user ${completed} of ${total}`
+            );
         };
-        
+
         const results = await fetchInParallel(psids, fetchPsidData, onProgress);
         
         results.forEach(result => {
@@ -8704,7 +8878,7 @@ async function fetchDistributionData() {
     } catch (e) {
         showToast('Error: ' + e.message, 'error');
     } finally {
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 
@@ -9237,9 +9411,15 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         showToast('No hay datos para exportar', 'error');
         return;
     }
-    
-    showLoading(true, 'Generando presentación ejecutiva...');
-    
+
+    showLoadingProgress({
+        totalItems: 5,
+        showDetails: true,
+        initialPhrase: i18n.currentLang === 'es' ? 'Generando presentación ejecutiva...' :
+                       i18n.currentLang === 'zh' ? '生成执行报告...' :
+                       'Generating executive presentation...'
+    });
+
     try {
         if (typeof PptxGenJS === 'undefined') {
             await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
@@ -10437,7 +10617,209 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             // Second row explanation
             s4.addText('Levels based on monthly commit count with GitHub Copilot assistance', { x: 0.45, y: lvlY + 0.32, w: 9.0, h: 0.18, fontSize: 7, italic: true, color: C.gray500, fontFace: 'Arial' });
         }
-        
+
+        // ═══════════════════════════════════════════════════════════════
+        // SLIDES DE COMPARACIÓN MENSUAL (cada 2 meses)
+        // ═══════════════════════════════════════════════════════════════
+        for (let i = 0; i < months.length - 1; i++) {
+            const month1 = months[i];
+            const month2 = months[i + 1];
+
+            const data1 = calculateMonthData(month1.start, month1.end, month1.customCommits);
+            const data2 = calculateMonthData(month2.start, month2.end, month2.customCommits);
+
+            if (!data1 || !data2 || data1.n === 0 || data2.n === 0) continue;
+
+            const monthName1 = new Date(month1.start + 'T00:00:00').toLocaleDateString('es-MX', { month: 'short' }).toUpperCase();
+            const monthName2 = new Date(month2.start + 'T00:00:00').toLocaleDateString('es-MX', { month: 'short' }).toUpperCase();
+            const year1 = new Date(month1.start + 'T00:00:00').getFullYear();
+            const year2 = new Date(month2.start + 'T00:00:00').getFullYear();
+
+            // Calcular rangos para ambos meses
+            const ranges1 = {
+                zero: data1.users.filter(u => u.commits === 0).length,
+                low: data1.users.filter(u => u.commits >= 1 && u.commits <= 5).length,
+                mid: data1.users.filter(u => u.commits >= 6 && u.commits <= 10).length,
+                high: data1.users.filter(u => u.commits > 10).length
+            };
+            const ranges2 = {
+                zero: data2.users.filter(u => u.commits === 0).length,
+                low: data2.users.filter(u => u.commits >= 1 && u.commits <= 5).length,
+                mid: data2.users.filter(u => u.commits >= 6 && u.commits <= 10).length,
+                high: data2.users.filter(u => u.commits > 10).length
+            };
+
+            // Calcular cambios porcentuales
+            const commitChange = data1.sum > 0 ? Math.round(((data2.sum - data1.sum) / data1.sum) * 100) : 0;
+            const adoptionChange = data1.nActive > 0 ? Math.round(((data2.nActive - data1.nActive) / data1.nActive) * 100) : 0;
+            const avgChange = data1.mean > 0 ? Math.round(((data2.mean - data1.mean) / data1.mean) * 100) : 0;
+
+            // ═══════════════════════════════════════════════════════════════
+            // SLIDE COMPARATIVO: 4 GRÁFICAS
+            // ═══════════════════════════════════════════════════════════════
+            const sComp = pptx.addSlide();
+
+            // Header oscuro premium
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 10, h: 0.95, fill: { color: C.navy } });
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0.95, w: 10, h: 0.05, fill: { color: C.hsbcRed } });
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 0.08, h: 0.95, fill: { color: C.hsbcRed } });
+
+            sComp.addText('MONTHLY COMPARISON', { x: 0.25, y: 0.18, w: 3.5, h: 0.35, fontSize: 20, bold: true, color: C.white, fontFace: 'Arial' });
+            sComp.addText(`${monthName1} ${year1} vs ${monthName2} ${year2}`, { x: 0.25, y: 0.55, w: 3.5, h: 0.28, fontSize: 12, color: C.gray400, fontFace: 'Arial' });
+
+            // KPIs de cambio en header (derecha)
+            const changeColor1 = commitChange >= 0 ? C.green : C.red;
+            const changeIcon1 = commitChange >= 0 ? '▲' : '▼';
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 5.2, y: 0.15, w: 1.5, h: 0.65, fill: { color: changeColor1 } });
+            sComp.addText(`${changeIcon1} ${commitChange >= 0 ? '+' : ''}${commitChange}%`, { x: 5.2, y: 0.18, w: 1.5, h: 0.35, fontSize: 16, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+            sComp.addText('Commits', { x: 5.2, y: 0.55, w: 1.5, h: 0.2, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
+
+            const changeColor2 = adoptionChange >= 0 ? C.green : C.red;
+            const changeIcon2 = adoptionChange >= 0 ? '▲' : '▼';
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 6.8, y: 0.15, w: 1.5, h: 0.65, fill: { color: changeColor2 } });
+            sComp.addText(`${changeIcon2} ${adoptionChange >= 0 ? '+' : ''}${adoptionChange}%`, { x: 6.8, y: 0.18, w: 1.5, h: 0.35, fontSize: 16, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+            sComp.addText('Active Users', { x: 6.8, y: 0.55, w: 1.5, h: 0.2, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
+
+            const changeColor3 = avgChange >= 0 ? C.green : C.red;
+            const changeIcon3 = avgChange >= 0 ? '▲' : '▼';
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 8.4, y: 0.15, w: 1.3, h: 0.65, fill: { color: changeColor3 } });
+            sComp.addText(`${changeIcon3} ${avgChange >= 0 ? '+' : ''}${avgChange}%`, { x: 8.4, y: 0.18, w: 1.3, h: 0.35, fontSize: 16, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+            sComp.addText('Avg/User', { x: 8.4, y: 0.55, w: 1.3, h: 0.2, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
+
+            // ═══ FILA SUPERIOR: CAMPANAS DE GAUSS ═══
+            const gaussY = 1.08;
+            const gaussH = 1.75;
+
+            // Panel izquierdo - Mes 1 Gauss
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 0.2, y: gaussY, w: 4.75, h: gaussH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
+            sComp.addText(`${monthName1} ${year1} - Gaussian Distribution`, { x: 0.3, y: gaussY + 0.06, w: 4.55, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
+            sComp.addText(`${data1.n} users | Avg: ${data1.mean.toFixed(1)} commits`, { x: 0.3, y: gaussY + 0.26, w: 4.55, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+
+            // Dibujar campana de Gauss Mes 1 (barras azules)
+            const bell1X = 0.35;
+            const bell1Y = gaussY + 0.48;
+            const bell1W = 4.45;
+            const bell1H = 1.05;
+            const barCount1 = 18;
+            const barWidth1 = bell1W / barCount1;
+            for (let b = 0; b < barCount1; b++) {
+                const xNorm = b / barCount1;
+                const normalY = Math.exp(-0.5 * Math.pow((xNorm - 0.5) / 0.2, 2));
+                const barH = normalY * bell1H * 0.88;
+                sComp.addShape(pptx.shapes.RECTANGLE, {
+                    x: bell1X + b * barWidth1,
+                    y: bell1Y + bell1H - barH,
+                    w: barWidth1 - 0.01,
+                    h: barH,
+                    fill: { color: '93C5FD' }
+                });
+            }
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: bell1X, y: bell1Y + bell1H, w: bell1W, h: 0.012, fill: { color: C.gray400 } });
+            sComp.addText('Commits →', { x: bell1X, y: bell1Y + bell1H + 0.015, w: bell1W, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'center' });
+
+            // Panel derecho - Mes 2 Gauss
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: gaussY, w: 4.75, h: gaussH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
+            sComp.addText(`${monthName2} ${year2} - Gaussian Distribution`, { x: 5.15, y: gaussY + 0.06, w: 4.55, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
+            sComp.addText(`${data2.n} users | Avg: ${data2.mean.toFixed(1)} commits`, { x: 5.15, y: gaussY + 0.26, w: 4.55, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+
+            // Dibujar campana de Gauss Mes 2 (barras verdes)
+            const bell2X = 5.2;
+            const bell2Y = gaussY + 0.48;
+            const bell2W = 4.45;
+            const bell2H = 1.05;
+            const barCount2 = 18;
+            const barWidth2 = bell2W / barCount2;
+            for (let b = 0; b < barCount2; b++) {
+                const xNorm = b / barCount2;
+                const normalY = Math.exp(-0.5 * Math.pow((xNorm - 0.5) / 0.2, 2));
+                const barH = normalY * bell2H * 0.88;
+                sComp.addShape(pptx.shapes.RECTANGLE, {
+                    x: bell2X + b * barWidth2,
+                    y: bell2Y + bell2H - barH,
+                    w: barWidth2 - 0.01,
+                    h: barH,
+                    fill: { color: '86EFAC' }
+                });
+            }
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: bell2X, y: bell2Y + bell2H, w: bell2W, h: 0.012, fill: { color: C.gray400 } });
+            sComp.addText('Commits →', { x: bell2X, y: bell2Y + bell2H + 0.015, w: bell2W, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'center' });
+
+            // ═══ FILA INFERIOR: BARRAS DE COMMITS POR RANGO ═══
+            const barsY = 2.92;
+            const barsH = 2.18;
+
+            // Panel izquierdo - Mes 1 Barras
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 0.2, y: barsY, w: 4.75, h: barsH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
+            sComp.addText(`${monthName1} ${year1} - Distribution by Ranges`, { x: 0.3, y: barsY + 0.06, w: 4.55, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
+
+            sComp.addChart(pptx.charts.BAR, [
+                { name: 'Users', labels: ['0', '1-5', '6-10', '+10'], values: [ranges1.zero, ranges1.low, ranges1.mid, ranges1.high] }
+            ], {
+                x: 0.3, y: barsY + 0.3, w: 4.55, h: 1.75,
+                barDir: 'col',
+                chartColors: [C.red, C.amber, C.amber, C.green],
+                showLegend: false,
+                showValue: true,
+                dataLabelFontSize: 9,
+                dataLabelFontBold: true,
+                dataLabelPosition: 'outEnd',
+                barGapWidthPct: 40,
+                catAxisHidden: false,
+                valAxisHidden: true,
+                catGridLine: { style: 'none' },
+                valGridLine: { style: 'none' }
+            });
+
+            // Panel derecho - Mes 2 Barras
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: barsY, w: 4.75, h: barsH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
+            sComp.addText(`${monthName2} ${year2} - Distribution by Ranges`, { x: 5.15, y: barsY + 0.06, w: 4.55, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
+
+            sComp.addChart(pptx.charts.BAR, [
+                { name: 'Users', labels: ['0', '1-5', '6-10', '+10'], values: [ranges2.zero, ranges2.low, ranges2.mid, ranges2.high] }
+            ], {
+                x: 5.15, y: barsY + 0.3, w: 4.55, h: 1.75,
+                barDir: 'col',
+                chartColors: [C.red, C.amber, C.amber, C.green],
+                showLegend: false,
+                showValue: true,
+                dataLabelFontSize: 9,
+                dataLabelFontBold: true,
+                dataLabelPosition: 'outEnd',
+                barGapWidthPct: 40,
+                catAxisHidden: false,
+                valAxisHidden: true,
+                catGridLine: { style: 'none' },
+                valGridLine: { style: 'none' }
+            });
+
+            // ═══ FOOTER CON LEYENDA ═══
+            const footerY = 5.18;
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 0, y: footerY, w: 10, h: 0.45, fill: { color: C.navy } });
+
+            // Leyenda de colores
+            sComp.addText('Legend:', { x: 0.25, y: footerY + 0.08, w: 0.6, h: 0.15, fontSize: 7, bold: true, color: C.white, fontFace: 'Arial' });
+
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 0.9, y: footerY + 0.1, w: 0.1, h: 0.1, fill: { color: C.red } });
+            sComp.addText('Inactive (0)', { x: 1.05, y: footerY + 0.08, w: 0.9, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 2.0, y: footerY + 0.1, w: 0.1, h: 0.1, fill: { color: C.amber } });
+            sComp.addText('Low (1-10)', { x: 2.15, y: footerY + 0.08, w: 0.9, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 3.1, y: footerY + 0.1, w: 0.1, h: 0.1, fill: { color: C.green } });
+            sComp.addText('Active (+10)', { x: 3.25, y: footerY + 0.08, w: 0.9, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 4.3, y: footerY + 0.1, w: 0.1, h: 0.1, fill: { color: '93C5FD' } });
+            sComp.addText('Month 1 (Blue)', { x: 4.45, y: footerY + 0.08, w: 1.0, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+
+            sComp.addShape(pptx.shapes.RECTANGLE, { x: 5.5, y: footerY + 0.1, w: 0.1, h: 0.1, fill: { color: '86EFAC' } });
+            sComp.addText('Month 2 (Green)', { x: 5.65, y: footerY + 0.08, w: 1.1, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+
+            // Branding
+            sComp.addText('GPS DOME Tech & Ops | HSBC México', { x: 7.0, y: footerY + 0.08, w: 2.75, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
+            sComp.addText(`Period: ${month1.start} to ${month2.end}`, { x: 0.25, y: footerY + 0.26, w: 4, h: 0.14, fontSize: 6, color: C.gray500, fontFace: 'Arial' });
+            sComp.addText('CONFIDENTIAL', { x: 7.0, y: footerY + 0.26, w: 2.75, h: 0.14, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
+        }
+
         // Save
         const fileName = `Copilot_Distribution_${startDate}_${endDate}.pptx`;
         await pptx.writeFile({ fileName });
@@ -10447,7 +10829,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         console.error('Error PPTX:', e);
         showToast('Error: ' + e.message, 'error');
     } finally {
-        showLoading(false);
+        hideLoadingProgress();
     }
 }
 
