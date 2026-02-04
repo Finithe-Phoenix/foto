@@ -11049,7 +11049,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             // Calcular estadísticas para anotaciones inteligentes
             const medianIdx = Math.floor(n / 2);
             const sortedCommits = monthUsers.map(u => u.commits).sort((a, b) => a - b);
-            const median = sortedCommits[medianIdx] || 0;
+            const medianVal = sortedCommits[medianIdx] || 0;
             const usersBelow = monthUsers.filter(u => u.commits < mean).length;
             const usersBelowPct = Math.round((usersBelow / n) * 100);
             const usersZero = monthUsers.filter(u => u.commits === 0).length;
