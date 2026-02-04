@@ -1052,7 +1052,7 @@
         .badge.med{background:rgba(245,158,11,0.2);color:var(--amber)}
         .badge.low{background:rgba(239,68,68,0.2);color:#EF4444}
         .badge.neutral{background:var(--bg-input);color:var(--text-muted)}
-        .view{display:none}.view.active{display:block}
+        .view{display:none}.view.active{display:block;flex:1}
         .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:var(--z-toast);display:flex;flex-direction:column;gap:0.5rem}
         .toast{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:0.875rem 1.25rem;display:flex;align-items:center;gap:0.75rem;box-shadow:var(--shadow-hover);animation:slideIn 0.3s ease}
         .toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--hsbc-red)}
@@ -1060,7 +1060,23 @@
         .tooltip{position:fixed;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:0.5rem 0.75rem;font-size:0.8rem;pointer-events:none;z-index:var(--z-tooltip);box-shadow:var(--shadow-hover);opacity:0;transition:opacity 0.15s;max-width:250px}
         .tooltip.active{opacity:1}
         .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem;color:var(--text-secondary);text-align:center}
-        
+
+        /* QUICK STATS */
+        .quickstats-config{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
+        .quickstats-input-group{margin-bottom:1rem}
+        .quickstats-input-group label{display:block;font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem;font-weight:500}
+        .quickstats-config textarea{width:100%;background:var(--bg-input);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;color:var(--text-primary);font-family:'Fira Code',monospace;font-size:0.85rem;resize:vertical;min-height:120px;transition:border-color 0.2s}
+        .quickstats-config textarea:focus{outline:none;border-color:var(--hsbc-red)}
+        .quickstats-config textarea::placeholder{color:var(--text-muted)}
+        .quickstats-date-row{display:flex;gap:1rem;align-items:end;margin-bottom:1.5rem;flex-wrap:wrap}
+        .quickstats-date-group{display:flex;flex-direction:column;gap:0.25rem}
+        .quickstats-date-group label{font-size:0.8rem;color:var(--text-secondary);font-weight:500}
+        .quickstats-date-group input[type="date"]{background:var(--bg-input);border:1px solid var(--border-color);border-radius:8px;padding:0.5rem 0.75rem;color:var(--text-primary);font-family:inherit;font-size:0.85rem}
+        .quickstats-date-group input[type="date"]:focus{outline:none;border-color:var(--hsbc-red)}
+        .quickstats-presets{display:flex;gap:0.5rem;margin-left:auto}
+        .quickstats-presets button{padding:0.5rem 1rem;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-secondary);cursor:pointer;transition:all 0.2s;font-size:0.8rem;font-weight:500}
+        .quickstats-presets button:hover{border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover)}
+
         /* DATE RANGE FILTER */
         .date-filter-bar{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:0.75rem 1rem;margin-bottom:1rem;display:none;align-items:center;gap:1rem;flex-wrap:wrap}
         .date-filter-bar.active{display:flex}
@@ -1676,8 +1692,13 @@
                     <span class="nav-label">Team Analysis</span>
                     <span class="nav-badge blue">Bulk</span>
                 </div>
+                <div class="nav-item" data-view="quickstats" onclick="switchView('quickstats')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="nav-label">Quick Stats</span>
+                    <span class="nav-badge gold">NEW</span>
+                </div>
             </div>
-            
+
             <!-- DEVELOPMENT STATS -->
             <div class="nav-group">
                 <div class="nav-group-title">Development Stats</div>
@@ -2721,7 +2742,113 @@
                 </div>
             </section>
         </div>
-        
+
+        <!-- QUICK STATS VIEW - ESTADÍSTICAS RÁPIDAS -->
+        <div id="quickstatsView" class="view" style="display:none;">
+            <!-- Header -->
+            <div class="section-divider">
+                <h2>Quick Stats <span class="section-badge">ESTADÍSTICAS RÁPIDAS</span></h2>
+            </div>
+
+            <!-- Panel de configuración -->
+            <div class="quickstats-config">
+                <div class="quickstats-input-group">
+                    <label>Lista de PSIDs (uno por línea o separados por coma)</label>
+                    <textarea id="quickstatsPsids" rows="6" placeholder="43123456&#10;43234567&#10;43345678"></textarea>
+                </div>
+
+                <div class="quickstats-date-row">
+                    <div class="quickstats-date-group">
+                        <label>Fecha inicio</label>
+                        <input type="date" id="quickstatsStartDate">
+                    </div>
+                    <div class="quickstats-date-group">
+                        <label>Fecha fin</label>
+                        <input type="date" id="quickstatsEndDate">
+                    </div>
+                    <div class="quickstats-presets">
+                        <button onclick="setQuickstatsPreset(30)">30 días</button>
+                        <button onclick="setQuickstatsPreset(60)">60 días</button>
+                        <button onclick="setQuickstatsPreset(90)">90 días</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="fetchQuickstatsData()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    Analizar PSIDs
+                </button>
+            </div>
+
+            <!-- Resumen ejecutivo -->
+            <div id="quickstatsExecutive" class="executive-box" style="display:none;">
+                <div class="exec-metrics-grid">
+                    <div class="exec-metric-card">
+                        <div class="exec-metric-icon" style="background:linear-gradient(135deg,rgba(59,130,246,0.2),rgba(59,130,246,0.05));">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                        </div>
+                        <div class="exec-metric-content">
+                            <div class="exec-metric-value" id="qsTotal">0</div>
+                            <div class="exec-metric-label">Total Usuarios</div>
+                        </div>
+                    </div>
+                    <div class="exec-metric-card">
+                        <div class="exec-metric-icon" style="background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(34,197,94,0.05));">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#22C55E" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+                        </div>
+                        <div class="exec-metric-content">
+                            <div class="exec-metric-value" id="qsTotalCommits">0</div>
+                            <div class="exec-metric-label">Total Commits</div>
+                        </div>
+                    </div>
+                    <div class="exec-metric-card">
+                        <div class="exec-metric-icon" style="background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(245,158,11,0.05));">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                        </div>
+                        <div class="exec-metric-content">
+                            <div class="exec-metric-value" id="qsAvgCommits">0</div>
+                            <div class="exec-metric-label">Promedio/Usuario</div>
+                        </div>
+                    </div>
+                    <div class="exec-metric-card">
+                        <div class="exec-metric-icon" style="background:linear-gradient(135deg,rgba(219,0,17,0.2),rgba(219,0,17,0.05));">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#DB0011" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        </div>
+                        <div class="exec-metric-content">
+                            <div class="exec-metric-value" id="qsAdoption">0%</div>
+                            <div class="exec-metric-label">Adopción Copilot</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de resultados -->
+            <div id="quickstatsTableCard" class="data-table-card" style="display:none;">
+                <div class="table-header">
+                    <h3>Detalle por Usuario</h3>
+                    <button class="btn btn-secondary" onclick="exportQuickstatsCSV()">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Exportar CSV
+                    </button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="quickstatsTable">
+                        <thead>
+                            <tr>
+                                <th>PSID</th>
+                                <th>Nombre</th>
+                                <th>Commits</th>
+                                <th>Días Copilot</th>
+                                <th>% Adopción</th>
+                                <th>Prom. Diario</th>
+                                <th>Nivel</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quickstatsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- COUNTRY VIEW - VISTA PAÍS -->
         <div id="countryView" class="view" style="display:none;">
             <div class="section-divider" id="countryHeader" style="display:none;">
@@ -4957,7 +5084,7 @@ function switchView(v) {
         });
 
         // Hide ALL views including home and help
-        const allViews = ['home', 'individual', 'bulk', 'country', 'personal', 'distribution', 'dora'];
+        const allViews = ['home', 'individual', 'bulk', 'quickstats', 'country', 'personal', 'distribution', 'dora'];
         allViews.forEach(viewName => {
             const viewEl = document.getElementById(viewName + 'View');
             if (viewEl) {
@@ -7506,6 +7633,189 @@ async function fetchCountryData(){
     }finally{
         hideLoadingProgress();
     }
+}
+
+// ========== QUICK STATS ==========
+let quickstatsData = { users: [], commits: {}, activity: {} };
+
+function setQuickstatsPreset(days) {
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - days);
+    document.getElementById('quickstatsStartDate').value = start.toISOString().split('T')[0];
+    document.getElementById('quickstatsEndDate').value = end.toISOString().split('T')[0];
+}
+
+async function fetchQuickstatsData() {
+    // 1. Parsear PSIDs del textarea
+    const raw = document.getElementById('quickstatsPsids').value;
+    const psids = raw.split(/[\n,;\s]+/).map(p => p.trim()).filter(p => /^\d{8}$/.test(p));
+
+    if (!psids.length) {
+        showToast('Ingresa al menos un PSID válido (8 dígitos)', 'error');
+        return;
+    }
+
+    // Eliminar duplicados
+    const uniquePsids = [...new Set(psids)];
+
+    // 2. Obtener fechas
+    const startDate = document.getElementById('quickstatsStartDate').value;
+    const endDate = document.getElementById('quickstatsEndDate').value;
+
+    if (!startDate || !endDate) {
+        showToast('Selecciona rango de fechas', 'error');
+        return;
+    }
+
+    // 3. Mostrar loading
+    showLoadingProgress({ totalItems: uniquePsids.length, showDetails: true });
+
+    try {
+        // 4. Fetch data (reutiliza funciones existentes)
+        const daysDiff = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000*60*60*24));
+
+        // Fetch en batches controlados
+        const results = [];
+        for (let i = 0; i < uniquePsids.length; i += 15) {
+            const batch = uniquePsids.slice(i, i + 15);
+            const batchResults = await Promise.all(batch.map(async psid => {
+                try {
+                    const [userData, commitsData] = await Promise.all([
+                        fetchUserData(psid, daysDiff),
+                        fetchCommitsData(psid, startDate)
+                    ]);
+                    return { psid, userData, commitsData };
+                } catch (e) {
+                    console.warn(`Error fetching PSID ${psid}:`, e);
+                    return { psid, userData: null, commitsData: null };
+                }
+            }));
+            results.push(...batchResults);
+            updateLoadingProgress(results.length, uniquePsids.length);
+        }
+
+        // 5. Procesar y almacenar
+        quickstatsData = { users: [], commits: {}, activity: {} };
+        results.forEach(r => {
+            if (r.userData) {
+                quickstatsData.users.push({ ...r.userData, psid: r.psid });
+                quickstatsData.activity[r.psid] = r.userData.activity || {};
+            } else {
+                // Usuario no encontrado, agregar con datos mínimos
+                quickstatsData.users.push({ psid: r.psid, name: 'No encontrado', role: '-', country: '-' });
+                quickstatsData.activity[r.psid] = {};
+            }
+            quickstatsData.commits[r.psid] = r.commitsData?.[r.psid] || {};
+        });
+
+        // 6. Actualizar vista
+        updateQuickstatsView(startDate, endDate);
+        showToast(`${uniquePsids.length} usuarios analizados`, 'success');
+
+    } catch(e) {
+        console.error('Error Quick Stats:', e);
+        showToast('Error: ' + e.message, 'error');
+    } finally {
+        hideLoadingProgress();
+    }
+}
+
+function updateQuickstatsView(startDate, endDate) {
+    if (!quickstatsData.users.length) return;
+
+    // Mostrar secciones
+    document.getElementById('quickstatsExecutive').style.display = '';
+    document.getElementById('quickstatsTableCard').style.display = '';
+
+    // Calcular métricas
+    let totalCommits = 0, totalCopilotDays = 0, totalDays = 0;
+    const rows = [];
+
+    quickstatsData.users.forEach(u => {
+        const cm = quickstatsData.commits[u.psid] || {};
+        const ac = quickstatsData.activity[u.psid] || {};
+
+        // Filtrar por fechas
+        let userCommits = 0, copilotDays = 0, workDays = 0;
+        Object.entries(cm).forEach(([date, count]) => {
+            if (date >= startDate && date <= endDate) {
+                userCommits += count;
+            }
+        });
+        Object.entries(ac).forEach(([date, active]) => {
+            if (date >= startDate && date <= endDate) {
+                workDays++;
+                if (active) copilotDays++;
+            }
+        });
+
+        const adoption = workDays > 0 ? Math.round((copilotDays/workDays)*100) : 0;
+        const avgDaily = workDays > 0 ? (userCommits/workDays).toFixed(1) : '0.0';
+        const level = userCommits === 0 ? 'Inactivo' :
+                      userCommits < 10 ? 'Bajo' :
+                      userCommits < 50 ? 'Medio' :
+                      userCommits < 100 ? 'Alto' : 'Elite';
+
+        totalCommits += userCommits;
+        totalCopilotDays += copilotDays;
+        totalDays += workDays;
+
+        rows.push({
+            psid: u.psid,
+            name: u.name || '-',
+            commits: userCommits,
+            copilotDays,
+            adoption,
+            avgDaily,
+            level
+        });
+    });
+
+    // Actualizar resumen
+    document.getElementById('qsTotal').textContent = quickstatsData.users.length.toLocaleString();
+    document.getElementById('qsTotalCommits').textContent = totalCommits.toLocaleString();
+    document.getElementById('qsAvgCommits').textContent = quickstatsData.users.length > 0 ?
+        (totalCommits/quickstatsData.users.length).toFixed(1) : '0';
+    document.getElementById('qsAdoption').textContent = totalDays > 0 ?
+        Math.round((totalCopilotDays/totalDays)*100) + '%' : '0%';
+
+    // Renderizar tabla (ordenada por commits desc)
+    rows.sort((a,b) => b.commits - a.commits);
+    const tbody = document.getElementById('quickstatsTableBody');
+    tbody.innerHTML = rows.map(r => `
+        <tr>
+            <td><code>${r.psid}</code></td>
+            <td>${r.name}</td>
+            <td><strong>${r.commits.toLocaleString()}</strong></td>
+            <td>${r.copilotDays}</td>
+            <td><span class="badge ${r.adoption >= 70 ? 'high' : r.adoption >= 30 ? 'med' : 'low'}">${r.adoption}%</span></td>
+            <td>${r.avgDaily}</td>
+            <td><span class="badge ${r.level === 'Elite' || r.level === 'Alto' ? 'high' : r.level === 'Medio' ? 'med' : 'low'}">${r.level}</span></td>
+        </tr>
+    `).join('');
+}
+
+function exportQuickstatsCSV() {
+    if (!quickstatsData.users.length) {
+        showToast('No hay datos para exportar', 'error');
+        return;
+    }
+
+    // Exportar tabla a CSV
+    const rows = [['PSID','Nombre','Commits','Días Copilot','% Adopción','Prom Diario','Nivel']];
+    document.querySelectorAll('#quickstatsTableBody tr').forEach(tr => {
+        rows.push([...tr.querySelectorAll('td')].map(td => td.textContent.trim()));
+    });
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `quickstats_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('CSV exportado correctamente', 'success');
 }
 
 function updateCountryView(){
