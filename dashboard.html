@@ -11106,10 +11106,10 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 x: histX + meanBinPos, y: histY, w: 0.02, h: histH,
                 fill: { color: '3B82F6' }
             });
-            // Triángulo indicador arriba
-            sResumen.addShape(pptx.shapes.TRIANGLE, {
-                x: histX + meanBinPos - 0.08, y: histY - 0.12, w: 0.18, h: 0.12,
-                fill: { color: '3B82F6' }, rotate: 180
+            // Indicador arriba (flecha hacia abajo)
+            sResumen.addShape(pptx.shapes.DOWN_ARROW, {
+                x: histX + meanBinPos - 0.06, y: histY - 0.15, w: 0.14, h: 0.14,
+                fill: { color: '3B82F6' }
             });
             sResumen.addText(`μ=${mean.toFixed(1)}`, {
                 x: histX + meanBinPos - 0.3, y: histY - 0.28, w: 0.6, h: 0.15,
