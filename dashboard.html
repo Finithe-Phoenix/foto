@@ -7692,7 +7692,8 @@ async function fetchQuickstatsData() {
                 }
             }));
             results.push(...batchResults);
-            updateLoadingProgress(results.length, uniquePsids.length);
+            const percent = Math.round((results.length / uniquePsids.length) * 100);
+            updateProgress(percent, results.length, uniquePsids.length, 'Cargando datos...');
         }
 
         // 5. Procesar y almacenar
