@@ -12559,8 +12559,9 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             }
 
             // ═══════════════════════════════════════════════════════════════
-            // SLIDE COMPARACIÓN ENERO vs FEBRERO - DISEÑO GAUSS + BARRAS
-            // Mismo diseño visual que MONTHLY COMPARISON pero para rangos 11-30
+            // SLIDE COMPARACIÓN ENERO vs FEBRERO - RANGOS 11-20 y 21-30
+            // Diseño: Panel izquierdo 11-20 | Panel derecho 21-30
+            // Cada panel muestra Jan vs Feb para ESE rango específico
             // ═══════════════════════════════════════════════════════════════
             const currentYear = new Date(month.start + 'T00:00:00').getFullYear();
             const currentMonthName = new Date(month.start + 'T00:00:00').toLocaleDateString('es-MX', { month: 'short' }).toUpperCase();
@@ -12572,151 +12573,87 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             const febEnd = `${currentYear}-02-28`;
 
             console.log('═══════════════════════════════════════════════════════════');
-            console.log('🔍 JAN/FEB SLIDE DEBUG - Iniciando generación');
-            console.log('📅 Año actual:', currentYear);
-            console.log('📅 Rango Enero:', janStart, 'a', janEnd);
-            console.log('📅 Rango Febrero:', febStart, 'a', febEnd);
+            console.log('🔍 JAN/FEB SLIDE - Rangos 11-20 y 21-30');
+            console.log('📅 Año:', currentYear, '| Mes actual:', currentMonthName);
 
-            // Obtener usuarios en rangos 11-20 y 21-30 del mes actual
-            const usersTarget = data.users.filter(u => u.commits >= 11 && u.commits <= 30);
-            console.log('👥 Usuarios en rango 11-30 del mes actual:', usersTarget.length);
-            console.log('👥 Primeros 5 usuarios:', usersTarget.slice(0, 5).map(u => ({ psid: u.psid, name: u.name, commits: u.commits })));
+            // SEPARAR usuarios en DOS grupos específicos
+            const users11_20 = data.users.filter(u => u.commits >= 11 && u.commits <= 20);
+            const users21_30 = data.users.filter(u => u.commits >= 21 && u.commits <= 30);
 
-            // Solo crear slide si hay usuarios en estos rangos
-            if (usersTarget.length > 0) {
-                // Obtener commits de Enero y Febrero para TODOS estos usuarios
-                const janData = { commits: [], sum: 0, n: 0, nActive: 0, mean: 0, ranges: { r0: 0, r1_10: 0, r11_20: 0, r21_30: 0, r31_40: 0, r41_50: 0, r51_100: 0, r101_200: 0, r201_350: 0 } };
-                const febData = { commits: [], sum: 0, n: 0, nActive: 0, mean: 0, ranges: { r0: 0, r1_10: 0, r11_20: 0, r21_30: 0, r31_40: 0, r41_50: 0, r51_100: 0, r101_200: 0, r201_350: 0 } };
+            console.log('👥 Rango 11-20:', users11_20.length, 'usuarios');
+            console.log('👥 Rango 21-30:', users21_30.length, 'usuarios');
 
-                // Fetch data para cada usuario
-                let debugCount = 0;
-                for (const user of usersTarget) {
-                    try {
-                        // Obtener calendarios de commits desde enero del año actual
-                        const cacheKey = `commits_${user.psid}_${currentYear}`;
-                        let commits = await getCachedData(cacheKey);
-                        const fromCache = !!commits;
+            // Solo crear slide si hay usuarios en alguno de estos rangos
+            if (users11_20.length > 0 || users21_30.length > 0) {
+                // Estructuras para guardar datos de cada grupo
+                const range11_20 = { jan: { sum: 0, commits: [] }, feb: { sum: 0, commits: [] }, users: [] };
+                const range21_30 = { jan: { sum: 0, commits: [] }, feb: { sum: 0, commits: [] }, users: [] };
 
-                        if (!commits) {
-                            const apiUrl = `https://api.heet.uk.hsbc/source-code/v1/calendars/commits?pernr=${user.psid}&system=github&since=${janStart}`;
-                            if (debugCount < 3) console.log('🌐 API URL:', apiUrl);
+                // Función para procesar un grupo de usuarios
+                async function processUserGroup(users, rangeData) {
+                    for (const user of users) {
+                        try {
+                            const commitsData = await fetchCommitsData(user.psid, janStart);
+                            const commits = commitsData[user.psid] || {};
 
-                            const response = await fetch(apiUrl, {
-                                headers: { 'Authorization': `Bearer ${HEET_API_TOKEN}`, 'X-App': HEET_APP_NAME }
+                            // Sumar commits de Enero
+                            let janCommits = 0;
+                            Object.entries(commits).forEach(([date, count]) => {
+                                if (date >= janStart && date <= janEnd) janCommits += count;
                             });
 
-                            if (debugCount < 3) console.log('📡 Response status:', response.status, response.statusText);
+                            // Sumar commits de Febrero
+                            let febCommits = 0;
+                            Object.entries(commits).forEach(([date, count]) => {
+                                if (date >= febStart && date <= febEnd) febCommits += count;
+                            });
 
-                            if (response.ok) {
-                                const apiData = await response.json();
-                                if (debugCount < 3) console.log('📦 API Data keys:', Object.keys(apiData));
-                                if (debugCount < 3) console.log('📦 Calendars keys:', apiData.calendars ? Object.keys(apiData.calendars) : 'NO CALENDARS');
-                                commits = apiData.calendars?.[user.psid] || {};
-                                if (debugCount < 3) console.log('📦 Commits object sample:', Object.entries(commits).slice(0, 5));
-                                await setCachedData(cacheKey, commits);
-                            } else {
-                                if (debugCount < 3) console.log('❌ API Error para', user.psid);
-                                commits = {};
-                            }
+                            rangeData.jan.sum += janCommits;
+                            rangeData.jan.commits.push(janCommits);
+                            rangeData.feb.sum += febCommits;
+                            rangeData.feb.commits.push(febCommits);
+                            rangeData.users.push({ ...user, janCommits, febCommits });
+
+                        } catch (e) {
+                            console.error('❌ Error para', user.psid, e);
+                            rangeData.jan.commits.push(0);
+                            rangeData.feb.commits.push(0);
                         }
-
-                        // Sumar commits de Enero
-                        let janCommits = 0;
-                        Object.entries(commits).forEach(([date, count]) => {
-                            if (date >= janStart && date <= janEnd) {
-                                janCommits += count;
-                            }
-                        });
-                        janData.commits.push(janCommits);
-                        janData.sum += janCommits;
-                        if (janCommits > 0) janData.nActive++;
-                        // Clasificar en rango
-                        if (janCommits === 0) janData.ranges.r0++;
-                        else if (janCommits <= 10) janData.ranges.r1_10++;
-                        else if (janCommits <= 20) janData.ranges.r11_20++;
-                        else if (janCommits <= 30) janData.ranges.r21_30++;
-                        else if (janCommits <= 40) janData.ranges.r31_40++;
-                        else if (janCommits <= 50) janData.ranges.r41_50++;
-                        else if (janCommits <= 100) janData.ranges.r51_100++;
-                        else if (janCommits <= 200) janData.ranges.r101_200++;
-                        else janData.ranges.r201_350++;
-
-                        // Sumar commits de Febrero
-                        let febCommits = 0;
-                        Object.entries(commits).forEach(([date, count]) => {
-                            if (date >= febStart && date <= febEnd) {
-                                febCommits += count;
-                            }
-                        });
-                        febData.commits.push(febCommits);
-                        febData.sum += febCommits;
-                        if (febCommits > 0) febData.nActive++;
-                        // Clasificar en rango
-                        if (febCommits === 0) febData.ranges.r0++;
-                        else if (febCommits <= 10) febData.ranges.r1_10++;
-                        else if (febCommits <= 20) febData.ranges.r11_20++;
-                        else if (febCommits <= 30) febData.ranges.r21_30++;
-                        else if (febCommits <= 40) febData.ranges.r31_40++;
-                        else if (febCommits <= 50) febData.ranges.r41_50++;
-                        else if (febCommits <= 100) febData.ranges.r51_100++;
-                        else if (febCommits <= 200) febData.ranges.r101_200++;
-                        else febData.ranges.r201_350++;
-
-                        // Debug: mostrar primeros 5 usuarios procesados
-                        if (debugCount < 5) {
-                            console.log(`👤 Usuario ${debugCount + 1}: ${user.psid} (${user.name})`);
-                            console.log(`   📊 Commits mes actual: ${user.commits}`);
-                            console.log(`   📊 Commits Enero: ${janCommits}`);
-                            console.log(`   📊 Commits Febrero: ${febCommits}`);
-                            console.log(`   💾 Desde cache: ${fromCache}`);
-                        }
-                        debugCount++;
-
-                    } catch (e) {
-                        console.error('❌ Error fetching Jan/Feb data for', user.psid, e);
-                        janData.commits.push(0);
-                        febData.commits.push(0);
-                        janData.ranges.r0++;
-                        febData.ranges.r0++;
                     }
                 }
 
-                // Calcular estadísticas
-                janData.n = usersTarget.length;
-                febData.n = usersTarget.length;
-                janData.mean = janData.n > 0 ? janData.sum / janData.n : 0;
-                febData.mean = febData.n > 0 ? febData.sum / febData.n : 0;
+                // Procesar ambos grupos
+                console.log('🔄 Procesando rango 11-20...');
+                await processUserGroup(users11_20, range11_20);
+                console.log('🔄 Procesando rango 21-30...');
+                await processUserGroup(users21_30, range21_30);
 
-                const maxJanCommits = Math.max(...janData.commits, 1);
-                const maxFebCommits = Math.max(...febData.commits, 1);
+                // Calcular estadísticas para cada grupo
+                const stats11_20 = {
+                    n: users11_20.length,
+                    janSum: range11_20.jan.sum,
+                    febSum: range11_20.feb.sum,
+                    janAvg: users11_20.length > 0 ? range11_20.jan.sum / users11_20.length : 0,
+                    febAvg: users11_20.length > 0 ? range11_20.feb.sum / users11_20.length : 0,
+                    change: range11_20.jan.sum > 0 ? Math.round(((range11_20.feb.sum - range11_20.jan.sum) / range11_20.jan.sum) * 100) : 0
+                };
 
-                // Calcular cambios
-                const commitChange = janData.sum > 0 ? Math.round(((febData.sum - janData.sum) / janData.sum) * 100) : 0;
-                const activeChange = janData.nActive > 0 ? Math.round(((febData.nActive - janData.nActive) / janData.nActive) * 100) : 0;
-                const avgChange = janData.mean > 0 ? Math.round(((febData.mean - janData.mean) / janData.mean) * 100) : 0;
+                const stats21_30 = {
+                    n: users21_30.length,
+                    janSum: range21_30.jan.sum,
+                    febSum: range21_30.feb.sum,
+                    janAvg: users21_30.length > 0 ? range21_30.jan.sum / users21_30.length : 0,
+                    febAvg: users21_30.length > 0 ? range21_30.feb.sum / users21_30.length : 0,
+                    change: range21_30.jan.sum > 0 ? Math.round(((range21_30.feb.sum - range21_30.jan.sum) / range21_30.jan.sum) * 100) : 0
+                };
 
-                // DEBUG: Resumen final
-                console.log('═══════════════════════════════════════════════════════════');
-                console.log('📊 RESUMEN JAN/FEB SLIDE:');
-                console.log('   ENERO:', {
-                    totalCommits: janData.sum,
-                    usuariosActivos: janData.nActive,
-                    promedio: janData.mean.toFixed(2),
-                    maxCommits: maxJanCommits,
-                    rangos: janData.ranges
-                });
-                console.log('   FEBRERO:', {
-                    totalCommits: febData.sum,
-                    usuariosActivos: febData.nActive,
-                    promedio: febData.mean.toFixed(2),
-                    maxCommits: maxFebCommits,
-                    rangos: febData.ranges
-                });
-                console.log('   CAMBIOS:', { commits: commitChange + '%', active: activeChange + '%', avg: avgChange + '%' });
+                // DEBUG
+                console.log('📊 STATS 11-20:', stats11_20);
+                console.log('📊 STATS 21-30:', stats21_30);
                 console.log('═══════════════════════════════════════════════════════════');
 
                 // ═══════════════════════════════════════════════════════════════
-                // CREAR SLIDE - Mismo diseño que MONTHLY COMPARISON
+                // CREAR SLIDE
                 // ═══════════════════════════════════════════════════════════════
                 const sJanFeb = pptx.addSlide();
 
@@ -12726,188 +12663,146 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 0.08, h: 0.95, fill: { color: C.hsbcRed } });
 
                 sJanFeb.addText('JAN vs FEB BASELINE', { x: 0.25, y: 0.18, w: 3.5, h: 0.35, fontSize: 20, bold: true, color: C.white, fontFace: 'Arial' });
-                sJanFeb.addText(`Users in 11-30 Range (${usersTarget.length} users)`, { x: 0.25, y: 0.55, w: 3.5, h: 0.28, fontSize: 12, color: C.gray400, fontFace: 'Arial' });
+                sJanFeb.addText(`Target Ranges: 11-20 & 21-30 Commits`, { x: 0.25, y: 0.55, w: 3.5, h: 0.28, fontSize: 12, color: C.gray400, fontFace: 'Arial' });
 
-                // KPIs de cambio en header
-                const changeColor1 = commitChange >= 0 ? C.green : C.red;
-                const changeIcon1 = commitChange >= 0 ? '▲' : '▼';
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.2, y: 0.15, w: 1.5, h: 0.65, fill: { color: changeColor1 } });
-                sJanFeb.addText(`${changeIcon1} ${commitChange >= 0 ? '+' : ''}${commitChange}%`, { x: 5.2, y: 0.18, w: 1.5, h: 0.35, fontSize: 16, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-                sJanFeb.addText('Commits', { x: 5.2, y: 0.55, w: 1.5, h: 0.2, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
+                // KPIs en header - Rango 11-20
+                const color11_20 = stats11_20.change >= 0 ? C.green : C.red;
+                const icon11_20 = stats11_20.change >= 0 ? '▲' : '▼';
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.0, y: 0.12, w: 1.6, h: 0.7, fill: { color: 'F59E0B' } });
+                sJanFeb.addText('11-20 Range', { x: 5.0, y: 0.14, w: 1.6, h: 0.18, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText(`${icon11_20} ${stats11_20.change >= 0 ? '+' : ''}${stats11_20.change}%`, { x: 5.0, y: 0.32, w: 1.6, h: 0.28, fontSize: 14, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText(`${stats11_20.n} users`, { x: 5.0, y: 0.62, w: 1.6, h: 0.16, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
 
-                const changeColor2 = activeChange >= 0 ? C.green : C.red;
-                const changeIcon2 = activeChange >= 0 ? '▲' : '▼';
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 6.8, y: 0.15, w: 1.5, h: 0.65, fill: { color: changeColor2 } });
-                sJanFeb.addText(`${changeIcon2} ${activeChange >= 0 ? '+' : ''}${activeChange}%`, { x: 6.8, y: 0.18, w: 1.5, h: 0.35, fontSize: 16, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-                sJanFeb.addText('Active Users', { x: 6.8, y: 0.55, w: 1.5, h: 0.2, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
+                // KPIs en header - Rango 21-30
+                const color21_30 = stats21_30.change >= 0 ? C.green : C.red;
+                const icon21_30 = stats21_30.change >= 0 ? '▲' : '▼';
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 6.7, y: 0.12, w: 1.6, h: 0.7, fill: { color: '84CC16' } });
+                sJanFeb.addText('21-30 Range', { x: 6.7, y: 0.14, w: 1.6, h: 0.18, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText(`${icon21_30} ${stats21_30.change >= 0 ? '+' : ''}${stats21_30.change}%`, { x: 6.7, y: 0.32, w: 1.6, h: 0.28, fontSize: 14, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText(`${stats21_30.n} users`, { x: 6.7, y: 0.62, w: 1.6, h: 0.16, fontSize: 7, color: C.white, fontFace: 'Arial', align: 'center' });
 
-                const changeColor3 = avgChange >= 0 ? C.green : C.red;
-                const changeIcon3 = avgChange >= 0 ? '▲' : '▼';
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 8.4, y: 0.15, w: 1.3, h: 0.65, fill: { color: changeColor3 } });
-                sJanFeb.addText(`${changeIcon3} ${avgChange >= 0 ? '+' : ''}${avgChange}%`, { x: 8.4, y: 0.18, w: 1.3, h: 0.35, fontSize: 16, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
-                sJanFeb.addText('Avg/User', { x: 8.4, y: 0.55, w: 1.3, h: 0.2, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
-
-                // ═══════════════════════════════════════════════════════════════
-                // CAMPANAS DE GAUSS
-                // ═══════════════════════════════════════════════════════════════
-                const compGaussY = 1.08;
-                const compGaussH = 1.72;
-
-                // Panel izquierdo - ENERO (Azul)
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0.2, y: compGaussY, w: 4.75, h: compGaussH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-                sJanFeb.addText(`JAN ${currentYear} - Gaussian Distribution`, { x: 0.3, y: compGaussY + 0.06, w: 2.8, h: 0.2, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
-                sJanFeb.addText(`${janData.n} users | Avg: ${janData.mean.toFixed(1)} commits`, { x: 3.1, y: compGaussY + 0.06, w: 1.75, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
-
-                sJanFeb.addText('Users', { x: 0.25, y: compGaussY + 0.28, w: 0.4, h: 0.16, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
-
-                const bell1X = 0.7, bell1Y = compGaussY + 0.48, bell1W = 4.1, bell1H = 0.95;
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell1X, y: bell1Y, w: bell1W, h: 0.005, fill: { color: C.gray200 } });
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell1X, y: bell1Y + bell1H/2, w: bell1W, h: 0.005, fill: { color: C.gray200 } });
-                sJanFeb.addText('100', { x: 0.28, y: bell1Y - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
-                sJanFeb.addText('50', { x: 0.28, y: bell1Y + bell1H/2 - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
-                sJanFeb.addText('0', { x: 0.28, y: bell1Y + bell1H - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
-
-                for (let b = 0; b < 18; b++) {
-                    const xNorm = b / 18;
-                    const normalY = Math.exp(-0.5 * Math.pow((xNorm - 0.5) / 0.2, 2));
-                    const barH = normalY * bell1H * 0.92;
-                    sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell1X + b * (bell1W / 18), y: bell1Y + bell1H - barH, w: (bell1W / 18) - 0.01, h: barH, fill: { color: '93C5FD' } });
-                }
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell1X, y: bell1Y + bell1H, w: bell1W, h: 0.015, fill: { color: C.gray500 } });
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell1X - 0.01, y: bell1Y, w: 0.015, h: bell1H, fill: { color: C.gray500 } });
-                sJanFeb.addText('0', { x: bell1X - 0.08, y: bell1Y + bell1H + 0.02, w: 0.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                sJanFeb.addText(`${Math.round(janData.mean)}`, { x: bell1X + bell1W/2 - 0.15, y: bell1Y + bell1H + 0.02, w: 0.35, h: 0.12, fontSize: 8, bold: true, color: '3B82F6', fontFace: 'Arial', align: 'center' });
-                sJanFeb.addText(`${maxJanCommits}`, { x: bell1X + bell1W - 0.25, y: bell1Y + bell1H + 0.02, w: 0.4, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                sJanFeb.addText('+', { x: bell1X + bell1W + 0.08, y: bell1Y + bell1H + 0.02, w: 0.15, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
-                sJanFeb.addText('Commits  per User', { x: bell1X + bell1W/2 - 0.6, y: bell1Y + bell1H + 0.15, w: 1.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-
-                // Panel derecho - FEBRERO (Verde)
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: compGaussY, w: 4.75, h: compGaussH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-                sJanFeb.addText(`FEB ${currentYear} - Gaussian Distribution`, { x: 5.15, y: compGaussY + 0.06, w: 2.8, h: 0.2, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
-                sJanFeb.addText(`${febData.n} users | Avg: ${febData.mean.toFixed(1)} commits`, { x: 7.95, y: compGaussY + 0.06, w: 1.75, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
-
-                sJanFeb.addText('Users', { x: 5.1, y: compGaussY + 0.28, w: 0.4, h: 0.16, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
-
-                const bell2X = 5.55, bell2Y = compGaussY + 0.48, bell2W = 4.1, bell2H = 0.95;
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell2X, y: bell2Y, w: bell2W, h: 0.005, fill: { color: C.gray200 } });
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell2X, y: bell2Y + bell2H/2, w: bell2W, h: 0.005, fill: { color: C.gray200 } });
-                sJanFeb.addText('100', { x: 5.13, y: bell2Y - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
-                sJanFeb.addText('50', { x: 5.13, y: bell2Y + bell2H/2 - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
-                sJanFeb.addText('0', { x: 5.13, y: bell2Y + bell2H - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
-
-                for (let b = 0; b < 18; b++) {
-                    const xNorm = b / 18;
-                    const normalY = Math.exp(-0.5 * Math.pow((xNorm - 0.5) / 0.2, 2));
-                    const barH = normalY * bell2H * 0.92;
-                    sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell2X + b * (bell2W / 18), y: bell2Y + bell2H - barH, w: (bell2W / 18) - 0.01, h: barH, fill: { color: '86EFAC' } });
-                }
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell2X, y: bell2Y + bell2H, w: bell2W, h: 0.015, fill: { color: C.gray500 } });
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: bell2X - 0.01, y: bell2Y, w: 0.015, h: bell2H, fill: { color: C.gray500 } });
-                sJanFeb.addText('0', { x: bell2X - 0.08, y: bell2Y + bell2H + 0.02, w: 0.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                sJanFeb.addText(`${Math.round(febData.mean)}`, { x: bell2X + bell2W/2 - 0.15, y: bell2Y + bell2H + 0.02, w: 0.35, h: 0.12, fontSize: 8, bold: true, color: '22C55E', fontFace: 'Arial', align: 'center' });
-                sJanFeb.addText(`${maxFebCommits}`, { x: bell2X + bell2W - 0.25, y: bell2Y + bell2H + 0.02, w: 0.4, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                sJanFeb.addText('+', { x: bell2X + bell2W + 0.08, y: bell2Y + bell2H + 0.02, w: 0.15, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
-                sJanFeb.addText('Commits  per User', { x: bell2X + bell2W/2 - 0.6, y: bell2Y + bell2H + 0.15, w: 1.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                // Total
+                const totalUsers = stats11_20.n + stats21_30.n;
+                const totalChange = (stats11_20.janSum + stats21_30.janSum) > 0 ?
+                    Math.round((((stats11_20.febSum + stats21_30.febSum) - (stats11_20.janSum + stats21_30.janSum)) / (stats11_20.janSum + stats21_30.janSum)) * 100) : 0;
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 8.4, y: 0.12, w: 1.4, h: 0.7, fill: { color: '374151' } });
+                sJanFeb.addText('TOTAL', { x: 8.4, y: 0.14, w: 1.4, h: 0.18, fontSize: 8, color: C.gray400, fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText(`${totalUsers}`, { x: 8.4, y: 0.32, w: 1.4, h: 0.28, fontSize: 14, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText('users', { x: 8.4, y: 0.62, w: 1.4, h: 0.16, fontSize: 7, color: C.gray400, fontFace: 'Arial', align: 'center' });
 
                 // ═══════════════════════════════════════════════════════════════
-                // BARRAS DE COMMITS POR RANGO
+                // PANEL IZQUIERDO: RANGO 11-20 (Amber/Yellow)
                 // ═══════════════════════════════════════════════════════════════
-                const compBarsY = 2.92, compBarsH = 2.18;
+                const panelY = 1.08;
+                const panelH = 4.0;
 
-                // Panel izquierdo - ENERO
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0.2, y: compBarsY, w: 4.75, h: compBarsH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-                sJanFeb.addText(`JAN ${currentYear} - Users by Commits`, { x: 0.3, y: compBarsY + 0.06, w: 2.8, h: 0.2, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
-                sJanFeb.addText(`${janData.n} users total`, { x: 3.1, y: compBarsY + 0.06, w: 1.75, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
+                // Contenedor panel izquierdo
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: panelY, w: 4.8, h: panelH, fill: { color: C.white }, line: { color: 'F59E0B', pt: 2 } });
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: panelY, w: 4.8, h: 0.4, fill: { color: 'FEF3C7' } });
+                sJanFeb.addText('📊 RANGE 11-20 COMMITS', { x: 0.25, y: panelY + 0.1, w: 2.5, h: 0.22, fontSize: 11, bold: true, color: 'B45309', fontFace: 'Arial' });
+                sJanFeb.addText(`${stats11_20.n} users`, { x: 3.5, y: panelY + 0.1, w: 1.3, h: 0.22, fontSize: 10, color: 'D97706', fontFace: 'Arial', align: 'right' });
 
-                const maxVal1 = Math.max(...Object.values(janData.ranges), 1);
-                const yScale1 = Math.ceil(maxVal1 / 20) * 20;
+                // Comparación Jan vs Feb para 11-20
+                const bar11Y = panelY + 0.55;
 
-                sJanFeb.addText('Users', { x: 0.25, y: compBarsY + 0.28, w: 0.4, h: 0.16, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
+                // Etiquetas
+                sJanFeb.addText('JAN', { x: 0.3, y: bar11Y, w: 0.6, h: 0.2, fontSize: 9, bold: true, color: '3B82F6', fontFace: 'Arial' });
+                sJanFeb.addText('FEB', { x: 0.3, y: bar11Y + 0.6, w: 0.6, h: 0.2, fontSize: 9, bold: true, color: '22C55E', fontFace: 'Arial' });
 
-                sJanFeb.addChart(pptx.charts.BAR, [{ name: 'Users', labels: ['0', '1-10', '11-20', '21-30', '31-40', '41-50', '51-100', '101-200', '201+'], values: [janData.ranges.r0, janData.ranges.r1_10, janData.ranges.r11_20, janData.ranges.r21_30, janData.ranges.r31_40, janData.ranges.r41_50, janData.ranges.r51_100, janData.ranges.r101_200, janData.ranges.r201_350] }], {
-                    x: 0.65, y: compBarsY + 0.35, w: 4.2, h: 1.5,
-                    barDir: 'col',
-                    chartColors: ['EF4444', 'F59E0B', 'FBBF24', '84CC16', '22C55E', '10B981', '14B8A6', '0EA5E9', '3B82F6'],
-                    showLegend: false,
-                    showValue: true,
-                    dataLabelFontSize: 8,
-                    dataLabelFontBold: true,
-                    dataLabelColor: C.gray800,
-                    dataLabelPosition: 'outEnd',
-                    barGapWidthPct: 25,
-                    catAxisHidden: false,
-                    catAxisLabelFontSize: 7,
-                    catAxisLabelFontBold: true,
-                    catAxisLabelColor: C.gray700,
-                    valAxisHidden: false,
-                    valAxisLabelFontSize: 8,
-                    valAxisLabelFontBold: true,
-                    valAxisLabelColor: C.gray700,
-                    valAxisMajorUnit: 20,
-                    valAxisMaxVal: yScale1 || 20,
-                    valAxisMinVal: 0,
-                    catGridLine: { style: 'none' },
-                    valGridLine: { color: C.gray200, style: 'solid', size: 0.5 }
+                // Barras horizontales comparativas
+                const maxCommits11 = Math.max(stats11_20.janSum, stats11_20.febSum, 1);
+                const barWidth11Jan = (stats11_20.janSum / maxCommits11) * 3.2;
+                const barWidth11Feb = (stats11_20.febSum / maxCommits11) * 3.2;
+
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0.9, y: bar11Y, w: barWidth11Jan, h: 0.35, fill: { color: '93C5FD' } });
+                sJanFeb.addText(`${stats11_20.janSum.toLocaleString()}`, { x: 0.9 + barWidth11Jan + 0.1, y: bar11Y + 0.05, w: 0.8, h: 0.25, fontSize: 10, bold: true, color: '3B82F6', fontFace: 'Arial' });
+
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0.9, y: bar11Y + 0.55, w: barWidth11Feb, h: 0.35, fill: { color: '86EFAC' } });
+                sJanFeb.addText(`${stats11_20.febSum.toLocaleString()}`, { x: 0.9 + barWidth11Feb + 0.1, y: bar11Y + 0.6, w: 0.8, h: 0.25, fontSize: 10, bold: true, color: '22C55E', fontFace: 'Arial' });
+
+                // Stats resumen 11-20
+                sJanFeb.addText(`Avg Jan: ${stats11_20.janAvg.toFixed(1)} | Avg Feb: ${stats11_20.febAvg.toFixed(1)}`, { x: 0.3, y: bar11Y + 1.1, w: 4.5, h: 0.2, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
+
+                // Mini tabla de usuarios 11-20 (top 10)
+                const tbl11Y = bar11Y + 1.4;
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: tbl11Y, w: 4.55, h: 0.25, fill: { color: 'FEF3C7' } });
+                sJanFeb.addText('User', { x: 0.3, y: tbl11Y + 0.05, w: 1.8, h: 0.15, fontSize: 7, bold: true, color: 'B45309', fontFace: 'Arial' });
+                sJanFeb.addText('Jan', { x: 2.2, y: tbl11Y + 0.05, w: 0.6, h: 0.15, fontSize: 7, bold: true, color: '3B82F6', fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText('Feb', { x: 2.85, y: tbl11Y + 0.05, w: 0.6, h: 0.15, fontSize: 7, bold: true, color: '22C55E', fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText('Now', { x: 3.5, y: tbl11Y + 0.05, w: 0.6, h: 0.15, fontSize: 7, bold: true, color: 'F59E0B', fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText('Δ', { x: 4.15, y: tbl11Y + 0.05, w: 0.5, h: 0.15, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
+
+                range11_20.users.slice(0, 10).forEach((u, i) => {
+                    const rowY = tbl11Y + 0.3 + i * 0.18;
+                    const change = u.febCommits - u.janCommits;
+                    const changeColor = change > 0 ? '22C55E' : (change < 0 ? 'EF4444' : C.gray500);
+                    if (i % 2 === 0) sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: rowY - 0.02, w: 4.55, h: 0.18, fill: { color: 'FFFBEB' } });
+                    sJanFeb.addText((u.name || u.psid).substring(0, 18), { x: 0.3, y: rowY, w: 1.85, h: 0.15, fontSize: 6, color: C.gray700, fontFace: 'Arial' });
+                    sJanFeb.addText(`${u.janCommits}`, { x: 2.2, y: rowY, w: 0.6, h: 0.15, fontSize: 6, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                    sJanFeb.addText(`${u.febCommits}`, { x: 2.85, y: rowY, w: 0.6, h: 0.15, fontSize: 6, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                    sJanFeb.addText(`${u.commits}`, { x: 3.5, y: rowY, w: 0.6, h: 0.15, fontSize: 6, bold: true, color: 'F59E0B', fontFace: 'Arial', align: 'center' });
+                    sJanFeb.addText(`${change > 0 ? '+' : ''}${change}`, { x: 4.15, y: rowY, w: 0.5, h: 0.15, fontSize: 6, bold: true, color: changeColor, fontFace: 'Arial', align: 'center' });
                 });
-                sJanFeb.addText('COMMITS', { x: 1.8, y: compBarsY + 1.92, w: 1.2, h: 0.2, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
+                if (range11_20.users.length > 10) {
+                    sJanFeb.addText(`+${range11_20.users.length - 10} more...`, { x: 0.3, y: tbl11Y + 0.3 + 10 * 0.18, w: 2, h: 0.15, fontSize: 6, italic: true, color: C.gray400, fontFace: 'Arial' });
+                }
 
-                // Panel derecho - FEBRERO
-                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: compBarsY, w: 4.75, h: compBarsH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-                sJanFeb.addText(`FEB ${currentYear} - Users by Commits`, { x: 5.15, y: compBarsY + 0.06, w: 2.8, h: 0.2, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
-                sJanFeb.addText(`${febData.n} users total`, { x: 7.95, y: compBarsY + 0.06, w: 1.75, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
+                // ═══════════════════════════════════════════════════════════════
+                // PANEL DERECHO: RANGO 21-30 (Green)
+                // ═══════════════════════════════════════════════════════════════
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: panelY, w: 4.8, h: panelH, fill: { color: C.white }, line: { color: '84CC16', pt: 2 } });
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: panelY, w: 4.8, h: 0.4, fill: { color: 'ECFCCB' } });
+                sJanFeb.addText('📊 RANGE 21-30 COMMITS', { x: 5.15, y: panelY + 0.1, w: 2.5, h: 0.22, fontSize: 11, bold: true, color: '4D7C0F', fontFace: 'Arial' });
+                sJanFeb.addText(`${stats21_30.n} users`, { x: 8.4, y: panelY + 0.1, w: 1.3, h: 0.22, fontSize: 10, color: '65A30D', fontFace: 'Arial', align: 'right' });
 
-                const maxVal2 = Math.max(...Object.values(febData.ranges), 1);
-                const yScale2 = Math.ceil(maxVal2 / 20) * 20;
+                // Comparación Jan vs Feb para 21-30
+                const bar21Y = panelY + 0.55;
 
-                sJanFeb.addText('Users', { x: 5.1, y: compBarsY + 0.28, w: 0.4, h: 0.16, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
+                sJanFeb.addText('JAN', { x: 5.2, y: bar21Y, w: 0.6, h: 0.2, fontSize: 9, bold: true, color: '3B82F6', fontFace: 'Arial' });
+                sJanFeb.addText('FEB', { x: 5.2, y: bar21Y + 0.6, w: 0.6, h: 0.2, fontSize: 9, bold: true, color: '22C55E', fontFace: 'Arial' });
 
-                sJanFeb.addChart(pptx.charts.BAR, [{ name: 'Users', labels: ['0', '1-10', '11-20', '21-30', '31-40', '41-50', '51-100', '101-200', '201+'], values: [febData.ranges.r0, febData.ranges.r1_10, febData.ranges.r11_20, febData.ranges.r21_30, febData.ranges.r31_40, febData.ranges.r41_50, febData.ranges.r51_100, febData.ranges.r101_200, febData.ranges.r201_350] }], {
-                    x: 5.5, y: compBarsY + 0.35, w: 4.2, h: 1.5,
-                    barDir: 'col',
-                    chartColors: ['EF4444', 'F59E0B', 'FBBF24', '84CC16', '22C55E', '10B981', '14B8A6', '0EA5E9', '3B82F6'],
-                    showLegend: false,
-                    showValue: true,
-                    dataLabelFontSize: 8,
-                    dataLabelFontBold: true,
-                    dataLabelColor: C.gray800,
-                    dataLabelPosition: 'outEnd',
-                    barGapWidthPct: 25,
-                    catAxisHidden: false,
-                    catAxisLabelFontSize: 7,
-                    catAxisLabelFontBold: true,
-                    catAxisLabelColor: C.gray700,
-                    valAxisHidden: false,
-                    valAxisLabelFontSize: 8,
-                    valAxisLabelFontBold: true,
-                    valAxisLabelColor: C.gray700,
-                    valAxisMajorUnit: 20,
-                    valAxisMaxVal: yScale2 || 20,
-                    valAxisMinVal: 0,
-                    catGridLine: { style: 'none' },
-                    valGridLine: { color: C.gray200, style: 'solid', size: 0.5 }
+                const maxCommits21 = Math.max(stats21_30.janSum, stats21_30.febSum, 1);
+                const barWidth21Jan = (stats21_30.janSum / maxCommits21) * 3.2;
+                const barWidth21Feb = (stats21_30.febSum / maxCommits21) * 3.2;
+
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.8, y: bar21Y, w: barWidth21Jan, h: 0.35, fill: { color: '93C5FD' } });
+                sJanFeb.addText(`${stats21_30.janSum.toLocaleString()}`, { x: 5.8 + barWidth21Jan + 0.1, y: bar21Y + 0.05, w: 0.8, h: 0.25, fontSize: 10, bold: true, color: '3B82F6', fontFace: 'Arial' });
+
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.8, y: bar21Y + 0.55, w: barWidth21Feb, h: 0.35, fill: { color: '86EFAC' } });
+                sJanFeb.addText(`${stats21_30.febSum.toLocaleString()}`, { x: 5.8 + barWidth21Feb + 0.1, y: bar21Y + 0.6, w: 0.8, h: 0.25, fontSize: 10, bold: true, color: '22C55E', fontFace: 'Arial' });
+
+                // Stats resumen 21-30
+                sJanFeb.addText(`Avg Jan: ${stats21_30.janAvg.toFixed(1)} | Avg Feb: ${stats21_30.febAvg.toFixed(1)}`, { x: 5.2, y: bar21Y + 1.1, w: 4.5, h: 0.2, fontSize: 8, color: C.gray600, fontFace: 'Arial' });
+
+                // Mini tabla de usuarios 21-30 (top 10)
+                const tbl21Y = bar21Y + 1.4;
+                sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.15, y: tbl21Y, w: 4.55, h: 0.25, fill: { color: 'ECFCCB' } });
+                sJanFeb.addText('User', { x: 5.2, y: tbl21Y + 0.05, w: 1.8, h: 0.15, fontSize: 7, bold: true, color: '4D7C0F', fontFace: 'Arial' });
+                sJanFeb.addText('Jan', { x: 7.1, y: tbl21Y + 0.05, w: 0.6, h: 0.15, fontSize: 7, bold: true, color: '3B82F6', fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText('Feb', { x: 7.75, y: tbl21Y + 0.05, w: 0.6, h: 0.15, fontSize: 7, bold: true, color: '22C55E', fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText('Now', { x: 8.4, y: tbl21Y + 0.05, w: 0.6, h: 0.15, fontSize: 7, bold: true, color: '84CC16', fontFace: 'Arial', align: 'center' });
+                sJanFeb.addText('Δ', { x: 9.05, y: tbl21Y + 0.05, w: 0.5, h: 0.15, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
+
+                range21_30.users.slice(0, 10).forEach((u, i) => {
+                    const rowY = tbl21Y + 0.3 + i * 0.18;
+                    const change = u.febCommits - u.janCommits;
+                    const changeColor = change > 0 ? '22C55E' : (change < 0 ? 'EF4444' : C.gray500);
+                    if (i % 2 === 0) sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 5.15, y: rowY - 0.02, w: 4.55, h: 0.18, fill: { color: 'F7FEE7' } });
+                    sJanFeb.addText((u.name || u.psid).substring(0, 18), { x: 5.2, y: rowY, w: 1.85, h: 0.15, fontSize: 6, color: C.gray700, fontFace: 'Arial' });
+                    sJanFeb.addText(`${u.janCommits}`, { x: 7.1, y: rowY, w: 0.6, h: 0.15, fontSize: 6, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                    sJanFeb.addText(`${u.febCommits}`, { x: 7.75, y: rowY, w: 0.6, h: 0.15, fontSize: 6, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                    sJanFeb.addText(`${u.commits}`, { x: 8.4, y: rowY, w: 0.6, h: 0.15, fontSize: 6, bold: true, color: '84CC16', fontFace: 'Arial', align: 'center' });
+                    sJanFeb.addText(`${change > 0 ? '+' : ''}${change}`, { x: 9.05, y: rowY, w: 0.5, h: 0.15, fontSize: 6, bold: true, color: changeColor, fontFace: 'Arial', align: 'center' });
                 });
-                sJanFeb.addText('COMMITS', { x: 6.65, y: compBarsY + 1.92, w: 1.2, h: 0.2, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
+                if (range21_30.users.length > 10) {
+                    sJanFeb.addText(`+${range21_30.users.length - 10} more...`, { x: 5.2, y: tbl21Y + 0.3 + 10 * 0.18, w: 2, h: 0.15, fontSize: 6, italic: true, color: C.gray400, fontFace: 'Arial' });
+                }
 
                 // FOOTER
                 const footerY = 5.2;
                 sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0, y: footerY, w: 10, h: 0.43, fill: { color: C.navy } });
-
-                // Legend
-                sJanFeb.addText('Legend:', { x: 0.15, y: footerY + 0.05, w: 0.6, h: 0.12, fontSize: 6, bold: true, color: C.white, fontFace: 'Arial' });
-                const legendItems = [
-                    { color: 'EF4444', label: 'Inactive(0)' },
-                    { color: 'F59E0B', label: 'Low(1-10)' },
-                    { color: '22C55E', label: 'Active(+10)' },
-                    { color: '93C5FD', label: 'Month 1 (Blue)' },
-                    { color: '86EFAC', label: 'Month 2 (Green)' }
-                ];
-                legendItems.forEach((item, i) => {
-                    sJanFeb.addShape(pptx.shapes.RECTANGLE, { x: 0.8 + i * 1.5, y: footerY + 0.06, w: 0.1, h: 0.1, fill: { color: item.color } });
-                    sJanFeb.addText(item.label, { x: 0.95 + i * 1.5, y: footerY + 0.04, w: 1.3, h: 0.14, fontSize: 6, color: C.white, fontFace: 'Arial' });
-                });
-
-                sJanFeb.addText(`Period: Jan-Feb ${currentYear} | Users in 11-30 range`, { x: 0.15, y: footerY + 0.22, w: 5, h: 0.12, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
-                sJanFeb.addText('HSBC México | CONFIDENTIAL', { x: 8, y: footerY + 0.22, w: 1.85, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
+                sJanFeb.addText(`Jan vs Feb Baseline | ${currentMonthName} ${currentYear} | Target Ranges: 11-20 & 21-30`, { x: 0.15, y: footerY + 0.12, w: 6, h: 0.18, fontSize: 7, color: C.gray400, fontFace: 'Arial' });
+                sJanFeb.addText('HSBC México | CONFIDENTIAL', { x: 8, y: footerY + 0.12, w: 1.85, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial', align: 'right' });
             }
 
             // Guardar datos del mes actual para la siguiente comparación
