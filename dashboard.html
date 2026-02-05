@@ -11675,7 +11675,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                     valGridLine: { color: C.gray200, style: 'solid', size: 0.5 }
                 });
                 // Eje X título
-                sComp.addText('Commits', { x: 1.8, y: compBarsY + 1.92, w: 1.2, h: 0.2, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
+                sComp.addText('COMMITS', { x: 1.8, y: compBarsY + 1.92, w: 1.2, h: 0.2, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
 
                 // Panel derecho - Mes 2
                 sComp.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: compBarsY, w: 4.75, h: compBarsH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
@@ -11718,25 +11718,140 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                     valGridLine: { color: C.gray200, style: 'solid', size: 0.5 }
                 });
                 // Eje X título
-                sComp.addText('Commits', { x: 6.65, y: compBarsY + 1.92, w: 1.2, h: 0.2, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
+                sComp.addText('COMMITS', { x: 6.65, y: compBarsY + 1.92, w: 1.2, h: 0.2, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
 
-                // FOOTER
+                // FOOTER - Diseño limpio con leyenda
                 const compFooterY = 5.18;
                 sComp.addShape(pptx.shapes.RECTANGLE, { x: 0, y: compFooterY, w: 10, h: 0.45, fill: { color: C.navy } });
-                sComp.addText('Legend:', { x: 0.25, y: compFooterY + 0.08, w: 0.6, h: 0.15, fontSize: 7, bold: true, color: C.white, fontFace: 'Arial' });
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: 0.9, y: compFooterY + 0.1, w: 0.1, h: 0.1, fill: { color: C.red } });
-                sComp.addText('Inactive (0)', { x: 1.05, y: compFooterY + 0.08, w: 0.9, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: 2.0, y: compFooterY + 0.1, w: 0.1, h: 0.1, fill: { color: C.amber } });
-                sComp.addText('Low (1-10)', { x: 2.15, y: compFooterY + 0.08, w: 0.9, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: 3.1, y: compFooterY + 0.1, w: 0.1, h: 0.1, fill: { color: C.green } });
-                sComp.addText('Active (+10)', { x: 3.25, y: compFooterY + 0.08, w: 0.9, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: 4.3, y: compFooterY + 0.1, w: 0.1, h: 0.1, fill: { color: '93C5FD' } });
-                sComp.addText('Month 1 (Blue)', { x: 4.45, y: compFooterY + 0.08, w: 1.0, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: 5.5, y: compFooterY + 0.1, w: 0.1, h: 0.1, fill: { color: '86EFAC' } });
-                sComp.addText('Month 2 (Green)', { x: 5.65, y: compFooterY + 0.08, w: 1.1, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
-                sComp.addText('GPS DOME Tech & Ops | HSBC México', { x: 7.0, y: compFooterY + 0.08, w: 2.75, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
-                sComp.addText(`Period: ${month1.start} to ${month2.end}`, { x: 0.25, y: compFooterY + 0.26, w: 4, h: 0.14, fontSize: 6, color: C.gray500, fontFace: 'Arial' });
-                sComp.addText('CONFIDENTIAL', { x: 7.0, y: compFooterY + 0.26, w: 2.75, h: 0.14, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
+
+                // Primera fila: Legend con colores
+                sComp.addText('Legend:', { x: 0.2, y: compFooterY + 0.06, w: 0.55, h: 0.15, fontSize: 7, bold: true, color: C.white, fontFace: 'Arial' });
+                // Inactive (0) - Rojo
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: 0.8, y: compFooterY + 0.08, w: 0.12, h: 0.12, fill: { color: 'EF4444' } });
+                sComp.addText('Inactive(0)', { x: 0.95, y: compFooterY + 0.06, w: 0.7, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+                // Low (1-10) - Naranja
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: 1.7, y: compFooterY + 0.08, w: 0.12, h: 0.12, fill: { color: 'F59E0B' } });
+                sComp.addText('Low(1-10)', { x: 1.85, y: compFooterY + 0.06, w: 0.7, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+                // Active (+10) - Verde
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: 2.6, y: compFooterY + 0.08, w: 0.12, h: 0.12, fill: { color: '22C55E' } });
+                sComp.addText('Active(+10)', { x: 2.75, y: compFooterY + 0.06, w: 0.75, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+                // Month 1 (Blue) - Azul claro
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: 3.55, y: compFooterY + 0.08, w: 0.12, h: 0.12, fill: { color: '93C5FD' } });
+                sComp.addText('Month 1 (Blue)', { x: 3.7, y: compFooterY + 0.06, w: 0.9, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+                // Month 2 (Green) - Verde claro
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: 4.65, y: compFooterY + 0.08, w: 0.12, h: 0.12, fill: { color: '86EFAC' } });
+                sComp.addText('Month 2 (Green)', { x: 4.8, y: compFooterY + 0.06, w: 1.0, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+
+                // Derecha: HSBC México
+                sComp.addText('HSBC México', { x: 7.5, y: compFooterY + 0.06, w: 2.3, h: 0.15, fontSize: 7, color: C.gray400, fontFace: 'Arial', align: 'right' });
+
+                // Segunda fila
+                sComp.addText(`Period: ${month1.start} to ${month2.end}`, { x: 0.2, y: compFooterY + 0.25, w: 3, h: 0.14, fontSize: 6, color: C.gray500, fontFace: 'Arial' });
+                sComp.addText('CONFIDENTIAL', { x: 7.5, y: compFooterY + 0.25, w: 2.3, h: 0.14, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
+
+                // ═══════════════════════════════════════════════════════════════
+                // SLIDE DETALLE: USUARIOS EN RANGOS 11-20 Y 21-30 COMMITS
+                // ═══════════════════════════════════════════════════════════════
+                const sDetail = pptx.addSlide();
+
+                // Header
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 10, h: 0.85, fill: { color: C.navy } });
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0.85, w: 10, h: 0.04, fill: { color: C.hsbcRed } });
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 0.06, h: 0.85, fill: { color: C.hsbcRed } });
+                sDetail.addText('USER DETAIL BY RANGE', { x: 0.2, y: 0.15, w: 4, h: 0.3, fontSize: 18, bold: true, color: C.white, fontFace: 'Arial' });
+                sDetail.addText(`${monthName1} ${year1} vs ${monthName2} ${year2}`, { x: 0.2, y: 0.48, w: 3, h: 0.25, fontSize: 10, color: C.gray400, fontFace: 'Arial' });
+
+                // Badges en header
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 6.2, y: 0.2, w: 1.7, h: 0.5, fill: { color: 'FBBF24' } });
+                sDetail.addText('11-20 Commits', { x: 6.2, y: 0.28, w: 1.7, h: 0.35, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial', align: 'center' });
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 8.0, y: 0.2, w: 1.7, h: 0.5, fill: { color: '84CC16' } });
+                sDetail.addText('21-30 Commits', { x: 8.0, y: 0.28, w: 1.7, h: 0.35, fontSize: 10, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+
+                // Filtrar usuarios por rango
+                const users11_20_m1 = data1.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
+                const users21_30_m1 = data1.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
+                const users11_20_m2 = data2.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
+                const users21_30_m2 = data2.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
+
+                // Función helper para dibujar panel de usuarios
+                const drawUserPanel = (slide, users, panelX, panelY, panelW, panelH, title, barColor, maxCommits) => {
+                    // Panel background
+                    slide.addShape(pptx.shapes.RECTANGLE, { x: panelX, y: panelY, w: panelW, h: panelH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
+                    // Title
+                    slide.addText(title, { x: panelX + 0.1, y: panelY + 0.05, w: panelW - 0.2, h: 0.22, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
+                    slide.addText(`${users.length} users`, { x: panelX + 0.1, y: panelY + 0.05, w: panelW - 0.2, h: 0.22, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
+
+                    // Si no hay usuarios
+                    if (users.length === 0) {
+                        slide.addText('No users in this range', { x: panelX + 0.1, y: panelY + panelH/2 - 0.1, w: panelW - 0.2, h: 0.2, fontSize: 8, color: C.gray400, fontFace: 'Arial', align: 'center', italic: true });
+                        return;
+                    }
+
+                    // Calcular espacio disponible para barras
+                    const startY = panelY + 0.32;
+                    const availableH = panelH - 0.4;
+                    const maxUsers = Math.min(users.length, 12); // Máximo 12 usuarios por panel
+                    const rowH = Math.min(availableH / maxUsers, 0.18);
+                    const barStartX = panelX + 1.4;
+                    const barMaxW = panelW - 1.6;
+
+                    // Dibujar cada usuario
+                    users.slice(0, maxUsers).forEach((user, i) => {
+                        const rowY = startY + i * rowH;
+                        const barW = Math.max((user.commits / maxCommits) * barMaxW, 0.05);
+                        const displayName = (user.name || user.psid || 'Unknown').substring(0, 18);
+
+                        // Nombre
+                        slide.addText(displayName, { x: panelX + 0.08, y: rowY, w: 1.28, h: rowH - 0.02, fontSize: 6.5, color: C.gray700, fontFace: 'Arial', valign: 'middle' });
+                        // Barra
+                        slide.addShape(pptx.shapes.RECTANGLE, { x: barStartX, y: rowY + 0.02, w: barW, h: rowH - 0.05, fill: { color: barColor } });
+                        // Valor
+                        slide.addText(user.commits.toString(), { x: barStartX + barW + 0.03, y: rowY, w: 0.3, h: rowH - 0.02, fontSize: 7, bold: true, color: C.gray800, fontFace: 'Arial', valign: 'middle' });
+                    });
+
+                    // Si hay más usuarios de los que se muestran
+                    if (users.length > maxUsers) {
+                        slide.addText(`+${users.length - maxUsers} more...`, { x: panelX + 0.1, y: panelY + panelH - 0.18, w: panelW - 0.2, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial', italic: true });
+                    }
+                };
+
+                // Calcular max commits para escala
+                const max11_20 = Math.max(
+                    ...users11_20_m1.map(u => u.commits),
+                    ...users11_20_m2.map(u => u.commits),
+                    20
+                );
+                const max21_30 = Math.max(
+                    ...users21_30_m1.map(u => u.commits),
+                    ...users21_30_m2.map(u => u.commits),
+                    30
+                );
+
+                // Layout: 4 paneles (2x2)
+                const detailPanelW = 4.75;
+                const detailPanelH = 2.1;
+
+                // Panel 1: Mes 1 - 11-20 commits (top left)
+                drawUserPanel(sDetail, users11_20_m1, 0.15, 0.95, detailPanelW, detailPanelH,
+                    `${monthName1} ${year1} — 11-20 Commits`, 'FBBF24', max11_20);
+
+                // Panel 2: Mes 2 - 11-20 commits (top right)
+                drawUserPanel(sDetail, users11_20_m2, 5.1, 0.95, detailPanelW, detailPanelH,
+                    `${monthName2} ${year2} — 11-20 Commits`, 'FCD34D', max11_20);
+
+                // Panel 3: Mes 1 - 21-30 commits (bottom left)
+                drawUserPanel(sDetail, users21_30_m1, 0.15, 3.12, detailPanelW, detailPanelH,
+                    `${monthName1} ${year1} — 21-30 Commits`, '84CC16', max21_30);
+
+                // Panel 4: Mes 2 - 21-30 commits (bottom right)
+                drawUserPanel(sDetail, users21_30_m2, 5.1, 3.12, detailPanelW, detailPanelH,
+                    `${monthName2} ${year2} — 21-30 Commits`, 'A3E635', max21_30);
+
+                // Footer
+                const detailFooterY = 5.3;
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: detailFooterY, w: 10, h: 0.33, fill: { color: C.navy } });
+                sDetail.addText('Users sorted by commits (descending) | Max 12 users per panel', { x: 0.2, y: detailFooterY + 0.08, w: 5, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial' });
+                sDetail.addText('HSBC México | CONFIDENTIAL', { x: 5, y: detailFooterY + 0.08, w: 4.8, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
             }
 
             // Guardar datos del mes actual para la siguiente comparación
@@ -11747,7 +11862,9 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
         // Save
         const fileName = `Copilot_Distribution_${startDate}_${endDate}.pptx`;
         await pptx.writeFile({ fileName });
-        showToast(`Presentation generated: ${months.length * 5} slides`);
+        // 5 slides por mes + 1 slide detalle por cada comparación (months.length - 1)
+        const totalSlides = months.length * 5 + Math.max(0, months.length - 1);
+        showToast(`Presentation generated: ${totalSlides} slides`);
         
     } catch (e) {
         console.error('Error PPTX:', e);
