@@ -1078,6 +1078,40 @@
         .quickstats-presets button{padding:0.5rem 1rem;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-secondary);cursor:pointer;transition:all 0.2s;font-size:0.8rem;font-weight:500}
         .quickstats-presets button:hover{border-color:var(--hsbc-red);color:var(--hsbc-red);background:var(--bg-card-hover)}
 
+        /* MONTHLY COMPARISON PANELS */
+        .monthly-comparison-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;margin-top:1.5rem;box-shadow:var(--shadow-card);width:100%;box-sizing:border-box}
+        .monthly-comparison-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border-color);flex-wrap:wrap;gap:1rem}
+        .monthly-comparison-title{display:flex;align-items:flex-start;gap:1rem}
+        .monthly-comparison-title svg{color:var(--hsbc-red);flex-shrink:0;margin-top:0.25rem}
+        .monthly-comparison-title h3{font-size:1.1rem;font-weight:600;margin-bottom:0.25rem}
+        .monthly-comparison-title p{font-size:0.8rem;color:var(--text-muted)}
+        .monthly-comparison-stats{display:flex;gap:1rem;flex-wrap:wrap}
+        .mc-stat{background:var(--bg-input);border-radius:10px;padding:0.75rem 1rem;text-align:center;min-width:80px}
+        .mc-stat-value{display:block;font-size:1.5rem;font-weight:700;color:var(--text-primary)}
+        .mc-stat-label{display:block;font-size:0.7rem;color:var(--text-muted);margin-top:0.25rem}
+        .mc-stat.improved{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3)}
+        .mc-stat.improved .mc-stat-value{color:#22C55E}
+        .mc-stat.declined{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3)}
+        .mc-stat.declined .mc-stat-value{color:#EF4444}
+        .monthly-comparison-table-wrapper{overflow-x:auto;max-height:500px;overflow-y:auto}
+        .monthly-comparison-table{width:100%;border-collapse:collapse;font-size:0.85rem}
+        .monthly-comparison-table th{background:var(--bg-secondary);padding:0.75rem 1rem;text-align:left;font-weight:600;color:var(--text-secondary);position:sticky;top:0;z-index:1;border-bottom:2px solid var(--border-color)}
+        .monthly-comparison-table td{padding:0.75rem 1rem;border-bottom:1px solid var(--border-color)}
+        .monthly-comparison-table tbody tr:hover{background:var(--bg-card-hover)}
+        .monthly-comparison-table .user-name{font-weight:500}
+        .monthly-comparison-table .psid{font-family:'Fira Code',monospace;font-size:0.8rem;color:var(--text-muted)}
+        .monthly-comparison-table .commits{font-weight:600;text-align:center}
+        .monthly-comparison-table .delta{font-weight:700;text-align:center}
+        .monthly-comparison-table .delta.positive{color:#22C55E}
+        .monthly-comparison-table .delta.negative{color:#EF4444}
+        .monthly-comparison-table .delta.neutral{color:var(--text-muted)}
+        .monthly-comparison-table .trend{text-align:center}
+        .trend-badge{display:inline-flex;align-items:center;gap:0.25rem;padding:0.25rem 0.5rem;border-radius:20px;font-size:0.75rem;font-weight:600}
+        .trend-badge.up{background:rgba(34,197,94,0.15);color:#22C55E}
+        .trend-badge.down{background:rgba(239,68,68,0.15);color:#EF4444}
+        .trend-badge.stable{background:rgba(107,114,128,0.15);color:#6B7280}
+        .trend-badge.new{background:rgba(59,130,246,0.15);color:#3B82F6}
+
         /* DATE RANGE FILTER */
         .date-filter-bar{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:0.75rem 1rem;margin-bottom:1rem;display:none;align-items:center;gap:1rem;flex-wrap:wrap}
         .date-filter-bar.active{display:flex}
@@ -3301,6 +3335,96 @@
                                 </tr>
                             </thead>
                             <tbody id="quartileTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <!-- MONTHLY COMPARISON - Target Ranges (11-30 commits)              -->
+                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <div class="monthly-comparison-card" id="monthlyComparisonTargetCard" style="display:none;">
+                    <div class="monthly-comparison-header">
+                        <div class="monthly-comparison-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                            <div>
+                                <h3>Monthly Comparison - Target Ranges (11-30)</h3>
+                                <p>Evolución desde Enero/Febrero para usuarios en rangos 11-20 y 21-30 commits</p>
+                            </div>
+                        </div>
+                        <div class="monthly-comparison-stats">
+                            <div class="mc-stat">
+                                <span class="mc-stat-value" id="mcTargetUsers">0</span>
+                                <span class="mc-stat-label">Usuarios</span>
+                            </div>
+                            <div class="mc-stat improved">
+                                <span class="mc-stat-value" id="mcTargetImproved">0</span>
+                                <span class="mc-stat-label">📈 Mejoraron</span>
+                            </div>
+                            <div class="mc-stat declined">
+                                <span class="mc-stat-value" id="mcTargetDeclined">0</span>
+                                <span class="mc-stat-label">📉 Bajaron</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="monthly-comparison-table-wrapper">
+                        <table class="monthly-comparison-table" id="monthlyComparisonTargetTable">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>PSID</th>
+                                    <th>Ene</th>
+                                    <th>Feb</th>
+                                    <th>Actual</th>
+                                    <th>Δ desde Ene</th>
+                                    <th>Tendencia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyComparisonTargetBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <!-- MONTHLY COMPARISON - All Users                                  -->
+                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <div class="monthly-comparison-card" id="monthlyComparisonAllCard" style="display:none;">
+                    <div class="monthly-comparison-header">
+                        <div class="monthly-comparison-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                            <div>
+                                <h3>Monthly Comparison - All Users</h3>
+                                <p>Evolución desde Enero/Febrero para todos los usuarios del equipo</p>
+                            </div>
+                        </div>
+                        <div class="monthly-comparison-stats">
+                            <div class="mc-stat">
+                                <span class="mc-stat-value" id="mcAllUsers">0</span>
+                                <span class="mc-stat-label">Usuarios</span>
+                            </div>
+                            <div class="mc-stat improved">
+                                <span class="mc-stat-value" id="mcAllImproved">0</span>
+                                <span class="mc-stat-label">📈 Mejoraron</span>
+                            </div>
+                            <div class="mc-stat declined">
+                                <span class="mc-stat-value" id="mcAllDeclined">0</span>
+                                <span class="mc-stat-label">📉 Bajaron</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="monthly-comparison-table-wrapper">
+                        <table class="monthly-comparison-table" id="monthlyComparisonAllTable">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>PSID</th>
+                                    <th>Ene</th>
+                                    <th>Feb</th>
+                                    <th>Actual</th>
+                                    <th>Δ desde Ene</th>
+                                    <th>Tendencia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyComparisonAllBody"></tbody>
                         </table>
                     </div>
                 </div>
@@ -9626,8 +9750,12 @@ async function fetchDistributionData() {
         });
         
         updateDistributionView();
+
+        // Obtener datos de comparación mensual (Enero y Febrero)
+        await fetchMonthlyComparisonData();
+
         showToast(`${distributionData.users.length} usuarios analizados (${startDate} a ${endDate})`);
-        
+
     } catch (e) {
         showToast('Error: ' + e.message, 'error');
     } finally {
@@ -10003,11 +10131,158 @@ function toggleQuartileExpand(card) {
     card.classList.toggle('expanded');
 }
 
+// ═══════════════════════════════════════════════════════════════
+// MONTHLY COMPARISON - Comparación con Enero y Febrero
+// ═══════════════════════════════════════════════════════════════
+
+async function fetchMonthlyComparisonData() {
+    if (!distributionData.users || distributionData.users.length === 0) return;
+
+    // Obtener el año del periodo seleccionado
+    const selectedYear = new Date(distributionData.endDate).getFullYear();
+
+    // Definir rangos de enero y febrero del mismo año
+    const janStart = `${selectedYear}-01-01`;
+    const janEnd = `${selectedYear}-01-31`;
+    const febStart = `${selectedYear}-02-01`;
+    const febEnd = `${selectedYear}-02-28`; // Simplificado, sin considerar años bisiestos
+
+    // Crear mapa de commits por mes para cada usuario
+    const monthlyData = new Map();
+
+    // Para cada usuario, obtener sus commits de enero y febrero
+    const usersToProcess = distributionData.users;
+
+    for (const user of usersToProcess) {
+        try {
+            const cacheKey = `commits_${user.psid}_${janStart}`;
+            let commits = await getCachedData(cacheKey);
+
+            if (!commits) {
+                const response = await fetch(`https://api.heet.uk.hsbc/source-code/v1/calendars/commits?pernr=${user.psid}&system=github&since=${janStart}`, {
+                    headers: { 'Authorization': `Bearer ${HEET_API_TOKEN}`, 'X-App': HEET_APP_NAME }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    commits = data.calendars?.[user.psid] || {};
+                    await setCachedData(cacheKey, commits);
+                } else {
+                    commits = {};
+                }
+            }
+
+            // Calcular commits de enero
+            const janCommits = Object.entries(commits)
+                .filter(([date]) => date >= janStart && date <= janEnd)
+                .reduce((sum, [, count]) => sum + count, 0);
+
+            // Calcular commits de febrero
+            const febCommits = Object.entries(commits)
+                .filter(([date]) => date >= febStart && date <= febEnd)
+                .reduce((sum, [, count]) => sum + count, 0);
+
+            monthlyData.set(user.psid, {
+                psid: user.psid,
+                name: user.name,
+                janCommits,
+                febCommits,
+                currentCommits: user.commits,
+                change: user.commits - janCommits
+            });
+        } catch (e) {
+            monthlyData.set(user.psid, {
+                psid: user.psid,
+                name: user.name,
+                janCommits: 0,
+                febCommits: 0,
+                currentCommits: user.commits,
+                change: user.commits
+            });
+        }
+    }
+
+    // Guardar datos globales
+    window.monthlyComparisonData = monthlyData;
+
+    // Renderizar las tablas
+    renderMonthlyComparisonTables(selectedYear);
+}
+
+function renderMonthlyComparisonTables(year) {
+    const data = window.monthlyComparisonData;
+    if (!data || data.size === 0) return;
+
+    const allUsers = Array.from(data.values());
+
+    // Panel 1: Usuarios en rangos 11-30 (11-20 y 21-30 del mes actual)
+    const targetUsers = allUsers.filter(u => u.currentCommits >= 11 && u.currentCommits <= 30)
+        .sort((a, b) => b.currentCommits - a.currentCommits);
+
+    // Panel 2: Todos los usuarios
+    const allUsersSorted = allUsers.sort((a, b) => b.currentCommits - a.currentCommits);
+
+    // Mostrar paneles
+    document.getElementById('monthlyComparisonTargetCard').style.display = 'block';
+    document.getElementById('monthlyComparisonAllCard').style.display = 'block';
+
+    // Renderizar Panel 1 (Target Ranges 11-30)
+    renderComparisonTable('Target', targetUsers, year);
+
+    // Renderizar Panel 2 (All Users)
+    renderComparisonTable('All', allUsersSorted, year);
+}
+
+function renderComparisonTable(type, users, year) {
+    const improved = users.filter(u => u.change > 0).length;
+    const declined = users.filter(u => u.change < 0).length;
+
+    // Actualizar stats
+    document.getElementById(`mc${type}Users`).textContent = users.length;
+    document.getElementById(`mc${type}Improved`).textContent = improved;
+    document.getElementById(`mc${type}Declined`).textContent = declined;
+
+    // Renderizar tabla
+    const tbody = document.getElementById(`monthlyComparison${type}Body`);
+    tbody.innerHTML = users.map(u => {
+        const changeClass = u.change > 0 ? 'positive' : (u.change < 0 ? 'negative' : 'neutral');
+        const changeText = u.change > 0 ? `+${u.change}` : u.change.toString();
+
+        // Determinar tendencia
+        let trendClass = 'stable';
+        let trendText = '➡️ Estable';
+        if (u.janCommits === 0 && u.currentCommits > 0) {
+            trendClass = 'new';
+            trendText = '🆕 Nuevo';
+        } else if (u.change > 5) {
+            trendClass = 'up';
+            trendText = '📈 Subió';
+        } else if (u.change < -5) {
+            trendClass = 'down';
+            trendText = '📉 Bajó';
+        }
+
+        return `
+            <tr>
+                <td class="user-name">${u.name || 'N/A'}</td>
+                <td class="psid">${u.psid}</td>
+                <td class="commits">${u.janCommits}</td>
+                <td class="commits">${u.febCommits}</td>
+                <td class="commits"><strong>${u.currentCommits}</strong></td>
+                <td class="delta ${changeClass}">${changeText}</td>
+                <td class="trend"><span class="trend-badge ${trendClass}">${trendText}</span></td>
+            </tr>
+        `;
+    }).join('');
+}
+
 function clearDistributionData() {
     distributionData = { users: [], commits: {} };
     window.distStats = null;
+    window.monthlyComparisonData = null;
     document.getElementById('distributionContent').style.display = 'none';
     document.getElementById('psidDistributionInput').value = '';
+    document.getElementById('monthlyComparisonTargetCard').style.display = 'none';
+    document.getElementById('monthlyComparisonAllCard').style.display = 'none';
     if (distributionCharts.bellCurve) { distributionCharts.bellCurve.destroy(); distributionCharts.bellCurve = null; }
     showToast('Datos de distribución limpiados');
 }
