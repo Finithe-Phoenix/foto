@@ -295,8 +295,8 @@
         .user-panel-role{font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         
         /* ========== MAIN CONTENT AREA ========== */
-        .main-wrapper{flex:1;margin-left:280px;transition:margin-left 0.3s ease;min-height:100vh;display:flex;flex-direction:column;width:calc(100% - 280px)}
-        .sidebar.collapsed ~ .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
+        .main-wrapper{margin-left:280px;min-height:100vh;display:flex;flex-direction:column;position:relative}
+        .sidebar.collapsed ~ .main-wrapper{margin-left:72px}
 
         .top-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:var(--z-topbar);height:56px;flex-wrap:nowrap;gap:1rem;flex-shrink:0}
         .top-bar-left{display:flex;align-items:center;gap:1rem;flex-shrink:1;min-width:0;overflow:hidden}
@@ -306,8 +306,8 @@
         .breadcrumb-sep{color:var(--text-muted);flex-shrink:0}
         .top-bar-right{display:flex;align-items:center;gap:0.75rem;flex-shrink:0}
         
-        .main-content{flex:1;padding:1.5rem;display:flex;flex-direction:column;overflow-x:hidden;width:100%}
-        .main-wrapper > .app-footer{margin-top:auto;flex-shrink:0}
+        .main-content{flex:1;padding:1.5rem;display:flex;flex-direction:column;overflow-x:hidden;min-height:0}
+        .app-footer{width:100%;margin-top:auto;flex-shrink:0;text-align:center;padding:1rem 1.5rem;border-top:1px solid var(--border-color);color:var(--text-muted);font-size:0.8rem;background:var(--bg-secondary)}
 
         /* ========== HOME DASHBOARD ========== */
         /* Views are handled by .view class in line 1055 */
@@ -430,7 +430,6 @@
         .cache-indicator svg{width:12px;height:12px}
 
         /* ========== GLOBAL FOOTER ========== */
-        .app-footer{text-align:center;padding:1rem 1.5rem;border-top:1px solid var(--border-color);color:var(--text-muted);font-size:0.8rem;background:var(--bg-secondary)}
         .app-footer .heart{color:var(--hsbc-red);display:inline-block;animation:heartbeat 1.5s ease-in-out infinite}
         .app-footer .highlight{color:var(--hsbc-red);font-weight:600}
         
@@ -1051,7 +1050,7 @@
         .badge.med{background:rgba(245,158,11,0.2);color:var(--amber)}
         .badge.low{background:rgba(239,68,68,0.2);color:#EF4444}
         .badge.neutral{background:var(--bg-input);color:var(--text-muted)}
-        .view{display:none}.view.active{display:flex;flex-direction:column;flex:1}
+        .view{display:none}.view.active{display:flex;flex-direction:column;flex:1;min-height:0}
         .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:var(--z-toast);display:flex;flex-direction:column;gap:0.5rem}
         .toast{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:0.875rem 1.25rem;display:flex;align-items:center;gap:0.75rem;box-shadow:var(--shadow-hover);animation:slideIn 0.3s ease}
         .toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--hsbc-red)}
@@ -1204,7 +1203,7 @@
             .sidebar .user-panel{justify-content:center;padding:0.75rem}
             .sidebar .logo-text{display:none}
             .sidebar .sidebar-header{justify-content:center;padding:1rem 0.5rem}
-            .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
+            .main-wrapper{margin-left:72px}
             .sidebar-footer-actions{flex-direction:column;gap:0.25rem}
             .sidebar-footer-btn{padding:0.5rem;justify-content:center}
         }
@@ -1218,7 +1217,7 @@
             .sidebar .sidebar-brand-logo{width:40px;height:40px}
             .sidebar .sidebar-brand-text h2{font-size:1.1rem}
             .sidebar .sidebar-toggle{display:none}
-            .main-wrapper{margin-left:0;width:100%}
+            .main-wrapper{margin-left:0}
             .mobile-menu-btn{display:flex !important;z-index:601}
             .mobile-overlay{display:block;position:fixed;inset:0;background:var(--overlay-light);z-index:var(--z-mobile-overlay);opacity:0;visibility:hidden;transition:all 0.3s}
             .mobile-overlay.active{opacity:1;visibility:visible}
@@ -1434,15 +1433,15 @@
             .home-stats-grid{grid-template-columns:repeat(2,1fr);gap:1rem}
             .home-grid{grid-template-columns:1fr}
             .home-grid-full{grid-column:span 1}
-            .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
+            .main-wrapper{margin-left:72px}
             .top-bar{padding:0 1rem}
             .main-content{padding:1rem}
         }
 
         /* === TABLET (768px - 1023px) === */
         @media (max-width:1023px){
-            .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
-            .sidebar.collapsed ~ .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
+            .main-wrapper{margin-left:72px}
+            .sidebar.collapsed ~ .main-wrapper{margin-left:72px}
 
             /* Grids responsivos */
             .home-stats-grid{grid-template-columns:repeat(2,1fr);gap:0.75rem}
@@ -1463,8 +1462,8 @@
         /* === MOBILE LANDSCAPE / SMALL TABLET (768px) === */
         @media (max-width:767px){
             /* Sidebar oculto, full width */
-            .main-wrapper{margin-left:0 !important;width:100% !important}
-            .sidebar.collapsed ~ .main-wrapper{margin-left:0 !important;width:100% !important}
+            .main-wrapper{margin-left:0 !important}
+            .sidebar.collapsed ~ .main-wrapper{margin-left:0 !important}
 
             /* Top bar ajustes */
             .top-bar{height:auto;min-height:50px;padding:0.5rem 1rem;flex-wrap:wrap}
@@ -1567,7 +1566,7 @@
         /* === PRINT STYLES === */
         @media print{
             .sidebar,.mobile-menu-btn,.mobile-overlay,.top-bar-right{display:none !important}
-            .main-wrapper{margin-left:0 !important;width:100% !important}
+            .main-wrapper{margin-left:0 !important}
             .home-stats-grid{grid-template-columns:repeat(2,1fr)}
             .chart-card{break-inside:avoid;page-break-inside:avoid}
         }
@@ -11761,6 +11760,12 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 sDetail.addText('USER DETAIL BY COMMIT RANGE', { x: 0.2, y: 0.15, w: 5, h: 0.3, fontSize: 18, bold: true, color: C.white, fontFace: 'Arial' });
                 sDetail.addText(`${monthName1} ${year1} vs ${monthName2} ${year2}`, { x: 0.2, y: 0.48, w: 3, h: 0.25, fontSize: 10, color: C.gray400, fontFace: 'Arial' });
 
+                // Filtrar usuarios por rango (PRIMERO para poder usarlos después)
+                const users11_20_m1 = data1.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
+                const users21_30_m1 = data1.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
+                const users11_20_m2 = data2.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
+                const users21_30_m2 = data2.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
+
                 // Badges en header - Leyenda
                 sDetail.addText('Range:', { x: 5.8, y: 0.32, w: 0.5, h: 0.25, fontSize: 8, color: C.gray400, fontFace: 'Arial' });
                 sDetail.addShape(pptx.shapes.RECTANGLE, { x: 6.35, y: 0.28, w: 0.15, h: 0.15, fill: { color: 'FBBF24' } });
@@ -11772,12 +11777,6 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 const total11_20 = users11_20_m1.length + users11_20_m2.length;
                 const total21_30 = users21_30_m1.length + users21_30_m2.length;
                 sDetail.addText(`Total: ${total11_20 + total21_30} users`, { x: 8.2, y: 0.28, w: 1.5, h: 0.2, fontSize: 9, bold: true, color: C.white, fontFace: 'Arial', align: 'right' });
-
-                // Filtrar usuarios por rango
-                const users11_20_m1 = data1.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
-                const users21_30_m1 = data1.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
-                const users11_20_m2 = data2.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
-                const users21_30_m2 = data2.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
 
                 // Función helper para dibujar panel con ejes y escala
                 const drawUserPanelWithAxes = (slide, users, panelX, panelY, panelW, panelH, title, barColor, rangeMin, rangeMax) => {
