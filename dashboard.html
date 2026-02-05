@@ -295,9 +295,9 @@
         .user-panel-role{font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         
         /* ========== MAIN CONTENT AREA ========== */
-        .main-wrapper{flex:1;margin-left:280px;transition:margin-left 0.3s ease;min-height:100vh;display:flex;flex-direction:column}
-        .sidebar.collapsed ~ .main-wrapper{margin-left:72px}
-        
+        .main-wrapper{flex:1;margin-left:280px;transition:margin-left 0.3s ease;min-height:100vh;display:flex;flex-direction:column;width:calc(100% - 280px)}
+        .sidebar.collapsed ~ .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
+
         .top-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:var(--z-topbar);height:56px;flex-wrap:nowrap;gap:1rem;flex-shrink:0}
         .top-bar-left{display:flex;align-items:center;gap:1rem;flex-shrink:1;min-width:0;overflow:hidden}
         .breadcrumb{display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -306,12 +306,11 @@
         .breadcrumb-sep{color:var(--text-muted);flex-shrink:0}
         .top-bar-right{display:flex;align-items:center;gap:0.75rem;flex-shrink:0}
         
-        .main-content{flex:1;padding:1.5rem;display:flex;flex-direction:column;overflow-x:hidden}
+        .main-content{flex:1;padding:1.5rem;display:flex;flex-direction:column;overflow-x:hidden;width:100%}
         .main-wrapper > .app-footer{margin-top:auto;flex-shrink:0}
 
         /* ========== HOME DASHBOARD ========== */
-        .home-view,.individual-view,.bulk-view,.country-view,.personal-view,.distribution-view,.dora-view,.help-section{display:none}
-        .home-view.active,.individual-view.active,.bulk-view.active,.country-view.active,.personal-view.active,.distribution-view.active,.dora-view.active,.help-section.active{display:flex;flex-direction:column;flex:1}
+        /* Views are handled by .view class in line 1055 */
         
         .home-welcome{background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));border:1px solid var(--border-color);border-radius:20px;padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden}
         .home-welcome::before{content:'';position:absolute;top:-50%;right:-10%;width:400px;height:400px;background:radial-gradient(circle,var(--hsbc-red-glow) 0%,transparent 70%);pointer-events:none;opacity:0.3}
@@ -405,8 +404,8 @@
         .loading-logo{width:80px;height:80px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;box-shadow:0 8px 32px var(--hsbc-red-glow);animation:pulse 2s ease-in-out infinite}
         .loading-logo svg{width:40px;height:40px;color:white}
         @keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 8px 32px var(--hsbc-red-glow)}50%{transform:scale(1.05);box-shadow:0 12px 48px var(--hsbc-red-glow)}}
-        .loading-phrase{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--text-primary);margin-bottom:0.5rem;min-height:2rem}
-        .loading-subtext{font-size:0.9rem;color:var(--text-secondary);margin-bottom:2rem}
+        .loading-phrase{font-family:'Playfair Display',serif;font-size:1.5rem;color:#FFFFFF;margin-bottom:0.5rem;min-height:2rem;text-shadow:0 2px 8px rgba(0,0,0,0.5)}
+        .loading-subtext{font-size:0.9rem;color:#E5E5E5;margin-bottom:2rem}
         .progress-container{width:100%;background:var(--bg-input);border-radius:12px;height:12px;overflow:hidden;margin-bottom:1rem;border:1px solid var(--border-color)}
         .progress-bar{height:100%;background:linear-gradient(90deg,var(--hsbc-red),var(--hsbc-red-light),var(--gold));border-radius:12px;transition:width 0.3s ease;position:relative;overflow:hidden}
         .progress-bar::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);animation:shimmer 1.5s infinite}
@@ -1205,7 +1204,7 @@
             .sidebar .user-panel{justify-content:center;padding:0.75rem}
             .sidebar .logo-text{display:none}
             .sidebar .sidebar-header{justify-content:center;padding:1rem 0.5rem}
-            .main-content{margin-left:72px}
+            .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
             .sidebar-footer-actions{flex-direction:column;gap:0.25rem}
             .sidebar-footer-btn{padding:0.5rem;justify-content:center}
         }
@@ -1219,7 +1218,7 @@
             .sidebar .sidebar-brand-logo{width:40px;height:40px}
             .sidebar .sidebar-brand-text h2{font-size:1.1rem}
             .sidebar .sidebar-toggle{display:none}
-            .main-content{margin-left:0}
+            .main-wrapper{margin-left:0;width:100%}
             .mobile-menu-btn{display:flex !important;z-index:601}
             .mobile-overlay{display:block;position:fixed;inset:0;background:var(--overlay-light);z-index:var(--z-mobile-overlay);opacity:0;visibility:hidden;transition:all 0.3s}
             .mobile-overlay.active{opacity:1;visibility:visible}
@@ -1435,15 +1434,15 @@
             .home-stats-grid{grid-template-columns:repeat(2,1fr);gap:1rem}
             .home-grid{grid-template-columns:1fr}
             .home-grid-full{grid-column:span 1}
-            .main-wrapper{margin-left:72px}
+            .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
             .top-bar{padding:0 1rem}
             .main-content{padding:1rem}
         }
 
         /* === TABLET (768px - 1023px) === */
         @media (max-width:1023px){
-            .main-wrapper{margin-left:72px}
-            .sidebar.collapsed ~ .main-wrapper{margin-left:72px}
+            .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
+            .sidebar.collapsed ~ .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
 
             /* Grids responsivos */
             .home-stats-grid{grid-template-columns:repeat(2,1fr);gap:0.75rem}
@@ -1464,8 +1463,8 @@
         /* === MOBILE LANDSCAPE / SMALL TABLET (768px) === */
         @media (max-width:767px){
             /* Sidebar oculto, full width */
-            .main-wrapper{margin-left:0 !important}
-            .sidebar.collapsed ~ .main-wrapper{margin-left:0 !important}
+            .main-wrapper{margin-left:0 !important;width:100% !important}
+            .sidebar.collapsed ~ .main-wrapper{margin-left:0 !important;width:100% !important}
 
             /* Top bar ajustes */
             .top-bar{height:auto;min-height:50px;padding:0.5rem 1rem;flex-wrap:wrap}
@@ -1568,7 +1567,7 @@
         /* === PRINT STYLES === */
         @media print{
             .sidebar,.mobile-menu-btn,.mobile-overlay,.top-bar-right{display:none !important}
-            .main-wrapper{margin-left:0 !important}
+            .main-wrapper{margin-left:0 !important;width:100% !important}
             .home-stats-grid{grid-template-columns:repeat(2,1fr)}
             .chart-card{break-inside:avoid;page-break-inside:avoid}
         }
@@ -11751,6 +11750,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
 
                 // ═══════════════════════════════════════════════════════════════
                 // SLIDE DETALLE: USUARIOS EN RANGOS 11-20 Y 21-30 COMMITS
+                // Diseño mejorado con ejes, escala y mejor legibilidad
                 // ═══════════════════════════════════════════════════════════════
                 const sDetail = pptx.addSlide();
 
@@ -11758,14 +11758,20 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 10, h: 0.85, fill: { color: C.navy } });
                 sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0.85, w: 10, h: 0.04, fill: { color: C.hsbcRed } });
                 sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 0.06, h: 0.85, fill: { color: C.hsbcRed } });
-                sDetail.addText('USER DETAIL BY RANGE', { x: 0.2, y: 0.15, w: 4, h: 0.3, fontSize: 18, bold: true, color: C.white, fontFace: 'Arial' });
+                sDetail.addText('USER DETAIL BY COMMIT RANGE', { x: 0.2, y: 0.15, w: 5, h: 0.3, fontSize: 18, bold: true, color: C.white, fontFace: 'Arial' });
                 sDetail.addText(`${monthName1} ${year1} vs ${monthName2} ${year2}`, { x: 0.2, y: 0.48, w: 3, h: 0.25, fontSize: 10, color: C.gray400, fontFace: 'Arial' });
 
-                // Badges en header
-                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 6.2, y: 0.2, w: 1.7, h: 0.5, fill: { color: 'FBBF24' } });
-                sDetail.addText('11-20 Commits', { x: 6.2, y: 0.28, w: 1.7, h: 0.35, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial', align: 'center' });
-                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 8.0, y: 0.2, w: 1.7, h: 0.5, fill: { color: '84CC16' } });
-                sDetail.addText('21-30 Commits', { x: 8.0, y: 0.28, w: 1.7, h: 0.35, fontSize: 10, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+                // Badges en header - Leyenda
+                sDetail.addText('Range:', { x: 5.8, y: 0.32, w: 0.5, h: 0.25, fontSize: 8, color: C.gray400, fontFace: 'Arial' });
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 6.35, y: 0.28, w: 0.15, h: 0.15, fill: { color: 'FBBF24' } });
+                sDetail.addText('11-20', { x: 6.55, y: 0.28, w: 0.5, h: 0.2, fontSize: 8, bold: true, color: C.white, fontFace: 'Arial' });
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 7.1, y: 0.28, w: 0.15, h: 0.15, fill: { color: '84CC16' } });
+                sDetail.addText('21-30', { x: 7.3, y: 0.28, w: 0.5, h: 0.2, fontSize: 8, bold: true, color: C.white, fontFace: 'Arial' });
+
+                // Stats resumen
+                const total11_20 = users11_20_m1.length + users11_20_m2.length;
+                const total21_30 = users21_30_m1.length + users21_30_m2.length;
+                sDetail.addText(`Total: ${total11_20 + total21_30} users`, { x: 8.2, y: 0.28, w: 1.5, h: 0.2, fontSize: 9, bold: true, color: C.white, fontFace: 'Arial', align: 'right' });
 
                 // Filtrar usuarios por rango
                 const users11_20_m1 = data1.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
@@ -11773,85 +11779,119 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 const users11_20_m2 = data2.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
                 const users21_30_m2 = data2.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
 
-                // Función helper para dibujar panel de usuarios
-                const drawUserPanel = (slide, users, panelX, panelY, panelW, panelH, title, barColor, maxCommits) => {
+                // Función helper para dibujar panel con ejes y escala
+                const drawUserPanelWithAxes = (slide, users, panelX, panelY, panelW, panelH, title, barColor, rangeMin, rangeMax) => {
                     // Panel background
-                    slide.addShape(pptx.shapes.RECTANGLE, { x: panelX, y: panelY, w: panelW, h: panelH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-                    // Title
-                    slide.addText(title, { x: panelX + 0.1, y: panelY + 0.05, w: panelW - 0.2, h: 0.22, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
-                    slide.addText(`${users.length} users`, { x: panelX + 0.1, y: panelY + 0.05, w: panelW - 0.2, h: 0.22, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
+                    slide.addShape(pptx.shapes.RECTANGLE, { x: panelX, y: panelY, w: panelW, h: panelH, fill: { color: C.white }, line: { color: C.gray300, pt: 1 } });
+
+                    // Title bar
+                    slide.addShape(pptx.shapes.RECTANGLE, { x: panelX, y: panelY, w: panelW, h: 0.28, fill: { color: C.gray100 } });
+                    slide.addText(title, { x: panelX + 0.1, y: panelY + 0.04, w: panelW - 1.2, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
+                    slide.addText(`${users.length} users`, { x: panelX + panelW - 1.1, y: panelY + 0.04, w: 1, h: 0.2, fontSize: 8, bold: true, color: barColor, fontFace: 'Arial', align: 'right' });
+
+                    // Área del gráfico
+                    const chartX = panelX + 1.2;  // Espacio para nombres
+                    const chartY = panelY + 0.38;
+                    const chartW = panelW - 1.5;  // Espacio para valores
+                    const chartH = panelH - 0.68;
+
+                    // Eje Y label
+                    slide.addText('Users', { x: panelX + 0.02, y: chartY + chartH/2 - 0.15, w: 0.35, h: 0.3, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', rotate: 270 });
 
                     // Si no hay usuarios
                     if (users.length === 0) {
-                        slide.addText('No users in this range', { x: panelX + 0.1, y: panelY + panelH/2 - 0.1, w: panelW - 0.2, h: 0.2, fontSize: 8, color: C.gray400, fontFace: 'Arial', align: 'center', italic: true });
+                        slide.addText('No users in this range', { x: panelX + 0.1, y: panelY + panelH/2, w: panelW - 0.2, h: 0.2, fontSize: 9, color: C.gray400, fontFace: 'Arial', align: 'center', italic: true });
                         return;
                     }
 
-                    // Calcular espacio disponible para barras
-                    const startY = panelY + 0.32;
-                    const availableH = panelH - 0.4;
-                    const maxUsers = Math.min(users.length, 12); // Máximo 12 usuarios por panel
-                    const rowH = Math.min(availableH / maxUsers, 0.18);
-                    const barStartX = panelX + 1.4;
-                    const barMaxW = panelW - 1.6;
+                    // Escala del eje X (commits)
+                    const scaleMax = rangeMax + 5; // Un poco más que el máximo del rango
+                    const scaleStep = rangeMin < 20 ? 5 : 10; // Paso de 5 para 11-20, 10 para 21-30
+                    const scaleValues = [];
+                    for (let v = 0; v <= scaleMax; v += scaleStep) {
+                        scaleValues.push(v);
+                    }
 
-                    // Dibujar cada usuario
-                    users.slice(0, maxUsers).forEach((user, i) => {
-                        const rowY = startY + i * rowH;
-                        const barW = Math.max((user.commits / maxCommits) * barMaxW, 0.05);
-                        const displayName = (user.name || user.psid || 'Unknown').substring(0, 18);
-
-                        // Nombre
-                        slide.addText(displayName, { x: panelX + 0.08, y: rowY, w: 1.28, h: rowH - 0.02, fontSize: 6.5, color: C.gray700, fontFace: 'Arial', valign: 'middle' });
-                        // Barra
-                        slide.addShape(pptx.shapes.RECTANGLE, { x: barStartX, y: rowY + 0.02, w: barW, h: rowH - 0.05, fill: { color: barColor } });
-                        // Valor
-                        slide.addText(user.commits.toString(), { x: barStartX + barW + 0.03, y: rowY, w: 0.3, h: rowH - 0.02, fontSize: 7, bold: true, color: C.gray800, fontFace: 'Arial', valign: 'middle' });
+                    // Dibujar líneas de grid verticales y etiquetas de escala
+                    scaleValues.forEach(val => {
+                        const xPos = chartX + (val / scaleMax) * chartW;
+                        // Línea de grid
+                        slide.addShape(pptx.shapes.RECTANGLE, { x: xPos, y: chartY, w: 0.003, h: chartH, fill: { color: C.gray200 } });
+                        // Etiqueta
+                        slide.addText(val.toString(), { x: xPos - 0.12, y: chartY + chartH + 0.02, w: 0.25, h: 0.12, fontSize: 6, color: C.gray600, fontFace: 'Arial', align: 'center' });
                     });
 
-                    // Si hay más usuarios de los que se muestran
+                    // Eje X label
+                    slide.addText('Commits', { x: chartX + chartW/2 - 0.3, y: panelY + panelH - 0.18, w: 0.6, h: 0.12, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
+
+                    // Eje Y (línea vertical)
+                    slide.addShape(pptx.shapes.RECTANGLE, { x: chartX - 0.01, y: chartY, w: 0.015, h: chartH, fill: { color: C.gray400 } });
+                    // Eje X (línea horizontal)
+                    slide.addShape(pptx.shapes.RECTANGLE, { x: chartX, y: chartY + chartH, w: chartW, h: 0.015, fill: { color: C.gray400 } });
+
+                    // Dibujar usuarios (máximo 8 para mejor legibilidad)
+                    const maxUsers = Math.min(users.length, 8);
+                    const rowH = chartH / maxUsers;
+                    const barH = Math.min(rowH * 0.7, 0.18);
+
+                    users.slice(0, maxUsers).forEach((user, i) => {
+                        const rowY = chartY + i * rowH + (rowH - barH) / 2;
+                        const barW = Math.max((user.commits / scaleMax) * chartW, 0.08);
+                        const displayName = (user.name || user.psid || 'Unknown').substring(0, 14);
+
+                        // Nombre del usuario (a la izquierda)
+                        slide.addText(displayName, { x: panelX + 0.12, y: rowY - 0.02, w: 1.05, h: barH + 0.04, fontSize: 7, color: C.gray700, fontFace: 'Arial', valign: 'middle' });
+
+                        // Barra
+                        slide.addShape(pptx.shapes.RECTANGLE, { x: chartX, y: rowY, w: barW, h: barH, fill: { color: barColor } });
+
+                        // Valor de commits (al final de la barra)
+                        slide.addText(user.commits.toString(), { x: chartX + barW + 0.05, y: rowY - 0.02, w: 0.25, h: barH + 0.04, fontSize: 8, bold: true, color: C.gray800, fontFace: 'Arial', valign: 'middle' });
+                    });
+
+                    // Indicador de más usuarios
                     if (users.length > maxUsers) {
-                        slide.addText(`+${users.length - maxUsers} more...`, { x: panelX + 0.1, y: panelY + panelH - 0.18, w: panelW - 0.2, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial', italic: true });
+                        slide.addText(`+${users.length - maxUsers} more users...`, { x: panelX + 0.1, y: panelY + panelH - 0.32, w: panelW - 0.2, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', italic: true });
                     }
                 };
 
-                // Calcular max commits para escala
-                const max11_20 = Math.max(
-                    ...users11_20_m1.map(u => u.commits),
-                    ...users11_20_m2.map(u => u.commits),
-                    20
-                );
-                const max21_30 = Math.max(
-                    ...users21_30_m1.map(u => u.commits),
-                    ...users21_30_m2.map(u => u.commits),
-                    30
-                );
-
-                // Layout: 4 paneles (2x2)
-                const detailPanelW = 4.75;
-                const detailPanelH = 2.1;
+                // Layout: 4 paneles (2x2) con más espacio
+                const detailPanelW = 4.8;
+                const detailPanelH = 2.05;
+                const panelGapX = 0.15;
+                const panelGapY = 0.08;
 
                 // Panel 1: Mes 1 - 11-20 commits (top left)
-                drawUserPanel(sDetail, users11_20_m1, 0.15, 0.95, detailPanelW, detailPanelH,
-                    `${monthName1} ${year1} — 11-20 Commits`, 'FBBF24', max11_20);
+                drawUserPanelWithAxes(sDetail, users11_20_m1, 0.12, 0.95, detailPanelW, detailPanelH,
+                    `${monthName1.toUpperCase()} ${year1}`, 'F59E0B', 11, 20);
 
                 // Panel 2: Mes 2 - 11-20 commits (top right)
-                drawUserPanel(sDetail, users11_20_m2, 5.1, 0.95, detailPanelW, detailPanelH,
-                    `${monthName2} ${year2} — 11-20 Commits`, 'FCD34D', max11_20);
+                drawUserPanelWithAxes(sDetail, users11_20_m2, 5.08, 0.95, detailPanelW, detailPanelH,
+                    `${monthName2.toUpperCase()} ${year2}`, 'FBBF24', 11, 20);
 
                 // Panel 3: Mes 1 - 21-30 commits (bottom left)
-                drawUserPanel(sDetail, users21_30_m1, 0.15, 3.12, detailPanelW, detailPanelH,
-                    `${monthName1} ${year1} — 21-30 Commits`, '84CC16', max21_30);
+                drawUserPanelWithAxes(sDetail, users21_30_m1, 0.12, 3.08, detailPanelW, detailPanelH,
+                    `${monthName1.toUpperCase()} ${year1}`, '65A30D', 21, 30);
 
                 // Panel 4: Mes 2 - 21-30 commits (bottom right)
-                drawUserPanel(sDetail, users21_30_m2, 5.1, 3.12, detailPanelW, detailPanelH,
-                    `${monthName2} ${year2} — 21-30 Commits`, 'A3E635', max21_30);
+                drawUserPanelWithAxes(sDetail, users21_30_m2, 5.08, 3.08, detailPanelW, detailPanelH,
+                    `${monthName2.toUpperCase()} ${year2}`, '84CC16', 21, 30);
+
+                // Etiquetas de rango en el medio
+                sDetail.addText('11-20 COMMITS', { x: 4.2, y: 1.85, w: 1.6, h: 0.22, fontSize: 8, bold: true, color: 'F59E0B', fontFace: 'Arial', align: 'center' });
+                sDetail.addText('21-30 COMMITS', { x: 4.2, y: 3.98, w: 1.6, h: 0.22, fontSize: 8, bold: true, color: '65A30D', fontFace: 'Arial', align: 'center' });
 
                 // Footer
-                const detailFooterY = 5.3;
-                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: detailFooterY, w: 10, h: 0.33, fill: { color: C.navy } });
-                sDetail.addText('Users sorted by commits (descending) | Max 12 users per panel', { x: 0.2, y: detailFooterY + 0.08, w: 5, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial' });
-                sDetail.addText('HSBC México | CONFIDENTIAL', { x: 5, y: detailFooterY + 0.08, w: 4.8, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
+                const detailFooterY = 5.2;
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: detailFooterY, w: 10, h: 0.43, fill: { color: C.navy } });
+                sDetail.addText('Legend:', { x: 0.15, y: detailFooterY + 0.08, w: 0.5, h: 0.12, fontSize: 7, bold: true, color: C.white, fontFace: 'Arial' });
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0.7, y: detailFooterY + 0.08, w: 0.12, h: 0.12, fill: { color: 'F59E0B' } });
+                sDetail.addText('11-20 commits (Emerging)', { x: 0.85, y: detailFooterY + 0.06, w: 1.4, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 2.3, y: detailFooterY + 0.08, w: 0.12, h: 0.12, fill: { color: '65A30D' } });
+                sDetail.addText('21-30 commits (Active)', { x: 2.45, y: detailFooterY + 0.06, w: 1.3, h: 0.15, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+                sDetail.addText('Top 8 users per panel | Sorted by commits (desc)', { x: 3.8, y: detailFooterY + 0.06, w: 2.5, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial' });
+                sDetail.addText('HSBC México | CONFIDENTIAL', { x: 6.5, y: detailFooterY + 0.06, w: 3.3, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
+                sDetail.addText(`Period: ${month1.start} to ${month2.end}`, { x: 0.15, y: detailFooterY + 0.25, w: 3, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial' });
             }
 
             // Guardar datos del mes actual para la siguiente comparación
