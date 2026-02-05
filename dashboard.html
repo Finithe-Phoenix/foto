@@ -306,7 +306,7 @@
         .breadcrumb-sep{color:var(--text-muted);flex-shrink:0}
         .top-bar-right{display:flex;align-items:center;gap:0.75rem;flex-shrink:0}
         
-        .main-content{flex:1;padding:1.5rem;display:flex;flex-direction:column;overflow-x:hidden;min-height:0}
+        .main-content{flex:1;padding:1.5rem;overflow-x:hidden}
         .app-footer{width:100%;margin-top:auto;flex-shrink:0;text-align:center;padding:1rem 1.5rem;border-top:1px solid var(--border-color);color:var(--text-muted);font-size:0.8rem;background:var(--bg-secondary)}
 
         /* ========== HOME DASHBOARD ========== */
@@ -1050,7 +1050,7 @@
         .badge.med{background:rgba(245,158,11,0.2);color:var(--amber)}
         .badge.low{background:rgba(239,68,68,0.2);color:#EF4444}
         .badge.neutral{background:var(--bg-input);color:var(--text-muted)}
-        .view{display:none}.view.active{display:flex;flex-direction:column;flex:1;min-height:0}
+        .view{display:none}.view.active{display:block}
         .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:var(--z-toast);display:flex;flex-direction:column;gap:0.5rem}
         .toast{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:0.875rem 1.25rem;display:flex;align-items:center;gap:0.75rem;box-shadow:var(--shadow-hover);animation:slideIn 0.3s ease}
         .toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--hsbc-red)}
@@ -11766,12 +11766,12 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 const users11_20_m2 = data2.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
                 const users21_30_m2 = data2.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
 
-                // Badges en header - Leyenda
-                sDetail.addText('Range:', { x: 5.8, y: 0.32, w: 0.5, h: 0.25, fontSize: 8, color: C.gray400, fontFace: 'Arial' });
-                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 6.35, y: 0.28, w: 0.15, h: 0.15, fill: { color: 'FBBF24' } });
-                sDetail.addText('11-20', { x: 6.55, y: 0.28, w: 0.5, h: 0.2, fontSize: 8, bold: true, color: C.white, fontFace: 'Arial' });
-                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 7.1, y: 0.28, w: 0.15, h: 0.15, fill: { color: '84CC16' } });
-                sDetail.addText('21-30', { x: 7.3, y: 0.28, w: 0.5, h: 0.2, fontSize: 8, bold: true, color: C.white, fontFace: 'Arial' });
+                // Badges en header - Leyenda (compacto en una línea)
+                sDetail.addText('Range:', { x: 5.6, y: 0.32, w: 0.45, h: 0.2, fontSize: 8, color: C.gray400, fontFace: 'Arial' });
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 6.05, y: 0.34, w: 0.15, h: 0.15, fill: { color: 'FBBF24' } });
+                sDetail.addText('11-20', { x: 6.22, y: 0.32, w: 0.4, h: 0.2, fontSize: 8, bold: true, color: C.white, fontFace: 'Arial' });
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 6.65, y: 0.34, w: 0.15, h: 0.15, fill: { color: '84CC16' } });
+                sDetail.addText('21-30', { x: 6.82, y: 0.32, w: 0.4, h: 0.2, fontSize: 8, bold: true, color: C.white, fontFace: 'Arial' });
 
                 // Stats resumen
                 const total11_20 = users11_20_m1.length + users11_20_m2.length;
@@ -11794,8 +11794,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                     const chartW = panelW - 1.5;  // Espacio para valores
                     const chartH = panelH - 0.68;
 
-                    // Eje Y label
-                    slide.addText('Users', { x: panelX + 0.02, y: chartY + chartH/2 - 0.15, w: 0.35, h: 0.3, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', rotate: 270 });
+                    // Sin label de eje Y - los nombres de usuario son auto-explicativos
 
                     // Si no hay usuarios
                     if (users.length === 0) {
@@ -11821,7 +11820,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                     });
 
                     // Eje X label
-                    slide.addText('Commits', { x: chartX + chartW/2 - 0.3, y: panelY + panelH - 0.18, w: 0.6, h: 0.12, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                    slide.addText('Commits', { x: chartX + chartW/2 - 0.4, y: panelY + panelH - 0.18, w: 0.8, h: 0.15, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
 
                     // Eje Y (línea vertical)
                     slide.addShape(pptx.shapes.RECTANGLE, { x: chartX - 0.01, y: chartY, w: 0.015, h: chartH, fill: { color: C.gray400 } });
@@ -11876,9 +11875,11 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 drawUserPanelWithAxes(sDetail, users21_30_m2, 5.08, 3.08, detailPanelW, detailPanelH,
                     `${monthName2.toUpperCase()} ${year2}`, '84CC16', 21, 30);
 
-                // Etiquetas de rango en el medio
-                sDetail.addText('11-20 COMMITS', { x: 4.2, y: 1.85, w: 1.6, h: 0.22, fontSize: 8, bold: true, color: 'F59E0B', fontFace: 'Arial', align: 'center' });
-                sDetail.addText('21-30 COMMITS', { x: 4.2, y: 3.98, w: 1.6, h: 0.22, fontSize: 8, bold: true, color: '65A30D', fontFace: 'Arial', align: 'center' });
+                // Etiquetas de rango - badges verticales al lado izquierdo de cada fila
+                // Badge 11-20 (fila superior)
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 1.6, w: 0.1, h: 0.8, fill: { color: 'F59E0B' } });
+                // Badge 21-30 (fila inferior)
+                sDetail.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 3.7, w: 0.1, h: 0.8, fill: { color: '65A30D' } });
 
                 // Footer
                 const detailFooterY = 5.2;
