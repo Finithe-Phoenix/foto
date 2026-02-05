@@ -216,8 +216,8 @@
         @keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
         
         /* ========== APP CONTAINER ========== */
-        .app-container{display:none;width:100%}
-        .app-container.visible{display:flex;min-height:100vh;width:100%}
+        .app-container{display:none;width:100%;max-width:100vw;overflow-x:hidden}
+        .app-container.visible{display:flex;min-height:100vh;width:100%;max-width:100vw}
         
         /* ========== SLIDE MENU (SIDEBAR) ========== */
         .sidebar{width:280px;min-width:280px;background:var(--bg-secondary);border-right:1px solid var(--border-color);display:flex;flex-direction:column;transition:all 0.3s ease;position:fixed;left:0;top:0;bottom:0;z-index:var(--z-sidebar);overflow:hidden}
@@ -295,19 +295,21 @@
         .user-panel-role{font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         
         /* ========== MAIN CONTENT AREA ========== */
-        .main-wrapper{margin-left:280px;width:calc(100% - 280px);min-height:100vh;display:flex;flex-direction:column;position:relative}
-        .sidebar.collapsed ~ .main-wrapper{margin-left:72px;width:calc(100% - 72px)}
+        .main-wrapper{margin-left:280px;width:calc(100% - 280px);min-height:100vh;display:flex;flex-direction:column;position:relative;flex:1;max-width:calc(100% - 280px)}
+        .sidebar.collapsed ~ .main-wrapper{margin-left:72px;width:calc(100% - 72px);max-width:calc(100% - 72px)}
 
-        .top-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:var(--z-topbar);height:56px;flex-wrap:nowrap;gap:1rem;flex-shrink:0}
+        .top-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:var(--z-topbar);height:56px;flex-wrap:nowrap;gap:1rem;flex-shrink:0;width:100%}
         .top-bar-left{display:flex;align-items:center;gap:1rem;flex-shrink:1;min-width:0;overflow:hidden}
         .breadcrumb{display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .breadcrumb-item{display:flex;align-items:center;gap:0.5rem;flex-shrink:0}
         .breadcrumb-item.active{color:var(--text-primary);font-weight:600;overflow:hidden;text-overflow:ellipsis}
         .breadcrumb-sep{color:var(--text-muted);flex-shrink:0}
         .top-bar-right{display:flex;align-items:center;gap:0.75rem;flex-shrink:0}
-        
-        .main-content{flex:1;padding:1.5rem;overflow-x:hidden;width:100% !important;max-width:none !important;box-sizing:border-box}
-        .main-content>*{width:100% !important;max-width:none !important;box-sizing:border-box}
+
+        .main-content{flex:1;padding:1.5rem;overflow-x:hidden;width:100% !important;max-width:100% !important;box-sizing:border-box;min-width:0}
+        .main-content>*{width:100% !important;max-width:100% !important;box-sizing:border-box}
+        .main-content .view{width:100% !important;max-width:100% !important}
+        .main-content .view>*{max-width:100%;box-sizing:border-box}
         .app-footer{width:100%;margin-top:auto;flex-shrink:0;text-align:center;padding:1rem 1.5rem;border-top:1px solid var(--border-color);color:var(--text-muted);font-size:0.8rem;background:var(--bg-secondary)}
 
         /* ========== HOME DASHBOARD ========== */
@@ -344,7 +346,7 @@
         .home-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;width:100%}
         .home-grid-full{grid-column:span 2}
         
-        .home-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow-card)}
+        .home-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow-card);width:100%;box-sizing:border-box}
         .home-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border-color)}
         .home-card-title{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
         .home-card-title svg{width:18px;height:18px;color:var(--hsbc-red)}
@@ -435,7 +437,7 @@
         .app-footer .highlight{color:var(--hsbc-red);font-weight:600}
         
         /* ========== ORIGINAL STYLES ========== */
-        .container{max-width:1700px;margin:0 auto;padding:1.5rem 2rem}
+        .container{max-width:100%;width:100%;margin:0 auto;padding:1.5rem 2rem;box-sizing:border-box}
         .header{display:flex;justify-content:space-between;align-items:center;padding:1rem 0 1.5rem;border-bottom:1px solid var(--border-color);margin-bottom:1.5rem}
         .header-left{display:flex;align-items:center;gap:1rem}
         .logo{width:48px;height:48px;background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:white;box-shadow:0 4px 16px var(--hsbc-red-glow)}
@@ -478,7 +480,7 @@
         .view-group:last-child .view-toggle button.active{background:linear-gradient(135deg,#059669,#047857);color:white}
         
         /* === DORA METRICS STYLES === */
-        .dora-hero{background:linear-gradient(135deg,rgba(5,150,105,0.15),rgba(4,120,87,0.08));border:2px solid rgba(5,150,105,0.3);border-radius:24px;padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden}
+        .dora-hero{background:linear-gradient(135deg,rgba(5,150,105,0.15),rgba(4,120,87,0.08));border:2px solid rgba(5,150,105,0.3);border-radius:24px;padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden;width:100%;box-sizing:border-box}
         .dora-hero::before{content:'';position:absolute;top:-50%;right:-10%;width:300px;height:300px;background:radial-gradient(circle,rgba(5,150,105,0.1) 0%,transparent 70%);pointer-events:none}
         .dora-hero-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem}
         .dora-hero-title{display:flex;align-items:center;gap:1rem}
@@ -487,7 +489,7 @@
         .dora-hero-text h2{font-family:'Playfair Display',serif;font-size:1.75rem;margin-bottom:0.25rem}
         .dora-hero-text p{color:var(--text-secondary);font-size:0.95rem}
         .dora-hero-badge{background:linear-gradient(135deg,#059669,#047857);color:white;padding:0.5rem 1rem;border-radius:20px;font-size:0.8rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
-        .dora-metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+        .dora-metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;width:100%}
         .dora-metric-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;text-align:center;position:relative;transition:all 0.3s;overflow:hidden}
         .dora-metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--dora-color,#059669)}
         .dora-metric-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.15);border-color:var(--dora-color,#059669)}
@@ -514,7 +516,7 @@
         .dora-section-title{font-family:'Playfair Display',serif;font-size:1.3rem;display:flex;align-items:center;gap:0.75rem}
         .dora-section-badge{background:#059669;color:white;font-size:0.65rem;font-weight:600;padding:0.2rem 0.6rem;border-radius:20px}
         
-        .dora-charts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
+        .dora-charts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;width:100%}
         .dora-chart-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow-card)}
         .dora-chart-card.full{grid-column:span 2}
         .dora-chart-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
@@ -688,7 +690,7 @@
         .correlation-insight .metric{text-align:center}
         .correlation-insight .metric .value{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:500;color:var(--hsbc-red)}
         .correlation-insight .metric .label{font-size:0.75rem;color:var(--text-muted);text-transform:uppercase}
-        .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem}
+        .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem;width:100%}
         .stat-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;position:relative;overflow:hidden;transition:all 0.3s;box-shadow:var(--shadow-card)}
         .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--stat-color,var(--hsbc-red))}
         .stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:var(--stat-color,var(--hsbc-red))}
@@ -698,13 +700,13 @@
         .stat-value{font-family:'Playfair Display',serif;font-size:2rem;font-weight:500;line-height:1}
         .stat-subtitle{font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem}
         .stat-detail{font-size:0.65rem;color:var(--text-muted);margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border-color);line-height:1.4}
-        .section-divider{margin:2rem 0 1.5rem;padding-bottom:0.75rem;border-bottom:2px solid var(--border-color)}
+        .section-divider{margin:2rem 0 1.5rem;padding-bottom:0.75rem;border-bottom:2px solid var(--border-color);width:100%}
         .section-divider h2{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:500;display:flex;align-items:center;gap:0.75rem}
         .section-divider .section-badge{background:var(--hsbc-red);color:white;font-size:0.65rem;font-weight:600;padding:0.2rem 0.6rem;border-radius:20px}
-        .executive-box{background:linear-gradient(135deg,rgba(219,0,17,0.12),rgba(212,175,55,0.08));border:2px solid rgba(219,0,17,0.25);border-radius:20px;padding:1.75rem;margin-bottom:1.5rem}
+        .executive-box{background:linear-gradient(135deg,rgba(219,0,17,0.12),rgba(212,175,55,0.08));border:2px solid rgba(219,0,17,0.25);border-radius:20px;padding:1.75rem;margin-bottom:1.5rem;width:100%;box-sizing:border-box}
         .executive-box h3{font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.75rem}
         .executive-box .subtitle{color:var(--text-secondary);font-size:0.9rem;margin-bottom:1.25rem}
-        .exec-metrics-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem}
+        .exec-metrics-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;width:100%}
         .exec-metric-card{text-align:center;padding:1rem;background:var(--bg-card);border-radius:12px;border:1px solid var(--border-color)}
         .exec-metric-card .value{font-family:'Playfair Display',serif;font-size:2.25rem;font-weight:500;color:var(--hsbc-red);line-height:1}
         .exec-metric-card .label{font-size:0.75rem;color:var(--text-secondary);margin-top:0.5rem;font-weight:500}
@@ -762,7 +764,7 @@
         .insight-icon{font-size:1.5rem}
         .insight-content h4{font-size:0.9rem;font-weight:600;margin-bottom:0.5rem;color:var(--text-primary)}
         .insight-content p{font-size:0.8rem;color:var(--text-secondary);line-height:1.5}
-        .charts-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-bottom:1.5rem}
+        .charts-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-bottom:1.5rem;width:100%}
         .chart-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;box-shadow:var(--shadow-card);transition:all 0.3s;position:relative;resize:both;overflow:hidden;min-height:280px;min-width:280px}
         .chart-card .chart-actions{position:absolute;top:12px;right:12px;display:flex;gap:6px;opacity:0;transition:opacity 0.2s;z-index:10}
         .chart-card:hover .chart-actions{opacity:1}
@@ -1030,7 +1032,7 @@
         .position-bar{width:100%;height:8px;background:var(--bg-input);border-radius:4px;overflow:hidden}
         .position-fill{height:100%;border-radius:4px;transition:width 0.3s ease}
         
-        .data-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
+        .data-table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card);width:100%;box-sizing:border-box}
         .table-header{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border-color)}
         .table-header h3{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
         .table-search{display:flex;align-items:center;gap:0.75rem}
@@ -1051,7 +1053,7 @@
         .badge.med{background:rgba(245,158,11,0.2);color:var(--amber)}
         .badge.low{background:rgba(239,68,68,0.2);color:#EF4444}
         .badge.neutral{background:var(--bg-input);color:var(--text-muted)}
-        .view{display:none;width:100% !important;max-width:none !important;box-sizing:border-box}.view.active{display:block;width:100% !important;max-width:none !important}
+        .view{display:none;width:100% !important;max-width:100% !important;box-sizing:border-box;min-width:0}.view.active{display:block;width:100% !important;max-width:100% !important;overflow-x:hidden}
         .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:var(--z-toast);display:flex;flex-direction:column;gap:0.5rem}
         .toast{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:0.875rem 1.25rem;display:flex;align-items:center;gap:0.75rem;box-shadow:var(--shadow-hover);animation:slideIn 0.3s ease}
         .toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--hsbc-red)}
@@ -1061,7 +1063,7 @@
         .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem;color:var(--text-secondary);text-align:center}
 
         /* QUICK STATS */
-        .quickstats-config{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
+        .quickstats-config{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;width:100%;box-sizing:border-box}
         .quickstats-input-group{margin-bottom:1rem}
         .quickstats-input-group label{display:block;font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem;font-weight:500}
         .quickstats-config textarea{width:100%;background:var(--bg-input);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;color:var(--text-primary);font-family:'Fira Code',monospace;font-size:0.85rem;resize:vertical;min-height:120px;transition:border-color 0.2s}
@@ -12082,8 +12084,7 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
 
             // ═══════════════════════════════════════════════════════════════
             // SLIDES COMPARACIÓN AÑO A AÑO (YoY - Year over Year)
-            // Compara el mismo mes del año actual vs año anterior
-            // Se ejecuta para CADA mes, independientemente de comparaciones consecutivas
+            // Compara LAS MISMAS PERSONAS del año actual vs sus commits del año anterior
             // ═══════════════════════════════════════════════════════════════
 
             // Variables para YoY (calculadas desde el mes actual)
@@ -12102,53 +12103,52 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             const yoyUsers11_20_current = data.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
             const yoyUsers21_30_current = data.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
 
-            // Buscar datos del año anterior
-            let prevYearData = null;
-            try {
-                // Calcular datos del año anterior usando los mismos PSIDs
-                const prevYearUsers = await Promise.all(
-                    distributionData.users.slice(0, 100).map(async u => {
-                        try {
-                            const cacheKey = `commits_${u.psid}_${prevYearStartStr}`;
-                            let commits = await getCachedData(cacheKey);
+            // Combinar usuarios de ambos rangos para buscar sus commits del año anterior
+            const usersToTrack = [...yoyUsers11_20_current, ...yoyUsers21_30_current];
 
-                            if (!commits) {
-                                const response = await fetch(`https://api.heet.uk.hsbc/source-code/v1/calendars/commits?pernr=${u.psid}&system=github&since=${prevYearStartStr}`, {
-                                    headers: { 'Authorization': `Bearer ${HEET_API_TOKEN}`, 'X-App': HEET_APP_NAME }
-                                });
-                                if (response.ok) {
-                                    const apiData = await response.json();
-                                    commits = apiData.calendars?.[u.psid] || {};
-                                    await setCachedData(cacheKey, commits);
-                                } else {
-                                    commits = {};
+            // Buscar commits del año anterior SOLO para los usuarios actuales en rangos
+            const prevYearCommitsMap = new Map();
+            if (usersToTrack.length > 0) {
+                try {
+                    await Promise.all(
+                        usersToTrack.map(async u => {
+                            try {
+                                const cacheKey = `commits_${u.psid}_${prevYearStartStr}`;
+                                let commits = await getCachedData(cacheKey);
+
+                                if (!commits) {
+                                    const response = await fetch(`https://api.heet.uk.hsbc/source-code/v1/calendars/commits?pernr=${u.psid}&system=github&since=${prevYearStartStr}`, {
+                                        headers: { 'Authorization': `Bearer ${HEET_API_TOKEN}`, 'X-App': HEET_APP_NAME }
+                                    });
+                                    if (response.ok) {
+                                        const apiData = await response.json();
+                                        commits = apiData.calendars?.[u.psid] || {};
+                                        await setCachedData(cacheKey, commits);
+                                    } else {
+                                        commits = {};
+                                    }
                                 }
+
+                                // Calcular commits en el mismo mes del año anterior
+                                const monthCommits = Object.entries(commits)
+                                    .filter(([date]) => date >= prevYearStartStr && date <= prevYearEndStr)
+                                    .reduce((sum, [, count]) => sum + count, 0);
+
+                                prevYearCommitsMap.set(u.psid, monthCommits);
+                            } catch (e) {
+                                prevYearCommitsMap.set(u.psid, 0);
                             }
-
-                            // Calcular commits en el rango del año anterior
-                            const monthCommits = Object.entries(commits)
-                                .filter(([date]) => date >= prevYearStartStr && date <= prevYearEndStr)
-                                .reduce((sum, [, count]) => sum + count, 0);
-
-                            return { ...u, commits: monthCommits };
-                        } catch (e) {
-                            return { ...u, commits: 0 };
-                        }
-                    })
-                );
-
-                prevYearData = { users: prevYearUsers };
-            } catch (e) {
-                console.warn('Could not fetch previous year data:', e);
+                        })
+                    );
+                } catch (e) {
+                    console.warn('Could not fetch previous year data:', e);
+                }
             }
 
-            // Solo crear slides YoY si tenemos datos del año anterior
-            if (prevYearData && prevYearData.users) {
-                const prevYearUsers11_20 = prevYearData.users.filter(u => u.commits >= 11 && u.commits <= 20).sort((a,b) => b.commits - a.commits);
-                const prevYearUsers21_30 = prevYearData.users.filter(u => u.commits >= 21 && u.commits <= 30).sort((a,b) => b.commits - a.commits);
-
-                // Función para crear slide de comparación YoY
-                const createYoYSlide = (currentUsers, prevUsers, rangeLabel, rangeColor, rangeMin, rangeMax) => {
+            // Crear slides YoY si hay usuarios en los rangos
+            if (usersToTrack.length > 0) {
+                // Función para crear slide de comparación YoY - MISMAS PERSONAS
+                const createYoYSlide = (currentUsers, rangeLabel, rangeColor) => {
                     const sYoY = pptx.addSlide();
 
                     // Header
@@ -12156,132 +12156,131 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                     sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0.85, w: 10, h: 0.04, fill: { color: rangeColor } });
                     sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 0.06, h: 0.85, fill: { color: rangeColor } });
                     sYoY.addText(`YEAR OVER YEAR: ${rangeLabel} COMMITS`, { x: 0.2, y: 0.15, w: 5, h: 0.3, fontSize: 18, bold: true, color: C.white, fontFace: 'Arial' });
-                    sYoY.addText(`${yoyMonthName} ${yoyPrevYear} vs ${yoyMonthName} ${yoyCurrentYear}`, { x: 0.2, y: 0.48, w: 3, h: 0.25, fontSize: 10, color: C.gray400, fontFace: 'Arial' });
+                    sYoY.addText(`Same users: ${yoyMonthName} ${yoyPrevYear} vs ${yoyMonthName} ${yoyCurrentYear}`, { x: 0.2, y: 0.48, w: 4, h: 0.25, fontSize: 10, color: C.gray400, fontFace: 'Arial' });
+
+                    // Preparar datos de comparación para las mismas personas
+                    const userComparison = currentUsers.map(u => ({
+                        psid: u.psid,
+                        name: u.name,
+                        currentCommits: u.commits,
+                        prevCommits: prevYearCommitsMap.get(u.psid) || 0,
+                        change: u.commits - (prevYearCommitsMap.get(u.psid) || 0)
+                    })).sort((a, b) => b.currentCommits - a.currentCommits);
+
+                    // Calcular totales
+                    const totalCurrent = userComparison.reduce((sum, u) => sum + u.currentCommits, 0);
+                    const totalPrev = userComparison.reduce((sum, u) => sum + u.prevCommits, 0);
+                    const improved = userComparison.filter(u => u.change > 0).length;
+                    const declined = userComparison.filter(u => u.change < 0).length;
+                    const unchanged = userComparison.filter(u => u.change === 0).length;
 
                     // Stats en header
-                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 6.5, y: 0.25, w: 1.2, h: 0.4, fill: { color: '374151' }, line: { color: '4B5563', pt: 1 } });
-                    sYoY.addText(yoyPrevYear.toString(), { x: 6.5, y: 0.27, w: 1.2, h: 0.15, fontSize: 7, color: C.gray400, fontFace: 'Arial', align: 'center' });
-                    sYoY.addText(`${prevUsers.length} users`, { x: 6.5, y: 0.42, w: 1.2, h: 0.18, fontSize: 9, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 5.8, y: 0.2, w: 1.3, h: 0.5, fill: { color: '374151' }, line: { color: '4B5563', pt: 1 } });
+                    sYoY.addText(`${yoyPrevYear}`, { x: 5.8, y: 0.22, w: 1.3, h: 0.15, fontSize: 7, color: C.gray400, fontFace: 'Arial', align: 'center' });
+                    sYoY.addText(`${totalPrev} commits`, { x: 5.8, y: 0.4, w: 1.3, h: 0.2, fontSize: 9, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
 
-                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 7.8, y: 0.25, w: 1.2, h: 0.4, fill: { color: '374151' }, line: { color: rangeColor, pt: 2 } });
-                    sYoY.addText(yoyCurrentYear.toString(), { x: 7.8, y: 0.27, w: 1.2, h: 0.15, fontSize: 7, color: C.gray400, fontFace: 'Arial', align: 'center' });
-                    sYoY.addText(`${currentUsers.length} users`, { x: 7.8, y: 0.42, w: 1.2, h: 0.18, fontSize: 9, bold: true, color: rangeColor, fontFace: 'Arial', align: 'center' });
+                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 7.2, y: 0.2, w: 1.3, h: 0.5, fill: { color: '374151' }, line: { color: rangeColor, pt: 2 } });
+                    sYoY.addText(`${yoyCurrentYear}`, { x: 7.2, y: 0.22, w: 1.3, h: 0.15, fontSize: 7, color: C.gray400, fontFace: 'Arial', align: 'center' });
+                    sYoY.addText(`${totalCurrent} commits`, { x: 7.2, y: 0.4, w: 1.3, h: 0.2, fontSize: 9, bold: true, color: rangeColor, fontFace: 'Arial', align: 'center' });
 
-                    // Calcular evolución de usuarios
-                    const userEvolution = new Map();
+                    // Badge de usuarios
+                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 8.6, y: 0.2, w: 1.2, h: 0.5, fill: { color: rangeColor }, line: { color: rangeColor, pt: 1 } });
+                    sYoY.addText('TRACKING', { x: 8.6, y: 0.22, w: 1.2, h: 0.15, fontSize: 6, color: C.white, fontFace: 'Arial', align: 'center' });
+                    sYoY.addText(`${currentUsers.length} users`, { x: 8.6, y: 0.4, w: 1.2, h: 0.2, fontSize: 10, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
 
-                    prevUsers.forEach(u => {
-                        const key = u.psid || u.name;
-                        userEvolution.set(key, { psid: u.psid, name: u.name, prev: u.commits, curr: 0 });
-                    });
+                    // Panel principal: Tabla de comparación de MISMAS PERSONAS
+                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: 0.95, w: 9.7, h: 3.1, fill: { color: C.white }, line: { color: C.gray300, pt: 1 } });
+                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: 0.95, w: 9.7, h: 0.3, fill: { color: 'F3F4F6' } });
+                    sYoY.addText(`📊 SAME USERS COMPARISON - ${rangeLabel} commits in ${yoyCurrentYear}`, { x: 0.25, y: 0.99, w: 5, h: 0.22, fontSize: 10, bold: true, color: C.gray700, fontFace: 'Arial' });
+                    sYoY.addText(`📈 ${improved} improved | 📉 ${declined} declined | ➡️ ${unchanged} same`, { x: 5.5, y: 0.99, w: 4, h: 0.22, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
 
-                    currentUsers.forEach(u => {
-                        const key = u.psid || u.name;
-                        if (userEvolution.has(key)) {
-                            userEvolution.get(key).curr = u.commits;
-                        } else {
-                            userEvolution.set(key, { psid: u.psid, name: u.name, prev: 0, curr: u.commits });
-                        }
-                    });
-
-                    const allUsers = Array.from(userEvolution.values()).map(u => ({
-                        ...u,
-                        change: u.curr - u.prev
-                    }));
-
-                    const improved = allUsers.filter(u => u.change > 0).sort((a,b) => b.change - a.change);
-                    const declined = allUsers.filter(u => u.change < 0).sort((a,b) => a.change - b.change);
-                    const newInRange = allUsers.filter(u => u.prev === 0 && u.curr > 0);
-                    const leftRange = allUsers.filter(u => u.prev > 0 && u.curr === 0);
-
-                    // Panel izquierdo: Año anterior
-                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: 0.95, w: 4.8, h: 2.3, fill: { color: C.white }, line: { color: C.gray300, pt: 1 } });
-                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: 0.95, w: 4.8, h: 0.3, fill: { color: 'F3F4F6' } });
-                    sYoY.addText(`📅 ${yoyMonthName.toUpperCase()} ${yoyPrevYear}`, { x: 0.25, y: 0.99, w: 3, h: 0.22, fontSize: 10, bold: true, color: C.gray700, fontFace: 'Arial' });
-                    sYoY.addText(`${prevUsers.length} users in range`, { x: 3.5, y: 0.99, w: 1.4, h: 0.22, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
-
-                    // Lista de usuarios del año anterior
-                    const maxDisplay = 12;
-                    prevUsers.slice(0, maxDisplay).forEach((u, i) => {
-                        const rowY = 1.32 + i * 0.15;
-                        const name = (u.name || u.psid || 'Unknown').substring(0, 18);
-                        sYoY.addText(name, { x: 0.25, y: rowY, w: 2.5, h: 0.14, fontSize: 7, color: C.gray700, fontFace: 'Arial' });
-                        sYoY.addText(u.commits.toString(), { x: 2.8, y: rowY, w: 0.5, h: 0.14, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'right' });
-                    });
-                    if (prevUsers.length > maxDisplay) {
-                        sYoY.addText(`+${prevUsers.length - maxDisplay} more...`, { x: 0.25, y: 1.32 + maxDisplay * 0.15, w: 2, h: 0.14, fontSize: 6, color: C.gray400, fontFace: 'Arial', italic: true });
-                    }
-
-                    // Panel derecho: Año actual
-                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: 0.95, w: 4.8, h: 2.3, fill: { color: C.white }, line: { color: rangeColor, pt: 2 } });
-                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: 0.95, w: 4.8, h: 0.3, fill: { color: rangeColor + '20' } });
-                    sYoY.addText(`📅 ${yoyMonthName.toUpperCase()} ${yoyCurrentYear}`, { x: 5.15, y: 0.99, w: 3, h: 0.22, fontSize: 10, bold: true, color: rangeColor, fontFace: 'Arial' });
-                    sYoY.addText(`${currentUsers.length} users in range`, { x: 8.35, y: 0.99, w: 1.4, h: 0.22, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
-
-                    currentUsers.slice(0, maxDisplay).forEach((u, i) => {
-                        const rowY = 1.32 + i * 0.15;
-                        const name = (u.name || u.psid || 'Unknown').substring(0, 18);
-                        sYoY.addText(name, { x: 5.15, y: rowY, w: 2.5, h: 0.14, fontSize: 7, color: C.gray700, fontFace: 'Arial' });
-                        sYoY.addText(u.commits.toString(), { x: 7.7, y: rowY, w: 0.5, h: 0.14, fontSize: 7, bold: true, color: rangeColor, fontFace: 'Arial', align: 'right' });
-                    });
-                    if (currentUsers.length > maxDisplay) {
-                        sYoY.addText(`+${currentUsers.length - maxDisplay} more...`, { x: 5.15, y: 1.32 + maxDisplay * 0.15, w: 2, h: 0.14, fontSize: 6, color: C.gray400, fontFace: 'Arial', italic: true });
-                    }
-
-                    // Panel inferior: Evolución de usuarios
-                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: 3.35, w: 9.7, h: 1.75, fill: { color: C.white }, line: { color: C.gray300, pt: 1 } });
-                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: 3.35, w: 9.7, h: 0.28, fill: { color: 'ECFDF5' } });
-                    sYoY.addText('🔄 USER EVOLUTION YEAR OVER YEAR', { x: 0.25, y: 3.39, w: 4, h: 0.2, fontSize: 9, bold: true, color: '047857', fontFace: 'Arial' });
-
-                    // Stats de evolución
-                    sYoY.addText(`📈 ${improved.length}`, { x: 5, y: 3.39, w: 0.6, h: 0.2, fontSize: 8, bold: true, color: '22C55E', fontFace: 'Arial' });
-                    sYoY.addText(`📉 ${declined.length}`, { x: 5.6, y: 3.39, w: 0.6, h: 0.2, fontSize: 8, bold: true, color: 'EF4444', fontFace: 'Arial' });
-                    sYoY.addText(`🆕 ${newInRange.length}`, { x: 6.2, y: 3.39, w: 0.6, h: 0.2, fontSize: 8, bold: true, color: '3B82F6', fontFace: 'Arial' });
-                    sYoY.addText(`⬇️ ${leftRange.length}`, { x: 6.8, y: 3.39, w: 0.6, h: 0.2, fontSize: 8, bold: true, color: '6B7280', fontFace: 'Arial' });
-
-                    // Tabla de evolución - headers
-                    const tblY = 3.68;
-                    sYoY.addText('User', { x: 0.25, y: tblY, w: 1.8, h: 0.15, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial' });
-                    sYoY.addText(yoyPrevYear.toString(), { x: 2.1, y: tblY, w: 0.5, h: 0.15, fontSize: 7, bold: true, color: C.gray500, fontFace: 'Arial', align: 'center' });
-                    sYoY.addText(yoyCurrentYear.toString(), { x: 2.65, y: tblY, w: 0.5, h: 0.15, fontSize: 7, bold: true, color: rangeColor, fontFace: 'Arial', align: 'center' });
-                    sYoY.addText('Δ', { x: 3.2, y: tblY, w: 0.4, h: 0.15, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                    // Headers de la tabla
+                    const tblHeaderY = 1.3;
+                    sYoY.addText('User', { x: 0.25, y: tblHeaderY, w: 2.5, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial' });
+                    sYoY.addText(`${yoyPrevYear}`, { x: 2.9, y: tblHeaderY, w: 0.8, h: 0.18, fontSize: 8, bold: true, color: C.gray500, fontFace: 'Arial', align: 'center' });
+                    sYoY.addText(`${yoyCurrentYear}`, { x: 3.8, y: tblHeaderY, w: 0.8, h: 0.18, fontSize: 8, bold: true, color: rangeColor, fontFace: 'Arial', align: 'center' });
+                    sYoY.addText('Δ', { x: 4.7, y: tblHeaderY, w: 0.5, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
                     // Segunda columna
-                    sYoY.addText('User', { x: 5.15, y: tblY, w: 1.8, h: 0.15, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial' });
-                    sYoY.addText(yoyPrevYear.toString(), { x: 7, y: tblY, w: 0.5, h: 0.15, fontSize: 7, bold: true, color: C.gray500, fontFace: 'Arial', align: 'center' });
-                    sYoY.addText(yoyCurrentYear.toString(), { x: 7.55, y: tblY, w: 0.5, h: 0.15, fontSize: 7, bold: true, color: rangeColor, fontFace: 'Arial', align: 'center' });
-                    sYoY.addText('Δ', { x: 8.1, y: tblY, w: 0.4, h: 0.15, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                    sYoY.addText('User', { x: 5.35, y: tblHeaderY, w: 2.5, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial' });
+                    sYoY.addText(`${yoyPrevYear}`, { x: 8, y: tblHeaderY, w: 0.6, h: 0.18, fontSize: 8, bold: true, color: C.gray500, fontFace: 'Arial', align: 'center' });
+                    sYoY.addText(`${yoyCurrentYear}`, { x: 8.65, y: tblHeaderY, w: 0.6, h: 0.18, fontSize: 8, bold: true, color: rangeColor, fontFace: 'Arial', align: 'center' });
+                    sYoY.addText('Δ', { x: 9.3, y: tblHeaderY, w: 0.4, h: 0.18, fontSize: 8, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
 
-                    // Top movers en la tabla
-                    const topYoYMovers = allUsers.filter(u => u.prev > 0 || u.curr > 0).sort((a,b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 12);
+                    // Línea separadora
+                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0.25, y: tblHeaderY + 0.22, w: 9.5, h: 0.01, fill: { color: C.gray300 } });
 
-                    topYoYMovers.forEach((u, i) => {
-                        const col = i < 6 ? 0 : 1;
-                        const row = i < 6 ? i : i - 6;
-                        const baseX = col === 0 ? 0.25 : 5.15;
-                        const rowY = 3.86 + row * 0.2;
+                    // Filas de usuarios (máximo 24 para llenar el espacio, 12 por columna)
+                    const maxRows = 12;
+                    userComparison.slice(0, maxRows * 2).forEach((u, i) => {
+                        const col = i < maxRows ? 0 : 1;
+                        const row = i < maxRows ? i : i - maxRows;
+                        const baseX = col === 0 ? 0.25 : 5.35;
+                        const rowY = 1.55 + row * 0.19;
 
-                        const name = (u.name || u.psid || 'Unknown').substring(0, 16);
+                        const name = (u.name || u.psid || 'Unknown').substring(0, 20);
                         const changeText = u.change > 0 ? `+${u.change}` : u.change.toString();
                         const changeColor = u.change > 0 ? '22C55E' : (u.change < 0 ? 'EF4444' : C.gray400);
 
-                        sYoY.addText(name, { x: baseX, y: rowY, w: 1.8, h: 0.18, fontSize: 6.5, color: C.gray700, fontFace: 'Arial' });
-                        sYoY.addText(u.prev.toString(), { x: baseX + 1.85, y: rowY, w: 0.5, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial', align: 'center' });
-                        sYoY.addText(u.curr.toString(), { x: baseX + 2.4, y: rowY, w: 0.5, h: 0.18, fontSize: 7, bold: true, color: rangeColor, fontFace: 'Arial', align: 'center' });
-                        sYoY.addText(changeText, { x: baseX + 2.95, y: rowY, w: 0.4, h: 0.18, fontSize: 7, bold: true, color: changeColor, fontFace: 'Arial', align: 'center' });
+                        // Fondo alternado
+                        if (row % 2 === 0) {
+                            sYoY.addShape(pptx.shapes.RECTANGLE, { x: baseX - 0.05, y: rowY - 0.02, w: col === 0 ? 4.95 : 4.5, h: 0.19, fill: { color: 'F9FAFB' } });
+                        }
+
+                        sYoY.addText(name, { x: baseX, y: rowY, w: 2.5, h: 0.17, fontSize: 7, color: C.gray700, fontFace: 'Arial' });
+                        sYoY.addText(u.prevCommits.toString(), { x: baseX + (col === 0 ? 2.65 : 2.65), y: rowY, w: 0.6, h: 0.17, fontSize: 7, color: C.gray500, fontFace: 'Arial', align: 'center' });
+                        sYoY.addText(u.currentCommits.toString(), { x: baseX + (col === 0 ? 3.55 : 3.3), y: rowY, w: 0.6, h: 0.17, fontSize: 7, bold: true, color: rangeColor, fontFace: 'Arial', align: 'center' });
+                        sYoY.addText(changeText, { x: baseX + (col === 0 ? 4.45 : 3.95), y: rowY, w: 0.4, h: 0.17, fontSize: 7, bold: true, color: changeColor, fontFace: 'Arial', align: 'center' });
+                    });
+
+                    if (userComparison.length > maxRows * 2) {
+                        sYoY.addText(`+${userComparison.length - maxRows * 2} more users...`, { x: 0.25, y: 3.85, w: 3, h: 0.15, fontSize: 7, color: C.gray400, fontFace: 'Arial', italic: true });
+                    }
+
+                    // Panel inferior: Resumen
+                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: 4.15, w: 9.7, h: 0.95, fill: { color: C.white }, line: { color: C.gray300, pt: 1 } });
+                    sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0.15, y: 4.15, w: 9.7, h: 0.25, fill: { color: 'ECFDF5' } });
+                    sYoY.addText('📊 YEAR OVER YEAR SUMMARY', { x: 0.25, y: 4.18, w: 3, h: 0.2, fontSize: 9, bold: true, color: '047857', fontFace: 'Arial' });
+
+                    // Métricas de resumen
+                    const avgPrev = userComparison.length > 0 ? (totalPrev / userComparison.length).toFixed(1) : '0';
+                    const avgCurr = userComparison.length > 0 ? (totalCurrent / userComparison.length).toFixed(1) : '0';
+                    const totalChange = totalCurrent - totalPrev;
+                    const pctChange = totalPrev > 0 ? Math.round(((totalCurrent - totalPrev) / totalPrev) * 100) : 0;
+
+                    // Boxes de métricas
+                    const metricY = 4.48;
+                    const metrics = [
+                        { label: 'Avg ' + yoyPrevYear, value: avgPrev, color: C.gray600 },
+                        { label: 'Avg ' + yoyCurrentYear, value: avgCurr, color: rangeColor },
+                        { label: 'Total Change', value: (totalChange >= 0 ? '+' : '') + totalChange, color: totalChange >= 0 ? '22C55E' : 'EF4444' },
+                        { label: 'YoY Growth', value: (pctChange >= 0 ? '+' : '') + pctChange + '%', color: pctChange >= 0 ? '22C55E' : 'EF4444' },
+                        { label: 'Improved', value: improved.toString(), color: '22C55E' },
+                        { label: 'Declined', value: declined.toString(), color: 'EF4444' }
+                    ];
+
+                    metrics.forEach((m, i) => {
+                        const mx = 0.35 + i * 1.6;
+                        sYoY.addShape(pptx.shapes.RECTANGLE, { x: mx, y: metricY, w: 1.4, h: 0.55, fill: { color: 'F9FAFB' }, line: { color: C.gray200, pt: 1 } });
+                        sYoY.addText(m.label, { x: mx, y: metricY + 0.05, w: 1.4, h: 0.15, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'center' });
+                        sYoY.addText(m.value, { x: mx, y: metricY + 0.22, w: 1.4, h: 0.28, fontSize: 12, bold: true, color: m.color, fontFace: 'Arial', align: 'center' });
                     });
 
                     // Footer
                     const yoyFooterY = 5.2;
                     sYoY.addShape(pptx.shapes.RECTANGLE, { x: 0, y: yoyFooterY, w: 10, h: 0.43, fill: { color: C.navy } });
-                    sYoY.addText(`Year over Year Comparison | ${rangeLabel} commits range | ${yoyMonthName} ${yoyPrevYear} → ${yoyMonthName} ${yoyCurrentYear}`, { x: 0.15, y: yoyFooterY + 0.1, w: 6, h: 0.12, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
+                    sYoY.addText(`Year over Year: Same ${currentUsers.length} users in ${rangeLabel} range | ${yoyMonthName} ${yoyPrevYear} → ${yoyMonthName} ${yoyCurrentYear}`, { x: 0.15, y: yoyFooterY + 0.1, w: 6.5, h: 0.12, fontSize: 6, color: C.gray400, fontFace: 'Arial' });
                     sYoY.addText('HSBC México | CONFIDENTIAL', { x: 8, y: yoyFooterY + 0.1, w: 1.85, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
                 };
 
-                // Crear slide para rango 11-20
-                createYoYSlide(yoyUsers11_20_current, prevYearUsers11_20, '11-20', 'F59E0B', 11, 20);
+                // Crear slide para rango 11-20 (mismas personas)
+                if (yoyUsers11_20_current.length > 0) {
+                    createYoYSlide(yoyUsers11_20_current, '11-20', 'F59E0B');
+                }
 
-                // Crear slide para rango 21-30
-                createYoYSlide(yoyUsers21_30_current, prevYearUsers21_30, '21-30', '84CC16', 21, 30);
+                // Crear slide para rango 21-30 (mismas personas)
+                if (yoyUsers21_30_current.length > 0) {
+                    createYoYSlide(yoyUsers21_30_current, '21-30', '84CC16');
+                }
             }
 
             // Guardar datos del mes actual para la siguiente comparación
