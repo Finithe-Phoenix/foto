@@ -1836,7 +1836,7 @@
         <main class="main-content">
             
             <!-- ========== HOME VIEW ========== -->
-            <div class="home-view active" id="homeView">
+            <div class="view active" id="homeView">
                 <!-- Welcome Section -->
                 <div class="home-welcome">
                     <div class="home-welcome-content">
@@ -2129,7 +2129,7 @@
         </div>
         
         <!-- INDIVIDUAL VIEW -->
-        <div id="individualView" class="view" style="display:none;">
+        <div id="individualView" class="view">
             <!-- PERFIL DEL USUARIO EXPANDIDO -->
             <div class="user-profile-expanded" id="userProfile" style="display:none;">
                 <div class="profile-header">
@@ -2488,7 +2488,7 @@
             </section>
         </div>
         <!-- BULK VIEW -->
-        <div id="bulkView" class="view" style="display:none;">
+        <div id="bulkView" class="view">
             <!-- RESUMEN EJECUTIVO -->
             <div class="executive-box" id="bulkExecutiveBox" style="display:none;">
                 <h3>Resumen Ejecutivo para Alta Dirección</h3>
@@ -2744,7 +2744,7 @@
         </div>
 
         <!-- QUICK STATS VIEW - ESTADÍSTICAS RÁPIDAS -->
-        <div id="quickstatsView" class="view" style="display:none;">
+        <div id="quickstatsView" class="view">
             <!-- Header -->
             <div class="section-divider">
                 <h2>Quick Stats <span class="section-badge">ESTADÍSTICAS RÁPIDAS</span></h2>
@@ -2850,7 +2850,7 @@
         </div>
 
         <!-- COUNTRY VIEW - VISTA PAÍS -->
-        <div id="countryView" class="view" style="display:none;">
+        <div id="countryView" class="view">
             <div class="section-divider" id="countryHeader" style="display:none;">
                 <h2>Vista País - México <span class="section-badge">CONSOLIDADO NACIONAL</span></h2>
                 <button class="btn btn-primary" onclick="openCountryPPTXConfigModal()" style="margin-left:auto;">
@@ -2976,7 +2976,7 @@
         </div>
         
         <!-- PERSONAL VIEW - VISTA PERSONAL -->
-        <div id="personalView" class="view" style="display:none;">
+        <div id="personalView" class="view">
             <div class="section-divider" id="personalHeader" style="display:none;">
                 <h2>Vista Personal <span class="section-badge">CALENDARIO INDIVIDUAL</span></h2>
             </div>
@@ -3065,7 +3065,7 @@
         </div>
         
         <!-- DISTRIBUTION VIEW - VISTA DISTRIBUCIÓN -->
-        <div id="distributionView" class="view" style="display:none;">
+        <div id="distributionView" class="view">
             <!-- Config Panel -->
             <section class="config-panel" id="configDistribution">
                 <div class="config-row">
@@ -3310,7 +3310,7 @@
     <!-- =============================================== -->
     <!-- DORA METRICS VIEW - Lead Time to Deployment    -->
     <!-- =============================================== -->
-    <div id="doraView" class="view" style="display:none;">
+    <div id="doraView" class="view">
         <!-- Config Panel DORA -->
         <section class="dora-config-panel" id="configDora">
             <div class="dora-config-note" style="background:rgba(59,130,246,0.1);border-left:4px solid #3B82F6;padding:1rem;margin-bottom:1rem;border-radius:8px;">
@@ -3672,7 +3672,7 @@
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->
     <!-- HELP SECTION - METRICS GUIDE                                                 -->
     <!-- ═══════════════════════════════════════════════════════════════════════════ -->
-    <div class="help-section" id="helpSection" style="display:none;">
+    <div class="view help-section" id="helpSection">
         <div class="help-header">
             <div class="help-header-content">
                 <div class="help-icon">
@@ -5088,23 +5088,25 @@ function switchView(v) {
         allViews.forEach(viewName => {
             const viewEl = document.getElementById(viewName + 'View');
             if (viewEl) {
-                viewEl.style.display = 'none';
+                viewEl.style.display = '';
                 viewEl.classList.remove('active');
             }
         });
 
         // Also hide help section (different structure)
         const helpSection = document.getElementById('helpSection');
-        if (helpSection) helpSection.style.display = 'none';
+        if (helpSection) {
+            helpSection.style.display = '';
+            helpSection.classList.remove('active');
+        }
 
-        // Show selected view
+        // Show selected view - let CSS handle display via .active class
         if (v === 'help') {
-            // Help uses helpSection instead of helpView
-            if (helpSection) helpSection.style.display = 'block';
+            if (helpSection) helpSection.classList.add('active');
         } else {
             const selectedView = document.getElementById(v + 'View');
             if (selectedView) {
-                selectedView.style.display = 'block';
+                selectedView.style.display = '';
                 selectedView.classList.add('active');
             }
         }
@@ -10991,216 +10993,55 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             };
             
             // ═══════════════════════════════════════════════════════════════
-            // SLIDE 1: EXECUTIVE SUMMARY WITH GAUSSIAN BELL CURVE
+            // SLIDE 1: EXECUTIVE SUMMARY - DISEÑO LIMPIO CON BARRAS HORIZONTALES
             // ═══════════════════════════════════════════════════════════════
             const sResumen = pptx.addSlide();
-            addHeader(sResumen, `${monthName} ${yearNum}`);
-            
-            // Title and date (left) - centered vertically
-            sResumen.addText('Executive Summary', { x: 0.3, y: 1.08, w: 4, h: 0.38, fontSize: 22, bold: true, color: C.gray800, fontFace: 'Arial' });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.44, w: 1.0, h: 0.04, fill: { color: C.hsbcRed } });
-            sResumen.addText(`${month.start} to ${month.end}`, { x: 0.3, y: 1.52, w: 4, h: 0.2, fontSize: 9, color: C.gray500, fontFace: 'Arial' });
-            
-            // KPIs (right top) - aligned and compact
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.9, y: 1.05, w: 1.8, h: 0.68, fill: { color: C.gray100 }, line: { color: C.gray200, pt: 1 } });
-            sResumen.addText(n.toString(), { x: 5.9, y: 1.08, w: 1.8, h: 0.38, fontSize: 24, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
-            sResumen.addText('Users', { x: 5.9, y: 1.48, w: 1.8, h: 0.2, fontSize: 9, color: C.gray500, fontFace: 'Arial', align: 'center' });
-            
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 7.85, y: 1.05, w: 1.8, h: 0.68, fill: { color: C.gray100 }, line: { color: C.gray200, pt: 1 } });
-            sResumen.addText(mean.toFixed(1), { x: 7.85, y: 1.08, w: 1.8, h: 0.38, fontSize: 24, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
-            sResumen.addText('Avg Commits', { x: 7.85, y: 1.48, w: 1.8, h: 0.2, fontSize: 9, color: C.gray500, fontFace: 'Arial', align: 'center' });
-            
-            // ═══════════════════════════════════════════════════════════════
-            // LEFT PANEL - PREMIUM HISTOGRAM WITH SMART ANNOTATIONS
-            // ═══════════════════════════════════════════════════════════════
+            addHeader(sResumen, `${monthName.toUpperCase()} ${yearNum}`);
 
-            // Panel con sombra sutil (efecto de profundidad)
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.35, y: 1.93, w: 4.8, h: 3.4, fill: { color: C.gray300 } }); // Sombra
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.88, w: 4.8, h: 3.4, fill: { color: C.white }, line: { color: C.gray300, pt: 1 } });
+            // Title and date (left)
+            sResumen.addText('Executive Summary', { x: 0.3, y: 1.05, w: 4, h: 0.4, fontSize: 24, bold: true, color: C.gray800, fontFace: 'Arial' });
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.44, w: 1.2, h: 0.04, fill: { color: C.hsbcRed } });
+            sResumen.addText(`${month.start} to ${month.end}`, { x: 0.3, y: 1.52, w: 4, h: 0.2, fontSize: 10, color: C.gray500, fontFace: 'Arial' });
 
-            // Header con gradiente visual
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 1.88, w: 4.8, h: 0.45, fill: { color: '1E3A5F' } });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.3, y: 2.33, w: 4.8, h: 0.03, fill: { color: C.hsbcRed } });
-            sResumen.addText('📊 COMMITS DISTRIBUTION', { x: 0.4, y: 1.93, w: 3.5, h: 0.35, fontSize: 11, bold: true, color: C.white, fontFace: 'Arial' });
+            // KPIs (right top) - más grandes y prominentes
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 6.0, y: 1.0, w: 1.8, h: 0.75, fill: { color: C.gray100 }, line: { color: C.gray200, pt: 1 } });
+            sResumen.addText(n.toString(), { x: 6.0, y: 1.02, w: 1.8, h: 0.45, fontSize: 28, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
+            sResumen.addText('Users', { x: 6.0, y: 1.5, w: 1.8, h: 0.22, fontSize: 10, color: C.gray500, fontFace: 'Arial', align: 'center' });
 
-            // Badge con total de usuarios
-            sResumen.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 4.2, y: 1.95, w: 0.8, h: 0.3, fill: { color: C.green }, line: { color: C.white, pt: 1 } });
-            sResumen.addText(`n=${n}`, { x: 4.2, y: 1.97, w: 0.8, h: 0.26, fontSize: 9, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 7.95, y: 1.0, w: 1.75, h: 0.75, fill: { color: C.gray100 }, line: { color: C.gray200, pt: 1 } });
+            sResumen.addText(mean.toFixed(1), { x: 7.95, y: 1.02, w: 1.75, h: 0.45, fontSize: 28, bold: true, color: C.green, fontFace: 'Arial', align: 'center' });
+            sResumen.addText('Avg Commits', { x: 7.95, y: 1.5, w: 1.75, h: 0.22, fontSize: 10, color: C.gray500, fontFace: 'Arial', align: 'center' });
 
-            // Configuración del histograma
-            const histX = 0.9;
-            const histY = 2.55;
-            const histW = 3.9;
-            const histH = 1.85;
-
-            // Crear bins para histograma real
-            const maxCommitVal = Math.max(...monthUsers.map(u => u.commits), 1);
-            const binCount = Math.min(10, Math.max(5, Math.ceil(maxCommitVal / 5)));
-            const binSize = Math.ceil(maxCommitVal / binCount) || 1;
-            const bins = new Array(binCount).fill(0);
-
-            monthUsers.forEach(u => {
-                const binIndex = Math.min(Math.floor(u.commits / binSize), binCount - 1);
-                bins[binIndex]++;
-            });
-
-            const maxBinValue = Math.max(...bins, 1);
-            const barWidth = histW / binCount;
-
-            // Calcular estadísticas para anotaciones inteligentes
-            const medianIdx = Math.floor(n / 2);
-            const sortedCommits = monthUsers.map(u => u.commits).sort((a, b) => a - b);
-            const medianVal = sortedCommits[medianIdx] || 0;
-            const usersBelow = monthUsers.filter(u => u.commits < mean).length;
-            const usersBelowPct = Math.round((usersBelow / n) * 100);
+            // Calcular estadísticas
             const usersZero = monthUsers.filter(u => u.commits === 0).length;
             const usersZeroPct = Math.round((usersZero / n) * 100);
-            const maxBinIdx = bins.indexOf(Math.max(...bins));
-
-            // Zona de fondo para "área de riesgo" (usuarios con 0-pocos commits)
-            const riskZoneWidth = Math.min(2, binCount) * barWidth;
-            sResumen.addShape(pptx.shapes.RECTANGLE, {
-                x: histX, y: histY, w: riskZoneWidth, h: histH,
-                fill: { color: 'FEE2E2' }  // Rojo muy suave
-            });
-
-            // Dibujar barras del histograma con colores por zona
-            for (let i = 0; i < binCount; i++) {
-                const barH = (bins[i] / maxBinValue) * histH * 0.88;
-                if (barH > 0.01) {
-                    // Color según zona: rojo (inactivos), ámbar (bajos), verde (activos)
-                    let barColor, borderColor;
-                    const commitRangeStart = i * binSize;
-                    if (commitRangeStart === 0) {
-                        barColor = 'EF4444'; borderColor = 'DC2626'; // Rojo - Inactivos
-                    } else if (commitRangeStart < mean) {
-                        barColor = 'F59E0B'; borderColor = 'D97706'; // Ámbar - Bajo promedio
-                    } else {
-                        barColor = '10B981'; borderColor = '059669'; // Verde - Sobre promedio
-                    }
-
-                    // Barra principal
-                    sResumen.addShape(pptx.shapes.RECTANGLE, {
-                        x: histX + i * barWidth + 0.03,
-                        y: histY + histH - barH,
-                        w: barWidth - 0.06,
-                        h: barH,
-                        fill: { color: barColor },
-                        line: { color: borderColor, pt: 1 }
-                    });
-
-                    // Etiqueta de valor en barras significativas
-                    if (bins[i] >= maxBinValue * 0.3 || i === maxBinIdx) {
-                        sResumen.addText(String(bins[i]), {
-                            x: histX + i * barWidth, y: histY + histH - barH - 0.18,
-                            w: barWidth, h: 0.16, fontSize: 8, bold: true,
-                            color: barColor, fontFace: 'Arial', align: 'center'
-                        });
-                    }
-                }
-            }
-
-            // Línea de MEDIA con anotación
-            const meanBinPos = Math.min((mean / maxCommitVal) * histW, histW - 0.1);
-            sResumen.addShape(pptx.shapes.RECTANGLE, {
-                x: histX + meanBinPos, y: histY, w: 0.02, h: histH,
-                fill: { color: '3B82F6' }
-            });
-            // Indicador arriba (flecha hacia abajo)
-            sResumen.addShape(pptx.shapes.DOWN_ARROW, {
-                x: histX + meanBinPos - 0.06, y: histY - 0.15, w: 0.14, h: 0.14,
-                fill: { color: '3B82F6' }
-            });
-            sResumen.addText(`μ=${mean.toFixed(1)}`, {
-                x: histX + meanBinPos - 0.3, y: histY - 0.28, w: 0.6, h: 0.15,
-                fontSize: 8, bold: true, color: '3B82F6', fontFace: 'Arial', align: 'center'
-            });
-
-            // Ejes con estilo premium
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: histX, y: histY + histH, w: histW, h: 0.025, fill: { color: '374151' } });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: histX - 0.025, y: histY, w: 0.025, h: histH + 0.025, fill: { color: '374151' } });
-
-            // Escala del Eje Y
-            for (let i = 0; i <= 4; i++) {
-                const yVal = Math.round((maxBinValue / 4) * i);
-                const yPos = histY + histH - (i / 4) * histH;
-                sResumen.addText(String(yVal), { x: 0.5, y: yPos - 0.08, w: 0.35, h: 0.16, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'right' });
-                if (i > 0 && i < 4) {
-                    sResumen.addShape(pptx.shapes.RECTANGLE, { x: histX, y: yPos, w: histW, h: 0.003, fill: { color: C.gray200 } });
-                }
-            }
-
-            // Escala del Eje X
-            for (let i = 0; i <= binCount; i += Math.ceil(binCount / 5)) {
-                const xVal = i * binSize;
-                const xPos = histX + (i / binCount) * histW;
-                sResumen.addText(String(xVal), { x: xPos - 0.15, y: histY + histH + 0.04, w: 0.3, h: 0.14, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
-            }
-
-            // Títulos de ejes con estilo
-            sResumen.addText('COMMITS', { x: histX + histW/2 - 0.5, y: histY + histH + 0.2, w: 1.0, h: 0.18, fontSize: 9, bold: true, color: '374151', fontFace: 'Arial', align: 'center' });
-            sResumen.addText('USERS', { x: 0.32, y: histY + histH/2 - 0.25, w: 0.15, h: 0.5, fontSize: 9, bold: true, color: '374151', fontFace: 'Arial', valign: 'middle', rotate: 270 });
 
             // ═══════════════════════════════════════════════════════════════
-            // SMART INSIGHTS PANEL
+            // PANEL PRINCIPAL - COMMITS BY RANGE (ANCHO COMPLETO)
             // ═══════════════════════════════════════════════════════════════
-            const insightY = 4.62;
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.4, y: insightY, w: 4.6, h: 0.58, fill: { color: 'F0F9FF' }, line: { color: '3B82F6', pt: 1 } });
-            sResumen.addText('💡 INSIGHTS', { x: 0.5, y: insightY + 0.04, w: 1.0, h: 0.16, fontSize: 8, bold: true, color: '1E40AF', fontFace: 'Arial' });
+            const panelX = 0.3;
+            const panelY = 1.88;
+            const panelW = 9.4;
+            const panelH = 3.35;
 
-            // Insights inteligentes basados en datos
-            let insight1 = '', insight2 = '';
-            if (usersZeroPct > 30) {
-                insight1 = `⚠️ ${usersZeroPct}% inactive users (${usersZero}) - Action needed`;
-            } else if (usersZeroPct > 15) {
-                insight1 = `📊 ${usersZeroPct}% inactive users - Monitor closely`;
-            } else {
-                insight1 = `✅ Only ${usersZeroPct}% inactive - Great adoption!`;
-            }
+            // Panel de fondo blanco
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: panelX, y: panelY, w: panelW, h: panelH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
 
-            if (usersBelowPct > 60) {
-                insight2 = `📉 ${usersBelowPct}% below average (μ=${mean.toFixed(1)})`;
-            } else {
-                insight2 = `📈 ${100-usersBelowPct}% at or above average`;
-            }
+            // Header azul oscuro
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: panelX, y: panelY, w: panelW, h: 0.42, fill: { color: '1E3A5F' } });
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: panelX, y: panelY + 0.42, w: panelW, h: 0.04, fill: { color: C.hsbcRed } });
+            sResumen.addText('📊 COMMITS BY RANGE', { x: panelX + 0.15, y: panelY + 0.08, w: 3.5, h: 0.3, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial' });
 
-            sResumen.addText(insight1, { x: 0.5, y: insightY + 0.22, w: 4.4, h: 0.14, fontSize: 7, color: '374151', fontFace: 'Arial' });
-            sResumen.addText(insight2, { x: 0.5, y: insightY + 0.38, w: 4.4, h: 0.14, fontSize: 7, color: '374151', fontFace: 'Arial' });
-
-            // Leyenda de colores
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 0.5, y: 5.25, w: 0.12, h: 0.08, fill: { color: 'EF4444' } });
-            sResumen.addText('Inactive', { x: 0.65, y: 5.23, w: 0.6, h: 0.12, fontSize: 6, color: C.gray600, fontFace: 'Arial' });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 1.35, y: 5.25, w: 0.12, h: 0.08, fill: { color: 'F59E0B' } });
-            sResumen.addText('Below avg', { x: 1.5, y: 5.23, w: 0.7, h: 0.12, fontSize: 6, color: C.gray600, fontFace: 'Arial' });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 2.3, y: 5.25, w: 0.12, h: 0.08, fill: { color: '10B981' } });
-            sResumen.addText('Above avg', { x: 2.45, y: 5.23, w: 0.7, h: 0.12, fontSize: 6, color: C.gray600, fontFace: 'Arial' });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 3.25, y: 5.25, w: 0.02, h: 0.08, fill: { color: '3B82F6' } });
-            sResumen.addText('Mean (μ)', { x: 3.32, y: 5.23, w: 0.6, h: 0.12, fontSize: 6, color: C.gray600, fontFace: 'Arial' });
-            
-            // ═══════════════════════════════════════════════════════════════
-            // RIGHT PANEL - PREMIUM ACTIVITY SEGMENTATION (9 RANGOS)
-            // ═══════════════════════════════════════════════════════════════
-
-            // Panel con sombra
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.3, y: 1.93, w: 4.4, h: 3.4, fill: { color: C.gray300 } });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.25, y: 1.88, w: 4.4, h: 3.4, fill: { color: C.white }, line: { color: C.gray300, pt: 1 } });
-
-            // Header con gradiente visual
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.25, y: 1.88, w: 4.4, h: 0.4, fill: { color: '1E3A5F' } });
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.25, y: 2.28, w: 4.4, h: 0.03, fill: { color: C.hsbcRed } });
-            sResumen.addText('📈 COMMITS BY RANGE', { x: 5.35, y: 1.92, w: 3.2, h: 0.32, fontSize: 10, bold: true, color: C.white, fontFace: 'Arial' });
-
-            // Calcular totales y porcentajes para los 9 rangos
-            const segTotal = n;
-            const pctR0 = Math.round((rangesChart.r0 / segTotal) * 100);
-            const pctActive = 100 - pctR0;
-
-            // Badge con % activos
+            // Badge con % activos (arriba derecha del panel)
+            const pctActive = 100 - usersZeroPct;
             const badgeColor = pctActive >= 70 ? C.green : pctActive >= 50 ? C.amber : C.red;
-            sResumen.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 8.75, y: 1.94, w: 0.8, h: 0.28, fill: { color: badgeColor }, line: { color: C.white, pt: 1 } });
-            sResumen.addText(`${pctActive}%`, { x: 8.75, y: 1.95, w: 0.8, h: 0.25, fontSize: 9, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
+            sResumen.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: panelX + panelW - 1.0, y: panelY + 0.06, w: 0.85, h: 0.3, fill: { color: badgeColor } });
+            sResumen.addText(`${pctActive}%`, { x: panelX + panelW - 1.0, y: panelY + 0.08, w: 0.85, h: 0.26, fontSize: 12, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
 
-            // Configuración de los 9 rangos con barras horizontales
+            // Etiqueta "COMMITS" arriba de las barras
+            sResumen.addText('COMMITS', { x: panelX + 0.15, y: panelY + 0.52, w: 1.0, h: 0.18, fontSize: 8, bold: true, color: C.gray500, fontFace: 'Arial' });
+
+            // Configuración de las barras horizontales
             const rangeData = [
                 { label: '0', value: rangesChart.r0, color: 'EF4444' },
                 { label: '1-10', value: rangesChart.r1_10, color: 'F59E0B' },
@@ -11214,70 +11055,53 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
             ];
 
             const maxRangeVal = Math.max(...rangeData.map(r => r.value), 1);
-            const barStartX = 6.2;
-            const barMaxW = 2.8;
-            const rowH = 0.28;
-            const startY = 2.4;
+            const barStartX = panelX + 1.3;
+            const barMaxW = 6.5;
+            const rowH = 0.3;
+            const startY = panelY + 0.72;
 
             // Dibujar cada rango como barra horizontal
             rangeData.forEach((range, i) => {
                 const rowY = startY + i * rowH;
-                const barW = (range.value / maxRangeVal) * barMaxW;
-                const pct = Math.round((range.value / segTotal) * 100);
+                const barW = Math.max((range.value / maxRangeVal) * barMaxW, 0.02);
+                const pct = Math.round((range.value / n) * 100);
 
-                // Fondo alternado
-                if (i % 2 === 0) {
-                    sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.35, y: rowY, w: 4.2, h: rowH, fill: { color: 'F9FAFB' } });
-                }
-
-                // Etiqueta del rango
-                sResumen.addText(range.label, { x: 5.4, y: rowY + 0.04, w: 0.7, h: 0.2, fontSize: 8, bold: true, color: '374151', fontFace: 'Arial', align: 'right' });
+                // Etiqueta del rango (izquierda)
+                sResumen.addText(range.label, { x: panelX + 0.15, y: rowY + 0.02, w: 1.0, h: 0.26, fontSize: 11, bold: true, color: C.gray700, fontFace: 'Arial', align: 'right' });
 
                 // Barra horizontal
-                if (barW > 0.02) {
-                    sResumen.addShape(pptx.shapes.RECTANGLE, {
-                        x: barStartX, y: rowY + 0.04, w: barW, h: 0.18,
-                        fill: { color: range.color }, line: { color: range.color, pt: 0 }
-                    });
-                }
+                sResumen.addShape(pptx.shapes.RECTANGLE, {
+                    x: barStartX, y: rowY + 0.03, w: barW, h: 0.22,
+                    fill: { color: range.color }
+                });
 
-                // Valor y porcentaje
-                sResumen.addText(`${range.value}`, { x: barStartX + barW + 0.05, y: rowY + 0.02, w: 0.4, h: 0.2, fontSize: 8, bold: true, color: range.color, fontFace: 'Arial' });
-                sResumen.addText(`${pct}%`, { x: 9.1, y: rowY + 0.04, w: 0.4, h: 0.18, fontSize: 7, color: C.gray500, fontFace: 'Arial', align: 'right' });
+                // Valor numérico (al final de la barra)
+                sResumen.addText(String(range.value), { x: barStartX + barW + 0.08, y: rowY + 0.02, w: 0.5, h: 0.26, fontSize: 11, bold: true, color: range.color, fontFace: 'Arial' });
+
+                // Porcentaje (derecha)
+                sResumen.addText(`${pct}%`, { x: panelX + panelW - 0.65, y: rowY + 0.02, w: 0.5, h: 0.26, fontSize: 10, color: C.gray500, fontFace: 'Arial', align: 'right' });
             });
 
-            // Eje Y label - ajustado para no sobreponerse
-            sResumen.addText('RANGE', { x: 5.35, y: 2.32, w: 0.6, h: 0.12, fontSize: 6, bold: true, color: C.gray500, fontFace: 'Arial' });
-            sResumen.addText('USERS →', { x: barStartX + barMaxW/2 - 0.4, y: startY + 9 * rowH + 0.04, w: 0.8, h: 0.14, fontSize: 6, bold: true, color: '374151', fontFace: 'Arial', align: 'center' });
-
-            // Línea separadora - ajustada
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.35, y: startY + 9 * rowH + 0.02, w: 4.2, h: 0.01, fill: { color: C.gray300 } });
-
             // ═══════════════════════════════════════════════════════════════
-            // SMART INSIGHTS PANEL - RIGHT (ajustado para no sobreponerse)
+            // INSIGHT PANEL (ABAJO)
             // ═══════════════════════════════════════════════════════════════
-            const insightY2 = 5.0;
-            const insightBg = pctActive >= 70 ? 'ECFDF5' : pctActive >= 50 ? 'FFFBEB' : 'FEF2F2';
-            const insightBorder = pctActive >= 70 ? '10B981' : pctActive >= 50 ? 'F59E0B' : 'EF4444';
-            sResumen.addShape(pptx.shapes.RECTANGLE, { x: 5.35, y: insightY2, w: 4.2, h: 0.26, fill: { color: insightBg }, line: { color: insightBorder, pt: 1 } });
-
-            // Calcular power users (>30 commits)
+            const insightY = panelY + panelH + 0.08;
             const powerUsers = rangesChart.r31_40 + rangesChart.r41_50 + rangesChart.r51_100 + rangesChart.r101_200 + rangesChart.r201_350;
-            const pctPower = Math.round((powerUsers / segTotal) * 100);
+            const pctPower = Math.round((powerUsers / n) * 100);
 
-            // Insights inteligentes
-            let rightInsight1 = '';
-            if (pctR0 > 40) {
-                rightInsight1 = `🚨 ${pctR0}% inactive | 🚀 ${pctPower}% power users (>30)`;
-            } else if (pctR0 > 20) {
-                rightInsight1 = `⚠️ ${rangesChart.r0} inactive | ✅ ${powerUsers} power users`;
-            } else if (pctPower > 20) {
-                rightInsight1 = `🎉 ${pctPower}% power users! | Only ${pctR0}% inactive`;
-            } else {
-                rightInsight1 = `📊 ${pctActive}% active | Target: +30% power users`;
-            }
+            sResumen.addShape(pptx.shapes.RECTANGLE, { x: panelX, y: insightY, w: panelW, h: 0.32, fill: { color: 'FEF3C7' }, line: { color: C.amber, pt: 1 } });
+            sResumen.addText(`🚨 ${usersZeroPct}% inactive | 🚀 ${pctPower}% power users (>30)`, { x: panelX + 0.15, y: insightY + 0.05, w: panelW - 0.3, h: 0.22, fontSize: 10, bold: true, color: C.gray700, fontFace: 'Arial' });
 
-            sResumen.addText(rightInsight1, { x: 5.45, y: insightY2 + 0.03, w: 4.0, h: 0.2, fontSize: 7, bold: true, color: '374151', fontFace: 'Arial' });
+            // Footer
+            sResumen.addText('INTERNAL', { x: 0, y: 5.4, w: 10, h: 0.2, fontSize: 8, color: C.gray400, fontFace: 'Arial', align: 'center' });
+
+            // Variables necesarias para otros slides (mantener compatibilidad)
+            const usersBelow = monthUsers.filter(u => u.commits < mean).length;
+            const usersBelowPct = Math.round((usersBelow / n) * 100);
+
+            // Variables para otros slides
+            const segTotal = n;
+            const pctR0 = usersZeroPct;
             
             // ═══════════════════════════════════════════════════════════════
             // SLIDE 2: MONTHLY DASHBOARD - HEAT MAP
@@ -11731,126 +11555,170 @@ async function generateDistributionPPTX(customMonthlyCommits = null) {
                 sComp.addText(`${changeIcon3} ${avgChange >= 0 ? '+' : ''}${avgChange}%`, { x: 8.4, y: 0.18, w: 1.3, h: 0.35, fontSize: 16, bold: true, color: C.white, fontFace: 'Arial', align: 'center' });
                 sComp.addText('Avg/User', { x: 8.4, y: 0.55, w: 1.3, h: 0.2, fontSize: 8, color: C.white, fontFace: 'Arial', align: 'center' });
 
-                // CAMPANAS DE GAUSS
+                // ═══════════════════════════════════════════════════════════════
+                // CAMPANAS DE GAUSS - DISEÑO MEJORADO
+                // ═══════════════════════════════════════════════════════════════
                 const compGaussY = 1.08;
-                const compGaussH = 1.75;
+                const compGaussH = 1.72;
 
                 // Panel izquierdo - Mes 1
                 sComp.addShape(pptx.shapes.RECTANGLE, { x: 0.2, y: compGaussY, w: 4.75, h: compGaussH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-                sComp.addText(`${monthName1} ${year1} - Gaussian Distribution`, { x: 0.3, y: compGaussY + 0.06, w: 4.55, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
-                sComp.addText(`${data1.n} users | Avg: ${data1.mean.toFixed(1)} commits`, { x: 0.3, y: compGaussY + 0.26, w: 4.55, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+                sComp.addText(`${monthName1} ${year1} - Gaussian Distribution`, { x: 0.3, y: compGaussY + 0.06, w: 2.8, h: 0.2, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
+                sComp.addText(`${data1.n} users | Avg: ${data1.mean.toFixed(1)} commits`, { x: 3.1, y: compGaussY + 0.06, w: 1.75, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
 
-                const bell1X = 0.55, bell1Y = compGaussY + 0.48, bell1W = 4.25, bell1H = 1.0;
+                // Eje Y título
+                sComp.addText('Users', { x: 0.25, y: compGaussY + 0.28, w: 0.4, h: 0.16, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
+
+                const bell1X = 0.7, bell1Y = compGaussY + 0.48, bell1W = 4.1, bell1H = 0.95;
+                // Líneas de grid Y
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell1X, y: bell1Y, w: bell1W, h: 0.005, fill: { color: C.gray200 } });
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell1X, y: bell1Y + bell1H/2, w: bell1W, h: 0.005, fill: { color: C.gray200 } });
+                // Etiquetas Y
+                sComp.addText('100', { x: 0.28, y: bell1Y - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
+                sComp.addText('50', { x: 0.28, y: bell1Y + bell1H/2 - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
+                sComp.addText('0', { x: 0.28, y: bell1Y + bell1H - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
+
+                // Barras de la campana
                 for (let b = 0; b < 18; b++) {
                     const xNorm = b / 18;
                     const normalY = Math.exp(-0.5 * Math.pow((xNorm - 0.5) / 0.2, 2));
-                    const barH = normalY * bell1H * 0.88;
+                    const barH = normalY * bell1H * 0.92;
                     sComp.addShape(pptx.shapes.RECTANGLE, { x: bell1X + b * (bell1W / 18), y: bell1Y + bell1H - barH, w: (bell1W / 18) - 0.01, h: barH, fill: { color: '93C5FD' } });
                 }
                 // Ejes
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell1X, y: bell1Y + bell1H, w: bell1W, h: 0.015, fill: { color: C.gray400 } });
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell1X - 0.015, y: bell1Y, w: 0.015, h: bell1H, fill: { color: C.gray400 } });
-                // Etiquetas de rango X
-                sComp.addText('0', { x: bell1X - 0.1, y: bell1Y + bell1H + 0.02, w: 0.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                sComp.addText(`${Math.round(data1.mean)}`, { x: bell1X + bell1W/2 - 0.15, y: bell1Y + bell1H + 0.02, w: 0.3, h: 0.12, fontSize: 7, bold: true, color: '3B82F6', fontFace: 'Arial', align: 'center' });
-                sComp.addText(`${maxCommits1}+`, { x: bell1X + bell1W - 0.2, y: bell1Y + bell1H + 0.02, w: 0.4, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                // Título eje X
-                sComp.addText('Commits per User', { x: bell1X, y: bell1Y + bell1H + 0.14, w: bell1W, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                // Título eje Y (arriba del eje, horizontal)
-                sComp.addText('Users', { x: 0.22, y: bell1Y - 0.18, w: 0.35, h: 0.14, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                // Etiquetas de rango Y (valores numéricos al lado del eje)
-                const maxYUsers1 = Math.round(data1.n * 0.4);
-                sComp.addText('0', { x: 0.22, y: bell1Y + bell1H - 0.06, w: 0.28, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
-                sComp.addText(`${Math.round(maxYUsers1/2)}`, { x: 0.22, y: bell1Y + bell1H/2 - 0.06, w: 0.28, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
-                sComp.addText(`${maxYUsers1}`, { x: 0.22, y: bell1Y - 0.02, w: 0.28, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell1X, y: bell1Y + bell1H, w: bell1W, h: 0.015, fill: { color: C.gray500 } });
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell1X - 0.01, y: bell1Y, w: 0.015, h: bell1H, fill: { color: C.gray500 } });
+                // Etiquetas X
+                sComp.addText('0', { x: bell1X - 0.08, y: bell1Y + bell1H + 0.02, w: 0.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                sComp.addText(`${Math.round(data1.mean)}`, { x: bell1X + bell1W/2 - 0.15, y: bell1Y + bell1H + 0.02, w: 0.35, h: 0.12, fontSize: 8, bold: true, color: '3B82F6', fontFace: 'Arial', align: 'center' });
+                sComp.addText(`${maxCommits1}`, { x: bell1X + bell1W - 0.25, y: bell1Y + bell1H + 0.02, w: 0.4, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                sComp.addText('+', { x: bell1X + bell1W + 0.08, y: bell1Y + bell1H + 0.02, w: 0.15, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+                sComp.addText('Commits  per User', { x: bell1X + bell1W/2 - 0.6, y: bell1Y + bell1H + 0.15, w: 1.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
 
                 // Panel derecho - Mes 2
                 sComp.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: compGaussY, w: 4.75, h: compGaussH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-                sComp.addText(`${monthName2} ${year2} - Gaussian Distribution`, { x: 5.15, y: compGaussY + 0.06, w: 4.55, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
-                sComp.addText(`${data2.n} users | Avg: ${data2.mean.toFixed(1)} commits`, { x: 5.15, y: compGaussY + 0.26, w: 4.55, h: 0.16, fontSize: 7, color: C.gray500, fontFace: 'Arial' });
+                sComp.addText(`${monthName2} ${year2} - Gaussian Distribution`, { x: 5.15, y: compGaussY + 0.06, w: 2.8, h: 0.2, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
+                sComp.addText(`${data2.n} users | Avg: ${data2.mean.toFixed(1)} commits`, { x: 7.95, y: compGaussY + 0.06, w: 1.75, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
 
-                const bell2X = 5.4, bell2Y = compGaussY + 0.48, bell2W = 4.25, bell2H = 1.0;
+                // Eje Y título
+                sComp.addText('Users', { x: 5.1, y: compGaussY + 0.28, w: 0.4, h: 0.16, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
+
+                const bell2X = 5.55, bell2Y = compGaussY + 0.48, bell2W = 4.1, bell2H = 0.95;
+                // Líneas de grid Y
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell2X, y: bell2Y, w: bell2W, h: 0.005, fill: { color: C.gray200 } });
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell2X, y: bell2Y + bell2H/2, w: bell2W, h: 0.005, fill: { color: C.gray200 } });
+                // Etiquetas Y
+                sComp.addText('100', { x: 5.13, y: bell2Y - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
+                sComp.addText('50', { x: 5.13, y: bell2Y + bell2H/2 - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
+                sComp.addText('0', { x: 5.13, y: bell2Y + bell2H - 0.06, w: 0.35, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'right' });
+
+                // Barras de la campana
                 for (let b = 0; b < 18; b++) {
                     const xNorm = b / 18;
                     const normalY = Math.exp(-0.5 * Math.pow((xNorm - 0.5) / 0.2, 2));
-                    const barH = normalY * bell2H * 0.88;
+                    const barH = normalY * bell2H * 0.92;
                     sComp.addShape(pptx.shapes.RECTANGLE, { x: bell2X + b * (bell2W / 18), y: bell2Y + bell2H - barH, w: (bell2W / 18) - 0.01, h: barH, fill: { color: '86EFAC' } });
                 }
                 // Ejes
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell2X, y: bell2Y + bell2H, w: bell2W, h: 0.015, fill: { color: C.gray400 } });
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell2X - 0.015, y: bell2Y, w: 0.015, h: bell2H, fill: { color: C.gray400 } });
-                // Etiquetas de rango X
-                sComp.addText('0', { x: bell2X - 0.1, y: bell2Y + bell2H + 0.02, w: 0.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                sComp.addText(`${Math.round(data2.mean)}`, { x: bell2X + bell2W/2 - 0.15, y: bell2Y + bell2H + 0.02, w: 0.3, h: 0.12, fontSize: 7, bold: true, color: '22C55E', fontFace: 'Arial', align: 'center' });
-                sComp.addText(`${maxCommits2}+`, { x: bell2X + bell2W - 0.2, y: bell2Y + bell2H + 0.02, w: 0.4, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                // Título eje X
-                sComp.addText('Commits per User', { x: bell2X, y: bell2Y + bell2H + 0.14, w: bell2W, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                // Título eje Y (arriba del eje, horizontal)
-                sComp.addText('Users', { x: 5.07, y: bell2Y - 0.18, w: 0.35, h: 0.14, fontSize: 7, bold: true, color: C.gray600, fontFace: 'Arial', align: 'center' });
-                // Etiquetas de rango Y (valores numéricos al lado del eje)
-                const maxYUsers2 = Math.round(data2.n * 0.4);
-                sComp.addText('0', { x: 5.07, y: bell2Y + bell2H - 0.06, w: 0.28, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
-                sComp.addText(`${Math.round(maxYUsers2/2)}`, { x: 5.07, y: bell2Y + bell2H/2 - 0.06, w: 0.28, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
-                sComp.addText(`${maxYUsers2}`, { x: 5.07, y: bell2Y - 0.02, w: 0.28, h: 0.12, fontSize: 6, color: C.gray500, fontFace: 'Arial', align: 'right' });
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell2X, y: bell2Y + bell2H, w: bell2W, h: 0.015, fill: { color: C.gray500 } });
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: bell2X - 0.01, y: bell2Y, w: 0.015, h: bell2H, fill: { color: C.gray500 } });
+                // Etiquetas X
+                sComp.addText('0', { x: bell2X - 0.08, y: bell2Y + bell2H + 0.02, w: 0.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                sComp.addText(`${Math.round(data2.mean)}`, { x: bell2X + bell2W/2 - 0.15, y: bell2Y + bell2H + 0.02, w: 0.35, h: 0.12, fontSize: 8, bold: true, color: '22C55E', fontFace: 'Arial', align: 'center' });
+                sComp.addText(`${maxCommits2}`, { x: bell2X + bell2W - 0.25, y: bell2Y + bell2H + 0.02, w: 0.4, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
+                sComp.addText('+', { x: bell2X + bell2W + 0.08, y: bell2Y + bell2H + 0.02, w: 0.15, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial' });
+                sComp.addText('Commits  per User', { x: bell2X + bell2W/2 - 0.6, y: bell2Y + bell2H + 0.15, w: 1.2, h: 0.12, fontSize: 7, color: C.gray600, fontFace: 'Arial', align: 'center' });
 
-                // BARRAS DE COMMITS
+                // ═══════════════════════════════════════════════════════════════
+                // BARRAS DE COMMITS - DISEÑO MEJORADO CON EJE Y VISIBLE
+                // ═══════════════════════════════════════════════════════════════
                 const compBarsY = 2.92, compBarsH = 2.18;
 
+                // Panel izquierdo - Mes 1
                 sComp.addShape(pptx.shapes.RECTANGLE, { x: 0.2, y: compBarsY, w: 4.75, h: compBarsH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-                sComp.addText(`${monthName1} ${year1} - Users by Commits`, { x: 0.3, y: compBarsY + 0.06, w: 4.55, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
-                sComp.addChart(pptx.charts.BAR, [{ name: 'Users', labels: ['0', '1-10', '11-20', '21-30', '31-40', '41-50', '51-100', '101-200', '201+'], values: [compRanges1.r0, compRanges1.r1_10, compRanges1.r11_20, compRanges1.r21_30, compRanges1.r31_40, compRanges1.r41_50, compRanges1.r51_100, compRanges1.r101_200, compRanges1.r201_350] }], {
-                    x: 0.35, y: compBarsY + 0.35, w: 4.5, h: 1.4,
-                    barDir: 'col',
-                    chartColors: ['EF4444', 'F59E0B', 'FBBF24', '84CC16', '22C55E', '10B981', '14B8A6', '0EA5E9', '3B82F6'],
-                    showLegend: false,
-                    showValue: true,
-                    dataLabelFontSize: 7,
-                    dataLabelFontBold: true,
-                    dataLabelColor: C.dark,
-                    dataLabelPosition: 'outEnd',
-                    barGapWidthPct: 30,
-                    catAxisHidden: false,
-                    catAxisLabelFontSize: 6,
-                    catAxisLabelFontBold: true,
-                    catAxisLabelColor: C.dark,
-                    valAxisHidden: false,
-                    valAxisLabelFontSize: 8,
-                    valAxisLabelColor: C.dark,
-                    catGridLine: { style: 'none' },
-                    valGridLine: { color: C.gray300, style: 'solid', size: 0.5 },
-                    plotBorder: { color: C.gray400, pt: 1 }
-                });
-                // Títulos de ejes manuales - MES 1
-                sComp.addText('Users', { x: 0.08, y: compBarsY + 0.85, w: 0.4, h: 0.2, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
-                sComp.addText('COMMITS', { x: 1.8, y: compBarsY + 1.82, w: 1.2, h: 0.2, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
+                sComp.addText(`${monthName1} ${year1} - Users by Commits`, { x: 0.3, y: compBarsY + 0.06, w: 2.8, h: 0.2, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
+                // Stats a la derecha del título
+                const totalUsers1 = Object.values(compRanges1).reduce((a,b)=>a+b, 0);
+                sComp.addText(`${totalUsers1} users total`, { x: 3.1, y: compBarsY + 0.06, w: 1.75, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
 
-                sComp.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: compBarsY, w: 4.75, h: compBarsH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
-                sComp.addText(`${monthName2} ${year2} - Users by Commits`, { x: 5.15, y: compBarsY + 0.06, w: 4.55, h: 0.2, fontSize: 9, bold: true, color: C.gray800, fontFace: 'Arial' });
-                sComp.addChart(pptx.charts.BAR, [{ name: 'Users', labels: ['0', '1-10', '11-20', '21-30', '31-40', '41-50', '51-100', '101-200', '201+'], values: [compRanges2.r0, compRanges2.r1_10, compRanges2.r11_20, compRanges2.r21_30, compRanges2.r31_40, compRanges2.r41_50, compRanges2.r51_100, compRanges2.r101_200, compRanges2.r201_350] }], {
-                    x: 5.2, y: compBarsY + 0.35, w: 4.5, h: 1.4,
+                // Calcular max para escala Y
+                const maxVal1 = Math.max(...Object.values(compRanges1), 1);
+                const yScale1 = Math.ceil(maxVal1 / 20) * 20; // Redondear al múltiplo de 20
+
+                // Eje Y título
+                sComp.addText('Users', { x: 0.25, y: compBarsY + 0.28, w: 0.4, h: 0.16, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
+
+                // Chart con más espacio para eje Y
+                sComp.addChart(pptx.charts.BAR, [{ name: 'Users', labels: ['0', '1-10', '11-20', '21-30', '31-40', '41-50', '51-100', '101-200', '201+'], values: [compRanges1.r0, compRanges1.r1_10, compRanges1.r11_20, compRanges1.r21_30, compRanges1.r31_40, compRanges1.r41_50, compRanges1.r51_100, compRanges1.r101_200, compRanges1.r201_350] }], {
+                    x: 0.65, y: compBarsY + 0.35, w: 4.2, h: 1.5,
                     barDir: 'col',
                     chartColors: ['EF4444', 'F59E0B', 'FBBF24', '84CC16', '22C55E', '10B981', '14B8A6', '0EA5E9', '3B82F6'],
                     showLegend: false,
                     showValue: true,
-                    dataLabelFontSize: 7,
+                    dataLabelFontSize: 8,
                     dataLabelFontBold: true,
-                    dataLabelColor: C.dark,
+                    dataLabelColor: C.gray800,
                     dataLabelPosition: 'outEnd',
-                    barGapWidthPct: 30,
+                    barGapWidthPct: 25,
                     catAxisHidden: false,
-                    catAxisLabelFontSize: 6,
+                    catAxisLabelFontSize: 7,
                     catAxisLabelFontBold: true,
-                    catAxisLabelColor: C.dark,
+                    catAxisLabelColor: C.gray700,
                     valAxisHidden: false,
                     valAxisLabelFontSize: 8,
-                    valAxisLabelColor: C.dark,
+                    valAxisLabelFontBold: true,
+                    valAxisLabelColor: C.gray700,
+                    valAxisMajorUnit: 20,
+                    valAxisMaxVal: yScale1,
+                    valAxisMinVal: 0,
                     catGridLine: { style: 'none' },
-                    valGridLine: { color: C.gray300, style: 'solid', size: 0.5 },
-                    plotBorder: { color: C.gray400, pt: 1 }
+                    valGridLine: { color: C.gray200, style: 'solid', size: 0.5 }
                 });
-                // Títulos de ejes manuales - MES 2
-                sComp.addText('Users', { x: 4.93, y: compBarsY + 0.85, w: 0.4, h: 0.2, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
-                sComp.addText('COMMITS', { x: 6.65, y: compBarsY + 1.82, w: 1.2, h: 0.2, fontSize: 9, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
+                // Eje X título
+                sComp.addText('Commits', { x: 1.8, y: compBarsY + 1.92, w: 1.2, h: 0.2, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
+
+                // Panel derecho - Mes 2
+                sComp.addShape(pptx.shapes.RECTANGLE, { x: 5.05, y: compBarsY, w: 4.75, h: compBarsH, fill: { color: C.white }, line: { color: C.gray200, pt: 1 } });
+                sComp.addText(`${monthName2} ${year2} - Users by Commits`, { x: 5.15, y: compBarsY + 0.06, w: 2.8, h: 0.2, fontSize: 10, bold: true, color: C.gray800, fontFace: 'Arial' });
+                // Stats a la derecha del título
+                const totalUsers2 = Object.values(compRanges2).reduce((a,b)=>a+b, 0);
+                sComp.addText(`${totalUsers2} users total`, { x: 7.95, y: compBarsY + 0.06, w: 1.75, h: 0.2, fontSize: 8, color: C.gray500, fontFace: 'Arial', align: 'right' });
+
+                // Calcular max para escala Y
+                const maxVal2 = Math.max(...Object.values(compRanges2), 1);
+                const yScale2 = Math.ceil(maxVal2 / 20) * 20; // Redondear al múltiplo de 20
+
+                // Eje Y título
+                sComp.addText('Users', { x: 5.1, y: compBarsY + 0.28, w: 0.4, h: 0.16, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial' });
+
+                // Chart con más espacio para eje Y
+                sComp.addChart(pptx.charts.BAR, [{ name: 'Users', labels: ['0', '1-10', '11-20', '21-30', '31-40', '41-50', '51-100', '101-200', '201+'], values: [compRanges2.r0, compRanges2.r1_10, compRanges2.r11_20, compRanges2.r21_30, compRanges2.r31_40, compRanges2.r41_50, compRanges2.r51_100, compRanges2.r101_200, compRanges2.r201_350] }], {
+                    x: 5.5, y: compBarsY + 0.35, w: 4.2, h: 1.5,
+                    barDir: 'col',
+                    chartColors: ['EF4444', 'F59E0B', 'FBBF24', '84CC16', '22C55E', '10B981', '14B8A6', '0EA5E9', '3B82F6'],
+                    showLegend: false,
+                    showValue: true,
+                    dataLabelFontSize: 8,
+                    dataLabelFontBold: true,
+                    dataLabelColor: C.gray800,
+                    dataLabelPosition: 'outEnd',
+                    barGapWidthPct: 25,
+                    catAxisHidden: false,
+                    catAxisLabelFontSize: 7,
+                    catAxisLabelFontBold: true,
+                    catAxisLabelColor: C.gray700,
+                    valAxisHidden: false,
+                    valAxisLabelFontSize: 8,
+                    valAxisLabelFontBold: true,
+                    valAxisLabelColor: C.gray700,
+                    valAxisMajorUnit: 20,
+                    valAxisMaxVal: yScale2,
+                    valAxisMinVal: 0,
+                    catGridLine: { style: 'none' },
+                    valGridLine: { color: C.gray200, style: 'solid', size: 0.5 }
+                });
+                // Eje X título
+                sComp.addText('Commits', { x: 6.65, y: compBarsY + 1.92, w: 1.2, h: 0.2, fontSize: 8, bold: true, color: C.gray700, fontFace: 'Arial', align: 'center' });
 
                 // FOOTER
                 const compFooterY = 5.18;
