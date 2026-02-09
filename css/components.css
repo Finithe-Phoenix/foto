@@ -1,6 +1,6 @@
 /* ========== HOME DASHBOARD ========== */
 
-.home-welcome{background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));border:1px solid var(--border-color);border-radius:20px;padding:2rem;margin-bottom:2rem;position:relative;overflow:hidden;width:100%}
+.home-welcome{background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));border:1px solid var(--border-color);border-radius:20px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;position:relative;overflow:hidden;width:100%}
 .home-welcome::before{content:'';position:absolute;top:-50%;right:-10%;width:400px;height:400px;background:radial-gradient(circle,var(--hsbc-red-glow) 0%,transparent 70%);pointer-events:none;opacity:0.3}
 .home-welcome-content{position:relative;z-index:1}
 .home-welcome h1{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:0.5rem}
@@ -9,7 +9,7 @@
 .home-welcome-date{display:inline-flex;align-items:center;gap:0.5rem;margin-top:1rem;padding:0.5rem 1rem;background:var(--bg-input);border-radius:20px;font-size:0.85rem;color:var(--text-secondary)}
 .home-welcome-date svg{width:16px;height:16px;color:var(--hsbc-red)}
 
-.home-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-bottom:2rem;width:100%}
+.home-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-bottom:1.25rem;width:100%}
 .home-stat-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;position:relative;overflow:hidden;transition:all 0.3s}
 .home-stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:var(--stat-color,var(--hsbc-red))}
 .home-stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--stat-color,var(--hsbc-red))}
@@ -28,21 +28,20 @@
 .home-stat-card.streak{--stat-color:#F59E0B;--stat-bg:rgba(245,158,11,0.1)}
 .home-stat-card.rank{--stat-color:#8B5CF6;--stat-bg:rgba(139,92,246,0.1)}
 
-.home-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;width:100%}
-.home-grid-full{grid-column:span 2}
+.home-grid{display:grid;grid-template-columns:1fr;gap:1.5rem;width:100%}
+.home-grid-full{grid-column:span 1}
 
-.home-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow-card);width:100%;box-sizing:border-box}
+.home-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.25rem;box-shadow:var(--shadow-card);width:100%;box-sizing:border-box;display:flex;flex-direction:column}
 .home-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border-color)}
 .home-card-title{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:0.5rem}
 .home-card-title svg{width:18px;height:18px;color:var(--hsbc-red)}
 .home-card-action{font-size:0.8rem;color:var(--hsbc-red);cursor:pointer;display:flex;align-items:center;gap:0.25rem;transition:color 0.2s}
 .home-card-action:hover{color:var(--hsbc-red-light)}
 
-.activity-chart-container{height:200px;position:relative;width:100%}
+.activity-chart-container{height:350px;position:relative;width:100%}
 .activity-chart-container canvas{max-width:100%!important}
 .no-data-message{pointer-events:none}
-
-.quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem}
+.quick-actions{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;align-content:start}
 .quick-action{display:flex;align-items:center;gap:0.75rem;padding:1rem;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;transition:all 0.2s ease}
 .quick-action:hover{background:var(--bg-card-hover);border-color:var(--border-hover);transform:translateX(4px);box-shadow:0 4px 12px rgba(0,0,0,0.1)}
 .quick-action:active{transform:translateX(2px)}
@@ -58,7 +57,7 @@
 .quick-action-arrow{color:var(--text-muted)}
 .quick-action-arrow svg{width:16px;height:16px}
 
-.recent-activity{max-height:280px;overflow-y:auto}
+.recent-activity{max-height:400px;overflow-y:auto}
 .activity-item{display:flex;align-items:flex-start;gap:0.75rem;padding:0.75rem 0;border-bottom:1px solid var(--border-color)}
 .activity-item:last-child{border-bottom:none}
 .activity-dot{width:10px;height:10px;border-radius:50%;margin-top:0.35rem;flex-shrink:0}

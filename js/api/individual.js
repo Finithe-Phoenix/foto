@@ -4,6 +4,7 @@
  */
 
 import { fetchUserData, fetchCommitsData } from './user.js';
+import { allData } from '../data-store.js';
 
 // Variables globales compartidas (TODO: Refactorizar para eliminar dependencia de variables globales)
 // Se asume que estas están definidas en el contexto global del dashboard

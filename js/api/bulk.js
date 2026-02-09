@@ -7,6 +7,7 @@ import { fetchUserData, fetchCommitsBatch, setCurrentFetchController, getCurrent
 import { calculateCorrelation } from './individual.js';
 import { ConcurrencyQueue } from '../network.js';
 import { CONCURRENCY_CONFIG } from '../config.js';
+import { allData } from '../data-store.js';
 
 // Variables globales para ordenamiento de tabla
 let sortConfig = { key: 'commits', dir: 'desc' };

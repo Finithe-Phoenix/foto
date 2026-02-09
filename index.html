@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Copilot Analytics | HSBC MEXICO</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- CSS Modules (en orden específico) -->
+    <link rel="stylesheet" href="css/variables.css?v=10">
+    <link rel="stylesheet" href="css/base.css?v=10">
+    <link rel="stylesheet" href="css/layout.css?v=10">
+    <link rel="stylesheet" href="css/components.css?v=10">
+    <link rel="stylesheet" href="css/login.css?v=10">
+    <link rel="stylesheet" href="css/charts.css?v=10">
+</head>
+<body>
+    <!-- ========== LOGIN SCREEN ========== -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <h1 class="login-title">Copilot Analytics</h1>
+                <p class="login-subtitle">HSBC MEXICO - Sign in with your PSID</p>
+                
+                <form class="login-form" id="loginForm" onsubmit="window.dashboard.handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginPsid">PSID (Employee ID)</label>
+                        <input type="text" id="loginPsid" class="form-input" placeholder="e.g. 45131048" required pattern="[0-9]+" autocomplete="off">
+                    </div>
+                    
+                    <div class="login-error" id="loginError">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                        <span id="loginErrorText">Invalid PSID. Please try again.</span>
+                    </div>
+                    
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+                        </svg>
+                        Sign In
+                    </button>
+                </form>
+                
+                <div class="login-footer">
+                    <p>Made with <span class="heart">&#10084;</span> love & passion by <span class="highlight">Engineering Excellence</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MAIN APP ========== -->
+    <div class="app-container" id="appContainer">
+    
+    <!-- MOBILE MENU BUTTON -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="window.dashboard.toggleMobileMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    
+    <!-- MOBILE OVERLAY -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="window.dashboard.closeMobileMenu()"></div>
+    
+    <!-- SIDEBAR / SLIDE MENU -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand" onclick="document.getElementById('sidebar').classList.contains('collapsed') && window.dashboard.toggleSidebar()" style="cursor:pointer">
+                <div class="sidebar-brand-logo">GC</div>
+                <div class="sidebar-brand-text">
+                    <h2>Copilot Analytics</h2>
+                    <span>HSBC Mexico</span>
+                </div>
+            </div>
+            <button class="sidebar-toggle" onclick="window.dashboard.toggleSidebar()" title="Toggle Menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <!-- HOME -->
+            <div class="nav-group">
+                <div class="nav-group-title">Principal</div>
+                <div class="nav-item active" data-view="home" onclick="window.dashboard.switchView('home')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+                    <span class="nav-label">Home</span>
+                </div>
+            </div>
+            
+            <!-- COPILOT ANALYTICS -->
+            <div class="nav-group">
+                <div class="nav-group-title">Copilot Analytics</div>
+                <div class="nav-item" data-view="individual" onclick="window.dashboard.switchView('individual')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span class="nav-label">Individual Analysis</span>
+                </div>
+                <div class="nav-item" data-view="bulk" onclick="window.dashboard.switchView('bulk')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                    <span class="nav-label">Team Analysis</span>
+                    <span class="nav-badge blue">Bulk</span>
+                </div>
+                <div class="nav-item" data-view="quickstats" onclick="window.dashboard.switchView('quickstats')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="nav-label">Quick Stats</span>
+                    <span class="nav-badge gold">NEW</span>
+                </div>
+            </div>
+
+            <!-- DEVELOPMENT STATS -->
+            <div class="nav-group">
+                <div class="nav-group-title">Development Stats</div>
+                <div class="nav-item" data-view="country" onclick="window.dashboard.switchView('country')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                    <span class="nav-label">Country Overview</span>
+                </div>
+                <div class="nav-item" data-view="personal" onclick="window.dashboard.switchView('personal')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span class="nav-label">My Calendar</span>
+                </div>
+                <div class="nav-item" data-view="distribution" onclick="window.dashboard.switchView('distribution')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20v-8a7 7 0 0114 0v8M9 20v-5M15 20v-5M12 20v-8"/></svg>
+                    <span class="nav-label">Distribution</span>
+                </div>
+            </div>
+            
+            <!-- DORA METRICS -->
+            <div class="nav-group">
+                <div class="nav-group-title">DORA Metrics</div>
+                <div class="nav-item dora" data-view="dora" onclick="window.dashboard.switchView('dora')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    <span class="nav-label">LTTD Dashboard</span>
+                    <span class="nav-badge green">New</span>
+                </div>
+            </div>
+            
+            <!-- HELP & DOCS -->
+            <div class="nav-group">
+                <div class="nav-group-title">Documentation</div>
+                <div class="nav-item" data-view="help" onclick="window.dashboard.switchView('help')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+                    <span class="nav-label">Metrics Guide</span>
+                    <span class="nav-badge blue">Help</span>
+                </div>
+            </div>
+
+            <!-- EXPORTS -->
+            <div class="nav-group">
+                <div class="nav-group-title">Reports & Exports</div>
+                <div class="nav-item" onclick="window.dashboard.exportData()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    <span class="nav-label">Export CSV</span>
+                </div>
+                <div class="nav-item" onclick="window.dashboard.generatePPTX()" id="sidebarPptxBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    <span class="nav-label">Full PPTX</span>
+                    <span class="nav-badge gold">Pro</span>
+                </div>
+                <div class="nav-item" onclick="window.dashboard.generateExecutivePPTX()" id="sidebarExecPptxBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    <span class="nav-label">Executive PPTX</span>
+                    <span class="nav-badge gold">Pro</span>
+                </div>
+                <div class="nav-item" onclick="window.dashboard.exportDORAPPTX()" id="sidebarDoraPptxBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+                    <span class="nav-label">DORA Executive</span>
+                    <span class="nav-badge green">New</span>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- User Panel -->
+        <div class="user-panel" onclick="window.dashboard.toggleUserDropdown()">
+            <div class="user-panel-avatar" id="sidebarUserAvatar">--</div>
+            <div class="user-panel-info">
+                <div class="user-panel-name" id="sidebarUserName">User</div>
+                <div class="user-panel-role" id="sidebarUserRole">Developer</div>
+            </div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-actions">
+                <button class="sidebar-footer-btn" onclick="window.dashboard.toggleTheme()" title="Toggle Theme">
+                    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                    <span class="sidebar-footer-text">Theme</span>
+                </button>
+                <button class="sidebar-footer-btn" onclick="window.dashboard.toggleLangDropdown()" title="Language">
+                    <span id="sidebarLangFlag">EN</span>
+                    <span class="sidebar-footer-text">Lang</span>
+                </button>
+                <button class="sidebar-footer-btn" onclick="window.dashboard.handleLogout()" title="Sign Out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                    <span class="sidebar-footer-text">Exit</span>
+                </button>
+            </div>
+            <div class="sidebar-version">v2.3.0 - 2026-02-01</div>
+        </div>
+    </aside>
+    
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="breadcrumb">
+                    <span class="breadcrumb-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                    </span>
+                    <span class="breadcrumb-sep">/</span>
+                    <span class="breadcrumb-item active" id="breadcrumbCurrent">Home</span>
+                </div>
+            </div>
+            <div class="top-bar-right">
+                <!-- Language Selector -->
+                <div class="lang-selector" id="langSelector">
+                    <button class="lang-btn" onclick="window.dashboard.toggleLangDropdown()">
+                        <span class="flag" id="currentFlag">EN</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="lang-dropdown">
+                        <div class="lang-option active" data-lang="en" onclick="window.dashboard.setLanguage('en')">
+                            <span class="flag">EN</span>
+                            <span>English</span>
+                        </div>
+                        <div class="lang-option" data-lang="es" onclick="window.dashboard.setLanguage('es')">
+                            <span class="flag">ES</span>
+                            <span>Español</span>
+                        </div>
+                        <div class="lang-option" data-lang="zh" onclick="window.dashboard.setLanguage('zh')">
+                            <span class="flag">CN</span>
+                            <span>中文</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="theme-toggle" onclick="window.dashboard.toggleTheme()">
+                    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            
+            <!-- ========== HOME VIEW ========== -->
+            <div class="view active" id="homeView">
+                <!-- Welcome Section -->
+                <div class="home-welcome">
+                    <div class="home-welcome-content">
+                        <h1>Welcome back, <span id="homeUserName">User</span>!</h1>
+                        <p>Here's your productivity overview and quick access to all analytics tools.</p>
+                        <div class="home-welcome-date">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span id="homeCurrentDate">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stats Grid -->
+                <div class="home-stats-grid">
+                    <div class="home-stat-card copilot">
+                        <div class="home-stat-header">
+                            <div class="home-stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <div class="home-stat-trend up" id="homeCopilotTrend">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                                +12%
+                            </div>
+                        </div>
+                        <div class="home-stat-value" id="homeCopilotDays">--</div>
+                        <div class="home-stat-label">Copilot Active Days</div>
+                        <div class="home-stat-sublabel">Last 90 days</div>
+                    </div>
+                    
+                    <div class="home-stat-card commits">
+                        <div class="home-stat-header">
+                            <div class="home-stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><line x1="1.05" y1="12" x2="7" y2="12"/><line x1="17.01" y1="12" x2="22.96" y2="12"/></svg>
+                            </div>
+                            <div class="home-stat-trend up" id="homeCommitsTrend">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                                +8%
+                            </div>
+                        </div>
+                        <div class="home-stat-value" id="homeTotalCommits">--</div>
+                        <div class="home-stat-label">Total Commits</div>
+                        <div class="home-stat-sublabel">This period</div>
+                    </div>
+                    
+                    <div class="home-stat-card streak">
+                        <div class="home-stat-header">
+                            <div class="home-stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            </div>
+                            <div class="home-stat-trend up" id="homeStreakTrend">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                                Best!
+                            </div>
+                        </div>
+                        <div class="home-stat-value" id="homeStreak">--</div>
+                        <div class="home-stat-label">Day Streak</div>
+                        <div class="home-stat-sublabel">Consecutive active days</div>
+                    </div>
+                    
+                    <div class="home-stat-card rank">
+                        <div class="home-stat-header">
+                            <div class="home-stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2"/></svg>
+                            </div>
+                        </div>
+                        <div class="home-stat-value" id="homeProductivity">--</div>
+                        <div class="home-stat-label">Productivity Score</div>
+                        <div class="home-stat-sublabel">AI-enhanced coding</div>
+                    </div>
+                </div>
+                
+                <!-- Content Grid -->
+                <div class="home-grid">
+                    <!-- Activity Chart -->
+                    <div class="home-card">
+                        <div class="home-card-header">
+                            <div class="home-card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+                                Activity Overview
+                            </div>
+                            <span class="home-card-action" onclick="window.dashboard.switchView('personal')">View Details →</span>
+                        </div>
+                        <div class="activity-chart-container">
+                            <canvas id="homeActivityChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="home-card">
+                        <div class="home-card-header">
+                            <div class="home-card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                                Quick Actions
+                            </div>
+                        </div>
+                        <div class="quick-actions">
+                            <div class="quick-action" onclick="window.dashboard.switchView('individual')">
+                                <div class="quick-action-icon red">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                                <div class="quick-action-text">
+                                    <div class="quick-action-title">Individual Analysis</div>
+                                    <div class="quick-action-desc">Analyze single user</div>
+                                </div>
+                                <div class="quick-action-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+                            </div>
+                            <div class="quick-action" onclick="window.dashboard.switchView('bulk')">
+                                <div class="quick-action-icon blue">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                                </div>
+                                <div class="quick-action-text">
+                                    <div class="quick-action-title">Team Analysis</div>
+                                    <div class="quick-action-desc">Bulk data processing</div>
+                                </div>
+                                <div class="quick-action-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+                            </div>
+                            <div class="quick-action" onclick="window.dashboard.switchView('dora')">
+                                <div class="quick-action-icon green">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                                </div>
+                                <div class="quick-action-text">
+                                    <div class="quick-action-title">DORA Metrics</div>
+                                    <div class="quick-action-desc">LTTD & Performance</div>
+                                </div>
+                                <div class="quick-action-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+                            </div>
+                            <div class="quick-action" onclick="window.dashboard.switchView('country')">
+                                <div class="quick-action-icon purple">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                                </div>
+                                <div class="quick-action-text">
+                                    <div class="quick-action-title">Country View</div>
+                                    <div class="quick-action-desc">Regional statistics</div>
+                                </div>
+                                <div class="quick-action-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="home-card home-grid-full">
+                        <div class="home-card-header">
+                            <div class="home-card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                                Recent Activity
+                            </div>
+                            <span class="home-card-action" onclick="window.dashboard.loadHomeData()">Refresh →</span>
+                        </div>
+                        <div class="recent-activity" id="homeRecentActivity">
+                            <div class="activity-item">
+                                <div class="activity-dot copilot"></div>
+                                <div class="activity-content">
+                                    <div class="activity-text">Copilot session started</div>
+                                    <div class="activity-time">Loading activity data...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-content">
+                    <div class="loading-logo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div class="loading-phrase" id="loadingPhrase">Analyzing data...</div>
+                    <div class="loading-subtext" id="loadingSubtext">Please wait while we process your request</div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <span class="progress-percent" id="progressPercent">0%</span>
+                        <span class="progress-time" id="progressTime">Estimating...</span>
+                    </div>
+                    <div class="loading-detail" id="loadingDetail" style="display:none;">
+                        <div class="loading-detail-row">
+                            <span class="loading-detail-label">Users processed</span>
+                            <span class="loading-detail-value" id="loadingUsers">0 / 0</span>
+                        </div>
+                        <div class="loading-detail-row">
+                            <span class="loading-detail-label">Current task</span>
+                            <span class="loading-detail-value" id="loadingTask"><span class="spinner-mini"></span>Initializing</span>
+                        </div>
+                        <div class="loading-detail-row" id="cacheStatusRow" style="display:none;">
+                            <span class="loading-detail-label">Cache status</span>
+                            <span class="loading-detail-value" id="cacheStatus">-</span>
+                        </div>
+                    </div>
+                    <button class="cancel-btn" id="cancelFetchBtn" onclick="window.dashboard.cancelCurrentFetch()" style="display:none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+                        Cancelar operación
+                    </button>
+                </div>
+            </div>
+            
+            <div class="toast-container" id="toastContainer"></div>
+            <div class="tooltip" id="tooltip"></div>
+            <div class="chart-overlay" id="chartOverlay" onclick="window.dashboard.minimizeAllCharts()"></div>
+            
+        <section class="config-panel" id="configIndividual" style="display:none;">
+            <div class="config-row">
+                <div class="config-field"><label data-i18n="config.psid">User PSID</label><input type="text" id="psidSingle" placeholder="45131048"></div>
+                <div class="config-field"><label data-i18n="config.startDate">Start Date (data from this date to today)</label><input type="date" id="startDateInd" value="2024-10-01"></div>
+                <div class="config-actions">
+                    <button class="btn btn-secondary" onclick="window.dashboard.clearData()">Clear</button>
+                    <button class="btn btn-primary" id="fetchBtnInd" onclick="window.dashboard.fetchIndividualData()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Load User
+                    </button>
+                </div>
+            </div>
+        </section>
+        <section class="config-panel" id="configBulk" style="display:none;">
+            <div class="config-row">
+                <div class="config-field"><label>Fecha Inicio (datos desde esta fecha hasta hoy)</label><input type="date" id="startDateBulk" value="2024-10-01"></div>
+                <div class="config-field large"><label>Lista de PSIDs (separados por coma, espacio o línea)</label><textarea id="psidBulkInput" placeholder="45131048, 12345678, 87654321..." rows="2"></textarea></div>
+                <div class="config-actions">
+                    <button class="btn btn-secondary" onclick="window.dashboard.clearData()">Limpiar</button>
+                    <button class="btn btn-primary" id="fetchBtnBulk" onclick="window.dashboard.fetchBulkData()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Cargar Equipo
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- CONFIG PAÍS -->
+        <section class="config-panel" id="configCountry" style="display:none;">
+            <div class="config-row">
+                <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDateCountry" value="2024-10-01"></div>
+                <div class="config-field large">
+                    <label>Lista de PSIDs del País/Región</label>
+                    <textarea id="psidCountryInput" placeholder="Ingrese todos los PSIDs del país..." rows="2"></textarea>
+                </div>
+                <div class="config-actions" style="flex-wrap:wrap;gap:0.5rem;">
+                    <label class="btn btn-secondary" style="cursor:pointer;">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Cargar CSV
+                        <input type="file" accept=".csv,.txt" onchange="window.dashboard.loadCSVFile(this,'country')" style="display:none;">
+                    </label>
+                    <button class="btn btn-secondary" onclick="window.dashboard.clearCountryData()">Limpiar</button>
+                    <button class="btn btn-primary" id="fetchBtnCountry" onclick="window.dashboard.fetchCountryData()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>Cargar País
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- CONFIG PERSONAL -->
+        <section class="config-panel" id="configPersonal" style="display:none;">
+            <div class="config-row">
+                <div class="config-field" style="max-width:250px;"><label>PSID del Usuario</label><input type="text" id="psidPersonal" placeholder="45131048" onkeypress="if(event.key==='Enter')window.dashboard.fetchPersonalData()"></div>
+                <div class="config-actions">
+                    <button class="btn btn-secondary" onclick="window.dashboard.clearPersonalData()">Limpiar</button>
+                    <button class="btn btn-primary" id="fetchBtnPersonal" onclick="window.dashboard.fetchPersonalData()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Cargar Calendario
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- FILTRO DE RANGO DE FECHAS -->
+        <div class="date-filter-bar" id="dateFilterBar">
+            <div class="date-filter-group">
+                <label>Desde:</label>
+                <input type="date" id="filterDateFrom">
+            </div>
+            <div class="date-filter-group">
+                <label>Hasta:</label>
+                <input type="date" id="filterDateTo">
+            </div>
+            <div class="date-presets">
+                <button class="date-preset-btn" onclick="window.dashboard.setDatePreset(7)">7 días</button>
+                <button class="date-preset-btn" onclick="window.dashboard.setDatePreset(14)">14 días</button>
+                <button class="date-preset-btn" onclick="window.dashboard.setDatePreset(30)">30 días</button>
+                <button class="date-preset-btn active" onclick="window.dashboard.setDatePreset(90)">90 días</button>
+                <button class="date-preset-btn" onclick="window.dashboard.setDatePreset(180)">6 meses</button>
+                <button class="date-preset-btn" onclick="window.dashboard.setDatePreset(0)">Todo</button>
+            </div>
+            <div class="weekend-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="includeWeekends" checked onchange="window.dashboard.toggleWeekends()">
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label">Incluir fines de semana</span>
+            </div>
+            <button class="date-filter-apply" onclick="window.dashboard.applyDateFilter()">Aplicar Filtro</button>
+            <span class="date-filter-info" id="dateFilterInfo">Mostrando todos los datos</span>
+        </div>
+        
+        <!-- INDIVIDUAL VIEW -->
+        <div id="individualView" class="view">
+            <!-- PERFIL DEL USUARIO EXPANDIDO -->
+            <div class="user-profile-expanded" id="userProfile" style="display:none;">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="userAvatar">--</div>
+                    <div class="profile-info">
+                        <h2 id="userName">-</h2>
+                        <div class="profile-meta">
+                            <span class="profile-badge" id="userRole">-</span>
+                            <span class="profile-psid">PSID: <strong id="userPsid">-</strong></span>
+                            <span class="profile-country" id="userCountry"></span>
+                        </div>
+                    </div>
+                    <div class="profile-level" id="userLevel">
+                        <div class="level-badge">-</div>
+                        <span>Nivel de Uso</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESUMEN DE IMPACTO PERSONAL -->
+            <div class="personal-impact-box" id="personalImpact" style="display:none;">
+                <div class="impact-header">
+                    <div class="impact-icon"></div>
+                    <div class="impact-title">
+                        <h3>Impacto Personal de GitHub Copilot</h3>
+                        <p>Tu análisis de productividad con la herramienta de IA</p>
+                    </div>
+                </div>
+                <div class="impact-metrics">
+                    <div class="impact-metric highlight">
+                        <div class="metric-value" id="impactBoost">+0%</div>
+                        <div class="metric-label">Incremento de Productividad</div>
+                        <div class="metric-detail">Más commits cuando usas Copilot</div>
+                    </div>
+                    <div class="impact-metric">
+                        <div class="metric-value" id="impactAvgWith">0</div>
+                        <div class="metric-label">Commits/Día CON Copilot</div>
+                        <div class="metric-detail">Promedio en días activos</div>
+                    </div>
+                    <div class="impact-metric">
+                        <div class="metric-value" id="impactAvgWithout">0</div>
+                        <div class="metric-label">Commits/Día SIN Copilot</div>
+                        <div class="metric-detail">Base de comparación</div>
+                    </div>
+                    <div class="impact-metric">
+                        <div class="metric-value" id="impactAdoption">0%</div>
+                        <div class="metric-label">Tasa de Adopción</div>
+                        <div class="metric-detail">Días usando Copilot</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN: MÉTRICAS CLAVE -->
+            <div class="section-divider" id="indSectionMetrics" style="display:none;">
+                <h2>Métricas de Actividad <span class="section-badge">RESUMEN PERSONAL</span></h2>
+            </div>
+            <section class="stats-grid" id="indStatsGrid" style="display:none;">
+                <div class="stat-card">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Total Commits</div>
+                    <div class="stat-value" id="indCommits">—</div>
+                    <div class="stat-detail">Contribuciones de código en el período</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Días con Copilot</div>
+                    <div class="stat-value" id="indCopilotDays">—</div>
+                    <div class="stat-subtitle" id="indCopilotPercent"></div>
+                    <div class="stat-detail">Días que activaste la herramienta</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Días con Commits</div>
+                    <div class="stat-value" id="indCommitDays">—</div>
+                    <div class="stat-detail">Días que contribuiste código</div>
+                </div>
+                <div class="stat-card gold">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Mejor Día</div>
+                    <div class="stat-value" id="indBestDay">—</div>
+                    <div class="stat-subtitle" id="indBestDayDate"></div>
+                    <div class="stat-detail">Tu día más productivo</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Eficiencia</div>
+                    <div class="stat-value" id="indEfficiency">—</div>
+                    <div class="stat-subtitle">commits por día activo</div>
+                    <div class="stat-detail">Productividad promedio</div>
+                </div>
+                <div class="stat-card cyan">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Días Copilot+Commits</div>
+                    <div class="stat-value" id="indDaysBoth">—</div>
+                    <div class="stat-detail">Días productivos con Copilot</div>
+                </div>
+                <div class="stat-card amber">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Racha Máxima</div>
+                    <div class="stat-value" id="indStreak">—</div>
+                    <div class="stat-subtitle">días consecutivos</div>
+                    <div class="stat-detail">Mayor racha de commits</div>
+                </div>
+                <div class="stat-card pink">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Commits CON Copilot</div>
+                    <div class="stat-value" id="indCommitsWithCopilot">—</div>
+                    <div class="stat-subtitle" id="indCommitsWithPercent"></div>
+                    <div class="stat-detail">Total en días con Copilot activo</div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: ANÁLISIS DE CORRELACIÓN -->
+            <div class="section-divider" id="indSectionCorrelation" style="display:none;">
+                <h2>Análisis de Correlación <span class="section-badge">COPILOT vs PRODUCTIVIDAD</span></h2>
+            </div>
+            <section class="charts-grid" id="indChartsGrid1" style="display:none;">
+                <!-- Timeline Principal -->
+                <div class="chart-card span-12 tall highlight with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Timeline de Commits con Uso de Copilot</div>
+                            <div class="chart-subtitle">Barras rojas = días CON Copilot activo | Barras azules = días SIN Copilot</div>
+                        </div>
+                        <span class="chart-badge">Principal</span>
+                    </div>
+                    <div class="chart-container"><canvas id="indCorrelationTimeline"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>¿Cómo leer este gráfico?</strong> Cada barra representa los commits de un día. El color indica si tenías Copilot activo (rojo) o no (azul). Si las barras rojas son consistentemente más altas, Copilot está impactando positivamente tu productividad.
+                    </div>
+                </div>
+
+                <!-- Comparativa CON vs SIN -->
+                <div class="chart-card span-6 highlight with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Comparativa: CON vs SIN Copilot</div>
+                            <div class="chart-subtitle">Promedio de commits por día según uso</div>
+                        </div>
+                        <span class="chart-badge">Clave</span>
+                    </div>
+                    <div class="chart-container"><canvas id="indCopilotVsCommits"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Métrica clave:</strong> La diferencia entre estas barras muestra el valor real que Copilot agrega a tu productividad diaria.
+                    </div>
+                </div>
+
+                <!-- Distribución de Días -->
+                <div class="chart-card span-6 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Distribución de Días por Tipo</div>
+                            <div class="chart-subtitle">Clasificación según actividad</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indDaysBreakdown"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Categorías:</strong> Copilot+Commits (productivo con IA) | Solo Copilot (sin commits) | Solo Commits (sin IA) | Inactivo (sin actividad)
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: PATRONES Y TENDENCIAS -->
+            <div class="section-divider" id="indSectionPatterns" style="display:none;">
+                <h2>Patrones y Tendencias <span class="section-badge">ANÁLISIS TEMPORAL</span></h2>
+            </div>
+            <section class="charts-grid" id="indChartsGrid2" style="display:none;">
+                <!-- Patrón Semanal -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Patrón Semanal</div>
+                            <div class="chart-subtitle">Tu actividad por día de la semana</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indWeeklyChart"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Insight:</strong> Identifica qué días eres más productivo para optimizar tu planificación.
+                    </div>
+                </div>
+
+                <!-- Tendencia Mensual -->
+                <div class="chart-card span-8 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Tendencia Mensual Correlacionada</div>
+                            <div class="chart-subtitle">Commits (barras) vs Días con Copilot (línea dorada)</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indMonthlyCorrelation"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Análisis:</strong> Observa si tu adopción de Copilot (línea) correlaciona con mayor productividad (barras).
+                    </div>
+                </div>
+
+                <!-- Distribución de Commits por Rango -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Distribución de Productividad</div>
+                            <div class="chart-subtitle">Días por rango de commits</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indCommitDistribution"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Rangos:</strong> Cuántos días tuviste 0, 1-3, 4-6, o 7+ commits.
+                    </div>
+                </div>
+
+                <!-- Tendencia semanal -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Concentración de Actividad</div>
+                            <div class="chart-subtitle">Commits por semana del período</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indWeeklyTrend"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Tendencia:</strong> Evolución semanal de tu productividad en el período.
+                    </div>
+                </div>
+
+                <!-- Eficiencia Compare -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Eficiencia CON vs SIN</div>
+                            <div class="chart-subtitle">Impacto detallado de Copilot</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indEfficiencyCompare"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Métricas:</strong> Comparativa directa de tu rendimiento con y sin la herramienta.
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: ANÁLISIS DE EFICIENCIA -->
+            <div class="section-divider" id="indSectionEfficiency" style="display:none;">
+                <h2>Análisis de Eficiencia <span class="section-badge">IMPACTO DETALLADO</span></h2>
+            </div>
+            <section class="charts-grid" id="indChartsGridEfficiency" style="display:none;">
+                <!-- Ganancia de Productividad -->
+                <div class="chart-card span-6 highlight with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Ganancia de Productividad</div>
+                            <div class="chart-subtitle">Commits adicionales gracias a Copilot</div>
+                        </div>
+                        <span class="chart-badge">Impacto</span>
+                    </div>
+                    <div class="chart-container"><canvas id="indProductivityGain"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Interpretación:</strong> La diferencia entre la barra roja y azul representa los commits adicionales que produces gracias a Copilot.
+                    </div>
+                </div>
+
+                <!-- Eficiencia por Tipo de Día -->
+                <div class="chart-card span-6 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Eficiencia por Tipo de Día</div>
+                            <div class="chart-subtitle">Commits promedio según categoría</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indEfficiencyByType"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Análisis:</strong> Compara cuántos commits produces en días con Copilot vs días sin Copilot vs días mixtos.
+                    </div>
+                </div>
+
+                <!-- Progreso de Adopción -->
+                <div class="chart-card span-6 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Progreso de Adopción</div>
+                            <div class="chart-subtitle">Evolución mensual del uso de Copilot</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indAdoptionProgress"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Tendencia:</strong> Observa si tu uso de Copilot está aumentando, estable o disminuyendo mes a mes.
+                    </div>
+                </div>
+
+                <!-- ROI Personal -->
+                <div class="chart-card span-6 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Volumen de Trabajo</div>
+                            <div class="chart-subtitle">Total commits CON vs SIN Copilot</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="indWorkVolume"></canvas></div>
+                    <div class="metric-explanation">
+                        <strong>Volumen:</strong> Proporción del trabajo total realizado con y sin la asistencia de Copilot.
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: MAPA DE CALOR -->
+            <div class="section-divider" id="indSectionHeatmap" style="display:none;">
+                <h2>Mapa de Actividad <span class="section-badge">VISUALIZACIÓN DETALLADA</span></h2>
+            </div>
+            <section class="charts-grid" id="indChartsGrid3" style="display:none;">
+                <div class="chart-card span-12 with-explanation">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Mapa de Calor Correlacionado</div>
+                            <div class="chart-subtitle">Intensidad de commits + indicador de uso de Copilot por día</div>
+                        </div>
+                    </div>
+                    <div class="heatmap-container" id="indHeatmap">
+                        <div class="empty-state"><p>Carga un PSID para ver la actividad correlacionada</p></div>
+                    </div>
+                    <div class="heatmap-legend">
+                        <div class="legend-item"><span class="legend-color" style="background:var(--hsbc-red);"></span> CON Copilot + Commits altos</div>
+                        <div class="legend-item"><span class="legend-color" style="background:rgba(219,0,17,0.5);"></span> CON Copilot + Commits medios</div>
+                        <div class="legend-item"><span class="legend-color" style="background:rgba(212,175,55,0.5);"></span> CON Copilot + Sin commits</div>
+                        <div class="legend-item"><span class="legend-color" style="background:var(--blue);"></span> SIN Copilot + Commits</div>
+                        <div class="legend-item"><span class="legend-color" style="background:var(--bg-input);"></span> Sin actividad</div>
+                    </div>
+                    <div class="metric-explanation">
+                        <strong>¿Cómo leer el mapa?</strong> Cada celda es un día. El color indica si usaste Copilot (rojos/dorado) o no (azules). La intensidad muestra la cantidad de commits. Pasa el cursor para ver detalles.
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: INSIGHTS Y RECOMENDACIONES -->
+            <div class="section-divider" id="indSectionInsights" style="display:none;">
+                <h2>Insights Personalizados <span class="section-badge">RECOMENDACIONES</span></h2>
+            </div>
+            <section class="insights-grid" id="indInsightsGrid" style="display:none;">
+                <div class="insight-card positive" id="insightPositive">
+                    <div class="insight-icon"></div>
+                    <div class="insight-content">
+                        <h4>Fortalezas</h4>
+                        <p id="insightPositiveText">Cargando análisis...</p>
+                    </div>
+                </div>
+                <div class="insight-card improvement" id="insightImprovement">
+                    <div class="insight-icon"></div>
+                    <div class="insight-content">
+                        <h4>Oportunidades de Mejora</h4>
+                        <p id="insightImprovementText">Cargando análisis...</p>
+                    </div>
+                </div>
+                <div class="insight-card tip" id="insightTip">
+                    <div class="insight-icon"></div>
+                    <div class="insight-content">
+                        <h4>Recomendación</h4>
+                        <p id="insightTipText">Cargando análisis...</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <!-- BULK VIEW -->
+        <div id="bulkView" class="view">
+            <!-- RESUMEN EJECUTIVO -->
+            <div class="executive-box" id="bulkExecutiveBox" style="display:none;">
+                <h3>Resumen Ejecutivo para Alta Dirección</h3>
+                <p class="subtitle">Métricas clave de adopción y productividad de GitHub Copilot - Período analizado</p>
+                <div class="exec-metrics-grid">
+                    <div class="exec-metric-card">
+                        <div class="value" id="execTotalUsers">0</div>
+                        <div class="label">Usuarios Analizados</div>
+                        <div class="detail">Con licencia Copilot activa</div>
+                    </div>
+                    <div class="exec-metric-card green">
+                        <div class="value" id="execAdoptionRate">0%</div>
+                        <div class="label">Tasa de Adopción</div>
+                        <div class="detail">Usuarios que usan Copilot activamente</div>
+                    </div>
+                    <div class="exec-metric-card blue">
+                        <div class="value" id="execTotalCommits">0</div>
+                        <div class="label">Total Commits</div>
+                        <div class="detail">Contribuciones de código</div>
+                    </div>
+                    <div class="exec-metric-card gold">
+                        <div class="value" id="execProductivityBoost">+0%</div>
+                        <div class="label">Incremento Productividad</div>
+                        <div class="detail">Más commits con Copilot vs sin él</div>
+                    </div>
+                    <div class="exec-metric-card purple">
+                        <div class="value" id="execAvgWithCopilot">0</div>
+                        <div class="label">Commits/Día CON Copilot</div>
+                        <div class="detail">Promedio con la herramienta</div>
+                    </div>
+                    <div class="exec-metric-card">
+                        <div class="value" id="execROI">0x</div>
+                        <div class="label">ROI Estimado</div>
+                        <div class="detail">Retorno sobre inversión</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN: MÉTRICAS DE ADOPCIÓN -->
+            <div class="section-divider" id="sectionAdoption" style="display:none;">
+                <h2>Métricas de Adopción <span class="section-badge">USO DE COPILOT</span></h2>
+            </div>
+            <section class="stats-grid" id="adoptionStatsGrid" style="display:none;">
+                <div class="stat-card green">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Usuarios Activos</div>
+                    <div class="stat-value" id="statActiveUsers">0</div>
+                    <div class="stat-subtitle" id="statActiveUsersPercent">0% del total</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Usuarios que han usado Copilot al menos 1 día en el período.</div>
+                </div>
+                <div class="stat-card amber">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Usuarios Inactivos</div>
+                    <div class="stat-value" id="statInactiveUsers">0</div>
+                    <div class="stat-subtitle" id="statInactivePercent">0% del total</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Usuarios con licencia que NO han usado Copilot.</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Promedio Días Uso</div>
+                    <div class="stat-value" id="statAvgDaysUsed">0</div>
+                    <div class="stat-subtitle">días por usuario</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Promedio de días que cada usuario activa Copilot.</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Power Users</div>
+                    <div class="stat-value" id="statPowerUsers">0</div>
+                    <div class="stat-subtitle">>70% días activos</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Usuarios que usan Copilot más del 70% de los días.</div>
+                </div>
+                <div class="stat-card cyan">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Usuarios Regulares</div>
+                    <div class="stat-value" id="statRegularUsers">0</div>
+                    <div class="stat-subtitle">30-70% días activos</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Usuarios con uso moderado de Copilot.</div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: MÉTRICAS DE PRODUCTIVIDAD -->
+            <div class="section-divider" id="sectionProductivity" style="display:none;">
+                <h2>Métricas de Productividad <span class="section-badge">COMMITS & CÓDIGO</span></h2>
+            </div>
+            <section class="stats-grid" id="productivityStatsGrid" style="display:none;">
+                <div class="stat-card">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Total Commits</div>
+                    <div class="stat-value" id="bulkTotalCommits">0</div>
+                    <div class="stat-subtitle" id="statCommitsPeriod">en el período</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Suma total de commits de todos los usuarios.</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Commits CON Copilot</div>
+                    <div class="stat-value" id="statCommitsWithCopilot">0</div>
+                    <div class="stat-subtitle" id="statCommitsWithPercent">0% del total</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Commits en días con Copilot activo.</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Commits SIN Copilot</div>
+                    <div class="stat-value" id="statCommitsWithoutCopilot">0</div>
+                    <div class="stat-subtitle" id="statCommitsWithoutPercent">0% del total</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Commits en días sin Copilot activo.</div>
+                </div>
+                <div class="stat-card gold">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Promedio/Día CON Copilot</div>
+                    <div class="stat-value" id="bulkAvgWithCopilot2">0</div>
+                    <div class="stat-subtitle">commits por día</div>
+                    <div class="stat-detail"><strong>Clave:</strong> Métrica principal de productividad con la herramienta.</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Promedio/Día SIN Copilot</div>
+                    <div class="stat-value" id="bulkAvgWithoutCopilot2">0</div>
+                    <div class="stat-subtitle">commits por día</div>
+                    <div class="stat-detail"><strong>Clave:</strong> Base de comparación sin la herramienta.</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Incremento Productividad</div>
+                    <div class="stat-value" id="statProductivityBoost">+0%</div>
+                    <div class="stat-subtitle">más commits con Copilot</div>
+                    <div class="stat-detail"><strong>Fórmula:</strong> ((Avg CON - Avg SIN) / Avg SIN) × 100</div>
+                </div>
+                <div class="stat-card cyan">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Top Performer</div>
+                    <div class="stat-value" id="statTopPerformer">-</div>
+                    <div class="stat-subtitle" id="statTopPerformerCommits">0 commits</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Usuario con más commits totales.</div>
+                </div>
+                <div class="stat-card pink">
+                    <div class="stat-icon"></div>
+                    <div class="stat-label">Mayor Incremento</div>
+                    <div class="stat-value" id="statBestImprovement">-</div>
+                    <div class="stat-subtitle" id="statBestImprovementPercent">+0%</div>
+                    <div class="stat-detail"><strong>Definición:</strong> Usuario con mayor diferencia CON vs SIN Copilot.</div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: GRÁFICOS DE ANÁLISIS -->
+            <div class="section-divider" id="sectionCharts" style="display:none;">
+                <h2>Análisis Visual <span class="section-badge">GRÁFICOS INTERACTIVOS</span></h2>
+            </div>
+            <section class="charts-grid" id="bulkChartsGrid" style="display:none;">
+                <!-- Gráfico 1: Timeline Principal -->
+                <div class="chart-card span-12 tall highlight with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">Timeline de Productividad del Equipo</div><div class="chart-subtitle">Commits diarios - Rojo: CON Copilot | Azul: SIN Copilot</div></div><span class="chart-badge">Principal</span></div>
+                    <div class="chart-container"><canvas id="bulkCorrelationTimeline"></canvas></div>
+                    <div class="metric-explanation"><strong>¿Cómo interpretar?</strong> Las barras rojas muestran commits en días con Copilot activo. Las azules sin Copilot. Si las rojas son consistentemente más altas, indica impacto positivo de la herramienta.</div>
+                </div>
+                
+                <!-- Gráfico 2: Comparativa CON vs SIN -->
+                <div class="chart-card span-6 highlight with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">Comparativa: CON vs SIN Copilot</div><div class="chart-subtitle">Promedio de commits por día según uso</div></div><span class="chart-badge">Clave ROI</span></div>
+                    <div class="chart-container"><canvas id="bulkComparisonChart"></canvas></div>
+                    <div class="metric-explanation"><strong>Métrica clave para ROI:</strong> La diferencia entre estas barras representa el valor agregado de Copilot. Ejemplo: Si CON=5 y SIN=3, los desarrolladores son ~67% más productivos.</div>
+                </div>
+                
+                <!-- Gráfico 3: Niveles de Adopción -->
+                <div class="chart-card span-6 with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">Niveles de Adopción</div><div class="chart-subtitle">Clasificación por frecuencia de uso</div></div></div>
+                    <div class="chart-container"><canvas id="bulkAdoptionLevels"></canvas></div>
+                    <div class="metric-explanation"><strong>Niveles:</strong> Power Users (>70%) máximo aprovechamiento | Regulares (30-70%) uso moderado | Ocasionales (<30%) requieren capacitación | Inactivos (0%) investigar barreras.</div>
+                </div>
+                
+                <!-- Gráfico 4: Top Contributors -->
+                <div class="chart-card span-6 with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">Top 10 Contributors</div><div class="chart-subtitle">Usuarios con más commits</div></div></div>
+                    <div class="chart-container"><canvas id="bulkTopChart"></canvas></div>
+                    <div class="metric-explanation"><strong>Líderes del equipo:</strong> Estos usuarios pueden ser embajadores para promover Copilot entre compañeros.</div>
+                </div>
+                
+                <!-- Gráfico 5: Impacto por Usuario -->
+                <div class="chart-card span-6 with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">Top 10 Mayor Impacto de Copilot</div><div class="chart-subtitle">Usuarios con mayor incremento (%)</div></div></div>
+                    <div class="chart-container"><canvas id="bulkUserImpact"></canvas></div>
+                    <div class="metric-explanation"><strong>Casos de éxito:</strong> Estos usuarios demuestran el mayor beneficio. Analizar sus patrones revela mejores prácticas.</div>
+                </div>
+                
+                <!-- Gráfico 6: Tendencia Mensual -->
+                <div class="chart-card span-8 with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">Tendencia Mensual</div><div class="chart-subtitle">Evolución de commits y adopción</div></div></div>
+                    <div class="chart-container"><canvas id="bulkMonthlyTrend"></canvas></div>
+                    <div class="metric-explanation"><strong>Barras:</strong> Total commits por mes | <strong>Línea dorada:</strong> Usuarios activos con Copilot. Tendencia creciente = adopción exitosa.</div>
+                </div>
+                
+                <!-- Gráfico 7: Patrón Semanal -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">Patrón Semanal</div><div class="chart-subtitle">Actividad por día</div></div></div>
+                    <div class="chart-container"><canvas id="bulkWeeklyPattern"></canvas></div>
+                    <div class="metric-explanation"><strong>Insight:</strong> Identifica días más productivos. Útil para planificar releases y reuniones.</div>
+                </div>
+                
+                <!-- Gráfico 8: Distribución -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">Distribución de Commits</div><div class="chart-subtitle">Por rango de productividad</div></div></div>
+                    <div class="chart-container"><canvas id="bulkDistributionChart"></canvas></div>
+                    <div class="metric-explanation"><strong>Rangos:</strong> 0 (inactivos) | 1-10 (bajo) | 11-50 (medio) | 50+ (alto). Ideal: pocos en 0, mayoría en rangos medios-altos.</div>
+                </div>
+                
+                <!-- Gráfico 9: Por Rol -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">Productividad por Rol</div><div class="chart-subtitle">Promedio según rol</div></div></div>
+                    <div class="chart-container"><canvas id="bulkByRole"></canvas></div>
+                    <div class="metric-explanation"><strong>Análisis:</strong> Identifica qué roles se benefician más de Copilot y dónde enfocar capacitación.</div>
+                </div>
+                
+                <!-- Gráfico 10: Correlación Scatter -->
+                <div class="chart-card span-4 with-explanation">
+                    <div class="chart-header"><div><div class="chart-title">🔬 Correlación Uso vs Productividad</div><div class="chart-subtitle">Días Copilot vs Commits</div></div></div>
+                    <div class="chart-container"><canvas id="bulkCorrelationScatter"></canvas></div>
+                    <div class="metric-explanation"><strong>Cada punto = 1 usuario.</strong> Correlación positiva (puntos suben a la derecha) = más uso de Copilot genera más commits.</div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: TABLA DETALLADA -->
+            <div class="section-divider" id="sectionTable" style="display:none;">
+                <h2>Detalle por Usuario <span class="section-badge">DATOS COMPLETOS</span></h2>
+            </div>
+            <section class="data-table-card" id="bulkTableSection" style="display:none;">
+                <div class="table-header"><h3>Métricas Individuales con Correlación</h3><div class="table-search"><input type="text" id="tableSearch" placeholder="Buscar usuario..." oninput="window.dashboard.filterTable()"><span class="table-count" id="tableCount">0 usuarios</span></div></div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr>
+                            <th onclick="window.dashboard.sortTable('name')">Usuario ↕</th>
+                            <th onclick="window.dashboard.sortTable('psid')">PSID ↕</th>
+                            <th onclick="window.dashboard.sortTable('role')">Rol ↕</th>
+                            <th onclick="window.dashboard.sortTable('commits')">Commits ↕</th>
+                            <th onclick="window.dashboard.sortTable('copilotDays')">Días Copilot ↕</th>
+                            <th onclick="window.dashboard.sortTable('adoption')">% Adopción ↕</th>
+                            <th onclick="window.dashboard.sortTable('avgWithCopilot')">Avg CON ↕</th>
+                            <th onclick="window.dashboard.sortTable('avgWithoutCopilot')">Avg SIN ↕</th>
+                            <th onclick="window.dashboard.sortTable('boost')">Incremento ↕</th>
+                            <th>Nivel</th>
+                        </tr></thead>
+                        <tbody id="bulkTableBody"><tr><td colspan="10"><div class="empty-state"><p>Carga PSIDs para ver los datos</p></div></td></tr></tbody>
+                    </table>
+                </div>
+                <div class="metric-explanation" style="margin:1rem;">
+                    <strong>Leyenda de columnas:</strong><br>
+                    • <strong>Días Copilot:</strong> Días que el usuario activó Copilot<br>
+                    • <strong>% Adopción:</strong> (Días con Copilot / Total días) × 100<br>
+                    • <strong>Avg CON:</strong> Promedio commits en días CON Copilot<br>
+                    • <strong>Avg SIN:</strong> Promedio commits en días SIN Copilot<br>
+                    • <strong>Incremento:</strong> Diferencia porcentual entre Avg CON y Avg SIN<br>
+                    • <strong>Nivel:</strong> Power User (>70%) | Regular (30-70%) | Ocasional (<30%) | Inactivo (0%)
+                </div>
+            </section>
+        </div>
+
+        <!-- QUICK STATS VIEW - ESTADÍSTICAS RÁPIDAS -->
+        <div id="quickstatsView" class="view">
+            <!-- Header -->
+            <div class="section-divider">
+                <h2>Quick Stats <span class="section-badge">ESTADÍSTICAS RÁPIDAS</span></h2>
+            </div>
+
+            <!-- Panel de configuración -->
+            <div class="quickstats-config">
+                <div class="quickstats-input-group">
+                    <label>Lista de PSIDs (uno por línea o separados por coma)</label>
+                    <textarea id="quickstatsPsids" rows="6" placeholder="43123456&#10;43234567&#10;43345678"></textarea>
+                </div>
+
+                <div class="quickstats-date-row">
+                    <div class="quickstats-date-group">
+                        <label>Fecha inicio</label>
+                        <input type="date" id="quickstatsStartDate">
+                    </div>
+                    <div class="quickstats-date-group">
+                        <label>Fecha fin</label>
+                        <input type="date" id="quickstatsEndDate">
+                    </div>
+                    <div class="quickstats-presets">
+                        <button onclick="window.dashboard.setQuickstatsPreset(30)">30 días</button>
+                        <button onclick="window.dashboard.setQuickstatsPreset(60)">60 días</button>
+                        <button onclick="window.dashboard.setQuickstatsPreset(90)">90 días</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="window.dashboard.fetchQuickstatsData()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    Analizar PSIDs
+                </button>
+            </div>
+
+            <!-- Resumen ejecutivo -->
+            <div id="quickstatsExecutive" class="executive-box" style="display:none;">
+                <div class="exec-metrics-grid">
+                    <div class="exec-metric-card">
+                        <div class="exec-metric-icon" style="background:linear-gradient(135deg,rgba(59,130,246,0.2),rgba(59,130,246,0.05));">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                        </div>
+                        <div class="exec-metric-content">
+                            <div class="exec-metric-value" id="qsTotal">0</div>
+                            <div class="exec-metric-label">Total Usuarios</div>
+                        </div>
+                    </div>
+                    <div class="exec-metric-card">
+                        <div class="exec-metric-icon" style="background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(34,197,94,0.05));">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#22C55E" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+                        </div>
+                        <div class="exec-metric-content">
+                            <div class="exec-metric-value" id="qsTotalCommits">0</div>
+                            <div class="exec-metric-label">Total Commits</div>
+                        </div>
+                    </div>
+                    <div class="exec-metric-card">
+                        <div class="exec-metric-icon" style="background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(245,158,11,0.05));">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                        </div>
+                        <div class="exec-metric-content">
+                            <div class="exec-metric-value" id="qsAvgCommits">0</div>
+                            <div class="exec-metric-label">Promedio/Usuario</div>
+                        </div>
+                    </div>
+                    <div class="exec-metric-card">
+                        <div class="exec-metric-icon" style="background:linear-gradient(135deg,rgba(219,0,17,0.2),rgba(219,0,17,0.05));">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#DB0011" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        </div>
+                        <div class="exec-metric-content">
+                            <div class="exec-metric-value" id="qsAdoption">0%</div>
+                            <div class="exec-metric-label">Adopción Copilot</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de resultados -->
+            <div id="quickstatsTableCard" class="data-table-card" style="display:none;">
+                <div class="table-header">
+                    <h3>Detalle por Usuario</h3>
+                    <button class="btn btn-secondary" onclick="window.dashboard.exportQuickstatsCSV()">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Exportar CSV
+                    </button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="quickstatsTable">
+                        <thead>
+                            <tr>
+                                <th>PSID</th>
+                                <th>Nombre</th>
+                                <th>Commits</th>
+                                <th>Días Copilot</th>
+                                <th>% Adopción</th>
+                                <th>Prom. Diario</th>
+                                <th>Nivel</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quickstatsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- COUNTRY VIEW - VISTA PAÍS -->
+        <div id="countryView" class="view">
+            <div class="section-divider" id="countryHeader" style="display:none;">
+                <h2>Vista País - México <span class="section-badge">CONSOLIDADO NACIONAL</span></h2>
+                <button class="btn btn-primary" onclick="window.dashboard.openCountryPPTXConfigModal()" style="margin-left:auto;">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+                    Exportar Presentación
+                </button>
+            </div>
+            
+            <!-- KPIs del País -->
+            <div class="stats-grid" id="countryStatsGrid" style="display:none;grid-template-columns:repeat(4,1fr);">
+                <div class="stat-card">
+                    <div class="stat-icon"></div>
+                    <div class="stat-info"><div class="stat-value" id="countryTotalUsers">0</div><div class="stat-label">Total Desarrolladores</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"></div>
+                    <div class="stat-info"><div class="stat-value" id="countryActiveUsers">0</div><div class="stat-label">Usuarios Activos</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"></div>
+                    <div class="stat-info"><div class="stat-value" id="countryTotalCommits">0</div><div class="stat-label">Total Commits</div></div>
+                </div>
+                <div class="stat-card highlight">
+                    <div class="stat-icon"></div>
+                    <div class="stat-info"><div class="stat-value" id="countryAdoptionRate">0%</div><div class="stat-label">Tasa de Adopción</div></div>
+                </div>
+            </div>
+            
+            <!-- Navegación por Período -->
+            <div class="period-navigation" id="countryPeriodNav" style="display:none;">
+                <div class="period-nav-header">
+                    <span class="period-nav-label">Período de visualización:</span>
+                    <div class="period-nav-buttons">
+                        <button class="period-btn" data-period="year" onclick="window.dashboard.setCountryPeriod('year')">Año</button>
+                        <button class="period-btn active" data-period="month" onclick="window.dashboard.setCountryPeriod('month')">Mes</button>
+                        <button class="period-btn" data-period="week" onclick="window.dashboard.setCountryPeriod('week')">Semana</button>
+                        <button class="period-btn" data-period="day" onclick="window.dashboard.setCountryPeriod('day')">Día</button>
+                    </div>
+                </div>
+                <div class="period-nav-controls">
+                    <button class="period-arrow" onclick="window.dashboard.navigateCountryPeriod(-1)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <span class="period-current" id="countryCurrentPeriod">Enero 2026</span>
+                    <button class="period-arrow" onclick="window.dashboard.navigateCountryPeriod(1)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                    <button class="period-today" onclick="window.dashboard.goToCountryToday()">Hoy</button>
+                </div>
+            </div>
+            
+            <!-- Calendarios del País -->
+            <div class="calendar-container" id="countryCalendars" style="display:none;">
+                <div class="calendar-card">
+                    <div class="calendar-header">
+                        <h3>Copilot Activity - México</h3>
+                        <button class="calendar-toggle" id="countryToggleWeekends1" onclick="window.dashboard.toggleCountryWeekends(1)">Show Weekends</button>
+                    </div>
+                    <div id="countryCopilotCalendar" class="calendar-grid-wrapper"></div>
+                    <div class="calendar-stats">
+                        <div class="calendar-stat"><span class="calendar-stat-label">Days active</span><span class="calendar-stat-value" id="countryDaysActive">0 / 0 Weekdays</span></div>
+                        <div class="calendar-stat"><span class="calendar-stat-label">Last activity</span><span class="calendar-stat-value" id="countryLastActivity">-</span></div>
+                        <div class="calendar-stat"><span class="calendar-stat-label">Total Users Tracked</span><span class="calendar-stat-value" id="countryUsersTracked">0</span></div>
+                    </div>
+                </div>
+                <div class="calendar-card">
+                    <div class="calendar-header">
+                        <h3>Commit and Copilot Activity - México</h3>
+                        <button class="calendar-toggle" id="countryToggleWeekends2" onclick="window.dashboard.toggleCountryWeekends(2)">Show Weekends</button>
+                    </div>
+                    <div id="countryCommitCalendar" class="calendar-grid-wrapper"></div>
+                    <div class="calendar-legend">
+                        <div class="calendar-legend-item"><div class="dot no-activity"></div><span>No Activity</span><span id="countryNoActivity">0 Weekdays</span></div>
+                        <div class="calendar-legend-item"><div class="dot copilot-or"></div><span>Copilot or Commits</span><span id="countryCopilotOr">0 Weekdays</span></div>
+                        <div class="calendar-legend-item"><div class="dot copilot-and"></div><span>Copilot and Commits</span><span id="countryCopilotAnd">0 Weekdays</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gráficas del País -->
+            <div class="charts-grid" id="countryChartsGrid" style="display:none;">
+                <!-- Distribución por Nivel -->
+                <div class="chart-card span-3">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Distribución por Nivel de Adopción</div>
+                            <div class="chart-subtitle">Clasificación de usuarios según uso de Copilot</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="countryAdoptionLevels"></canvas></div>
+                </div>
+                
+                <!-- Actividad por Día de la Semana -->
+                <div class="chart-card span-3">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Actividad por Día de la Semana</div>
+                            <div class="chart-subtitle">Commits promedio por día</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="countryWeeklyPattern"></canvas></div>
+                </div>
+                
+                <!-- Tendencia Mensual -->
+                <div class="chart-card span-6">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Tendencia de Adopción</div>
+                            <div class="chart-subtitle">Evolución mensual de usuarios activos y commits</div>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="countryMonthlyTrend"></canvas></div>
+                </div>
+            </div>
+            
+            <!-- Top 10 Usuarios -->
+            <div class="top-users-section" id="countryTopUsers" style="display:none;">
+                <div class="section-divider">
+                    <h2>Top 10 Usuarios Más Activos <span class="section-badge">PERÍODO SELECCIONADO</span></h2>
+                </div>
+                <div class="top-users-grid" id="countryTopUsersGrid"></div>
+            </div>
+        </div>
+        
+        <!-- PERSONAL VIEW - VISTA PERSONAL -->
+        <div id="personalView" class="view">
+            <div class="section-divider" id="personalHeader" style="display:none;">
+                <h2>Vista Personal <span class="section-badge">CALENDARIO INDIVIDUAL</span></h2>
+            </div>
+            
+            <!-- Perfil Personal -->
+            <div class="user-profile-expanded" id="personalProfile" style="display:none;">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="personalAvatar">--</div>
+                    <div class="profile-info">
+                        <h2 id="personalName">-</h2>
+                        <div class="profile-meta">
+                            <span id="personalPsid">PSID: -</span>
+                            <span id="personalRole">-</span>
+                            <span id="personalCountry">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- KPIs Personales -->
+            <div class="stats-grid" id="personalStatsGrid" style="display:none;grid-template-columns:repeat(3,1fr);">
+                <div class="stat-card">
+                    <div class="stat-icon"></div>
+                    <div class="stat-info"><div class="stat-value" id="personalTotalCommits">0</div><div class="stat-label">Total Commits</div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"></div>
+                    <div class="stat-info"><div class="stat-value" id="personalCopilotDays">0</div><div class="stat-label">Días con Copilot</div></div>
+                </div>
+                <div class="stat-card highlight">
+                    <div class="stat-icon"></div>
+                    <div class="stat-info"><div class="stat-value" id="personalAdoption">0%</div><div class="stat-label">Tasa de Adopción</div></div>
+                </div>
+            </div>
+            
+            <!-- Navegación por Período Personal -->
+            <div class="period-navigation" id="personalPeriodNav" style="display:none;">
+                <div class="period-nav-header">
+                    <span class="period-nav-label">Período de visualización:</span>
+                    <div class="period-nav-buttons">
+                        <button class="period-btn" data-period="year" onclick="window.dashboard.setPersonalPeriod('year')">Año</button>
+                        <button class="period-btn active" data-period="month" onclick="window.dashboard.setPersonalPeriod('month')">Mes</button>
+                        <button class="period-btn" data-period="week" onclick="window.dashboard.setPersonalPeriod('week')">Semana</button>
+                        <button class="period-btn" data-period="day" onclick="window.dashboard.setPersonalPeriod('day')">Día</button>
+                    </div>
+                </div>
+                <div class="period-nav-controls">
+                    <button class="period-arrow" onclick="window.dashboard.navigatePersonalPeriod(-1)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <span class="period-current" id="personalCurrentPeriod">Enero 2026</span>
+                    <button class="period-arrow" onclick="window.dashboard.navigatePersonalPeriod(1)">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                    <button class="period-today" onclick="window.dashboard.goToPersonalToday()">Hoy</button>
+                </div>
+            </div>
+            
+            <!-- Calendarios Personales -->
+            <div class="calendar-container" id="personalCalendars" style="display:none;">
+                <div class="calendar-card">
+                    <div class="calendar-header">
+                        <h3>Copilot Activity</h3>
+                        <button class="calendar-toggle" id="personalToggleWeekends1" onclick="window.dashboard.togglePersonalWeekends(1)">Show Weekends</button>
+                    </div>
+                    <div id="personalCopilotCalendar" class="calendar-grid-wrapper"></div>
+                    <div class="calendar-stats">
+                        <div class="calendar-stat"><span class="calendar-stat-label">Days active</span><span class="calendar-stat-value" id="personalDaysActive">0 / 0 Weekdays</span></div>
+                        <div class="calendar-stat"><span class="calendar-stat-label">Last activity</span><span class="calendar-stat-value" id="personalLastActivity">-</span></div>
+                        <div class="calendar-stat"><span class="calendar-stat-label">Days since activation</span><span class="calendar-stat-value" id="personalDaysSinceActivation">0 days</span></div>
+                    </div>
+                </div>
+                <div class="calendar-card">
+                    <div class="calendar-header">
+                        <h3>Commit and Copilot Activity</h3>
+                        <button class="calendar-toggle" id="personalToggleWeekends2" onclick="window.dashboard.togglePersonalWeekends(2)">Show Weekends</button>
+                    </div>
+                    <div id="personalCommitCalendar" class="calendar-grid-wrapper"></div>
+                    <div class="calendar-legend">
+                        <div class="calendar-legend-item"><div class="dot no-activity"></div><span>No Activity</span><span id="personalNoActivity">0 Weekdays</span></div>
+                        <div class="calendar-legend-item"><div class="dot copilot-or"></div><span>Copilot or Commits</span><span id="personalCopilotOr">0 Weekdays</span></div>
+                        <div class="calendar-legend-item"><div class="dot copilot-and"></div><span>Copilot and Commits</span><span id="personalCopilotAnd">0 Weekdays</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DISTRIBUTION VIEW - VISTA DISTRIBUCIÓN -->
+        <div id="distributionView" class="view">
+            <!-- Config Panel -->
+            <section class="config-panel" id="configDistribution">
+                <div class="config-row">
+                    <div class="config-field"><label>Fecha Inicio</label><input type="date" id="startDateDistribution" value="2024-10-01"></div>
+                    <div class="config-field"><label>Fecha Fin</label><input type="date" id="endDateDistribution"></div>
+                    <div class="config-field large">
+                        <label>Lista de PSIDs para Análisis</label>
+                        <textarea id="psidDistributionInput" placeholder="Ingrese los PSIDs del grupo a analizar..." rows="2"></textarea>
+                    </div>
+                    <div class="config-actions" style="flex-wrap:wrap;gap:0.5rem;">
+                        <label class="btn btn-secondary" style="cursor:pointer;">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Cargar CSV
+                            <input type="file" accept=".csv,.txt" onchange="window.dashboard.loadCSVFile(this,'distribution')" style="display:none;">
+                        </label>
+                        <button class="btn btn-secondary" onclick="window.dashboard.clearDistributionData()">Limpiar</button>
+                        <button class="btn btn-primary" onclick="window.dashboard.fetchDistributionData()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20v-8a7 7 0 0114 0v8M9 20v-5M15 20v-5M12 20v-8"/></svg>Analizar Distribución
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <div class="distribution-container" id="distributionContent" style="display:none;">
+                <!-- Header Elegante -->
+                <div class="dist-hero">
+                    <div class="dist-hero-content">
+                        <div class="dist-hero-title">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M5.5 20c0-5 2.5-15 6.5-15s6.5 10 6.5 15"/><circle cx="12" cy="8" r="2"/></svg>
+                            <div>
+                                <h2>Análisis de Distribución</h2>
+                                <p>Campana de Gauss · Distribución Normal · Análisis por Cuartiles</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="window.dashboard.openPPTXConfigModal()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                            Exportar Presentación
+                        </button>
+                    </div>
+                    <div class="dist-hero-stats">
+                        <div class="dist-hero-stat">
+                            <span class="dist-hero-stat-value" id="distTotalUsers">0</span>
+                            <span class="dist-hero-stat-label">Usuarios</span>
+                        </div>
+                        <div class="dist-hero-stat-divider"></div>
+                        <div class="dist-hero-stat">
+                            <span class="dist-hero-stat-value" id="distTotalCommits">0</span>
+                            <span class="dist-hero-stat-label">Total Commits</span>
+                        </div>
+                        <div class="dist-hero-stat-divider"></div>
+                        <div class="dist-hero-stat">
+                            <span class="dist-hero-stat-value" id="distMean">0</span>
+                            <span class="dist-hero-stat-label">Media (μ)</span>
+                        </div>
+                        <div class="dist-hero-stat-divider"></div>
+                        <div class="dist-hero-stat">
+                            <span class="dist-hero-stat-value" id="distStdDev">0</span>
+                            <span class="dist-hero-stat-label">Desv. Std (σ)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Campana de Gauss Principal -->
+                <div class="gauss-main-card">
+                    <div class="gauss-main-header">
+                        <div>
+                            <h3>Distribución Normal</h3>
+                            <p>Curva de densidad de probabilidad con percentiles y valores de commits</p>
+                        </div>
+                        <div class="gauss-main-metrics">
+                            <div class="gauss-metric">
+                                <span class="gauss-metric-label">Mediana</span>
+                                <span class="gauss-metric-value" id="distMedian">0</span>
+                            </div>
+                            <div class="gauss-metric">
+                                <span class="gauss-metric-label">Rango</span>
+                                <span class="gauss-metric-value" id="distRange">0-0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="gauss-visualization">
+                        <!-- Percentiles Bar -->
+                        <div class="percentile-bar">
+                            <div class="percentile-section p0-25" style="width:25%">
+                                <span class="percentile-label">0-25%</span>
+                                <span class="percentile-value" id="pct25Val">0</span>
+                            </div>
+                            <div class="percentile-section p25-50" style="width:25%">
+                                <span class="percentile-label">25-50%</span>
+                                <span class="percentile-value" id="pct50Val">0</span>
+                            </div>
+                            <div class="percentile-section p50-75" style="width:25%">
+                                <span class="percentile-label">50-75%</span>
+                                <span class="percentile-value" id="pct75Val">0</span>
+                            </div>
+                            <div class="percentile-section p75-100" style="width:25%">
+                                <span class="percentile-label">75-100%</span>
+                                <span class="percentile-value" id="pct100Val">0</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Canvas de la Campana -->
+                        <div class="gauss-canvas-wrapper">
+                            <canvas id="gaussBellCurve"></canvas>
+                        </div>
+                        
+                        <!-- Sigma Labels -->
+                        <div class="sigma-labels">
+                            <div class="sigma-label"><span>μ-3σ</span><span class="sigma-value" id="sigmaMinus3">0</span></div>
+                            <div class="sigma-label"><span>μ-2σ</span><span class="sigma-value" id="sigmaMinus2">0</span></div>
+                            <div class="sigma-label"><span>μ-1σ</span><span class="sigma-value" id="sigmaMinus1">0</span></div>
+                            <div class="sigma-label mu"><span>μ</span><span class="sigma-value" id="sigmaMu">0</span></div>
+                            <div class="sigma-label"><span>μ+1σ</span><span class="sigma-value" id="sigmaPlus1">0</span></div>
+                            <div class="sigma-label"><span>μ+2σ</span><span class="sigma-value" id="sigmaPlus2">0</span></div>
+                            <div class="sigma-label"><span>μ+3σ</span><span class="sigma-value" id="sigmaPlus3">0</span></div>
+                        </div>
+                        
+                        <!-- Distribution Legend -->
+                        <div class="gauss-legend">
+                            <div class="legend-item"><div class="legend-color" style="background:linear-gradient(135deg,#1E3A8A,#3B82F6)"></div><span>68.26% dentro de ±1σ</span></div>
+                            <div class="legend-item"><div class="legend-color" style="background:linear-gradient(135deg,#3B82F6,#60A5FA)"></div><span>95.44% dentro de ±2σ</span></div>
+                            <div class="legend-item"><div class="legend-color" style="background:linear-gradient(135deg,#60A5FA,#93C5FD)"></div><span>99.72% dentro de ±3σ</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cuartiles Cards -->
+                <div class="quartile-cards-grid">
+                    <div class="quartile-card-new q1" onclick="window.dashboard.showQuartile('q1')">
+                        <div class="quartile-card-header">
+                            <div class="quartile-icon-new">Q1</div>
+                            <div class="quartile-card-info">
+                                <span class="quartile-card-title">Bajo Rendimiento</span>
+                                <span class="quartile-card-range" id="q1RangeNew">0-0 commits</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-body">
+                            <div class="quartile-card-number" id="q1Count">0</div>
+                            <div class="quartile-card-meta">
+                                <span class="quartile-card-pct" id="q1Percent">0%</span>
+                                <span class="quartile-card-label">del equipo</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-bar"><div class="quartile-bar-fill" id="q1Bar" style="width:0%"></div></div>
+                    </div>
+                    
+                    <div class="quartile-card-new q2" onclick="window.dashboard.showQuartile('q2')">
+                        <div class="quartile-card-header">
+                            <div class="quartile-icon-new">Q2</div>
+                            <div class="quartile-card-info">
+                                <span class="quartile-card-title">Medio Bajo</span>
+                                <span class="quartile-card-range" id="q2RangeNew">0-0 commits</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-body">
+                            <div class="quartile-card-number" id="q2Count">0</div>
+                            <div class="quartile-card-meta">
+                                <span class="quartile-card-pct" id="q2Percent">0%</span>
+                                <span class="quartile-card-label">del equipo</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-bar"><div class="quartile-bar-fill" id="q2Bar" style="width:0%"></div></div>
+                    </div>
+                    
+                    <div class="quartile-card-new q3" onclick="window.dashboard.showQuartile('q3')">
+                        <div class="quartile-card-header">
+                            <div class="quartile-icon-new">Q3</div>
+                            <div class="quartile-card-info">
+                                <span class="quartile-card-title">Medio Alto</span>
+                                <span class="quartile-card-range" id="q3RangeNew">0-0 commits</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-body">
+                            <div class="quartile-card-number" id="q3Count">0</div>
+                            <div class="quartile-card-meta">
+                                <span class="quartile-card-pct" id="q3Percent">0%</span>
+                                <span class="quartile-card-label">del equipo</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-bar"><div class="quartile-bar-fill" id="q3Bar" style="width:0%"></div></div>
+                    </div>
+                    
+                    <div class="quartile-card-new q4" onclick="window.dashboard.showQuartile('q4')">
+                        <div class="quartile-card-header">
+                            <div class="quartile-icon-new">Q4</div>
+                            <div class="quartile-card-info">
+                                <span class="quartile-card-title">Alto Rendimiento</span>
+                                <span class="quartile-card-range" id="q4RangeNew">0+ commits</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-body">
+                            <div class="quartile-card-number" id="q4Count">0</div>
+                            <div class="quartile-card-meta">
+                                <span class="quartile-card-pct" id="q4Percent">0%</span>
+                                <span class="quartile-card-label">del equipo</span>
+                            </div>
+                        </div>
+                        <div class="quartile-card-bar"><div class="quartile-bar-fill" id="q4Bar" style="width:0%"></div></div>
+                    </div>
+                </div>
+                
+                <!-- Filtro de Cuartiles -->
+                <div class="quartile-filter">
+                    <span class="quartile-filter-label">Filtrar por:</span>
+                    <div class="quartile-filter-btns">
+                        <button class="qf-btn active" data-quartile="all" onclick="window.dashboard.showQuartile('all')">Todos</button>
+                        <button class="qf-btn q1" data-quartile="q1" onclick="window.dashboard.showQuartile('q1')">Q1</button>
+                        <button class="qf-btn q2" data-quartile="q2" onclick="window.dashboard.showQuartile('q2')">Q2</button>
+                        <button class="qf-btn q3" data-quartile="q3" onclick="window.dashboard.showQuartile('q3')">Q3</button>
+                        <button class="qf-btn q4" data-quartile="q4" onclick="window.dashboard.showQuartile('q4')">Q4</button>
+                    </div>
+                </div>
+                
+                <!-- Tabla de Usuarios -->
+                <div class="quartile-table-card">
+                    <div class="quartile-table-header">
+                        <div class="quartile-table-title">
+                            <h3 id="quartileTableTitle">Todos los Usuarios</h3>
+                            <span class="quartile-table-count" id="quartileTableCount">0 usuarios</span>
+                        </div>
+                    </div>
+                    <div class="quartile-table-wrapper">
+                        <table class="quartile-table" id="quartileTable">
+                            <thead>
+                                <tr>
+                                    <th style="width:50px">#</th>
+                                    <th>Usuario</th>
+                                    <th>PSID</th>
+                                    <th style="width:100px">Commits</th>
+                                    <th style="width:80px">Cuartil</th>
+                                    <th style="width:150px">Posición Relativa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quartileTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <!-- MONTHLY COMPARISON - Target Ranges (11-30 commits)              -->
+                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <div class="monthly-comparison-card" id="monthlyComparisonTargetCard" style="display:none;">
+                    <div class="monthly-comparison-header">
+                        <div class="monthly-comparison-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                            <div>
+                                <h3>Monthly Comparison - Target Ranges (11-30)</h3>
+                                <p>Evolución desde Enero/Febrero para usuarios en rangos 11-20 y 21-30 commits</p>
+                            </div>
+                        </div>
+                        <div class="monthly-comparison-stats">
+                            <div class="mc-stat">
+                                <span class="mc-stat-value" id="mcTargetUsers">0</span>
+                                <span class="mc-stat-label">Usuarios</span>
+                            </div>
+                            <div class="mc-stat improved">
+                                <span class="mc-stat-value" id="mcTargetImproved">0</span>
+                                <span class="mc-stat-label">📈 Mejoraron</span>
+                            </div>
+                            <div class="mc-stat declined">
+                                <span class="mc-stat-value" id="mcTargetDeclined">0</span>
+                                <span class="mc-stat-label">📉 Bajaron</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="monthly-comparison-table-wrapper">
+                        <table class="monthly-comparison-table" id="monthlyComparisonTargetTable">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>PSID</th>
+                                    <th>Ene</th>
+                                    <th>Feb</th>
+                                    <th>Actual</th>
+                                    <th>Δ desde Ene</th>
+                                    <th>Tendencia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyComparisonTargetBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <!-- MONTHLY COMPARISON - All Users                                  -->
+                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <div class="monthly-comparison-card" id="monthlyComparisonAllCard" style="display:none;">
+                    <div class="monthly-comparison-header">
+                        <div class="monthly-comparison-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                            <div>
+                                <h3>Monthly Comparison - All Users</h3>
+                                <p>Evolución desde Enero/Febrero para todos los usuarios del equipo</p>
+                            </div>
+                        </div>
+                        <div class="monthly-comparison-stats">
+                            <div class="mc-stat">
+                                <span class="mc-stat-value" id="mcAllUsers">0</span>
+                                <span class="mc-stat-label">Usuarios</span>
+                            </div>
+                            <div class="mc-stat improved">
+                                <span class="mc-stat-value" id="mcAllImproved">0</span>
+                                <span class="mc-stat-label">📈 Mejoraron</span>
+                            </div>
+                            <div class="mc-stat declined">
+                                <span class="mc-stat-value" id="mcAllDeclined">0</span>
+                                <span class="mc-stat-label">📉 Bajaron</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="monthly-comparison-table-wrapper">
+                        <table class="monthly-comparison-table" id="monthlyComparisonAllTable">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>PSID</th>
+                                    <th>Ene</th>
+                                    <th>Feb</th>
+                                    <th>Actual</th>
+                                    <th>Δ desde Ene</th>
+                                    <th>Tendencia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyComparisonAllBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- =============================================== -->
+    <!-- DORA METRICS VIEW - Lead Time to Deployment    -->
+    <!-- =============================================== -->
+    <div id="doraView" class="view">
+        <!-- Config Panel DORA -->
+        <section class="dora-config-panel" id="configDora">
+            <div class="dora-config-note" style="background:rgba(59,130,246,0.1);border-left:4px solid #3B82F6;padding:1rem;margin-bottom:1rem;border-radius:8px;">
+                <strong>📋 API de Changes:</strong> Ingresa la información de tu Business Unit y la jerarquía organizacional (Level 2-5) para filtrar los cambios correctamente.
+            </div>
+            <div class="dora-config-row" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+                <div class="dora-config-field">
+                    <label>Business Unit ID</label>
+                    <input type="text" id="doraBUId" placeholder="RTN07438" value="RTN07438">
+                </div>
+                <div class="dora-config-field">
+                    <label>Business Unit Name</label>
+                    <input type="text" id="doraBUName" placeholder="GPSTech RTP" value="GPSTech RTP">
+                </div>
+                <div class="dora-config-field">
+                    <label>Level 2 (Org)</label>
+                    <input type="text" id="doraLevel2" placeholder="CIB & HBEU Technology" value="CIB & HBEU Technology">
+                </div>
+                <div class="dora-config-field">
+                    <label>Level 3 (Org)</label>
+                    <input type="text" id="doraLevel3" placeholder="GPS Technology" value="GPS Technology">
+                </div>
+                <div class="dora-config-field">
+                    <label>Level 4 (Org)</label>
+                    <input type="text" id="doraLevel4" placeholder="GPSTech Domestic&Emerging" value="GPSTech Domestic&Emerging">
+                </div>
+                <div class="dora-config-field">
+                    <label>Level 5 (Org)</label>
+                    <input type="text" id="doraLevel5" placeholder="GPSTech RTP" value="GPSTech RTP">
+                </div>
+                <div class="dora-config-field">
+                    <label>Start Date</label>
+                    <input type="date" id="doraStartDate" value="2025-07-01">
+                </div>
+                <div class="dora-config-field">
+                    <label>End Date</label>
+                    <input type="date" id="doraEndDate" value="2026-01-31">
+                </div>
+            </div>
+            <div class="dora-config-row">
+                <div class="config-actions">
+                    <button class="btn btn-primary" onclick="window.dashboard.loadDORAData()" style="background:linear-gradient(135deg,#059669,#047857);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        Load DORA Metrics
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DORA Hero Section -->
+        <div class="dora-hero" id="doraHero" style="display:none;">
+            <div class="dora-hero-header">
+                <div class="dora-hero-title">
+                    <div class="dora-hero-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <div class="dora-hero-text">
+                        <h2>DORA Metrics Dashboard</h2>
+                        <p>Lead Time to Deployment | Deployment Frequency | Change Failure Rate | Mean Time to Recovery</p>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:1rem;">
+                    <button class="btn btn-primary" onclick="window.dashboard.exportDORAPPTX()" style="background:linear-gradient(135deg,#059669,#047857);padding:0.6rem 1.25rem;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                        Export Executive PPTX
+                    </button>
+                    <div class="dora-hero-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+                        <span id="doraTeamName">GPSTech RTP</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 4 DORA Metrics Cards -->
+            <div class="dora-metrics-grid">
+                <div class="dora-metric-card df">
+                    <div class="dora-metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                    </div>
+                    <div class="dora-metric-value" id="doraDF">--</div>
+                    <div class="dora-metric-label">Deployment Frequency</div>
+                    <div class="dora-metric-sublabel">Deployments per week</div>
+                    <div class="dora-metric-trend up" id="doraDFTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                        <span>Elite</span>
+                    </div>
+                </div>
+                
+                <div class="dora-metric-card lttd">
+                    <div class="dora-metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                    </div>
+                    <div class="dora-metric-value" id="doraLTTD">--</div>
+                    <div class="dora-metric-label">Lead Time to Deploy</div>
+                    <div class="dora-metric-sublabel">From commit to production</div>
+                    <div class="dora-metric-trend up" id="doraLTTDTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                        <span>High</span>
+                    </div>
+                </div>
+                
+                <div class="dora-metric-card cfr">
+                    <div class="dora-metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div class="dora-metric-value" id="doraCFR">--</div>
+                    <div class="dora-metric-label">Change Failure Rate</div>
+                    <div class="dora-metric-sublabel">Failed deployments %</div>
+                    <div class="dora-metric-trend up" id="doraCFRTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,18 13.5,8.5 8.5,13.5 1,6"/></svg>
+                        <span>Elite</span>
+                    </div>
+                </div>
+                
+                <div class="dora-metric-card mttr">
+                    <div class="dora-metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    </div>
+                    <div class="dora-metric-value" id="doraMTTR">--</div>
+                    <div class="dora-metric-label">Mean Time to Recovery</div>
+                    <div class="dora-metric-sublabel">Average recovery time</div>
+                    <div class="dora-metric-trend up" id="doraMTTRTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                        <span>High</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Performance Band -->
+            <div style="margin-top:1.5rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                    <span style="font-size:0.85rem;font-weight:600;">Overall DORA Performance</span>
+                    <span style="font-size:0.85rem;color:#059669;font-weight:600;" id="doraOverallLevel">High Performer</span>
+                </div>
+                <div class="dora-performance-band">
+                    <div class="dora-band low"></div>
+                    <div class="dora-band medium"></div>
+                    <div class="dora-band high" style="position:relative;">
+                        <div class="dora-current-marker" id="doraMarker" style="left:70%;color:#3B82F6;"></div>
+                    </div>
+                    <div class="dora-band elite"></div>
+                </div>
+                <div class="dora-band-labels">
+                    <span>Low</span>
+                    <span>Medium</span>
+                    <span>High</span>
+                    <span>Elite</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Copilot vs DORA Correlation -->
+        <div class="dora-correlation-box" id="doraCorrelation" style="display:none;">
+            <div class="dora-correlation-header">
+                <div class="dora-correlation-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </div>
+                <div class="dora-correlation-title">
+                    <h3>Copilot Usage vs DORA Metrics Correlation</h3>
+                    <p>Analyzing the impact of GitHub Copilot adoption on deployment performance</p>
+                </div>
+            </div>
+            <div class="dora-correlation-metrics">
+                <div class="dora-corr-metric">
+                    <div class="value" id="doraCorrCopilotUsers">--</div>
+                    <div class="label">Active Copilot Users</div>
+                </div>
+                <div class="dora-corr-metric">
+                    <div class="value" id="doraCorrLTTDImprovement">--</div>
+                    <div class="label">LTTD Improvement</div>
+                </div>
+                <div class="dora-corr-metric">
+                    <div class="value" id="doraCorrCFRReduction">--</div>
+                    <div class="label">CFR Reduction</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Insights Cards -->
+        <div class="dora-insight-cards" id="doraInsights" style="display:none;">
+            <div class="dora-insight-card positive">
+                <div class="dora-insight-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+                </div>
+                <div class="dora-insight-content">
+                    <h4>High Deployment Velocity</h4>
+                    <p id="doraInsight1">Team deploys multiple times per week, indicating strong CI/CD practices.</p>
+                </div>
+            </div>
+            <div class="dora-insight-card warning">
+                <div class="dora-insight-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div class="dora-insight-content">
+                    <h4>LTTD Optimization Opportunity</h4>
+                    <p id="doraInsight2">Consider automating more approval stages to reduce lead time further.</p>
+                </div>
+            </div>
+            <div class="dora-insight-card positive">
+                <div class="dora-insight-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <div class="dora-insight-content">
+                    <h4>Copilot Impact Detected</h4>
+                    <p id="doraInsight3">Teams with higher Copilot usage show 35% better LTTD metrics.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts Section -->
+        <div class="dora-section" id="doraChartsSection" style="display:none;">
+            <div class="dora-section-header">
+                <h2 class="dora-section-title">DORA Metrics Analysis <span class="dora-section-badge">DETAILED VIEW</span></h2>
+            </div>
+            
+            <div class="dora-charts-grid">
+                <!-- Lead Time Trend -->
+                <div class="dora-chart-card">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">Lead Time to Deploy Trend</div>
+                            <div class="dora-chart-subtitle">Average days from commit to production</div>
+                        </div>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraLTTDChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Deployment Frequency -->
+                <div class="dora-chart-card">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">Deployment Frequency</div>
+                            <div class="dora-chart-subtitle">Successful deployments per week</div>
+                        </div>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraDFChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Change Failure Rate -->
+                <div class="dora-chart-card">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">Change Failure Rate</div>
+                            <div class="dora-chart-subtitle">Percentage of failed deployments</div>
+                        </div>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraCFRChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- MTTR by Severity -->
+                <div class="dora-chart-card">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">MTTR by Incident Severity</div>
+                            <div class="dora-chart-subtitle">Recovery time in minutes</div>
+                        </div>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraMTTRChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Copilot vs LTTD Correlation -->
+                <div class="dora-chart-card full tall">
+                    <div class="dora-chart-header">
+                        <div>
+                            <div class="dora-chart-title">Copilot Adoption vs Lead Time Correlation</div>
+                            <div class="dora-chart-subtitle">Teams with higher Copilot usage vs their LTTD performance</div>
+                        </div>
+                        <span style="background:#059669;color:white;padding:0.25rem 0.75rem;border-radius:20px;font-size:0.75rem;">Correlation: 0.72</span>
+                    </div>
+                    <div class="dora-chart-container">
+                        <canvas id="doraCopilotCorrelationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Changes Table -->
+        <div class="dora-section" id="doraChangesSection" style="display:none;">
+            <div class="dora-section-header">
+                <h2 class="dora-section-title">Recent Changes <span class="dora-section-badge">CHANGE REQUESTS</span></h2>
+            </div>
+            
+            <div class="dora-table-card">
+                <div class="dora-table-header">
+                    <span class="dora-table-title">Latest Deployments</span>
+                    <button class="btn btn-secondary" style="padding:0.5rem 1rem;font-size:0.85rem;" onclick="window.dashboard.exportDORAData()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Export
+                    </button>
+                </div>
+                <div class="dora-table-wrapper">
+                    <table class="dora-table">
+                        <thead>
+                            <tr>
+                                <th>Change ID</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Requested By</th>
+                                <th>Lead Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doraChangesTable">
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">
+                                    Load data to see recent changes
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Outages/Incidents Table -->
+        <div class="dora-section" id="doraOutagesSection" style="display:none;">
+            <div class="dora-section-header">
+                <h2 class="dora-section-title">Incident History <span class="dora-section-badge">MTTR DATA</span></h2>
+            </div>
+            
+            <div class="dora-table-card">
+                <div class="dora-table-header">
+                    <span class="dora-table-title">Recent Outages & Recovery Times</span>
+                    <span style="font-size:0.85rem;color:var(--text-muted);" id="doraOutagesCount">7 incidents in period</span>
+                </div>
+                <div class="dora-table-wrapper">
+                    <table class="dora-table">
+                        <thead>
+                            <tr>
+                                <th>Incident ID</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                                <th>Priority</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doraOutagesTable">
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">
+                                    Load data to see incident history
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <!-- HELP SECTION - METRICS GUIDE                                                 -->
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <div class="view help-section" id="helpSection">
+        <div class="help-header">
+            <div class="help-header-content">
+                <div class="help-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+                </div>
+                <div>
+                    <h1 class="help-title">Metrics Guide</h1>
+                    <p class="help-subtitle">Guía completa para entender las métricas de GitHub Copilot Analytics</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="help-toc">
+            <h3>📚 Contenido</h3>
+            <div class="help-toc-grid">
+                <a href="#help-data-sources" class="help-toc-item">
+                    <span class="help-toc-number">1</span>
+                    <span>Fuentes de Datos</span>
+                </a>
+                <a href="#help-correlation" class="help-toc-item">
+                    <span class="help-toc-number">2</span>
+                    <span>Cálculo de Correlación</span>
+                </a>
+                <a href="#help-productivity" class="help-toc-item">
+                    <span class="help-toc-number">3</span>
+                    <span>Métricas de Productividad</span>
+                </a>
+                <a href="#help-adoption" class="help-toc-item">
+                    <span class="help-toc-number">4</span>
+                    <span>Niveles de Adopción</span>
+                </a>
+                <a href="#help-bulk" class="help-toc-item">
+                    <span class="help-toc-number">5</span>
+                    <span>Métricas de Equipo</span>
+                </a>
+                <a href="#help-examples" class="help-toc-item">
+                    <span class="help-toc-number">6</span>
+                    <span>Ejemplos Prácticos</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Section 1: Data Sources -->
+        <div class="help-card" id="help-data-sources">
+            <div class="help-card-header">
+                <span class="help-card-icon">📊</span>
+                <h2>1. Fuentes de Datos</h2>
+            </div>
+            <div class="help-card-body">
+                <p class="help-intro">El dashboard obtiene datos de dos APIs principales de HEET:</p>
+
+                <div class="help-data-grid">
+                    <div class="help-data-box">
+                        <div class="help-data-header api-seats">
+                            <span class="help-api-badge">API</span>
+                            <code>/copilot/v1/seats/{psid}</code>
+                        </div>
+                        <div class="help-data-content">
+                            <h4>Datos de Actividad Copilot</h4>
+                            <p>Indica qué días el usuario tuvo Copilot <strong>activo</strong> en su IDE.</p>
+                            <div class="help-data-example">
+                                <span class="help-label">Estructura:</span>
+                                <pre>activity: {
+  "2024-01-15": true,   // Copilot ACTIVO
+  "2024-01-16": false,  // Copilot INACTIVO
+  "2024-01-17": true    // Copilot ACTIVO
+}</pre>
+                            </div>
+                            <div class="help-note info">
+                                <strong>⚠️ Importante:</strong> <code>true</code> significa que Copilot estuvo habilitado y el usuario interactuó con sugerencias ese día.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="help-data-box">
+                        <div class="help-data-header api-commits">
+                            <span class="help-api-badge">API</span>
+                            <code>/source-code/v1/calendars/commits</code>
+                        </div>
+                        <div class="help-data-content">
+                            <h4>Datos de Commits</h4>
+                            <p>Cantidad de commits realizados por el usuario cada día.</p>
+                            <div class="help-data-example">
+                                <span class="help-label">Estructura:</span>
+                                <pre>commits: {
+  "2024-01-15": 5,   // 5 commits
+  "2024-01-16": 0,   // Sin commits
+  "2024-01-17": 12   // 12 commits
+}</pre>
+                            </div>
+                            <div class="help-note warning">
+                                <strong>📝 Nota:</strong> Un día sin registro en commits equivale a 0 commits.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Correlation Calculation -->
+        <div class="help-card" id="help-correlation">
+            <div class="help-card-header">
+                <span class="help-card-icon">🔗</span>
+                <h2>2. Cálculo de Correlación</h2>
+            </div>
+            <div class="help-card-body">
+                <p class="help-intro">El núcleo del análisis es clasificar cada día en 4 categorías basándose en la combinación de actividad Copilot y commits:</p>
+
+                <div class="help-correlation-grid">
+                    <div class="help-corr-box with-both">
+                        <div class="help-corr-icon">✅ + 📝</div>
+                        <h4>Días Con Ambos</h4>
+                        <p class="help-corr-condition">Copilot = <strong>true</strong> Y Commits > 0</p>
+                        <p class="help-corr-meaning">Días productivos CON asistencia de Copilot</p>
+                        <div class="help-corr-example">Ejemplo: Copilot activo + 5 commits</div>
+                    </div>
+
+                    <div class="help-corr-box only-copilot">
+                        <div class="help-corr-icon">✅ + ⭕</div>
+                        <h4>Solo Copilot</h4>
+                        <p class="help-corr-condition">Copilot = <strong>true</strong> Y Commits = 0</p>
+                        <p class="help-corr-meaning">Copilot activo pero sin producción de código</p>
+                        <div class="help-corr-example">Ejemplo: Revisando código, meetings, etc.</div>
+                    </div>
+
+                    <div class="help-corr-box only-commits">
+                        <div class="help-corr-icon">❌ + 📝</div>
+                        <h4>Solo Commits</h4>
+                        <p class="help-corr-condition">Copilot = <strong>false</strong> Y Commits > 0</p>
+                        <p class="help-corr-meaning">Productivo SIN Copilot (línea base)</p>
+                        <div class="help-corr-example">Ejemplo: 8 commits sin usar Copilot</div>
+                    </div>
+
+                    <div class="help-corr-box inactive">
+                        <div class="help-corr-icon">❌ + ⭕</div>
+                        <h4>Días Inactivos</h4>
+                        <p class="help-corr-condition">Copilot = <strong>false</strong> Y Commits = 0</p>
+                        <p class="help-corr-meaning">Sin actividad registrada</p>
+                        <div class="help-corr-example">Ejemplo: Vacaciones, fines de semana</div>
+                    </div>
+                </div>
+
+                <div class="help-formula-box">
+                    <h4>📐 Fórmulas de Cálculo</h4>
+                    <div class="help-formula-grid">
+                        <div class="help-formula">
+                            <span class="help-formula-name">Promedio CON Copilot</span>
+                            <code>avgWithCopilot = Σ(commits en días "Con Ambos") / count(días "Con Ambos")</code>
+                        </div>
+                        <div class="help-formula">
+                            <span class="help-formula-name">Promedio SIN Copilot</span>
+                            <code>avgWithoutCopilot = Σ(commits en días "Solo Commits") / count(días "Solo Commits")</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Productivity Metrics -->
+        <div class="help-card" id="help-productivity">
+            <div class="help-card-header">
+                <span class="help-card-icon">📈</span>
+                <h2>3. Métricas de Productividad</h2>
+            </div>
+            <div class="help-card-body">
+                <div class="help-metrics-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Métrica</th>
+                                <th>Fórmula</th>
+                                <th>Interpretación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Productivity Boost</strong></td>
+                                <td><code>((avgWith - avgWithout) / avgWithout) × 100</code></td>
+                                <td>
+                                    <span class="help-metric-meaning">% de mejora en productividad con Copilot</span>
+                                    <div class="help-metric-example">
+                                        Si avgWith=8 y avgWithout=5:<br>
+                                        Boost = ((8-5)/5)×100 = <strong>60%</strong>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Commits Adicionales</strong></td>
+                                <td><code>(avgWith - avgWithout) × días "Con Ambos"</code></td>
+                                <td>
+                                    <span class="help-metric-meaning">Commits extra atribuidos a Copilot</span>
+                                    <div class="help-metric-example">
+                                        Si diferencia=3 y días=20:<br>
+                                        Extra = 3 × 20 = <strong>60 commits</strong>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Eficiencia Diaria</strong></td>
+                                <td><code>totalCommits / díasConCommits</code></td>
+                                <td>
+                                    <span class="help-metric-meaning">Promedio de commits por día activo</span>
+                                    <div class="help-metric-example">
+                                        Si total=150 y días=30:<br>
+                                        Eficiencia = <strong>5 commits/día</strong>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>ROI (Return on Investment)</strong></td>
+                                <td><code>1 + (avgBoost / 100)</code></td>
+                                <td>
+                                    <span class="help-metric-meaning">Multiplicador de productividad</span>
+                                    <div class="help-metric-example">
+                                        Si boost=50%:<br>
+                                        ROI = 1 + 0.5 = <strong>1.5x</strong>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="help-note success">
+                    <strong>💡 Interpretación del Boost:</strong>
+                    <ul>
+                        <li><strong>0-20%:</strong> Mejora marginal, explorar más funciones de Copilot</li>
+                        <li><strong>20-50%:</strong> Mejora significativa, buen aprovechamiento</li>
+                        <li><strong>50%+:</strong> Mejora excepcional, usuario avanzado</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Adoption Levels -->
+        <div class="help-card" id="help-adoption">
+            <div class="help-card-header">
+                <span class="help-card-icon">🎯</span>
+                <h2>4. Niveles de Adopción</h2>
+            </div>
+            <div class="help-card-body">
+                <p class="help-intro">Los usuarios se clasifican según el porcentaje de días con Copilot activo:</p>
+
+                <div class="help-adoption-formula">
+                    <code>% Adopción = (días con Copilot activo / días totales en el período) × 100</code>
+                </div>
+
+                <div class="help-levels-grid">
+                    <div class="help-level power-user">
+                        <div class="help-level-header">
+                            <span class="help-level-icon">🏆</span>
+                            <span class="help-level-name">Power User</span>
+                        </div>
+                        <div class="help-level-range">≥ 70% adopción</div>
+                        <p>Usuario avanzado que aprovecha Copilot consistentemente. Máximo beneficio de la herramienta.</p>
+                    </div>
+
+                    <div class="help-level regular">
+                        <div class="help-level-header">
+                            <span class="help-level-icon">👤</span>
+                            <span class="help-level-name">Regular</span>
+                        </div>
+                        <div class="help-level-range">30% - 69% adopción</div>
+                        <p>Uso moderado de Copilot. Oportunidad de incrementar uso para mayor beneficio.</p>
+                    </div>
+
+                    <div class="help-level occasional">
+                        <div class="help-level-header">
+                            <span class="help-level-icon">⏰</span>
+                            <span class="help-level-name">Ocasional</span>
+                        </div>
+                        <div class="help-level-range">1% - 29% adopción</div>
+                        <p>Uso esporádico. Puede necesitar entrenamiento o soporte técnico.</p>
+                    </div>
+
+                    <div class="help-level inactive">
+                        <div class="help-level-header">
+                            <span class="help-level-icon">💤</span>
+                            <span class="help-level-name">Inactivo</span>
+                        </div>
+                        <div class="help-level-range">0% adopción</div>
+                        <p>Sin uso de Copilot en el período. Verificar licencia o configuración.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: Team Metrics -->
+        <div class="help-card" id="help-bulk">
+            <div class="help-card-header">
+                <span class="help-card-icon">👥</span>
+                <h2>5. Métricas de Equipo (Bulk)</h2>
+            </div>
+            <div class="help-card-body">
+                <p class="help-intro">Cuando cargas múltiples usuarios, estas métricas agregan los datos de todo el equipo:</p>
+
+                <div class="help-team-metrics">
+                    <div class="help-team-metric">
+                        <span class="help-team-icon">📊</span>
+                        <div class="help-team-content">
+                            <h4>Boost Promedio del Equipo</h4>
+                            <code>avgBoost = Σ(boost de cada usuario) / count(usuarios con boost válido)</code>
+                            <p>Solo considera usuarios que tienen días con Y sin Copilot (para comparación válida).</p>
+                        </div>
+                    </div>
+
+                    <div class="help-team-metric">
+                        <span class="help-team-icon">👥</span>
+                        <div class="help-team-content">
+                            <h4>Usuarios Activos</h4>
+                            <code>activeUsers = count(usuarios donde díasCopilot > 0)</code>
+                            <p>Usuarios que han usado Copilot al menos un día en el período.</p>
+                        </div>
+                    </div>
+
+                    <div class="help-team-metric">
+                        <span class="help-team-icon">📈</span>
+                        <div class="help-team-content">
+                            <h4>Timeline de Correlación</h4>
+                            <code>Por cada día: sum(commits con Copilot) vs sum(commits sin Copilot)</code>
+                            <p>Visualiza la distribución temporal de commits con y sin asistencia de AI.</p>
+                        </div>
+                    </div>
+
+                    <div class="help-team-metric">
+                        <span class="help-team-icon">📉</span>
+                        <div class="help-team-content">
+                            <h4>Distribución de Commits</h4>
+                            <table class="help-mini-table">
+                                <tr><td>Inactivos</td><td>0 commits</td></tr>
+                                <tr><td>Bajo</td><td>1-10 commits</td></tr>
+                                <tr><td>Medio</td><td>11-50 commits</td></tr>
+                                <tr><td>Alto</td><td>50+ commits</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 6: Practical Examples -->
+        <div class="help-card" id="help-examples">
+            <div class="help-card-header">
+                <span class="help-card-icon">💡</span>
+                <h2>6. Ejemplos Prácticos</h2>
+            </div>
+            <div class="help-card-body">
+                <div class="help-example-box">
+                    <h4>Ejemplo: Usuario "María García"</h4>
+                    <div class="help-example-data">
+                        <div class="help-example-input">
+                            <h5>Datos de entrada (30 días):</h5>
+                            <ul>
+                                <li>Días con Copilot activo: <strong>21 días</strong></li>
+                                <li>Días con commits: <strong>25 días</strong></li>
+                                <li>Total commits: <strong>150</strong></li>
+                                <li>Commits en días con Copilot: <strong>126</strong> (en 18 días)</li>
+                                <li>Commits en días sin Copilot: <strong>24</strong> (en 7 días)</li>
+                            </ul>
+                        </div>
+                        <div class="help-example-calc">
+                            <h5>Cálculos:</h5>
+                            <div class="help-calc-step">
+                                <span>1. Adopción:</span>
+                                <code>(21/30) × 100 = <strong>70%</strong> → Power User</code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>2. Avg con Copilot:</span>
+                                <code>126 / 18 = <strong>7.0 commits/día</strong></code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>3. Avg sin Copilot:</span>
+                                <code>24 / 7 = <strong>3.4 commits/día</strong></code>
+                            </div>
+                            <div class="help-calc-step highlight">
+                                <span>4. Productivity Boost:</span>
+                                <code>((7.0 - 3.4) / 3.4) × 100 = <strong>+105%</strong></code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>5. Commits adicionales:</span>
+                                <code>(7.0 - 3.4) × 18 = <strong>65 commits extra</strong></code>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="help-note success">
+                        <strong>📊 Interpretación:</strong> María es una Power User con un boost del 105%. Copilot le ayudó a generar aproximadamente 65 commits adicionales que no habría producido sin la herramienta.
+                    </div>
+                </div>
+
+                <div class="help-example-box">
+                    <h4>Ejemplo: Usuario "Carlos López"</h4>
+                    <div class="help-example-data">
+                        <div class="help-example-input">
+                            <h5>Datos de entrada (30 días):</h5>
+                            <ul>
+                                <li>Días con Copilot activo: <strong>5 días</strong></li>
+                                <li>Días con commits: <strong>22 días</strong></li>
+                                <li>Total commits: <strong>88</strong></li>
+                                <li>Commits en días con Copilot: <strong>25</strong> (en 5 días)</li>
+                                <li>Commits en días sin Copilot: <strong>63</strong> (en 17 días)</li>
+                            </ul>
+                        </div>
+                        <div class="help-example-calc">
+                            <h5>Cálculos:</h5>
+                            <div class="help-calc-step">
+                                <span>1. Adopción:</span>
+                                <code>(5/30) × 100 = <strong>17%</strong> → Ocasional</code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>2. Avg con Copilot:</span>
+                                <code>25 / 5 = <strong>5.0 commits/día</strong></code>
+                            </div>
+                            <div class="help-calc-step">
+                                <span>3. Avg sin Copilot:</span>
+                                <code>63 / 17 = <strong>3.7 commits/día</strong></code>
+                            </div>
+                            <div class="help-calc-step highlight">
+                                <span>4. Productivity Boost:</span>
+                                <code>((5.0 - 3.7) / 3.7) × 100 = <strong>+35%</strong></code>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="help-note warning">
+                        <strong>📋 Recomendación:</strong> Carlos muestra un boost del 35% cuando usa Copilot, pero su adopción es baja (17%). Incrementar su uso de Copilot podría mejorar significativamente su productividad.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Reference Card -->
+        <div class="help-card help-quick-ref">
+            <div class="help-card-header">
+                <span class="help-card-icon">⚡</span>
+                <h2>Referencia Rápida</h2>
+            </div>
+            <div class="help-card-body">
+                <div class="help-quick-grid">
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Boost Positivo</span>
+                        <span class="help-quick-meaning">Más productivo CON Copilot</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Boost Negativo</span>
+                        <span class="help-quick-meaning">Más productivo SIN Copilot (revisar uso)</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Boost = 0%</span>
+                        <span class="help-quick-meaning">Sin diferencia medible</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">ROI > 1.0</span>
+                        <span class="help-quick-meaning">Retorno positivo de la inversión</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Power User ≥70%</span>
+                        <span class="help-quick-meaning">Alta adopción y consistencia</span>
+                    </div>
+                    <div class="help-quick-item">
+                        <span class="help-quick-label">Días Inactivos altos</span>
+                        <span class="help-quick-meaning">Considerar fines de semana/vacaciones</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- END help-section -->
+
+        </main><!-- END main-content -->
+
+        <!-- GLOBAL FOOTER -->
+        <footer class="app-footer">
+            Made with <span class="heart">&#10084;</span> love & passion by <span class="highlight">Engineering Excellence</span>
+        </footer>
+    </div><!-- END main-wrapper -->
+    </div><!-- END app-container -->
+
+    <!-- Modal de Configuración PPTX -->
+    <div id="pptxConfigModal" class="pptx-modal" style="display:none;">
+        <div class="pptx-modal-overlay" onclick="window.dashboard.closePPTXConfigModal()"></div>
+        <div class="pptx-modal-content">
+            <div class="pptx-modal-header">
+                <h2>⚙️ Configurar Presentación</h2>
+                <button class="pptx-modal-close" onclick="window.dashboard.closePPTXConfigModal()">&times;</button>
+            </div>
+            <div class="pptx-modal-body">
+                <p class="pptx-modal-desc">Ajusta los valores de commits por mes. Los datos se recalcularán automáticamente (se reducirán usuarios con 0 commits si es necesario).</p>
+                <div id="pptxMonthsConfig" class="pptx-months-grid">
+                    <!-- Se llena dinámicamente -->
+                </div>
+                <div class="pptx-modal-summary">
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Total Commits Original:</span>
+                        <span class="pptx-summary-value" id="pptxOriginalTotal">0</span>
+                    </div>
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Total Commits Ajustado:</span>
+                        <span class="pptx-summary-value pptx-adjusted" id="pptxAdjustedTotal">0</span>
+                    </div>
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Usuarios a remover (0 commits):</span>
+                        <span class="pptx-summary-value pptx-removed" id="pptxUsersRemoved">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="pptx-modal-footer">
+                <button class="btn btn-secondary" onclick="window.dashboard.resetPPTXConfig()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    Restaurar Original
+                </button>
+                <button class="btn btn-primary" onclick="window.dashboard.generatePPTXWithConfig()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Generar Presentación
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MODAL PPTX PAÍS -->
+    <div id="countryPPTXModal" class="pptx-modal" style="display:none;">
+        <div class="pptx-modal-overlay" onclick="window.dashboard.closeCountryPPTXModal()"></div>
+        <div class="pptx-modal-content">
+            <div class="pptx-modal-header">
+                <h2>Exportar Presentación País</h2>
+                <button class="pptx-modal-close" onclick="window.dashboard.closeCountryPPTXModal()">&times;</button>
+            </div>
+            <div class="pptx-modal-body">
+                <p class="pptx-modal-desc">Configura el período y genera la presentación ejecutiva con los datos del país.</p>
+                
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                    <div class="config-field">
+                        <label>Fecha Inicio</label>
+                        <input type="date" id="countryPPTXStartDate" onchange="window.dashboard.updateCountryPPTXSummary()">
+                    </div>
+                    <div class="config-field">
+                        <label>Fecha Fin</label>
+                        <input type="date" id="countryPPTXEndDate" onchange="window.dashboard.updateCountryPPTXSummary()">
+                    </div>
+                </div>
+                
+                <div class="pptx-modal-summary" style="grid-template-columns:repeat(4,1fr);">
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Total Usuarios</span>
+                        <span class="pptx-summary-value" id="countryPPTXTotalUsers">0</span>
+                    </div>
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Usuarios Activos</span>
+                        <span class="pptx-summary-value" style="color:#059669;" id="countryPPTXActiveUsers">0</span>
+                    </div>
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Total Commits</span>
+                        <span class="pptx-summary-value" style="color:#2563EB;" id="countryPPTXTotalCommits">0</span>
+                    </div>
+                    <div class="pptx-summary-item">
+                        <span class="pptx-summary-label">Adopción</span>
+                        <span class="pptx-summary-value" style="color:#059669;" id="countryPPTXAdoption">0%</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top:20px;padding:16px;background:var(--bg-secondary);border-radius:12px;border-left:4px solid #2563EB;">
+                    <h4 style="margin:0 0 8px 0;color:var(--text-primary);font-size:0.9rem;">La presentación incluirá:</h4>
+                    <ul style="margin:0;padding-left:20px;color:var(--text-secondary);font-size:0.85rem;line-height:1.6;">
+                        <li>Portada ejecutiva con métricas clave</li>
+                        <li>Dashboard con KPIs y distribución por rangos</li>
+                        <li>Top 10 performers con ranking</li>
+                        <li>Gráfica de tendencia mensual</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pptx-modal-footer">
+                <button class="btn btn-secondary" onclick="window.dashboard.closeCountryPPTXModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="window.dashboard.generateCountryPPTX()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Generar Presentación
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- App Entry Point (ES6 Module) -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

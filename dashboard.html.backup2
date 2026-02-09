@@ -343,8 +343,8 @@
         .home-stat-card.streak{--stat-color:#F59E0B;--stat-bg:rgba(245,158,11,0.1)}
         .home-stat-card.rank{--stat-color:#8B5CF6;--stat-bg:rgba(139,92,246,0.1)}
         
-        .home-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;width:100%}
-        .home-grid-full{grid-column:span 2}
+        .home-grid{display:grid;grid-template-columns:1fr;gap:1.5rem;width:100%}
+        .home-grid-full{grid-column:span 1}
         
         .home-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow-card);width:100%;box-sizing:border-box}
         .home-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border-color)}
@@ -353,11 +353,11 @@
         .home-card-action{font-size:0.8rem;color:var(--hsbc-red);cursor:pointer;display:flex;align-items:center;gap:0.25rem;transition:color 0.2s}
         .home-card-action:hover{color:var(--hsbc-red-light)}
         
-        .activity-chart-container{height:200px;position:relative;width:100%}
+        .activity-chart-container{height:280px;position:relative;width:100%}
         .activity-chart-container canvas{max-width:100%!important}
         .no-data-message{pointer-events:none}
-        
-        .quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem}
+
+        .quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
         .quick-action{display:flex;align-items:center;gap:0.75rem;padding:1rem;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;transition:all 0.2s ease}
         .quick-action:hover{background:var(--bg-card-hover);border-color:var(--border-hover);transform:translateX(4px);box-shadow:0 4px 12px rgba(0,0,0,0.1)}
         .quick-action:active{transform:translateX(2px)}
