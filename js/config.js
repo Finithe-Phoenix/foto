@@ -5,6 +5,10 @@
 // ⚠️ PEGA TU TOKEN AQUÍ (entre las comillas):
 export const HEET_API_TOKEN = 'PEGA_TU_TOKEN_AQUI';
 
+// ⚠️ AUTHORIZATION HEADER PARA HEET (sin "Bearer" si usas usuario, ej: "DanielGonzalez"):
+// Este valor se envía en el header: authorization
+export const HEET_API_AUTHORIZATION = 'PEGA_TU_AUTORIZACION_AQUI';
+
 // Nombre de aplicación para HEET API (no cambiar)
 export const HEET_APP_NAME = 'api-docs';
 

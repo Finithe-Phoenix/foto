@@ -45,6 +45,27 @@ import { fetchCountryData, toggleCountryWeekends, clearCountryData, openCountryP
 import { fetchDistributionData, generateDistributionPPTX } from './api/distribution.js';
 import { fetchQuickstatsData, setQuickstatsPreset, exportQuickstatsCSV } from './api/quickstats.js';
 import { loadDORAData, exportDORAData, exportDORAPPTX, initDORACharts } from './api/dora.js';
+import {
+    loadReleaseFreqData,
+    loadReleaseFreqDataFromPayload,
+    loadReleaseFreqMetricsFromPayload,
+    loadReleaseFreqSscMetricsFromPayload,
+    loadReleaseFreqV1Payload,
+    loadReleaseFreqV1ChangesPayload,
+    loadReleaseFreqPodsMetricsPayload,
+    loadReleaseFreqPodPayload,
+    loadReleaseFreqPodMembersPayload,
+    loadReleaseFreqPodChangesPayload,
+    loadReleaseFreqPodsPayload,
+    generateReleaseFreqPPTX,
+    fetchReleaseFreqPodById,
+    fetchReleaseFreqPodMembersById,
+    fetchReleaseFreqPodChangesById,
+    fetchReleaseFreqChangeById,
+    fetchReleaseFreqV1ChangesByMonth,
+    toggleRFChart,
+    exportReleaseFreqCSV
+} from './api/release-frequency.js';
 import { cancelCurrentFetch } from './api/user.js';
 
 // PPTX
@@ -56,8 +77,8 @@ import { generatePPTX, generateExecutivePPTX } from './pptx-generators.js';
 // ═══════════════════════════════════════════════════════════════
 
 // Importar y re-exportar el estado compartido desde data-store
-import { appState, allData, personalData, countryData, distributionData, quickstatsData, doraData } from './data-store.js';
-export { appState, allData, personalData, countryData, distributionData, quickstatsData, doraData };
+import { appState, allData, personalData, countryData, distributionData, quickstatsData, doraData, releaseFreqData } from './data-store.js';
+export { appState, allData, personalData, countryData, distributionData, quickstatsData, doraData, releaseFreqData };
 
 // ═══════════════════════════════════════════════════════════════
 // INICIALIZACIÓN
@@ -344,6 +365,25 @@ window.dashboard = {
     fetchDistributionData,
     fetchQuickstatsData,
     loadDORAData,
+    loadReleaseFreqData,
+    loadReleaseFreqDataFromPayload,
+    loadReleaseFreqMetricsFromPayload,
+    loadReleaseFreqSscMetricsFromPayload,
+    loadReleaseFreqV1Payload,
+    loadReleaseFreqV1ChangesPayload,
+    loadReleaseFreqPodsMetricsPayload,
+    loadReleaseFreqPodPayload,
+    loadReleaseFreqPodMembersPayload,
+    loadReleaseFreqPodChangesPayload,
+    loadReleaseFreqPodsPayload,
+    fetchReleaseFreqPodById,
+    fetchReleaseFreqPodMembersById,
+    fetchReleaseFreqPodChangesById,
+    fetchReleaseFreqChangeById,
+    fetchReleaseFreqV1ChangesByMonth,
+    toggleRFChart,
+    generateReleaseFreqPPTX,
+    exportReleaseFreqCSV,
 
     // Charts
     refreshIndividualCharts,
@@ -362,7 +402,8 @@ window.dashboard = {
     countryData,
     distributionData,
     quickstatsData,
-    doraData
+    doraData,
+    releaseFreqData
 };
 
 // ═══════════════════════════════════════════════════════════════

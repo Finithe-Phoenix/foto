@@ -14,7 +14,8 @@ export function updateBreadcrumb(view) {
         'country': 'Country Overview',
         'personal': 'My Calendar',
         'distribution': 'Distribution',
-        'dora': 'DORA Metrics'
+        'dora': 'DORA Metrics',
+        'releaseFreq': 'Release Frequency'
     };
 
     const el = document.getElementById('breadcrumbCurrent');

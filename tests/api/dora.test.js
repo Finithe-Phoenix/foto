@@ -60,7 +60,7 @@ describe('DORA API Module', () => {
         it('debe mostrar error si no hay datos DORA', async () => {
             global.doraData.changes = [];
 
-            await exportDORAPPPTX();
+            await exportDORAPPTX();
 
             expect(global.showToast).toHaveBeenCalledWith(
                 expect.stringContaining('datos DORA'),

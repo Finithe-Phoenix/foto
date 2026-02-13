@@ -42,7 +42,7 @@ foto/
 │   ├── config.js                       # Configuración (tokens, URLs, constantes)
 │   ├── cache.js                        # Sistema IndexedDB (2.8KB)
 │   ├── network.js                      # Retry, concurrency (2.7KB)
-│   ├── auth.js                         # Login/logout + BYPASS (8.0KB) ⚠️
+│   ├── auth.js                         # Login/logout + BYPASS (8.0KB) ⚠️ 
 │   ├── utils.js                        # Helpers (1.4KB)
 │   ├── charts.js                       # Chart.js (36KB, 965 líneas)
 │   ├── pptx.js                         # Config PPTX (7.3KB)

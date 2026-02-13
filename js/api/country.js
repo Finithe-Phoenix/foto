@@ -9,6 +9,43 @@ import { countryData } from '../data-store.js';
 // Variables globales para mostrar fines de semana
 let showCountryWeekends = false;
 
+function ensureCountryDataShape(data) {
+    const safeData = data && typeof data === 'object' ? data : {};
+    if (!Array.isArray(safeData.users)) safeData.users = [];
+    if (!safeData.commits || typeof safeData.commits !== 'object') safeData.commits = {};
+    if (!safeData.activity || typeof safeData.activity !== 'object') safeData.activity = {};
+    return safeData;
+}
+
+function getCountryDataState() {
+    if (globalThis.countryData && typeof globalThis.countryData === 'object') {
+        return ensureCountryDataShape(globalThis.countryData);
+    }
+    return ensureCountryDataShape(countryData);
+}
+
+function resetCountryDataState() {
+    const state = getCountryDataState();
+    state.users = [];
+    state.commits = {};
+    state.activity = {};
+    return state;
+}
+
+function getRuntimeCountryI18n() {
+    return globalThis.i18n || { currentLang: 'en' };
+}
+
+function getCountryPptxConfig() {
+    const config = globalThis.countryPPTXConfig;
+    if (config && typeof config === 'object') return config;
+    return { startDate: '', endDate: '' };
+}
+
+function getCountryPptxCtor() {
+    return globalThis.PptxGenJS || globalThis.window?.PptxGenJS || null;
+}
+
 // Variable global para datos de país
 // TODO: Refactorizar para eliminar dependencia de variables globales
 // countryData: { users: [], commits: {}, activity: {} }
@@ -46,7 +83,7 @@ export async function fetchCountryData() {
     });
 
     // TODO: countryData es una variable global
-    countryData = { users: [], commits: {}, activity: {} };
+    const countryState = resetCountryDataState();
 
     const startTime = Date.now();
 
@@ -78,24 +115,24 @@ export async function fetchCountryData() {
             if (result) {
                 const { psid, userData, commitsData } = result;
                 if (userData) {
-                    countryData.users.push({
+                    countryState.users.push({
                         psid,
                         name: userData.name || psid,
                         role: userData.role || 'Developer',
                         country: userData.country || 'México'
                     });
-                    countryData.activity[psid] = userData.activity || {};
+                    countryState.activity[psid] = userData.activity || {};
                 } else {
-                    countryData.users.push({ psid, name: psid, role: 'Developer', country: 'México' });
-                    countryData.activity[psid] = {};
+                    countryState.users.push({ psid, name: psid, role: 'Developer', country: 'México' });
+                    countryState.activity[psid] = {};
                 }
-                countryData.commits[psid] = commitsData?.[psid] || {};
+                countryState.commits[psid] = commitsData?.[psid] || {};
             }
         });
 
         const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
         updateCountryView();
-        showToast(`${countryData.users.length} usuarios cargados en ${totalTime}s`);
+        showToast(`${countryState.users.length} usuarios cargados en ${totalTime}s`);
 
     } catch (e) {
         showToast('Error al cargar datos: ' + e.message, 'error');
@@ -120,6 +157,8 @@ export async function fetchCountryDataForPeriod(startDate, endDate) {
  */
 export function updateCountryView() {
     // TODO: countryData, countryCharts son variables globales
+    const countryState = getCountryDataState();
+
     // Mostrar secciones
     document.getElementById('countryHeader').style.display = 'block';
     document.getElementById('countryStatsGrid').style.display = 'grid';
@@ -134,7 +173,7 @@ export function updateCountryView() {
     // Datos por usuario para Top 10
     const userStats = {};
 
-    Object.entries(countryData.commits).forEach(([psid, commits]) => {
+    Object.entries(countryState.commits).forEach(([psid, commits]) => {
         if (!userStats[psid]) userStats[psid] = { commits: 0, copilotDays: 0, activeDays: 0 };
         Object.entries(commits).forEach(([date, count]) => {
             allDates.add(date);
@@ -146,7 +185,7 @@ export function updateCountryView() {
         });
     });
 
-    Object.entries(countryData.activity).forEach(([psid, activity]) => {
+    Object.entries(countryState.activity).forEach(([psid, activity]) => {
         if (!userStats[psid]) userStats[psid] = { commits: 0, copilotDays: 0, activeDays: 0 };
         Object.entries(activity).forEach(([date, active]) => {
             allDates.add(date);
@@ -159,10 +198,10 @@ export function updateCountryView() {
     });
 
     // Calcular métricas
-    const totalUsers = countryData.users.length;
+    const totalUsers = countryState.users.length;
     const activeUsers = new Set();
-    Object.keys(countryData.activity).forEach(psid => {
-        if (Object.values(countryData.activity[psid]).some(v => v)) activeUsers.add(psid);
+    Object.keys(countryState.activity).forEach(psid => {
+        if (Object.values(countryState.activity[psid]).some(v => v)) activeUsers.add(psid);
     });
 
     let totalCommits = 0, daysWithCopilot = 0, daysWithCommits = 0, daysWithBoth = 0, totalDays = 0;
@@ -262,7 +301,7 @@ export function toggleCountryWeekends() {
  */
 export function clearCountryData() {
     // TODO: countryData, countryCharts son variables globales
-    countryData = { users: [], commits: {}, activity: {} };
+    resetCountryDataState();
     window.countryDailyData = null;
     window.countrySortedDates = null;
     window.countryCurrentDate = null;
@@ -307,7 +346,10 @@ export function openCountryPPTXConfigModal() {
  * Cierra modal de configuración PPTX
  */
 export function closeCountryPPTXModal() {
-    document.getElementById('countryPPTXModal').style.display = 'none';
+    const modal = document.getElementById('countryPPTXModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
 }
 
 /**
@@ -325,26 +367,48 @@ export function updateCountryPPTXSummary() {
  * showToast, loadScript, closeCountryPPTXModal, i18n, PptxGenJS
  */
 export async function generateCountryPPTX() {
-    closeCountryPPTXModal();
-    showLoadingProgress({
+    const closeModal = typeof globalThis.closeCountryPPTXModal === 'function'
+        ? globalThis.closeCountryPPTXModal
+        : closeCountryPPTXModal;
+    const showLoading = typeof globalThis.showLoadingProgress === 'function'
+        ? globalThis.showLoadingProgress
+        : null;
+    const hideLoading = typeof globalThis.hideLoadingProgress === 'function'
+        ? globalThis.hideLoadingProgress
+        : null;
+    const notify = typeof globalThis.showToast === 'function'
+        ? globalThis.showToast
+        : null;
+    const runtimeI18n = getRuntimeCountryI18n();
+    const countryState = getCountryDataState();
+    const countryPptxConfig = getCountryPptxConfig();
+
+    closeModal();
+    showLoading?.({
         totalItems: 5,
         showDetails: true,
-        initialPhrase: i18n.currentLang === 'es' ? 'Generando presentación del país...' :
-                       i18n.currentLang === 'zh' ? '生成国家报告...' :
+        initialPhrase: runtimeI18n.currentLang === 'es' ? 'Generando presentación del país...' :
+                       runtimeI18n.currentLang === 'zh' ? '生成国家报告...' :
                        'Generating country presentation...'
     });
 
     try {
-        await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+        if (typeof globalThis.loadScript === 'function') {
+            await globalThis.loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+        }
 
-        const pptx = new PptxGenJS();
+        const PptxCtor = getCountryPptxCtor();
+        if (!PptxCtor) {
+            throw new Error('PptxGenJS no está disponible');
+        }
+        const pptx = new PptxCtor();
         pptx.layout = 'LAYOUT_WIDE';
         pptx.author = 'HSBC México - GPS DOME';
         pptx.title = 'GitHub Copilot - Reporte País';
         pptx.subject = 'Análisis de Adopción';
 
-        const startDate = countryPPTXConfig.startDate;
-        const endDate = countryPPTXConfig.endDate;
+        const startDate = countryPptxConfig.startDate;
+        const endDate = countryPptxConfig.endDate;
 
         // Colores corporativos PREMIUM
         const C = {
@@ -370,13 +434,13 @@ export async function generateCountryPPTX() {
         };
 
         // Calcular datos
-        const allUsers = countryData.users;
+        const allUsers = countryState.users;
         const totalUsers = allUsers.length;
 
         // Calcular commits por usuario en el período
         const userCommitsMap = {};
         allUsers.forEach(user => {
-            const userCommits = countryData.commits[user.psid] || {};
+            const userCommits = countryState.commits[user.psid] || {};
             let total = 0;
             Object.entries(userCommits).forEach(([date, count]) => {
                 if (date >= startDate && date <= endDate) {
@@ -423,7 +487,7 @@ export async function generateCountryPPTX() {
         const monthlyData = {};
         const monthlyUsers = {};
         allUsers.forEach(user => {
-            const userCommits = countryData.commits[user.psid] || {};
+            const userCommits = countryState.commits[user.psid] || {};
             Object.entries(userCommits).forEach(([date, count]) => {
                 if (date >= startDate && date <= endDate) {
                     const d = new Date(date + 'T00:00:00');
@@ -744,13 +808,13 @@ export async function generateCountryPPTX() {
         // Guardar
         const fileName = `Copilot_Pais_${startDate}_${endDate}.pptx`;
         await pptx.writeFile({ fileName });
-        showToast(`Presentación generada: ${fileName}`);
+        notify?.(`Presentación generada: ${fileName}`);
 
     } catch (e) {
         console.error('Error PPTX País:', e);
-        showToast('Error: ' + e.message, 'error');
+        notify?.('Error: ' + e.message, 'error');
     } finally {
-        hideLoadingProgress();
+        hideLoading?.();
     }
 }
 

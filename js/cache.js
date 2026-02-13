@@ -5,18 +5,58 @@
 import { CACHE_CONFIG } from './config.js';
 
 let cacheDB = null;
+let useMemoryCache = false;
+const memoryCache = new Map();
+
+function getFromMemoryCache(key) {
+    const entry = memoryCache.get(key);
+    if (!entry) return null;
+    if ((Date.now() - entry.timestamp) >= CACHE_CONFIG.TTL_MS) {
+        memoryCache.delete(key);
+        return null;
+    }
+    return entry.data;
+}
 
 export async function initCacheDB() {
+    if (useMemoryCache) return null;
     if (cacheDB) return cacheDB;
+    if (!globalThis.indexedDB || typeof globalThis.indexedDB.open !== 'function') {
+        useMemoryCache = true;
+        return null;
+    }
+
     return new Promise((resolve, reject) => {
-        const request = indexedDB.open(CACHE_CONFIG.DB_NAME, CACHE_CONFIG.DB_VERSION);
+        let settled = false;
+        const settle = (value) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
+            resolve(value);
+        };
+
+        let request;
+        try {
+            request = indexedDB.open(CACHE_CONFIG.DB_NAME, CACHE_CONFIG.DB_VERSION);
+        } catch (error) {
+            useMemoryCache = true;
+            settle(null);
+            return;
+        }
+
+        const timeoutId = setTimeout(() => {
+            useMemoryCache = true;
+            settle(null);
+        }, 100);
+
         request.onerror = () => {
             console.warn('[Cache] IndexedDB no disponible, usando memoria');
-            resolve(null);
+            useMemoryCache = true;
+            settle(null);
         };
         request.onsuccess = () => {
             cacheDB = request.result;
-            resolve(cacheDB);
+            settle(cacheDB);
         };
         request.onupgradeneeded = (e) => {
             const db = e.target.result;
@@ -29,7 +69,7 @@ export async function initCacheDB() {
 
 export async function getCachedData(key) {
     const db = await initCacheDB();
-    if (!db) return null;
+    if (!db) return getFromMemoryCache(key);
     return new Promise((resolve) => {
         try {
             const tx = db.transaction(CACHE_CONFIG.STORE_NAME, 'readonly');
@@ -53,7 +93,10 @@ export async function getCachedData(key) {
 
 export async function setCachedData(key, data) {
     const db = await initCacheDB();
-    if (!db) return;
+    if (!db) {
+        memoryCache.set(key, { key, data, timestamp: Date.now() });
+        return;
+    }
     try {
         const tx = db.transaction(CACHE_CONFIG.STORE_NAME, 'readwrite');
         const store = tx.objectStore(CACHE_CONFIG.STORE_NAME);
@@ -65,7 +108,10 @@ export async function setCachedData(key, data) {
 
 export async function clearCache() {
     const db = await initCacheDB();
-    if (!db) return;
+    if (!db) {
+        memoryCache.clear();
+        return;
+    }
     try {
         const tx = db.transaction(CACHE_CONFIG.STORE_NAME, 'readwrite');
         const store = tx.objectStore(CACHE_CONFIG.STORE_NAME);

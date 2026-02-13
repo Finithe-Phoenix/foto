@@ -47,7 +47,7 @@ export function switchView(v) {
         });
 
         // Hide ALL views including home and help
-        const allViews = ['home', 'individual', 'bulk', 'quickstats', 'country', 'personal', 'distribution', 'dora'];
+        const allViews = ['home', 'individual', 'bulk', 'quickstats', 'country', 'personal', 'distribution', 'dora', 'releaseFreq'];
         allViews.forEach(view => {
             const el = document.getElementById(`${view}View`);
             if (el) el.style.display = 'none';
@@ -68,7 +68,7 @@ export function switchView(v) {
         }
 
         // Hide all config panels
-        const configPanels = ['configIndividual', 'configBulk', 'configCountry', 'configPersonal', 'configDistribution', 'configDora'];
+        const configPanels = ['configIndividual', 'configBulk', 'configCountry', 'configPersonal', 'configDistribution', 'configDora', 'configReleaseFreq'];
         configPanels.forEach(id => {
             const panel = document.getElementById(id);
             if (panel) panel.style.display = 'none';
@@ -81,7 +81,8 @@ export function switchView(v) {
             'country': 'configCountry',
             'personal': 'configPersonal',
             'distribution': 'configDistribution',
-            'dora': 'configDora'
+            'dora': 'configDora',
+            'releaseFreq': 'configReleaseFreq'
         };
         if (configMap[v]) {
             const configPanel = document.getElementById(configMap[v]);

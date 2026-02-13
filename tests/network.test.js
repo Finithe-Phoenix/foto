@@ -52,12 +52,12 @@ describe('Network Module', () => {
 
             vi.useFakeTimers();
 
-            const promise = fetchWithRetry('https://api.test.com/data');
+            const assertion = expect(fetchWithRetry('https://api.test.com/data')).rejects.toThrow();
 
             // Avanzar tiempo para todos los retries
             await vi.advanceTimersByTimeAsync(10000);
 
-            await expect(promise).rejects.toThrow();
+            await assertion;
 
             expect(global.fetch).toHaveBeenCalledTimes(3);
 

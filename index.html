@@ -140,6 +140,16 @@
                     <span class="nav-badge green">New</span>
                 </div>
             </div>
+
+            <!-- HEET METRICS -->
+            <div class="nav-group">
+                <div class="nav-group-title">HEET Metrics</div>
+                <div class="nav-item rf" data-view="releaseFreq" onclick="window.dashboard.switchView('releaseFreq')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    <span class="nav-label">Release Frequency</span>
+                    <span class="nav-badge rf-badge">HEET</span>
+                </div>
+            </div>
             
             <!-- HELP & DOCS -->
             <div class="nav-group">
@@ -2168,6 +2178,328 @@
                             </tr>
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <!-- RELEASE FREQUENCY - HEET METRICS                                             -->
+    <!-- ═══════════════════════════════════════════════════════════════════════════ -->
+    <div id="releaseFreqView" class="view">
+        <!-- Config Panel -->
+        <section class="rf-config-panel" id="configReleaseFreq">
+            <div class="rf-config-note">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <div>
+                    <strong>HEET - Release Frequency Dashboard</strong>
+                    <span>Configure your Business Unit and organizational hierarchy to load Release Frequency data from DataSight.</span>
+                </div>
+            </div>
+            <div class="rf-config-grid">
+                <div class="rf-config-field">
+                    <label>Business Unit RTN Code</label>
+                    <input type="text" id="rfBUCode" placeholder="RTN21231" value="RTN21231">
+                </div>
+                <div class="rf-config-field">
+                    <label>Organization Level</label>
+                    <select id="rfOrgLevel">
+                        <option value="2" selected>Level 2</option>
+                        <option value="3">Level 3</option>
+                        <option value="4">Level 4</option>
+                        <option value="5">Level 5</option>
+                    </select>
+                </div>
+                <div class="rf-config-field">
+                    <label>Organization Name</label>
+                    <input type="text" id="rfOrgName" placeholder="CIB Technology" value="CIB Technology">
+                </div>
+                <div class="rf-config-field">
+                    <label>Years to Compare</label>
+                    <div class="rf-year-chips">
+                        <label class="rf-chip"><input type="checkbox" value="2024" checked> 2024</label>
+                        <label class="rf-chip"><input type="checkbox" value="2025" checked> 2025</label>
+                        <label class="rf-chip"><input type="checkbox" value="2026" checked> 2026</label>
+                    </div>
+                </div>
+                <div class="rf-config-field">
+                    <label>OKR Target</label>
+                    <input type="number" id="rfOKRTarget" placeholder="306.9" value="306.9" step="0.1">
+                </div>
+            </div>
+            <div class="rf-config-actions">
+                <button class="btn btn-primary rf-load-btn" onclick="window.dashboard.loadReleaseFreqData()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    Load Release Frequency
+                </button>
+            </div>
+        </section>
+
+        <!-- Hero Section -->
+        <div class="rf-hero" id="rfHero" style="display:none;">
+            <div class="rf-hero-header">
+                <div class="rf-hero-title">
+                    <div class="rf-hero-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </div>
+                    <div class="rf-hero-text">
+                        <h2>Release Frequency Dashboard</h2>
+                        <p id="rfHeroSubtitle">Level 2 - CIB Technology - RTN21231</p>
+                    </div>
+                </div>
+                <div class="rf-hero-actions">
+                    <button class="btn btn-secondary rf-btn-outline" onclick="window.dashboard.generateReleaseFreqPPTX()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14l3-2.5V5h10v7.5l3 2V5a2 2 0 0 0-2-2z"/><path d="M14 3v5h5"/><path d="M14 15v6m-4-3h8"/></svg>
+                        Export PPTX
+                    </button>
+                    <button class="btn btn-secondary rf-btn-outline" onclick="window.dashboard.exportReleaseFreqCSV()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Export CSV
+                    </button>
+                    <div class="rf-hero-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+                        <span id="rfTeamBadge">CIB Technology</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards Row -->
+            <div class="rf-kpi-grid">
+                <div class="rf-kpi-card">
+                    <div class="rf-kpi-icon current">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </div>
+                    <div class="rf-kpi-content">
+                        <div class="rf-kpi-value" id="rfCurrentRF">--</div>
+                        <div class="rf-kpi-label">Current Release Frequency</div>
+                        <div class="rf-kpi-sublabel" id="rfCurrentMonth">Latest month</div>
+                    </div>
+                    <div class="rf-kpi-trend" id="rfCurrentTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                        <span>--</span>
+                    </div>
+                </div>
+
+                <div class="rf-kpi-card">
+                    <div class="rf-kpi-icon ytd">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                    </div>
+                    <div class="rf-kpi-content">
+                        <div class="rf-kpi-value" id="rfYTDValue">--</div>
+                        <div class="rf-kpi-label">YTD Release Frequency</div>
+                        <div class="rf-kpi-sublabel">Year to Date</div>
+                    </div>
+                    <div class="rf-kpi-trend" id="rfYTDTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                        <span>--</span>
+                    </div>
+                </div>
+
+                <div class="rf-kpi-card">
+                    <div class="rf-kpi-icon target">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    </div>
+                    <div class="rf-kpi-content">
+                        <div class="rf-kpi-value" id="rfOKRValue">--</div>
+                        <div class="rf-kpi-label">OKR Target</div>
+                        <div class="rf-kpi-sublabel" id="rfOKRStatus">CIB 2025 Target</div>
+                    </div>
+                    <div class="rf-kpi-trend" id="rfOKRTrend">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/></svg>
+                        <span>--</span>
+                    </div>
+                </div>
+
+                <div class="rf-kpi-card">
+                    <div class="rf-kpi-icon releases">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+                    </div>
+                    <div class="rf-kpi-content">
+                        <div class="rf-kpi-value" id="rfTotalReleases">--</div>
+                        <div class="rf-kpi-label">Total Releases</div>
+                        <div class="rf-kpi-sublabel" id="rfHeadcount">Headcount: --</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OKR Progress Bar -->
+            <div class="rf-okr-progress" id="rfOKRProgress">
+                <div class="rf-okr-header">
+                    <span class="rf-okr-title">OKR Target Progress</span>
+                    <span class="rf-okr-percent" id="rfOKRPercent">--% of target</span>
+                </div>
+                <div class="rf-okr-bar">
+                    <div class="rf-okr-fill" id="rfOKRFill" style="width:0%"></div>
+                    <div class="rf-okr-marker" id="rfOKRMarker" style="left:100%">
+                        <span class="rf-okr-marker-label">Target</span>
+                    </div>
+                </div>
+                <div class="rf-okr-labels">
+                    <span>0</span>
+                    <span id="rfOKRMidLabel">153.5</span>
+                    <span id="rfOKRTargetLabel">306.9</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Release Frequency Hierarchy -->
+        <section class="rf-section" id="rfTreeSection" style="display:none;">
+            <div class="rf-tree-header">
+                <div>
+                    <h2 class="rf-section-title">Release Frequency Hierarchy <span class="rf-section-badge">TREE</span></h2>
+                    <div class="rf-tree-subtitle">Explore the org structure by pod and person to change scope</div>
+                </div>
+                <div class="rf-tree-toolbar">
+                    <span class="rf-tree-status" id="rfTreeStatus" data-type="info">Hierarchy not loaded</span>
+                    <span class="rf-context-badge" id="rfContextBadge">Scope: Organization</span>
+                </div>
+            </div>
+            <div class="rf-tree-card">
+                <div id="rfTreeContainer" class="rf-tree-container">
+                    <div class="rf-tree-empty">Load Release Frequency data to build hierarchy.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Chart: Release Frequency YTD Trend -->
+        <div class="rf-section" id="rfChartSection" style="display:none;">
+            <div class="rf-section-header">
+                <h2 class="rf-section-title">Release Frequency YTD <span class="rf-section-badge">TREND</span></h2>
+                <div class="rf-chart-controls">
+                    <button class="rf-chart-toggle active" data-chart="ytd" onclick="window.dashboard.toggleRFChart('ytd')">YTD View</button>
+                    <button class="rf-chart-toggle" data-chart="monthly" onclick="window.dashboard.toggleRFChart('monthly')">Monthly View</button>
+                </div>
+            </div>
+            <div class="rf-chart-card">
+                <div class="rf-chart-container">
+                    <canvas id="rfYTDChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Charts Grid -->
+        <div class="rf-section" id="rfSecondaryCharts" style="display:none;">
+            <div class="rf-section-header">
+                <h2 class="rf-section-title">Detailed Analysis <span class="rf-section-badge">BREAKDOWN</span></h2>
+            </div>
+            <div class="rf-charts-grid">
+                <!-- Monthly Release Frequency -->
+                <div class="rf-chart-card">
+                    <div class="rf-chart-header">
+                        <div>
+                            <div class="rf-chart-title">Monthly Release Frequency</div>
+                            <div class="rf-chart-subtitle">Release frequency per calendar month</div>
+                        </div>
+                    </div>
+                    <div class="rf-chart-container">
+                        <canvas id="rfMonthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Releases vs Headcount -->
+                <div class="rf-chart-card">
+                    <div class="rf-chart-header">
+                        <div>
+                            <div class="rf-chart-title">Releases vs Headcount</div>
+                            <div class="rf-chart-subtitle">Volume comparison over time</div>
+                        </div>
+                    </div>
+                    <div class="rf-chart-container">
+                        <canvas id="rfReleasesHeadcountChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Year over Year Comparison -->
+                <div class="rf-chart-card full">
+                    <div class="rf-chart-header">
+                        <div>
+                            <div class="rf-chart-title">Year over Year Comparison</div>
+                            <div class="rf-chart-subtitle">Release frequency trend across years</div>
+                        </div>
+                    </div>
+                    <div class="rf-chart-container">
+                        <canvas id="rfYoYChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="rf-section" id="rfTableSection" style="display:none;">
+            <div class="rf-section-header">
+                <h2 class="rf-section-title">Monthly Data <span class="rf-section-badge">DETAIL</span></h2>
+            </div>
+            <div class="rf-table-card">
+                <div class="rf-table-header-bar">
+                    <span class="rf-table-title">Release Frequency by Month</span>
+                    <button class="btn btn-secondary" style="padding:0.5rem 1rem;font-size:0.85rem;" onclick="window.dashboard.exportReleaseFreqCSV()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Export
+                    </button>
+                </div>
+                <div class="rf-table-wrapper">
+                    <table class="rf-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Release Frequency</th>
+                                <th>Change</th>
+                                <th>Calendar Days</th>
+                                <th>Releases</th>
+                                <th>Headcount</th>
+                                <th>YTD Release Frequency</th>
+                                <th>YTD vs Target</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rfDataTable">
+                            <tr>
+                                <td colspan="8" style="text-align:center;padding:2rem;color:var(--text-muted);">
+                                    Configure your Business Unit and click "Load Release Frequency" to see data
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric Definitions -->
+        <div class="rf-section" id="rfDefinitions" style="display:none;">
+            <div class="rf-section-header">
+                <h2 class="rf-section-title">Metric Definitions <span class="rf-section-badge">REFERENCE</span></h2>
+            </div>
+            <div class="rf-definitions-grid">
+                <div class="rf-definition-card">
+                    <h3>Release Frequency Monthly</h3>
+                    <div class="rf-formula">
+                        <span>Release Frequency = 10 &times;</span>
+                        <div class="rf-fraction">
+                            <span class="rf-numerator">Releases</span>
+                            <span class="rf-denominator">Headcount</span>
+                        </div>
+                        <span>&times;</span>
+                        <div class="rf-fraction">
+                            <span class="rf-numerator">365</span>
+                            <span class="rf-denominator">Calendar Days</span>
+                        </div>
+                    </div>
+                    <p class="rf-def-source">Source: DataSight Release Frequency</p>
+                </div>
+                <div class="rf-definition-card">
+                    <h3>Release Frequency YTD</h3>
+                    <div class="rf-formula">
+                        <span>YTD RF = 10 &times;</span>
+                        <div class="rf-fraction">
+                            <span class="rf-numerator">YTD Releases</span>
+                            <span class="rf-denominator">YTD AVG Headcount</span>
+                        </div>
+                        <span>&times;</span>
+                        <div class="rf-fraction">
+                            <span class="rf-numerator">365</span>
+                            <span class="rf-denominator">YTD Calendar Days</span>
+                        </div>
+                    </div>
+                    <p class="rf-def-source">Source: DataSight Release Frequency YTD</p>
                 </div>
             </div>
         </div>

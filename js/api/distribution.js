@@ -3,13 +3,46 @@
  * Maneja el análisis de distribución normal de commits
  */
 
-import { fetchUserData, fetchCommitsData } from './user.js';
+import { fetchUserData, fetchCommitsData, fetchCommitsBatch } from './user.js';
 import { distributionData } from '../data-store.js';
 
 // Variable global para datos de distribución
 // TODO: Refactorizar para eliminar dependencia de variables globales
 // distributionData: { users: [], commits: {}, startDate, endDate }
 let distributionCharts = {};
+
+function ensureDistributionDataShape(data) {
+    const safeData = data && typeof data === 'object' ? data : {};
+    if (!Array.isArray(safeData.users)) safeData.users = [];
+    if (!safeData.commits || typeof safeData.commits !== 'object') safeData.commits = {};
+    if (typeof safeData.startDate !== 'string') safeData.startDate = '';
+    if (typeof safeData.endDate !== 'string') safeData.endDate = '';
+    return safeData;
+}
+
+function getDistributionDataState() {
+    if (globalThis.distributionData && typeof globalThis.distributionData === 'object') {
+        return ensureDistributionDataShape(globalThis.distributionData);
+    }
+    return ensureDistributionDataShape(distributionData);
+}
+
+function resetDistributionDataState(startDate = '', endDate = '') {
+    const state = getDistributionDataState();
+    state.users = [];
+    state.commits = {};
+    state.startDate = startDate;
+    state.endDate = endDate;
+    return state;
+}
+
+function getDistributionI18n() {
+    return globalThis.i18n || { currentLang: 'en' };
+}
+
+function getDistributionPptxCtor() {
+    return globalThis.PptxGenJS || globalThis.window?.PptxGenJS || null;
+}
 
 /**
  * Fetch de datos para vista de distribución
@@ -49,16 +82,17 @@ export async function fetchDistributionData() {
 
     const daysDiff = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)) + 30;
     const totalUsers = psids.length;
+    const runtimeI18n = getDistributionI18n();
 
     // TODO: showLoadingProgress, updateProgress, hideLoadingProgress, i18n, fetchInParallel deberían importarse
     showLoadingProgress({
         totalItems: totalUsers,
         showDetails: true,
-        initialPhrase: i18n.currentLang === 'es' ? `Analizando ${totalUsers} usuarios...` :
-                       i18n.currentLang === 'zh' ? `分析 ${totalUsers} 个用户...` :
+        initialPhrase: runtimeI18n.currentLang === 'es' ? `Analizando ${totalUsers} usuarios...` :
+                       runtimeI18n.currentLang === 'zh' ? `分析 ${totalUsers} 个用户...` :
                        `Analyzing ${totalUsers} users...`
     });
-    distributionData = { users: [], commits: {}, startDate, endDate };
+    const distributionState = resetDistributionDataState(startDate, endDate);
 
     try {
         const fetchPsidData = async (psid) => {
@@ -72,8 +106,8 @@ export async function fetchDistributionData() {
         const onProgress = (completed, total, eta) => {
             const percent = Math.round((completed / total) * 100);
             updateProgress(percent, completed, total,
-                i18n.currentLang === 'es' ? `Analizando usuario ${completed} de ${total}` :
-                i18n.currentLang === 'zh' ? `分析用户 ${completed}/${total}` :
+                runtimeI18n.currentLang === 'es' ? `Analizando usuario ${completed} de ${total}` :
+                runtimeI18n.currentLang === 'zh' ? `分析用户 ${completed}/${total}` :
                 `Analyzing user ${completed} of ${total}`
             );
         };
@@ -105,14 +139,14 @@ export async function fetchDistributionData() {
                     }
                 });
 
-                distributionData.users.push({
+                distributionState.users.push({
                     psid,
                     name,
                     commits: totalCommits,
                     dailyCommits: filteredCommits,
                     dailyActivity: filteredActivity
                 });
-                distributionData.commits[psid] = filteredCommits;
+                distributionState.commits[psid] = filteredCommits;
             }
         });
 
@@ -122,7 +156,7 @@ export async function fetchDistributionData() {
         // TODO: fetchMonthlyComparisonData debería estar en este módulo o importarse
         // await fetchMonthlyComparisonData();
 
-        showToast(`${distributionData.users.length} usuarios analizados (${startDate} a ${endDate})`);
+        showToast(`${distributionState.users.length} usuarios analizados (${startDate} a ${endDate})`);
 
     } catch (e) {
         showToast('Error: ' + e.message, 'error');
@@ -137,7 +171,7 @@ export async function fetchDistributionData() {
 export function updateDistributionView() {
     document.getElementById('distributionContent').style.display = 'grid';
 
-    const users = distributionData.users;
+    const users = getDistributionDataState().users;
     const commits = users.map(u => u.commits).sort((a, b) => a - b);
 
     if (commits.length === 0) {
@@ -431,25 +465,42 @@ export function createBellCurve(mean, stdDev, minVal, maxVal) {
  * showToast, loadScript, i18n, PptxGenJS
  */
 export async function generateDistributionPPTX(customMonthlyCommits = null) {
-    if (!distributionData.users.length) {
-        showToast('No hay datos para exportar', 'error');
+    const distributionState = getDistributionDataState();
+    const showProgress = typeof globalThis.showLoadingProgress === 'function'
+        ? globalThis.showLoadingProgress
+        : null;
+    const hideProgress = typeof globalThis.hideLoadingProgress === 'function'
+        ? globalThis.hideLoadingProgress
+        : null;
+    const notify = typeof globalThis.showToast === 'function'
+        ? globalThis.showToast
+        : null;
+    const runtimeI18n = getDistributionI18n();
+
+    if (!distributionState.users.length) {
+        notify?.('No hay datos para exportar', 'error');
         return;
     }
 
-    showLoadingProgress({
+    showProgress?.({
         totalItems: 5,
         showDetails: true,
-        initialPhrase: i18n.currentLang === 'es' ? 'Generando presentación ejecutiva...' :
-                       i18n.currentLang === 'zh' ? '生成执行报告...' :
+        initialPhrase: runtimeI18n.currentLang === 'es' ? 'Generando presentación ejecutiva...' :
+                       runtimeI18n.currentLang === 'zh' ? '生成执行报告...' :
                        'Generating executive presentation...'
     });
 
     try {
-        if (typeof PptxGenJS === 'undefined') {
-            await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+        if (typeof globalThis.loadScript === 'function') {
+            await globalThis.loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
         }
-        
-        const pptx = new PptxGenJS();
+
+        const PptxCtor = getDistributionPptxCtor();
+        if (!PptxCtor) {
+            throw new Error('PptxGenJS no está disponible');
+        }
+
+        const pptx = new PptxCtor();
         pptx.layout = 'LAYOUT_16x9';
         pptx.title = 'GitHub Copilot - Análisis de Distribución';
         pptx.author = 'HSBC México - GPS DOME';
@@ -466,8 +517,8 @@ export async function generateDistributionPPTX(customMonthlyCommits = null) {
         };
         
         // Fechas
-        const startDate = distributionData.startDate || '';
-        const endDate = distributionData.endDate || '';
+        const startDate = distributionState.startDate || '';
+        const endDate = distributionState.endDate || '';
         
         // Generar lista de meses
         const months = [];
@@ -509,7 +560,7 @@ export async function generateDistributionPPTX(customMonthlyCommits = null) {
         
         // === CALCULAR DATOS DE UN MES (con soporte para valores custom) ===
         const calculateMonthData = (monthStart, monthEnd, customCommits = null) => {
-            let monthUsers = distributionData.users.map(u => {
+            let monthUsers = distributionState.users.map(u => {
                 const monthCommits = Object.entries(u.dailyCommits || {})
                     .filter(([date]) => date >= monthStart && date <= monthEnd)
                     .reduce((sum, [, count]) => sum + count, 0);
@@ -592,7 +643,7 @@ export async function generateDistributionPPTX(customMonthlyCommits = null) {
         // ═══════════════════════════════════════════════════════════════
         
         // Datos globales
-        const allUsers = distributionData.users;
+        const allUsers = distributionState.users;
         const totalUsers = allUsers.length;
         const totalCommits = allUsers.reduce((sum, u) => sum + u.commits, 0);
         const usersWithCommits = allUsers.filter(u => u.commits > 0).length;
@@ -2586,11 +2637,28 @@ export async function generateDistributionPPTX(customMonthlyCommits = null) {
                 const range21_30 = { jan: { sum: 0, commits: [] }, feb: { sum: 0, commits: [] }, users: [] };
 
                 // Función para procesar un grupo de usuarios
+                const usersForBaseline = [...users11_20, ...users21_30];
+                const baselinePsids = [...new Set(usersForBaseline.map(user => user.psid).filter(Boolean))];
+                let baselineCommitsByPsid = {};
+
+                if (baselinePsids.length > 0) {
+                    try {
+                        baselineCommitsByPsid = await fetchCommitsBatch(baselinePsids, janStart);
+                    } catch (e) {
+                        console.warn('Error en fetchCommitsBatch para baseline Jan/Feb, usando fallback individual:', e);
+                        baselineCommitsByPsid = {};
+                    }
+                }
+
+                // Función para procesar un grupo de usuarios
                 async function processUserGroup(users, rangeData) {
-                    for (const user of users) {
+                    await Promise.all(users.map(async (user) => {
                         try {
-                            const commitsData = await fetchCommitsData(user.psid, janStart);
-                            const commits = commitsData[user.psid] || {};
+                            let commits = baselineCommitsByPsid[user.psid];
+                            if (!commits || typeof commits !== 'object') {
+                                const commitsData = await fetchCommitsData(user.psid, janStart);
+                                commits = commitsData[user.psid] || {};
+                            }
 
                             // Sumar commits de Enero
                             let janCommits = 0;
@@ -2611,11 +2679,11 @@ export async function generateDistributionPPTX(customMonthlyCommits = null) {
                             rangeData.users.push({ ...user, janCommits, febCommits });
 
                         } catch (e) {
-                            console.error('❌ Error para', user.psid, e);
+                            console.error('Error para', user.psid, e);
                             rangeData.jan.commits.push(0);
                             rangeData.feb.commits.push(0);
                         }
-                    }
+                    }));
                 }
 
                 // Procesar ambos grupos
@@ -2814,13 +2882,13 @@ export async function generateDistributionPPTX(customMonthlyCommits = null) {
         const yoySlides = months.length * 2; // 2 slides YoY por mes (11-20 y 21-30)
         const janFebSlides = months.length; // 1 slide Jan/Feb baseline por mes
         const totalSlides = months.length * 5 + evolutionSlides + yoySlides + janFebSlides;
-        showToast(`Presentation generated: ${totalSlides} slides`);
+        notify?.(`Presentation generated: ${totalSlides} slides`);
         
     } catch (e) {
         console.error('Error PPTX:', e);
-        showToast('Error: ' + e.message, 'error');
+        notify?.('Error: ' + e.message, 'error');
     } finally {
-        hideLoadingProgress();
+        hideProgress?.();
     }
 }
 
@@ -2837,3 +2905,4 @@ export function getDistributionData() {
 export function getDistributionCharts() {
     return distributionCharts;
 }
+

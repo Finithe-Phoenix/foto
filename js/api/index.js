@@ -14,3 +14,4 @@ export * from './country.js';
 export * from './distribution.js';
 export * from './quickstats.js';
 export * from './dora.js';
+export * from './release-frequency.js';

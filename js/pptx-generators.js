@@ -7,32 +7,89 @@
  * se encuentran en dashboard.html (líneas 6490-7800+)
  */
 
-import { showToast } from './ui/toast.js';
-import { showLoadingProgress, hideLoadingProgress } from './ui/progress.js';
+import { showToast as showToastImport } from './ui/toast.js';
+import {
+    showLoadingProgress as showLoadingProgressImport,
+    hideLoadingProgress as hideLoadingProgressImport
+} from './ui/progress.js';
+
+function getRuntimeI18n() {
+    return globalThis.i18n || { currentLang: 'en' };
+}
+
+function toast(message, type) {
+    const fn = globalThis.showToast || showToastImport;
+    if (type === undefined) {
+        return fn(message);
+    }
+    return fn(message, type);
+}
+
+function openProgress(options) {
+    const fn = globalThis.showLoadingProgress || showLoadingProgressImport;
+    return fn(options);
+}
+
+function closeProgress() {
+    const fn = globalThis.hideLoadingProgress || hideLoadingProgressImport;
+    return fn();
+}
+
+async function ensureScript(src) {
+    if (typeof globalThis.loadScript === 'function') {
+        await globalThis.loadScript(src);
+        return;
+    }
+
+    if (!globalThis.document) {
+        throw new Error('Document is not available to load script');
+    }
+
+    const existing = globalThis.document.querySelector(`script[src="${src}"]`);
+    if (existing) return;
+
+    await new Promise((resolve, reject) => {
+        const script = globalThis.document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
+        globalThis.document.head.appendChild(script);
+    });
+}
+
+function getPptxCtor() {
+    return globalThis.window?.PptxGenJS || globalThis.PptxGenJS || null;
+}
 
 /**
  * Genera presentación PPTX completa con análisis de productividad
  */
 export async function generatePPTX(){
     if(!window.bulkUserStats||!window.bulkUserStats.length){
-        showToast('Primero carga datos del equipo','error');
+        toast('Primero carga datos del equipo','error');
         return;
     }
 
-    showLoadingProgress({
+    const runtimeI18n = getRuntimeI18n();
+    openProgress({
         totalItems: 8,
         showDetails: true,
-        initialPhrase: i18n.currentLang === 'es' ? 'Generando presentación ejecutiva...' :
-                       i18n.currentLang === 'zh' ? '生成执行报告...' :
+        initialPhrase: runtimeI18n.currentLang === 'es' ? 'Generando presentación ejecutiva...' :
+                       runtimeI18n.currentLang === 'zh' ? '生成执行报告...' :
                        'Generating executive presentation...'
     });
 
     try{
-        if(!window.PptxGenJS){
-            await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+        if(!getPptxCtor()){
+            await ensureScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
         }
 
-        const pptx=new PptxGenJS();
+        const PptxCtor = getPptxCtor();
+        if (!PptxCtor) {
+            throw new Error('PptxGenJS no está disponible');
+        }
+        const pptx=new PptxCtor();
         pptx.layout='LAYOUT_16x9';
         pptx.title='GitHub Copilot - Análisis de Productividad';
         pptx.author='GPS DOME Tech & Ops - HSBC México';
@@ -553,13 +610,13 @@ export async function generatePPTX(){
         // === GUARDAR ===
         const filename=`Copilot-Analytics-HSBC-${new Date().toISOString().split('T')[0]}.pptx`;
         await pptx.writeFile({fileName:filename});
-        showToast('Presentación ejecutiva generada correctamente');
+        toast('Presentación ejecutiva generada correctamente');
 
     }catch(e){
         console.error('Error generando PPTX:',e);
-        showToast('Error al generar presentación: '+e.message,'error');
+        toast('Error al generar presentación: '+e.message,'error');
     }finally{
-        hideLoadingProgress();
+        closeProgress();
     }
 }
 
@@ -568,24 +625,29 @@ export async function generatePPTX(){
  */
 export async function generateExecutivePPTX(){
     if(!window.bulkUserStats||!window.bulkUserStats.length){
-        showToast('Primero carga datos del equipo','error');
+        toast('Primero carga datos del equipo','error');
         return;
     }
 
-    showLoadingProgress({
+    const runtimeI18n = getRuntimeI18n();
+    openProgress({
         totalItems: 6,
         showDetails: true,
-        initialPhrase: i18n.currentLang === 'es' ? 'Generando presentación ejecutiva...' :
-                       i18n.currentLang === 'zh' ? '生成执行报告...' :
+        initialPhrase: runtimeI18n.currentLang === 'es' ? 'Generando presentación ejecutiva...' :
+                       runtimeI18n.currentLang === 'zh' ? '生成执行报告...' :
                        'Generating executive presentation...'
     });
 
     try{
-        if(!window.PptxGenJS){
-            await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+        if(!getPptxCtor()){
+            await ensureScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
         }
 
-        const pptx=new PptxGenJS();
+        const PptxCtor = getPptxCtor();
+        if (!PptxCtor) {
+            throw new Error('PptxGenJS no está disponible');
+        }
+        const pptx=new PptxCtor();
         pptx.layout='LAYOUT_16x9';
         pptx.title='GitHub Copilot - Executive Dashboard';
         pptx.author='GPS DOME Tech & Ops - HSBC México';
@@ -1011,12 +1073,12 @@ export async function generateExecutivePPTX(){
         // === GUARDAR ===
         const filename=`Copilot-Executive-Dashboard-${new Date().toISOString().split('T')[0]}.pptx`;
         await pptx.writeFile({fileName:filename});
-        showToast('Dashboard Ejecutivo generado (2 slides)');
+        toast('Dashboard Ejecutivo generado (2 slides)');
 
     }catch(e){
         console.error('Error generando PPTX Ejecutivo:',e);
-        showToast('Error al generar presentación: '+e.message,'error');
+        toast('Error al generar presentación: '+e.message,'error');
     }finally{
-        hideLoadingProgress();
+        closeProgress();
     }
 }

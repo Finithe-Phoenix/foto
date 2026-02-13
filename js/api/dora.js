@@ -11,6 +11,29 @@ import { doraData } from '../data-store.js';
 // TODO: Refactorizar para eliminar dependencia de variables globales
 let doraCharts = {};
 
+function ensureDoraDataShape(data) {
+    const safeData = data && typeof data === 'object' ? data : {};
+    if (!Array.isArray(safeData.changes)) safeData.changes = [];
+    if (!Array.isArray(safeData.outages)) safeData.outages = [];
+    if (!Array.isArray(safeData.copilotCorrelation)) safeData.copilotCorrelation = [];
+    return safeData;
+}
+
+function getDoraDataState() {
+    if (globalThis.doraData && typeof globalThis.doraData === 'object') {
+        return ensureDoraDataShape(globalThis.doraData);
+    }
+    return ensureDoraDataShape(doraData);
+}
+
+function getRuntimeDoraI18n() {
+    return globalThis.i18n || { currentLang: 'en', en: {}, es: {}, zh: {} };
+}
+
+function getDoraPptxCtor() {
+    return globalThis.PptxGenJS || globalThis.window?.PptxGenJS || null;
+}
+
 /**
  * Inicializa los gráficos de DORA
  */
@@ -417,7 +440,25 @@ export function exportDORAData() {
  * showToast, loadScript, i18n, PptxGenJS
  */
 export async function exportDORAPPTX() {
-    if (!doraData.changes || doraData.changes.length === 0) {
+    const doraData = getDoraDataState();
+    const i18n = getRuntimeDoraI18n();
+    const showToast = typeof globalThis.showToast === 'function' ? globalThis.showToast : () => {};
+    const showLoadingProgress = typeof globalThis.showLoadingProgress === 'function'
+        ? globalThis.showLoadingProgress
+        : () => {};
+    const hideLoadingProgress = typeof globalThis.hideLoadingProgress === 'function'
+        ? globalThis.hideLoadingProgress
+        : () => {};
+    const updateProgress = typeof globalThis.updateProgress === 'function'
+        ? globalThis.updateProgress
+        : () => {};
+    const loadScript = typeof globalThis.loadScript === 'function'
+        ? globalThis.loadScript
+        : async () => {};
+
+    const hasChanges = Array.isArray(doraData.changes) && doraData.changes.length > 0;
+    const hasOutages = Array.isArray(doraData.outages) && doraData.outages.length > 0;
+    if (!hasChanges && !hasOutages) {
         showToast(i18n[i18n.currentLang]?.loadFirst || 'Please load DORA data first', 'error');
         return;
     }
@@ -432,11 +473,16 @@ export async function exportDORAPPTX() {
     
     try {
         // Load PptxGenJS library if not loaded
-        if (typeof PptxGenJS === 'undefined') {
+        if (typeof globalThis.loadScript === 'function') {
             await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
         }
-        
-        const pptx = new PptxGenJS();
+
+        const PptxCtor = getDoraPptxCtor();
+        if (!PptxCtor) {
+            throw new Error('PptxGenJS is not available');
+        }
+
+        const pptx = new PptxCtor();
         pptx.layout = 'LAYOUT_16x9';
         pptx.author = 'HSBC GPS DOME - Engineering Excellence';
         pptx.company = 'HSBC Mexico';
@@ -1265,12 +1311,10 @@ export async function exportDORAPPTX() {
         
         updateProgress(100, 6, 6, lang === 'es' ? 'Completado!' : 'Complete!');
         
-        setTimeout(() => {
-            hideLoadingProgress();
-            showToast(lang === 'es' ? `Presentacion DORA exportada: ${filename}` : 
-                      lang === 'zh' ? `DORA报告已导出: ${filename}` :
-                      `DORA presentation exported: ${filename}`, 'success');
-        }, 500);
+        hideLoadingProgress();
+        showToast(lang === 'es' ? `Presentacion DORA exportada: ${filename}` : 
+                  lang === 'zh' ? `DORA报告已导出: ${filename}` :
+                  `DORA presentation exported: ${filename}`, 'success');
         
     } catch (error) {
         hideLoadingProgress();
@@ -1279,6 +1323,9 @@ export async function exportDORAPPTX() {
                    i18n.currentLang === 'zh' ? '导出错误: ' : 'Export error: ') + error.message, 'error');
     }
 }
+
+// Backward-compatible alias used by some legacy callers/tests.
+export const exportDORAPPPTX = exportDORAPPTX;
 
 
 /**

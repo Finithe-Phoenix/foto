@@ -21,3 +21,31 @@ export let doraData = {
     outages: [],
     copilotCorrelation: []
 };
+export let releaseFreqData = {
+    months: [],
+    config: {},
+    rawChanges: [],
+    tree: {
+        nodes: null,
+        expanded: new Set(),
+        organizationRows: null,
+        organizationConfigKey: null,
+        selected: {
+            type: 'org',
+            id: null,
+            name: null
+        },
+        lastBuildKey: null
+    },
+    releaseFrequencyV1: null,
+    releaseFrequencyV1Changes: null,
+    podsV1Metrics: null,
+    podsV1: null,
+    podV1ById: {},
+    podChangesById: {},
+    podMembersById: {},
+    personRowsByPsid: {},
+    metrics: null,
+    metricsSsc: null,
+    changeDetails: {}
+};

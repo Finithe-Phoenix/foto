@@ -63,6 +63,9 @@ global.indexedDB = {
  */
 export function cleanupMocks() {
     vi.clearAllMocks();
+    if (global.fetch && typeof global.fetch.mockReset === 'function') {
+        global.fetch.mockReset();
+    }
     localStorageMock.getItem.mockClear();
     localStorageMock.setItem.mockClear();
     localStorageMock.removeItem.mockClear();

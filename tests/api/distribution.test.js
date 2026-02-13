@@ -4,6 +4,22 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import * as userApi from '../../js/api/user.js';
+
+vi.mock('../../js/api/user.js', () => ({
+    fetchUserData: vi.fn(async (psid) => ({
+        psid,
+        name: `User ${psid}`,
+        activity: {}
+    })),
+    fetchCommitsBatch: vi.fn(async (psids) =>
+        Object.fromEntries(psids.map((psid) => [psid, {}]))
+    ),
+    fetchCommitsData: vi.fn(async (psid) => ({
+        [psid]: {}
+    }))
+}));
+
 import { fetchDistributionData, generateDistributionPPTX } from '../../js/api/distribution.js';
 import { cleanupMocks } from '../setup.js';
 
@@ -44,10 +60,15 @@ describe('Distribution API Module', () => {
             addSlide: vi.fn().mockReturnValue({
                 addShape: vi.fn(),
                 addText: vi.fn(),
-                addChart: vi.fn()
+                addChart: vi.fn(),
+                addTable: vi.fn(),
+                addImage: vi.fn()
             }),
             writeFile: vi.fn().mockResolvedValue(undefined)
         }));
+
+        userApi.fetchCommitsBatch.mockResolvedValue({});
+        userApi.fetchCommitsData.mockResolvedValue({});
     });
 
     describe('fetchDistributionData', () => {
@@ -90,6 +111,112 @@ describe('Distribution API Module', () => {
     });
 
     describe('generateDistributionPPTX', () => {
+        it('usa fetchCommitsBatch para Jan/Feb y evita fetch individual de commits', async () => {
+            const slide = {
+                addText: vi.fn(),
+                addTable: vi.fn(),
+                addShape: vi.fn(),
+                addChart: vi.fn(),
+                addImage: vi.fn()
+            };
+            const writeFile = vi.fn().mockResolvedValue(undefined);
+
+            global.PptxGenJS = vi.fn().mockImplementation(() => ({
+                shapes: { RECTANGLE: 'RECTANGLE', ROUNDED_RECTANGLE: 'ROUNDED_RECTANGLE' },
+                charts: { BAR: 'BAR', DOUGHNUT: 'DOUGHNUT', LINE: 'LINE', AREA: 'AREA' },
+                addSlide: vi.fn().mockReturnValue(slide),
+                writeFile,
+                layout: ''
+            }));
+
+            userApi.fetchCommitsBatch.mockResolvedValue({
+                '12345': { '2024-01-05': 15, '2024-02-01': 10 },
+                '67890': { '2024-01-10': 10, '2024-02-10': 20 }
+            });
+
+            global.distributionData = {
+                users: [
+                    {
+                        psid: '12345',
+                        name: 'Test 11-20',
+                        dailyCommits: { '2024-01-15': 15 },
+                        commits: 15,
+                        dailyActivity: {}
+                    },
+                    {
+                        psid: '67890',
+                        name: 'Test 21-30',
+                        dailyCommits: { '2024-01-15': 20 },
+                        commits: 25,
+                        dailyActivity: {}
+                    }
+                ],
+                startDate: '2024-01-01',
+                endDate: '2024-01-31'
+            };
+
+            await generateDistributionPPTX();
+
+            expect(userApi.fetchCommitsBatch).toHaveBeenCalledTimes(1);
+            expect(userApi.fetchCommitsBatch).toHaveBeenCalledWith(['12345', '67890'], '2024-01-01');
+            expect(userApi.fetchCommitsData).not.toHaveBeenCalled();
+            expect(writeFile).toHaveBeenCalledTimes(1);
+        });
+
+        it('usa fetchCommitsData como fallback cuando fetchCommitsBatch falla', async () => {
+            const slide = {
+                addText: vi.fn(),
+                addTable: vi.fn(),
+                addShape: vi.fn(),
+                addChart: vi.fn(),
+                addImage: vi.fn()
+            };
+            const writeFile = vi.fn().mockResolvedValue(undefined);
+
+            global.PptxGenJS = vi.fn().mockImplementation(() => ({
+                shapes: { RECTANGLE: 'RECTANGLE', ROUNDED_RECTANGLE: 'ROUNDED_RECTANGLE' },
+                charts: { BAR: 'BAR', DOUGHNUT: 'DOUGHNUT', LINE: 'LINE', AREA: 'AREA' },
+                addSlide: vi.fn().mockReturnValue(slide),
+                writeFile,
+                layout: ''
+            }));
+
+            userApi.fetchCommitsBatch.mockRejectedValueOnce(new Error('batch endpoint down'));
+            userApi.fetchCommitsData.mockResolvedValue({
+                '12345': { '2024-01-05': 8 },
+                '67890': { '2024-01-06': 12 }
+            });
+
+            global.distributionData = {
+                users: [
+                    {
+                        psid: '12345',
+                        name: 'Test 11-20',
+                        dailyCommits: { '2024-01-15': 15 },
+                        commits: 15,
+                        dailyActivity: {}
+                    },
+                    {
+                        psid: '67890',
+                        name: 'Test 21-30',
+                        dailyCommits: { '2024-01-15': 20 },
+                        commits: 25,
+                        dailyActivity: {}
+                    }
+                ],
+                startDate: '2024-01-01',
+                endDate: '2024-01-31'
+            };
+
+            await generateDistributionPPTX();
+
+            expect(userApi.fetchCommitsBatch).toHaveBeenCalledTimes(1);
+            expect(userApi.fetchCommitsData).toHaveBeenCalledTimes(2);
+            expect(userApi.fetchCommitsData).toHaveBeenCalledWith('12345', '2024-01-01');
+            expect(userApi.fetchCommitsData).toHaveBeenCalledWith('67890', '2024-01-01');
+            expect(writeFile).toHaveBeenCalledTimes(1);
+        });
+
         it('debe mostrar error si no hay datos', async () => {
             global.distributionData.users = [];
 

@@ -31,6 +31,12 @@ export function formatRelativeDate(dateStr) {
 
 // Check if date is weekend (Saturday or Sunday)
 export function isWeekend(dateStr) {
-    const day = new Date(dateStr).getDay();
+    if (!dateStr) return false;
+
+    // Keep day calculation stable across timezones for YYYY-MM-DD strings.
+    const normalized = /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+        ? `${dateStr}T00:00:00Z`
+        : dateStr;
+    const day = new Date(normalized).getUTCDay();
     return day === 0 || day === 6;
 }
