@@ -1272,6 +1272,10 @@ tr:hover td{background:var(--bg-card-hover)}
         .rf-tree-item.rf-tree-org:focus-visible,.rf-tree-item.rf-tree-pod:focus-visible,.rf-tree-person:focus-visible{outline:2px solid var(--hsbc-red);outline-offset:1px;border-radius:6px}
         .rf-tree-person-list{padding-left:1.3rem;margin-top:0.2rem}
         .rf-tree-person-list button.rf-tree-person{display:block;width:100%;font-size:0.82rem}
+        .rf-insights-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1rem}
+        .rf-insight-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;padding:1rem 1.1rem;box-shadow:var(--shadow-card)}
+        .rf-insight-label{font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em}
+        .rf-insight-value{font-family:'Playfair Display',serif;font-size:1.8rem;line-height:1.1;margin-top:0.2rem;color:var(--text-primary)}
 
         /* Sidebar nav badge */
         .nav-badge.rf-badge{background:linear-gradient(135deg,var(--hsbc-red),var(--hsbc-red-dark));color:white;font-size:0.6rem;font-weight:700;letter-spacing:0.05em}
@@ -1283,6 +1287,7 @@ tr:hover td{background:var(--bg-card-hover)}
             .rf-charts-grid .rf-chart-card.full{grid-column:span 1}
             .rf-config-grid{grid-template-columns:repeat(2,1fr) !important}
             .rf-definitions-grid{grid-template-columns:1fr !important}
+            .rf-insights-grid{grid-template-columns:repeat(2,1fr)}
         }
         @media (max-width:600px){
             .rf-kpi-grid{grid-template-columns:1fr !important}
@@ -1293,6 +1298,7 @@ tr:hover td{background:var(--bg-card-hover)}
             .rf-tree-header{flex-direction:column}
             .rf-tree-toolbar{justify-content:flex-start}
             .rf-tree-container{max-height:260px}
+            .rf-insights-grid{grid-template-columns:1fr}
         }
 
         /* === RESPONSIVE HOME VIEW === */

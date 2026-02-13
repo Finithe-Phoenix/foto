@@ -78,7 +78,7 @@ import { HEET_API_BASE, HEET_API_TOKEN, HEET_API_AUTHORIZATION, HEET_APP_NAME, C
 import { releaseFreqData } from '../data-store.js';
 import { showToast } from '../ui/toast.js';
 import {
-    showLoading, hideLoading, showLoadingProgress, hideLoadingProgress, updateProgress
+    showLoadingProgress, hideLoadingProgress, updateProgress
 } from '../ui/progress.js';
 import { fetchWithRetry, ConcurrencyQueue } from '../network.js';
 import {
@@ -111,6 +111,8 @@ const RF_FALLBACK_CHANGES_RANGE_MAX_MONTHS = 36;
 const RF_YEARLY_CHANGES_CONCURRENCY = 2;
 const RF_YEARLY_CHANGES_LOOKUP_CONCURRENCY = 4;
 const RF_MAX_CHANGE_LOOKUPS = 120;
+const RF_LOAD_PROGRESS_STEPS = 8;
+const RF_NO_AUTH_CACHE_MAX_ENTRIES = 256;
 const RF_HTTP_CONCURRENCY = (() => {
     const configured = Number(CONCURRENCY_CONFIG?.MAX_CONCURRENT_USERS);
     if (!Number.isFinite(configured) || configured <= 0) return 6;
@@ -123,6 +125,39 @@ const RF_DEFAULT_CHANGE_FIELDS = Object.freeze([
     'plannedEndDate',
     'productionSystem'
 ]);
+const RF_MEMBER_ROLE_FALLBACK = 'Unspecified';
+const RF_CODING_ROLE_HINTS = Object.freeze([
+    'engineer',
+    'developer',
+    'software',
+    'sre',
+    'devops',
+    'programmer',
+    'qa automation',
+    'automation',
+    'full stack',
+    'frontend',
+    'backend',
+    'tech lead',
+    'technical lead',
+    'architect'
+]);
+const RF_NON_CODING_ROLE_HINTS = Object.freeze([
+    'manager',
+    'product owner',
+    'product manager',
+    'scrum',
+    'project manager',
+    'delivery manager',
+    'business analyst',
+    'analyst',
+    'director',
+    'head',
+    'chief',
+    'coordinator',
+    'support',
+    'administrator'
+]);
 
 const rfEndpointCache = new Map();
 const rfEndpointInFlight = new Map();
@@ -134,14 +169,70 @@ const rfTreePersonInFlight = new Map();
 const rfTreeRenderTimers = new Map();
 const rfTreeActionTimers = new Map();
 const rfRequestQueue = new ConcurrencyQueue(RF_HTTP_CONCURRENCY);
+const rfNoAuthEndpointCache = new Set();
 let rfTreeEventsBound = false;
+let rfTreeEventsContainer = null;
 let rfPreferredAuthorization = null;
 let rfPodsV1TreeScopeKey = null;
 let rfPodsV1MetricsTreeScopeKey = null;
 const rfPodV1ByIdTreeScopeKeys = new Map();
+let rfTreePayloadRowsCache = new WeakMap();
 let rfPptxLibraryLoadPromise = null;
 let rfTreeSelectionSequence = 0;
 let rfTreeRenderRequestId = 0;
+let rfLoadExecutionVersion = 0;
+let rfLoadActiveRequestCount = 0;
+let rfLastReleaseFreqViewState = null;
+
+function buildNoAuthEndpointCandidates(endpointPath) {
+    const normalizedPath = (endpointPath || '').trim() || '/';
+    const path = normalizedPath === '/' ? '/' : normalizedPath.replace(/\/+$/, '');
+    const normalizedWithoutApiPrefix = path.startsWith('/api/')
+        ? path.slice(4)
+        : path;
+    const familyPrefix = normalizedWithoutApiPrefix !== path ? '/api' : '';
+    const candidates = new Set([path]);
+    const addFamily = (pattern) => {
+        if (familyPrefix) {
+            candidates.add(`${familyPrefix}${pattern}`);
+        } else {
+            candidates.add(pattern);
+        }
+    };
+
+    if (/^\/pods\/v1\/[^/]+\/changes$/.test(normalizedWithoutApiPrefix)) {
+        addFamily('/pods/v1/*/changes');
+    }
+    if (/^\/pods\/v1\/[^/]+\/members$/.test(normalizedWithoutApiPrefix)) {
+        addFamily('/pods/v1/*/members');
+    }
+    if (/^\/pods\/v1\/[^/]+$/.test(normalizedWithoutApiPrefix)) {
+        addFamily('/pods/v1/*');
+    }
+    if (/^\/changes\/v1\/[^/]+$/.test(normalizedWithoutApiPrefix)) {
+        addFamily('/changes/v1/*');
+    }
+
+    return Array.from(candidates);
+}
+
+function isNoAuthEndpointCached(endpointPath) {
+    return buildNoAuthEndpointCandidates(endpointPath).some((candidate) => rfNoAuthEndpointCache.has(candidate));
+}
+
+function cacheNoAuthEndpoint(endpointPath) {
+    for (const candidate of buildNoAuthEndpointCandidates(endpointPath)) {
+        if (rfNoAuthEndpointCache.has(candidate)) {
+            rfNoAuthEndpointCache.delete(candidate);
+        }
+        rfNoAuthEndpointCache.add(candidate);
+        while (rfNoAuthEndpointCache.size > RF_NO_AUTH_CACHE_MAX_ENTRIES) {
+            const oldest = rfNoAuthEndpointCache.values().next();
+            if (oldest.done) break;
+            rfNoAuthEndpointCache.delete(oldest.value);
+        }
+    }
+}
 
 function isCurrentTreeRenderRequest(treeKey, requestId) {
     return rfTreeRenderTimers.get(treeKey) === requestId;
@@ -282,6 +373,10 @@ function getCachedValue(map, key) {
         map.delete(key);
         return null;
     }
+    if (map instanceof Map) {
+        map.delete(key);
+        map.set(key, entry);
+    }
     return entry.value;
 }
 
@@ -387,6 +482,19 @@ function getTreeSelectionScopeKey(config = {}) {
     return buildReleaseFreqTreeScopeKey(config);
 }
 
+function getCachedPodV1PayloadForScope(podId, scopeKey) {
+    if (!podId) return null;
+    if (!releaseFreqData.podV1ById || typeof releaseFreqData.podV1ById !== 'object') return null;
+
+    const podPayload = releaseFreqData.podV1ById[podId];
+    if (!podPayload) return null;
+
+    const cachedScope = rfPodV1ByIdTreeScopeKeys.get(podId);
+    if (scopeKey && cachedScope !== scopeKey) return null;
+
+    return podPayload;
+}
+
 function isSameSelection(treeState, type, id, config = {}) {
     const scopeKey = getTreeSelectionScopeKey(config);
     const selected = treeState?.selected || {};
@@ -419,6 +527,10 @@ async function cachedCall(cacheKey, producer, options = {}) {
 
 function normalizeYearsForKey(years) {
     return [...new Set((years || []).map(y => String(y).trim()).filter(Boolean))].sort().join(',');
+}
+
+function normalizeYearsForArray(years) {
+    return normalizeYearsForKey(years).split(',').filter(Boolean);
 }
 
 function ensureReleaseFreqTreeState() {
@@ -491,32 +603,58 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
-function getTreeStatusText(type, value) {
-    if (type === 'success') return value;
-    if (type === 'error') return value;
-    if (type === 'warning') return value;
-    return value;
-}
-
 function resolveReleaseFreqTreePayload(config = {}) {
-    const treeKey = buildReleaseFreqTreeKey(config);
+    const treeBucketKey = buildReleaseFreqTreeBucketKey(config);
     const candidates = [];
     const podId = String(config.podId || '').trim();
 
-    if (releaseFreqData.podsV1 && rfPodsV1TreeScopeKey === treeKey) {
+    if (releaseFreqData.podsV1 && rfPodsV1TreeScopeKey === treeBucketKey) {
         candidates.push(releaseFreqData.podsV1);
     }
 
-    if (releaseFreqData.podsV1Metrics && rfPodsV1MetricsTreeScopeKey === treeKey) {
+    if (releaseFreqData.podsV1Metrics && rfPodsV1MetricsTreeScopeKey === treeBucketKey) {
         candidates.push(releaseFreqData.podsV1Metrics);
     }
 
-    if (podId && releaseFreqData.podV1ById?.[podId] && rfPodV1ByIdTreeScopeKeys.get(podId) === treeKey) {
+    if (podId && releaseFreqData.podV1ById?.[podId] && rfPodV1ByIdTreeScopeKeys.get(podId) === treeBucketKey) {
         const podPayload = releaseFreqData.podV1ById[podId];
         candidates.push({ pods: [podPayload] });
     }
 
-    return candidates.find(payload => Array.isArray(extractPodRowsFromPayload(payload)) && extractPodRowsFromPayload(payload).length > 0) || null;
+    return candidates.find((payload) => {
+        const rows = getCachedPodRowsFromPayload(payload);
+        return Array.isArray(rows) && rows.length > 0;
+    }) || null;
+}
+
+async function ensureReleaseFreqTreePayloadFromCache(config = {}) {
+    if (!shouldRenderReleaseFreqTree()) {
+        return null;
+    }
+
+    const treeBucketKey = buildReleaseFreqTreeBucketKey(config);
+    const existingRows = getCachedPodRowsFromPayload(releaseFreqData.podsV1);
+    if (Array.isArray(existingRows) && existingRows.length > 0 && rfPodsV1TreeScopeKey === treeBucketKey) {
+        return releaseFreqData.podsV1;
+    }
+
+    try {
+        const podsPayload = await cachedCall(
+            `release-freq-tree-payload:${treeBucketKey}`,
+            () => fetchPodsV1(config),
+            { clone: true }
+        );
+
+        if (Array.isArray(podsPayload)) {
+            releaseFreqData.podsV1 = podsPayload;
+            rfPodsV1TreeScopeKey = treeBucketKey;
+            return podsPayload;
+        }
+    } catch (error) {
+        console.warn('[ReleaseFreq] Tree payload prefetch failed:', error);
+    }
+
+    return null;
 }
 
 function getReleaseFreqTreeNode(rootNode, nodeId) {
@@ -537,32 +675,22 @@ function getReleaseFreqTreeNode(rootNode, nodeId) {
     return null;
 }
 
+function getCachedPodRowsFromPayload(payload) {
+    if (!payload || typeof payload !== 'object') return [];
+    if (rfTreePayloadRowsCache.has(payload)) {
+        return rfTreePayloadRowsCache.get(payload) || [];
+    }
+    const rows = extractPodRowsFromPayload(payload);
+    const normalizedRows = Array.isArray(rows) ? rows : [];
+    rfTreePayloadRowsCache.set(payload, normalizedRows);
+    return normalizedRows;
+}
+
 function updateReleaseFreqTreeStatus(message, type = 'info') {
     const status = document.getElementById('rfTreeStatus');
     if (!status) return;
     status.textContent = message;
     status.dataset.type = type;
-}
-
-function normalizePersonNodeLabel(member) {
-    if (!member || typeof member !== 'object') return null;
-    const psid = getPersonId(member);
-    const name = getPersonName(member);
-    return {
-        psid,
-        label: name,
-        id: `person:${psid || name}`,
-        nodeType: 'person'
-    };
-}
-
-function buildReleaseFreqTreeConfigFromInput() {
-    const config = getReleaseFreqConfigFromInputs();
-    return {
-        ...config,
-        rootLabel: config.orgName || 'Organization',
-        includePersons: true
-    };
 }
 
 function renderReleaseFreqTreeNodes(rootNode, config) {
@@ -635,6 +763,10 @@ async function ensureReleaseFreqTreeNodesFromConfig(config, options = {}) {
     const treeState = ensureReleaseFreqTreeState();
     const treeKey = buildReleaseFreqTreeKey(config);
     const forceRefresh = options.forceRefresh === true;
+    const includePersons = config?.includePersons === true || options.includePersons === true;
+    const enablePersonExpansion = options.enablePersonExpansion !== false;
+    const treeBucketKey = buildReleaseFreqTreeBucketKey(config);
+    const hasScopeCachedTreePayload = rfPodsV1TreeScopeKey === treeBucketKey && Array.isArray(releaseFreqData.podsV1);
 
     if (!forceRefresh && treeState.nodes && treeState.lastBuildKey === treeKey) {
         return treeState.nodes;
@@ -644,12 +776,13 @@ async function ensureReleaseFreqTreeNodesFromConfig(config, options = {}) {
         return rfTreeBuildInFlight.get(treeKey);
     }
 
-    const loader = (async () => {
+const loader = (async () => {
         let podsPayload = resolveReleaseFreqTreePayload(config);
-        if (!extractPodRowsFromPayload(podsPayload).length) {
+        const cachedPodsRows = getCachedPodRowsFromPayload(podsPayload);
+        if (!cachedPodsRows.length && !hasScopeCachedTreePayload) {
             podsPayload = await cachedCall(
-                `release-freq-tree-payload:${treeKey}`,
-                () => fetchPodsV1(config, { lastMonthsToIncludeInMetrics: 12 }),
+                `release-freq-tree-payload:${treeBucketKey}`,
+                () => fetchPodsV1(config),
                 { clone: true }
             );
             if (Array.isArray(podsPayload)) {
@@ -657,17 +790,18 @@ async function ensureReleaseFreqTreeNodesFromConfig(config, options = {}) {
             } else {
                 releaseFreqData.podsV1 = podsPayload || null;
             }
-            rfPodsV1TreeScopeKey = treeKey;
+            rfPodsV1TreeScopeKey = treeBucketKey;
         }
 
-        const pods = extractPodRowsFromPayload(podsPayload);
+        const pods = getCachedPodRowsFromPayload(podsPayload);
         if (!pods.length) {
             throw new Error('No pod hierarchy returned for this scope.');
         }
 
         const builtTree = buildReleaseFreqTreeNodesFromPods(podsPayload, {
             rootLabel: config.orgName || 'Organization',
-            includePersons: config.includePersons !== false
+            includePersons,
+            enablePersonExpansion
         });
         if (treeState.expanded.size === 1 && builtTree.children && builtTree.children.length > 0) {
             treeState.expanded.add(builtTree.children[0].id);
@@ -691,6 +825,7 @@ async function renderReleaseFreqTree(options = {}) {
     const requestId = options?._treeRenderRequestId;
     const config = options.config || (getReleaseFreqTreeConfigFromInput ? getReleaseFreqTreeConfigFromInput() : getReleaseFreqConfigFromInputs());
     const container = document.getElementById('rfTreeContainer');
+    if (!shouldRenderReleaseFreqTree()) return;
     if (!container) return;
     if (!config) return;
     const treeKey = buildReleaseFreqTreeKey(config);
@@ -700,7 +835,8 @@ async function renderReleaseFreqTree(options = {}) {
 
     if (requestId && !isCurrentTreeRenderRequest(treeKey, requestId)) return;
     const nodesPayload = resolveReleaseFreqTreePayload(config);
-    if (!extractPodRowsFromPayload(nodesPayload).length && !forceRefresh) {
+    const nodesPayloadRows = getCachedPodRowsFromPayload(nodesPayload);
+    if (!nodesPayloadRows.length && !forceRefresh) {
         updateReleaseFreqTreeStatus('Loading pod hierarchy from /pods/v1...', 'info');
         container.innerHTML = '<div class="rf-tree-empty">Loading pod hierarchy...</div>';
     } else {
@@ -718,7 +854,8 @@ async function renderReleaseFreqTree(options = {}) {
             return;
         }
         if (requestId && !isCurrentTreeRenderRequest(treeKey, requestId)) return;
-        updateReleaseFreqTreeStatus(`Loaded ${extractPodRowsFromPayload(resolveReleaseFreqTreePayload(config)).length || 0} pods.`, 'success');
+        const resolvedPayloadRows = getCachedPodRowsFromPayload(resolveReleaseFreqTreePayload(config));
+        updateReleaseFreqTreeStatus(`Loaded ${resolvedPayloadRows.length || 0} pods.`, 'success');
     } catch (err) {
         console.warn('[ReleaseFreq] Failed to render tree:', err);
         if (requestId && !isCurrentTreeRenderRequest(treeKey, requestId)) return;
@@ -763,14 +900,6 @@ async function loadReleaseFreqPodMembers(podNode) {
     }
 }
 
-function resolveTreeSelectionLabel(node) {
-    if (!node) return '';
-    if (node.type === 'org') return `Scope: Organization`;
-    if (node.type === 'pod') return `Pod: ${node.label}`;
-    if (node.type === 'person') return `Person: ${node.label}`;
-    return '';
-}
-
 function parseNodeTypeFromId(nodeId) {
     if (!nodeId) return '';
     if (nodeId.startsWith('person:')) return 'person';
@@ -782,6 +911,7 @@ async function applyReleaseFreqTreeSelection(nodeId, nodeType) {
     const selectionVersion = ++rfTreeSelectionSequence;
     const config = getReleaseFreqConfigFromInputs();
     const scopeKey = getTreeSelectionScopeKey(config);
+    const treeBucketKey = buildReleaseFreqTreeBucketKey(config);
     const treeState = ensureReleaseFreqTreeState();
     const rootNode = treeState.nodes;
     if (!rootNode) return;
@@ -804,7 +934,7 @@ async function applyReleaseFreqTreeSelection(nodeId, nodeType) {
         }
 
         const action = async () => {
-            let podPayload = releaseFreqData.podV1ById?.[podId];
+            let podPayload = getCachedPodV1PayloadForScope(podId, treeBucketKey);
             if (!podPayload) {
                 try {
                     const podRows = await fetchReleaseFreqPodById(podId, { years: config.years });
@@ -945,108 +1075,119 @@ async function applyReleaseFreqTreeSelection(nodeId, nodeType) {
     }
 }
 
-function initReleaseFreqTreeEvents() {
-    if (rfTreeEventsBound) return;
-    rfTreeEventsBound = true;
+function handleReleaseFreqTreeClick(event) {
+    const container = event.currentTarget;
+    const target = event.target?.closest('[data-rf-tree-action]');
+    if (!target || !(container instanceof Element)) return;
 
-    document.addEventListener('click', (event) => {
-        const target = event.target?.closest('[data-rf-tree-action]');
-        if (!target) return;
+    const action = target.dataset.rfTreeAction;
+    const nodeId = target.dataset.nodeId;
+    const explicitType = target.dataset.nodeType || '';
+    if (!nodeId) return;
+    const treeState = ensureReleaseFreqTreeState();
 
-        const action = target.dataset.rfTreeAction;
-        const nodeId = target.dataset.nodeId;
-        const explicitType = target.dataset.nodeType || '';
-        const treeState = ensureReleaseFreqTreeState();
-        const container = document.getElementById('rfTreeContainer');
-        if (!container || !nodeId) return;
+    if (action === 'toggle') {
+        event.preventDefault();
+        const actionKey = getTreeActionSchedulerKey('toggle', nodeId);
+        scheduleReleaseFreqTreeTask(actionKey, async () => {
+            const latestTreeState = ensureReleaseFreqTreeState();
+            const latestRoot = latestTreeState.nodes;
+            const latestNode = latestRoot ? getReleaseFreqTreeNode(latestRoot, nodeId) : null;
+            if (!latestNode) return;
 
-        if (action === 'toggle') {
-            event.preventDefault();
-            const actionKey = getTreeActionSchedulerKey('toggle', nodeId);
-            scheduleReleaseFreqTreeTask(actionKey, async () => {
-                const latestTreeState = ensureReleaseFreqTreeState();
-                const latestRoot = latestTreeState.nodes;
-                const latestNode = latestRoot ? getReleaseFreqTreeNode(latestRoot, nodeId) : null;
-                if (!latestNode) return;
-
-                if (!latestTreeState.expanded.has(latestNode.id)) {
-                    latestTreeState.expanded.add(latestNode.id);
-                    if (latestNode.type === 'pod') {
-                        const loaded = await loadReleaseFreqPodMembers(latestNode);
-                        if (loaded && loaded.length === 0 && !latestNode.membersLoaded) {
-                            latestNode.hasMembers = false;
-                        }
+            if (!latestTreeState.expanded.has(latestNode.id)) {
+                latestTreeState.expanded.add(latestNode.id);
+                if (latestNode.type === 'pod') {
+                    const loaded = await loadReleaseFreqPodMembers(latestNode);
+                    if (loaded && loaded.length === 0 && !latestNode.membersLoaded) {
+                        latestNode.hasMembers = false;
                     }
-                } else {
-                    latestTreeState.expanded.delete(latestNode.id);
                 }
-                const treeConfig = getReleaseFreqTreeConfigFromInput();
-                scheduleReleaseFreqTreeRender({
-                    config: treeConfig || getReleaseFreqConfigFromInputs(),
-                    preserve: true
-                });
-            }, {
+            } else {
+                latestTreeState.expanded.delete(latestNode.id);
+            }
+            const treeConfig = getReleaseFreqTreeConfigFromInput();
+            scheduleReleaseFreqTreeRender({
+                config: treeConfig || getReleaseFreqConfigFromInputs(),
+                preserve: true
+            });
+        }, {
+            delayMs: RF_TREE_ACTION_DEBOUNCE_MS,
+            onError: (error) => {
+                console.warn('[ReleaseFreq] Failed to toggle tree node:', error);
+                showToast('Could not expand/collapse tree node', 'error');
+            }
+        });
+        return;
+    }
+
+    if (action === 'select') {
+        event.preventDefault();
+        const type = explicitType || parseNodeTypeFromId(nodeId);
+        if (type === 'pod') {
+            const actionKey = getTreeActionSchedulerKey('select', `pod:${nodeId}`);
+            scheduleReleaseFreqTreeTask(actionKey, () => applyReleaseFreqTreeSelection(nodeId, 'pod'), {
                 delayMs: RF_TREE_ACTION_DEBOUNCE_MS,
                 onError: (error) => {
-                    console.warn('[ReleaseFreq] Failed to toggle tree node:', error);
-                    showToast('Could not expand/collapse tree node', 'error');
+                    console.warn('[ReleaseFreq] Failed to apply pod scope:', error);
+                    showToast('Could not load selected pod data', 'error');
                 }
             });
             return;
         }
 
-        if (action === 'select') {
-            event.preventDefault();
-            const type = explicitType || parseNodeTypeFromId(nodeId);
-            if (type === 'pod') {
-                const actionKey = getTreeActionSchedulerKey('select', `pod:${nodeId}`);
-                scheduleReleaseFreqTreeTask(actionKey, () => applyReleaseFreqTreeSelection(nodeId, 'pod'), {
-                    delayMs: RF_TREE_ACTION_DEBOUNCE_MS,
-                    onError: (error) => {
-                        console.warn('[ReleaseFreq] Failed to apply pod scope:', error);
-                        showToast('Could not load selected pod data', 'error');
-                    }
-                });
-                return;
-            }
+        if (type === 'person') {
+            const actionKey = getTreeActionSchedulerKey('select', `person:${nodeId}`);
+            scheduleReleaseFreqTreeTask(actionKey, () => applyReleaseFreqTreeSelection(nodeId, 'person'), {
+                delayMs: RF_TREE_ACTION_DEBOUNCE_MS,
+                onError: (error) => {
+                    console.warn('[ReleaseFreq] Failed to apply person scope:', error);
+                    showToast('Could not load selected person data', 'error');
+                }
+            });
+            return;
+        }
 
-            if (type === 'person') {
-                const actionKey = getTreeActionSchedulerKey('select', `person:${nodeId}`);
-                scheduleReleaseFreqTreeTask(actionKey, () => applyReleaseFreqTreeSelection(nodeId, 'person'), {
-                    delayMs: RF_TREE_ACTION_DEBOUNCE_MS,
-                    onError: (error) => {
-                        console.warn('[ReleaseFreq] Failed to apply person scope:', error);
-                        showToast('Could not load selected person data', 'error');
-                    }
-                });
-                return;
-            }
-
-            if (type === 'org') {
-                const actionKey = getTreeActionSchedulerKey('select', 'org:root');
-                scheduleReleaseFreqTreeTask(actionKey, () => applyReleaseFreqTreeSelection('root', 'org'), {
-                    delayMs: RF_TREE_ACTION_DEBOUNCE_MS,
-                    onError: (error) => {
-                        console.warn('[ReleaseFreq] Failed to reset organization scope:', error);
-                        const rows = releaseFreqData.months || treeState.organizationRows;
-                        if (rows && rows.length) {
-                            try {
-                                const fallbackConfig = getReleaseFreqConfigFromInputs();
-                                updateReleaseFreqView(rows, {
-                                    ...fallbackConfig,
-                                    scopeType: 'org',
-                                    scopeId: null,
-                                    scopeName: fallbackConfig.orgName || 'Organization'
-                                });
-                            } catch (fallbackErr) {
-                                console.warn('[ReleaseFreq] Failed to restore organization scope from inputs:', fallbackErr);
-                            }
+        if (type === 'org') {
+            const actionKey = getTreeActionSchedulerKey('select', 'org:root');
+            scheduleReleaseFreqTreeTask(actionKey, () => applyReleaseFreqTreeSelection('root', 'org'), {
+                delayMs: RF_TREE_ACTION_DEBOUNCE_MS,
+                onError: (error) => {
+                    console.warn('[ReleaseFreq] Failed to reset organization scope:', error);
+                    const rows = releaseFreqData.months || treeState.organizationRows;
+                    if (rows && rows.length) {
+                        try {
+                            const fallbackConfig = getReleaseFreqConfigFromInputs();
+                            updateReleaseFreqView(rows, {
+                                ...fallbackConfig,
+                                scopeType: 'org',
+                                scopeId: null,
+                                scopeName: fallbackConfig.orgName || 'Organization'
+                            });
+                        } catch (fallbackErr) {
+                            console.warn('[ReleaseFreq] Failed to restore organization scope from inputs:', fallbackErr);
                         }
                     }
-                });
-            }
+                }
+            });
         }
-    });
+    }
+}
+
+function initReleaseFreqTreeEvents() {
+    const container = document.getElementById('rfTreeContainer');
+    if (!container) return;
+
+    if (rfTreeEventsBound && rfTreeEventsContainer && rfTreeEventsContainer !== container) {
+        rfTreeEventsContainer.removeEventListener('click', handleReleaseFreqTreeClick);
+        rfTreeEventsBound = false;
+    }
+
+    if (rfTreeEventsBound) return;
+
+    container.addEventListener('click', handleReleaseFreqTreeClick);
+    rfTreeEventsBound = true;
+    rfTreeEventsContainer = container;
 }
 
 function getReleaseFreqTreeConfigFromInput() {
@@ -1071,7 +1212,9 @@ function getReleaseFreqConfigFromInputs() {
     const orgName = document.getElementById('rfOrgName')?.value?.trim() || 'CIB Technology';
     const okrTarget = parseFloat(document.getElementById('rfOKRTarget')?.value) || 306.9;
     const years = Array.from(document.querySelectorAll('.rf-year-chips input[type=\"checkbox\"]:checked'))
-        .map(cb => cb.value);
+        .map((cb) => String(cb.value || '').trim())
+        .filter(Boolean);
+    const normalizedYears = normalizeYearsForKey(years).split(',').filter(Boolean);
     const podId = document.getElementById('rfPodId')?.value?.trim() || '';
 
     if (years.length === 0) {
@@ -1084,8 +1227,70 @@ function getReleaseFreqConfigFromInputs() {
         orgLevel,
         orgName,
         okrTarget,
-        years,
+        years: normalizedYears,
         podId
+    };
+}
+
+function shouldRenderReleaseFreqTree() {
+    return typeof document !== 'undefined'
+        && !!document.getElementById('rfTreeContainer');
+}
+
+function shouldPrefetchTreePayload() {
+    return shouldRenderReleaseFreqTree();
+}
+
+function buildReleaseFreqRowsFingerprint(rows = []) {
+    if (!Array.isArray(rows) || rows.length === 0) {
+        return '';
+    }
+
+    return rows
+        .map((row) => `${row.year || ''}:${row.monthIdx || ''}:${row.rf ?? ''}:${row.releases ?? ''}:${row.headcount ?? ''}:${row.ytdRF ?? ''}`)
+        .join('|');
+}
+
+function getReleaseFreqViewScopeSignature(config = {}, treeContext = {}) {
+    const okrTarget = Number(config.okrTarget) || 306.9;
+    const buCode = String(config.buCode || '').trim();
+    const buName = String(config.buName || '').trim();
+    const orgLevel = String(config.orgLevel || '').trim();
+    const orgName = String(config.orgName || '').trim();
+    const scopeType = treeContext.type || 'org';
+    const scopeId = treeContext.id || '';
+    const scopeName = treeContext.name || '';
+
+    return `${scopeType}|${scopeId}|${scopeName}|okr:${okrTarget}|bu:${buCode}|buName:${buName}|org:${orgName}|orgLevel:${orgLevel}`;
+}
+
+function shouldSkipReleaseFreqViewUpdate(rows = [], config = {}, treeContext = {}) {
+    const rowsFingerprint = buildReleaseFreqRowsFingerprint(rows);
+    const scopeSignature = getReleaseFreqViewScopeSignature(config, treeContext);
+    const yearsSignature = normalizeYearsForKey(config.years || []);
+    const okrTarget = Number(config.okrTarget) || 306.9;
+
+    if (!rfLastReleaseFreqViewState) {
+        return {
+            skip: false,
+            rowsFingerprint,
+            scopeSignature,
+            yearsSignature,
+            okrTarget
+        };
+    }
+
+    const skip = rfLastReleaseFreqViewState.rowsFingerprint === rowsFingerprint
+        && rfLastReleaseFreqViewState.scopeSignature === scopeSignature
+        && rfLastReleaseFreqViewState.yearsSignature === yearsSignature
+        && rfLastReleaseFreqViewState.okrTarget === okrTarget;
+
+    return {
+        skip,
+        rowsFingerprint,
+        scopeSignature,
+        yearsSignature,
+        okrTarget
     };
 }
 
@@ -1110,9 +1315,18 @@ function buildReleaseFreqTreeKey(config) {
         `bu:${config.buCode || ''}`,
         `buName:${config.buName || ''}`,
         `level:${config.orgLevel || ''}`,
-        `org:${config.orgName || ''}`,
-        `years:${normalizeYearsForKey(config.years)}`
+        `org:${config.orgName || ''}`
     ].join('|') + ':tree';
+}
+
+function buildReleaseFreqTreeBucketKey(config = {}) {
+    const context = buildReleaseFreqTreeContextFromConfig(config);
+    return [
+        `bu:${context.buCode || ''}`,
+        `buName:${context.buName || ''}`,
+        `level:${context.orgLevel || ''}`,
+        `org:${context.orgName || ''}`
+    ].join('|') + ':tree-bucket';
 }
 
 function buildReleaseFreqTreeContextFromConfig(config = {}) {
@@ -1131,7 +1345,7 @@ function buildReleaseFreqTreeContextFromConfig(config = {}) {
 }
 
 function buildReleaseFreqTreeScopeKey(config = {}) {
-    return buildReleaseFreqTreeKey(buildReleaseFreqTreeContextFromConfig(config));
+    return buildReleaseFreqTreeBucketKey(config);
 }
 
 function buildPersonScopeKey(psid, config = {}) {
@@ -1272,6 +1486,45 @@ function getPersonName(member) {
     return extractTextValue(member?.name, member?.displayName, member?.userName, member?.username, member?.fullName, getPersonId(member), 'Unknown person');
 }
 
+function getPersonRole(member) {
+    return extractTextValue(
+        member?.role,
+        member?.jobRole,
+        member?.position,
+        member?.title,
+        member?.jobTitle,
+        member?.designation,
+        member?.function,
+        member?.teamRole,
+        member?.grade,
+        member?.level
+    );
+}
+
+function classifyMemberCoding(member) {
+    const role = normalizeTextValue(getPersonRole(member)).toLowerCase();
+    const title = normalizeTextValue(member?.title || member?.jobTitle || member?.designation).toLowerCase();
+    const text = `${role} ${title}`.trim();
+
+    const hasCodingHint = RF_CODING_ROLE_HINTS.some((hint) => text.includes(hint));
+    const hasNonCodingHint = RF_NON_CODING_ROLE_HINTS.some((hint) => text.includes(hint));
+    if (hasCodingHint && !hasNonCodingHint) return 'coding';
+    if (hasNonCodingHint && !hasCodingHint) return 'non-coding';
+
+    const commits = Number(member?.commits ?? member?.commitCount ?? member?.numberOfCommits);
+    const changes = Number(member?.changes ?? member?.changesCount ?? member?.releaseCount ?? member?.releases);
+    if ((Number.isFinite(commits) && commits > 0) || (Number.isFinite(changes) && changes > 0)) {
+        return 'coding';
+    }
+
+    return hasCodingHint ? 'coding' : hasNonCodingHint ? 'non-coding' : 'unknown';
+}
+
+function getMemberKeyForDedupe(member) {
+    const personId = normalizePersonIdentifier(getPersonId(member), getPersonName(member));
+    return personId || normalizeTextValue(getPersonName(member)) || '';
+}
+
 function getPodOrgPath(pod) {
     const orgContainers = [
         pod?.organisation,
@@ -1323,10 +1576,6 @@ function buildTreeNodeId(parentId, level, value) {
     return `${prefix}::${level}:${encodeURIComponent(normalizeTextValue(value) || `level-${level}`)}`;
 }
 
-function formatTreeNodeLabelFromPath(path) {
-    return path && path.length ? path.join(' / ') : 'Unassigned';
-}
-
 function buildPreferredAuthOrder(authCandidates) {
     if (!rfPreferredAuthorization) return authCandidates;
     return [
@@ -1355,6 +1604,19 @@ function normalizeFetchResponse(response) {
         json: async () => ({}),
         text: async () => ''
     };
+}
+
+function isUnauthorizedResponse(response) {
+    const status = Number(response?.status);
+    return status === 401 || status === 403;
+}
+
+function getFetchEndpointPath(url) {
+    try {
+        return new URL(String(url)).pathname;
+    } catch (_err) {
+        return String(url).split('?')[0].trim();
+    }
 }
 
 async function queuedFetchWithRetry(url, options = {}) {
@@ -1472,8 +1734,18 @@ function getHEETAuthorizationCandidates() {
 
 async function fetchHEETWithAuth(url) {
     const authCandidates = buildPreferredAuthOrder(getHEETAuthorizationCandidates());
+    const endpointPath = getFetchEndpointPath(url);
     let response = null;
     let authAttempts = 0;
+    if (isNoAuthEndpointCached(endpointPath)) {
+        const endpointWithoutAuth = normalizeFetchResponse(await queuedFetchWithRetry(url, { headers: buildHEETHeaders() }));
+        if (!isUnauthorizedResponse(endpointWithoutAuth)) {
+            return endpointWithoutAuth;
+        }
+        buildNoAuthEndpointCandidates(endpointPath).forEach((candidate) => {
+            rfNoAuthEndpointCache.delete(candidate);
+        });
+    }
 
     if (authCandidates.length === 0) {
         return normalizeFetchResponse(await queuedFetchWithRetry(url, { headers: buildHEETHeaders() }));
@@ -1482,15 +1754,16 @@ async function fetchHEETWithAuth(url) {
     for (const authorization of authCandidates) {
         authAttempts += 1;
         response = normalizeFetchResponse(await queuedFetchWithRetry(url, { headers: buildHEETHeaders(authorization) }));
-        if (response.status !== 401 && response.status !== 403) {
+        if (!isUnauthorizedResponse(response)) {
             rfPreferredAuthorization = authorization;
             return response;
         }
     }
 
-    if (authAttempts > 0 && (response?.status === 401 || response?.status === 403)) {
+    if (authAttempts > 0 && isUnauthorizedResponse(response)) {
         const withoutAuthResponse = normalizeFetchResponse(await queuedFetchWithRetry(url, { headers: buildHEETHeaders() }));
-        if (withoutAuthResponse.status !== 401 && withoutAuthResponse.status !== 403) {
+        if (!isUnauthorizedResponse(withoutAuthResponse)) {
+            cacheNoAuthEndpoint(endpointPath);
             rfPreferredAuthorization = null;
             return withoutAuthResponse;
         }
@@ -1816,8 +2089,9 @@ function applyMembersHeadcountToRows(rows, podMembersPayload) {
 }
 
 function buildReleaseFreqTreeNodesFromPods(payload, options = {}) {
-    const pods = extractPodRowsFromPayload(payload);
+    const pods = getCachedPodRowsFromPayload(payload);
     const includePersons = options.includePersons === true;
+    const enablePersonExpansion = options.enablePersonExpansion !== false;
     const dedupe = new Set();
 
     const root = {
@@ -1874,7 +2148,7 @@ function buildReleaseFreqTreeNodesFromPods(payload, options = {}) {
             path: [...podPath],
             children: [],
             membersLoaded: false,
-            hasMembers: includePersons,
+            hasMembers: includePersons || enablePersonExpansion,
             payload
         };
 
@@ -1911,6 +2185,258 @@ function getPersonNodesFromPod(podId, membersPayload) {
             type: 'person'
         }))
         .filter(member => member.psid || member.label);
+}
+
+function parseYearMonthSafe(value) {
+    const text = normalizeTextValue(value);
+    if (!text) return null;
+    const match = text.match(/^(\d{4})-(\d{1,2})$/);
+    if (!match) return null;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) return null;
+    return { key: `${match[1]}-${String(month).padStart(2, '0')}`, year, month };
+}
+
+function compareYearMonthDesc(a, b) {
+    const aa = parseYearMonthSafe(a);
+    const bb = parseYearMonthSafe(b);
+    if (!aa && !bb) return 0;
+    if (!aa) return 1;
+    if (!bb) return -1;
+    if (aa.year !== bb.year) return bb.year - aa.year;
+    return bb.month - aa.month;
+}
+
+function extractLatestPodRfMetric(pod) {
+    if (!pod || typeof pod !== 'object') return null;
+    const values = pod?.metrics?.pdtppy?.values;
+    const candidates = [];
+
+    if (Array.isArray(values)) {
+        for (const row of values) {
+            if (!row || typeof row !== 'object') continue;
+            const dateKey = normalizeTextValue(row?.date || row?.month || row?.yearMonth || row?.key);
+            const value = Number(row?.value ?? row?.pdtppy ?? row?.rf);
+            if (!dateKey || !Number.isFinite(value)) continue;
+            candidates.push({ date: dateKey, rf: value });
+        }
+    } else if (values && typeof values === 'object') {
+        for (const [dateKey, rawValue] of Object.entries(values)) {
+            const rfValue = Number(
+                rawValue && typeof rawValue === 'object'
+                    ? (rawValue.value ?? rawValue.pdtppy ?? rawValue.rf)
+                    : rawValue
+            );
+            if (!Number.isFinite(rfValue)) continue;
+            candidates.push({ date: dateKey, rf: rfValue });
+        }
+    }
+
+    if (candidates.length === 0) {
+        const fallback = Number(pod?.metrics?.pdtppy?.value);
+        if (Number.isFinite(fallback)) {
+            return { date: '', rf: fallback };
+        }
+        return null;
+    }
+
+    candidates.sort((a, b) => compareYearMonthDesc(a.date, b.date));
+    return candidates[0] || null;
+}
+
+function formatReleaseFreqMonthLabel(dateKey) {
+    const parsed = parseYearMonthSafe(dateKey);
+    if (!parsed) return '--';
+    return new Date(Date.UTC(parsed.year, parsed.month - 1, 1)).toLocaleString('en-US', {
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC'
+    });
+}
+
+export function buildReleaseFreqOrgInsights(config = {}) {
+    const scopeType = config.scopeType || 'org';
+    const scopePodId = normalizeTextValue(config.scopeType === 'pod' ? config.scopeId : config.scopePodId);
+    const scopePerson = normalizeTextValue(config.scopeType === 'person' ? config.scopeId : '');
+
+    const podsById = new Map();
+    const addPodsFromPayload = (payload) => {
+        const podRows = getCachedPodRowsFromPayload(payload);
+        for (const pod of podRows) {
+            const podId = getPodIdFromPayload(pod);
+            if (!podId) continue;
+            const current = podsById.get(podId) || {};
+            podsById.set(podId, {
+                ...current,
+                podId,
+                podName: getPodNameFromPayload(pod),
+                payload: pod
+            });
+        }
+    };
+
+    addPodsFromPayload(releaseFreqData.podsV1);
+    addPodsFromPayload(releaseFreqData.podsV1Metrics);
+    if (releaseFreqData.podV1ById && typeof releaseFreqData.podV1ById === 'object') {
+        for (const payload of Object.values(releaseFreqData.podV1ById)) {
+            addPodsFromPayload(payload);
+        }
+    }
+
+    const membersByPod = new Map();
+    if (releaseFreqData.podMembersById && typeof releaseFreqData.podMembersById === 'object') {
+        for (const [podIdRaw, payload] of Object.entries(releaseFreqData.podMembersById)) {
+            const podId = normalizeTextValue(podIdRaw);
+            const members = extractPodMembersArray(payload);
+            if (!members.length) continue;
+            membersByPod.set(podId, members);
+            if (!podsById.has(podId)) {
+                podsById.set(podId, {
+                    podId,
+                    podName: `Pod ${podId}`,
+                    payload: null
+                });
+            }
+        }
+    }
+
+    const selectedPodIds = (() => {
+        if (scopeType === 'pod' && scopePodId) return new Set([scopePodId]);
+        if (scopeType === 'person' && scopePodId) return new Set([scopePodId]);
+        return new Set(podsById.keys());
+    })();
+
+    const uniquePeople = new Set();
+    const codingPeople = new Set();
+    const nonCodingPeople = new Set();
+    const unknownPeople = new Set();
+    const roleCounts = new Map();
+    const podPeopleCounts = new Map();
+
+    for (const podId of selectedPodIds) {
+        const members = membersByPod.get(podId) || [];
+        podPeopleCounts.set(podId, members.length);
+        for (const member of members) {
+            const personKey = getMemberKeyForDedupe(member);
+            if (!personKey) continue;
+            if (scopeType === 'person' && scopePerson && personKey !== scopePerson) continue;
+            uniquePeople.add(personKey);
+
+            const role = getPersonRole(member) || RF_MEMBER_ROLE_FALLBACK;
+            roleCounts.set(role, (roleCounts.get(role) || 0) + 1);
+
+            const codingClass = classifyMemberCoding(member);
+            if (codingClass === 'coding') {
+                codingPeople.add(personKey);
+            } else if (codingClass === 'non-coding') {
+                nonCodingPeople.add(personKey);
+            } else {
+                unknownPeople.add(personKey);
+            }
+        }
+    }
+
+    const pods = [];
+    for (const podId of selectedPodIds) {
+        const podEntry = podsById.get(podId);
+        if (!podEntry) continue;
+
+        const metricFromPodPayload = extractLatestPodRfMetric(podEntry.payload);
+        let latestMetric = metricFromPodPayload;
+
+        const changePayload = releaseFreqData?.podChangesById?.[podId];
+        if (changePayload) {
+            const rows = normalizeReleaseFrequencyRows(changePayload?.changes || changePayload);
+            const latestRow = rows.length ? rows[rows.length - 1] : null;
+            if (latestRow && Number.isFinite(latestRow.rf)) {
+                const rowMetric = {
+                    date: normalizeTextValue(latestRow.date || `${latestRow.year}-${String((latestRow.monthIdx || 0) + 1).padStart(2, '0')}`),
+                    rf: Number(latestRow.rf)
+                };
+                if (!latestMetric || compareYearMonthDesc(rowMetric.date, latestMetric.date) < 0) {
+                    latestMetric = rowMetric;
+                }
+            }
+        }
+
+        pods.push({
+            podId,
+            podName: podEntry.podName || `Pod ${podId}`,
+            headcount: podPeopleCounts.get(podId) || 0,
+            latestRF: latestMetric ? latestMetric.rf : null,
+            latestDate: latestMetric ? latestMetric.date : ''
+        });
+    }
+
+    pods.sort((a, b) => {
+        const av = Number.isFinite(a.latestRF) ? a.latestRF : -Infinity;
+        const bv = Number.isFinite(b.latestRF) ? b.latestRF : -Infinity;
+        if (av !== bv) return bv - av;
+        return a.podName.localeCompare(b.podName);
+    });
+
+    const topRoles = [...roleCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([role, people]) => ({ role, people }));
+
+    return {
+        pods,
+        podsCount: selectedPodIds.size,
+        peopleCount: uniquePeople.size,
+        codingCount: codingPeople.size,
+        nonCodingCount: nonCodingPeople.size,
+        unknownCount: unknownPeople.size,
+        roles: topRoles
+    };
+}
+
+function renderReleaseFreqOrgInsights(config = {}) {
+    const section = document.getElementById('rfOrgInsightsSection');
+    if (!section) return;
+
+    const insights = buildReleaseFreqOrgInsights(config);
+    const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    };
+
+    setText('rfPodsCountValue', String(insights.podsCount));
+    setText('rfPeopleCountValue', String(insights.peopleCount));
+    setText('rfCodingCountValue', String(insights.codingCount));
+    setText('rfNonCodingCountValue', String(insights.nonCodingCount));
+
+    const summary = document.getElementById('rfOrgInsightSummary');
+    if (summary) {
+        summary.textContent = insights.unknownCount > 0
+            ? `Coding vs non-coding is inferred from role/title hints. Unknown classification: ${insights.unknownCount} people.`
+            : 'Coding vs non-coding inferred from role/title hints and activity fields.';
+    }
+
+    const rolesBody = document.getElementById('rfRolesTableBody');
+    if (rolesBody) {
+        if (!insights.roles.length) {
+            rolesBody.innerHTML = '<tr><td colspan="2" style="text-align:center;">No role data available for the selected scope</td></tr>';
+        } else {
+            rolesBody.innerHTML = insights.roles.map((item) => (
+                `<tr><td>${escapeHtml(item.role)}</td><td>${releaseFreqFormatNumber(item.people, 0)}</td></tr>`
+            )).join('');
+        }
+    }
+
+    const podsBody = document.getElementById('rfPodsTableBody');
+    if (podsBody) {
+        if (!insights.pods.length) {
+            podsBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No pod RF data available for the selected scope</td></tr>';
+        } else {
+            podsBody.innerHTML = insights.pods.map((pod) => (
+                `<tr><td>${escapeHtml(pod.podName)}</td><td>${releaseFreqFormatNumber(pod.headcount, 0)}</td><td>${Number.isFinite(pod.latestRF) ? releaseFreqFormatNumber(pod.latestRF, 1) : '--'}</td><td>${escapeHtml(formatReleaseFreqMonthLabel(pod.latestDate))}</td></tr>`
+            )).join('');
+        }
+    }
+
+    section.style.display = '';
 }
 
 function buildMonthRangeForYears(years) {
@@ -2199,10 +2725,20 @@ function processChangesToMonthly(yearlyData, okrTarget) {
     return result;
 }
 
-function updateReleaseFreqView(rows, config = {}) {
+function updateReleaseFreqView(rows, config = {}, viewOptions = {}) {
     const normalizedRows = normalizeReleaseFrequencyRows(rows);
     if (normalizedRows.length === 0) {
         throw new Error('No valid monthly rows were found for Release Frequency');
+    }
+
+    const treeContext = {
+        type: config.scopeType || 'org',
+        id: config.scopeId || null,
+        name: config.scopeName || null
+    };
+    const viewState = shouldSkipReleaseFreqViewUpdate(normalizedRows, config, treeContext);
+    if (viewState.skip) {
+        return;
     }
 
     const normalizedYears = [...new Set(normalizedRows.map(row => String(row.year)))];
@@ -2216,11 +2752,6 @@ function updateReleaseFreqView(rows, config = {}) {
     const buCode = releaseFreqData.config.buCode || '--';
     const orgLevel = releaseFreqData.config.orgLevel || '--';
     const orgName = releaseFreqData.config.orgName || '--';
-    const treeContext = {
-        type: config.scopeType || 'org',
-        id: config.scopeId || null,
-        name: config.scopeName || null
-    };
     const okrTarget = releaseFreqData.config.okrTarget || 306.9;
 
     const subtitleEl = document.getElementById('rfHeroSubtitle');
@@ -2257,25 +2788,85 @@ function updateReleaseFreqView(rows, config = {}) {
         // Defensive: avoid blocking the main rendering if tree state cannot be updated yet.
     }
 
-    void renderReleaseFreqTree({
-        config: {
-            ...releaseFreqData.config,
-            rootLabel: releaseFreqData.config.orgName || 'Organization',
-            includePersons: true
-        }
-    }).catch((error) => {
-        console.warn('[ReleaseFreq] Failed to render tree from view update:', error);
-    });
+    const renderTree = viewOptions.renderTree !== false;
+
+    if (renderTree && shouldRenderReleaseFreqTree()) {
+        void renderReleaseFreqTree({
+            config: {
+                ...releaseFreqData.config,
+                rootLabel: releaseFreqData.config.orgName || 'Organization',
+                includePersons: false
+            }
+        }).catch((error) => {
+            console.warn('[ReleaseFreq] Failed to render tree from view update:', error);
+        });
+    }
 
     updateKPICards(releaseFreqData.months, okrTarget);
     updateOKRProgress(releaseFreqData.months, okrTarget);
     renderCharts(releaseFreqData.months, okrTarget, normalizedYears);
     renderDataTable(releaseFreqData.months, okrTarget);
+    renderReleaseFreqOrgInsights({
+        ...releaseFreqData.config,
+        ...config
+    });
 
-    ['rfHero', 'rfChartSection', 'rfSecondaryCharts', 'rfTableSection', 'rfDefinitions', 'rfTreeSection'].forEach(id => {
+    ['rfHero', 'rfChartSection', 'rfSecondaryCharts', 'rfTableSection', 'rfDefinitions', 'rfTreeSection', 'rfOrgInsightsSection'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = '';
     });
+
+    rfLastReleaseFreqViewState = {
+        rowsFingerprint: viewState.rowsFingerprint,
+        scopeSignature: viewState.scopeSignature,
+        yearsSignature: viewState.yearsSignature,
+        okrTarget: viewState.okrTarget
+    };
+}
+
+function buildReleaseFreqLoadToastMessage(dataSource) {
+    return dataSource === 'heet-release-frequency-v1'
+        ? 'Release Frequency loaded from API release-frequency/v1'
+        : dataSource === 'heet-release-frequency-v1-changes'
+            ? 'Release Frequency loaded from API release-frequency/v1/changes'
+            : dataSource === 'heet-pods-v1-metrics'
+                ? 'Release Frequency loaded from API pods/v1/metrics'
+                : dataSource === 'heet-pod-v1-changes'
+                    ? 'Release Frequency loaded from API pods/v1/{podId}/changes'
+                    : dataSource === 'heet-pod-v1-id'
+                        ? 'Release Frequency loaded from API pods/v1/{podId}'
+                        : dataSource === 'heet-pods-v1'
+                            ? 'Release Frequency loaded from API pods/v1'
+                            : dataSource === 'heet-changes-v1-metrics-ssc'
+                                ? 'Release Frequency loaded from API metrics/ssc'
+                                : dataSource === 'heet-changes-v1-metrics'
+                                    ? 'Release Frequency loaded from API metrics'
+        : dataSource === 'sample'
+            ? 'Release Frequency loaded with sample data'
+            : 'Release Frequency loaded from API';
+}
+
+function computeShouldRenderTreeForLoad(config = {}, dataSource = 'sample') {
+    const hasTreeSection = typeof document !== 'undefined' && !!document.getElementById('rfTreeSection');
+    const hasTreePayload = Boolean(
+        (Array.isArray(releaseFreqData.podsV1) && releaseFreqData.podsV1.length > 0)
+        || (Array.isArray(releaseFreqData.podsV1Metrics) && releaseFreqData.podsV1Metrics.length > 0)
+        || (releaseFreqData.podV1ById && typeof releaseFreqData.podV1ById === 'object' && Object.keys(releaseFreqData.podV1ById).length > 0)
+        || (releaseFreqData.podChangesById && typeof releaseFreqData.podChangesById === 'object' && Object.keys(releaseFreqData.podChangesById).length > 0)
+    );
+
+    return hasTreeSection || hasTreePayload || dataSource !== 'heet-release-frequency-v1';
+}
+
+function prefetchTreePayloadForLoad(config = {}, dataSource = 'sample') {
+    if (!computeShouldRenderTreeForLoad(config, dataSource) || !shouldPrefetchTreePayload()) {
+        return;
+    }
+
+    void ensureReleaseFreqTreePayloadFromCache(config)
+        .catch((error) => {
+            console.warn('[ReleaseFreq] Tree payload prefetch failed:', error);
+        });
 }
 
 /**
@@ -2301,7 +2892,6 @@ export async function loadReleaseFreqData() {
 
     const config = { buCode, buName, orgLevel, orgName, podId, okrTarget, years };
     const loadKey = buildReleaseFreqLoadKey(config);
-    const treeKey = buildReleaseFreqTreeKey(config);
     const inFlightLoad = rfLoadInFlight.get(loadKey);
     if (inFlightLoad) {
         console.log(`[ReleaseFreq] Reusing in-flight load for ${loadKey}`);
@@ -2311,8 +2901,63 @@ export async function loadReleaseFreqData() {
 
     const cachedLoad = getCachedValue(rfLoadResultCache, loadKey);
     if (cachedLoad && Array.isArray(cachedLoad.rows) && cachedLoad.rows.length > 0) {
+        const cacheTreeBucketKey = buildReleaseFreqTreeBucketKey(config);
         try {
-            updateReleaseFreqView(cachedLoad.rows, config);
+            const cachedDataSource = cachedLoad.dataSource || 'sample';
+            if (cachedLoad.releaseFrequencyV1Payload !== undefined) {
+                releaseFreqData.releaseFrequencyV1 = cachedLoad.releaseFrequencyV1Payload;
+            }
+            if (cachedLoad.releaseFrequencyV1Changes !== undefined) {
+                releaseFreqData.releaseFrequencyV1Changes = cachedLoad.releaseFrequencyV1Changes;
+            }
+            if (cachedLoad.podsV1Payload !== undefined) {
+                releaseFreqData.podsV1 = cachedLoad.podsV1Payload;
+                if (Array.isArray(cachedLoad.podsV1Payload)) {
+                    rfPodsV1TreeScopeKey = cachedLoad.podsV1TreeScopeKey || cacheTreeBucketKey;
+                }
+            }
+            if (cachedLoad.metricsPayload !== undefined) {
+                releaseFreqData.metrics = cachedLoad.metricsPayload;
+            }
+            if (cachedLoad.metricsSscPayload !== undefined) {
+                releaseFreqData.metricsSsc = cachedLoad.metricsSscPayload;
+            }
+            if (cachedLoad.changeDetailsPayload && typeof cachedLoad.changeDetailsPayload === 'object') {
+                releaseFreqData.changeDetails = cachedLoad.changeDetailsPayload;
+            }
+            if (cachedLoad.yearlyData && Array.isArray(cachedLoad.yearlyData)) {
+                releaseFreqData.rawChanges = cachedLoad.yearlyData;
+            }
+            if (cachedLoad.podsV1MetricsPayload !== undefined) {
+                releaseFreqData.podsV1Metrics = cachedLoad.podsV1MetricsPayload;
+                rfPodsV1MetricsTreeScopeKey = cachedLoad.podsV1MetricsTreeScopeKey || cacheTreeBucketKey;
+            }
+            if (cachedLoad.podV1Payload && podId) {
+                if (!releaseFreqData.podV1ById || typeof releaseFreqData.podV1ById !== 'object') {
+                    releaseFreqData.podV1ById = {};
+                }
+                const resolvedPodId = String(cachedLoad.podV1Payload?.podId ?? podId);
+                releaseFreqData.podV1ById[resolvedPodId] = cachedLoad.podV1Payload;
+                rfPodV1ByIdTreeScopeKeys.set(
+                    resolvedPodId,
+                    (cachedLoad.podV1ByIdScopeKeys && cachedLoad.podV1ByIdScopeKeys[resolvedPodId]) || buildReleaseFreqTreeBucketKey(config)
+                );
+            }
+            if (cachedLoad.podV1ChangesPayload && podId) {
+                if (!releaseFreqData.podChangesById || typeof releaseFreqData.podChangesById !== 'object') {
+                    releaseFreqData.podChangesById = {};
+                }
+                releaseFreqData.podChangesById[String(podId)] = cachedLoad.podV1ChangesPayload;
+            }
+            if (cachedLoad.podMembersPayload && podId) {
+                if (!releaseFreqData.podMembersById || typeof releaseFreqData.podMembersById !== 'object') {
+                    releaseFreqData.podMembersById = {};
+                }
+                releaseFreqData.podMembersById[String(podId)] = cachedLoad.podMembersPayload;
+            }
+            prefetchTreePayloadForLoad(config, cachedDataSource);
+            const shouldRenderTree = computeShouldRenderTreeForLoad(config, cachedDataSource);
+            updateReleaseFreqView(cachedLoad.rows, config, { renderTree: shouldRenderTree });
             showToast('Release Frequency loaded from local cache', 'success');
             return;
         } catch (cacheErr) {
@@ -2321,43 +2966,139 @@ export async function loadReleaseFreqData() {
         }
     }
 
+    let rows = [];
+    let dataSource = 'sample';
+    let releaseFrequencyV1Payload = null;
+    let releaseFrequencyV1Changes = null;
+    let podsV1MetricsPayload = null;
+    let podV1Payload = null;
+    let podV1ChangesPayload = null;
+    let podMembersPayload = null;
+    let podsV1Payload = null;
+    let metricsPayload = null;
+    let metricsSscPayload = null;
+    let changeDetailsPayload = {};
+    let yearlyData = [];
+
     let finishInFlight = null;
     const inFlightPromise = new Promise(resolve => {
         finishInFlight = resolve;
     });
     rfLoadInFlight.set(loadKey, inFlightPromise);
+    const loadVersion = ++rfLoadExecutionVersion;
+    rfLoadActiveRequestCount += 1;
 
-    showLoading();
+    const isLatestLoad = () => loadVersion === rfLoadExecutionVersion;
+    const abortIfStale = () => loadVersion !== rfLoadExecutionVersion;
+
+    const commitLoadResult = async () => {
+        if (!isLatestLoad()) {
+            return false;
+        }
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+            return false;
+        }
+
+        releaseFreqData.releaseFrequencyV1 = releaseFrequencyV1Payload;
+        releaseFreqData.releaseFrequencyV1Changes = releaseFrequencyV1Changes;
+        releaseFreqData.podsV1Metrics = podsV1MetricsPayload;
+        releaseFreqData.metrics = metricsPayload;
+        releaseFreqData.metricsSsc = metricsSscPayload;
+        releaseFreqData.changeDetails = changeDetailsPayload;
+        releaseFreqData.rawChanges = Array.isArray(yearlyData) && yearlyData.length > 0 ? yearlyData : [];
+        if (podsV1Payload !== null) {
+            releaseFreqData.podsV1 = podsV1Payload;
+        }
+
+        if (podV1ChangesPayload && podId) {
+            if (!releaseFreqData.podChangesById || typeof releaseFreqData.podChangesById !== 'object') {
+                releaseFreqData.podChangesById = {};
+            }
+            releaseFreqData.podChangesById[String(podId)] = podV1ChangesPayload;
+        }
+        if (podMembersPayload && podId) {
+            if (!releaseFreqData.podMembersById || typeof releaseFreqData.podMembersById !== 'object') {
+                releaseFreqData.podMembersById = {};
+            }
+            releaseFreqData.podMembersById[String(podId)] = podMembersPayload;
+        }
+        if (podV1Payload && podId) {
+            if (!releaseFreqData.podV1ById || typeof releaseFreqData.podV1ById !== 'object') {
+                releaseFreqData.podV1ById = {};
+            }
+            const resolvedPodId = String(podV1Payload?.podId ?? podId);
+            releaseFreqData.podV1ById[resolvedPodId] = podV1Payload;
+            rfPodV1ByIdTreeScopeKeys.set(resolvedPodId, buildReleaseFreqTreeBucketKey(config));
+        }
+        if (podsV1Payload) {
+            rfPodsV1TreeScopeKey = buildReleaseFreqTreeBucketKey(config);
+        }
+        if (podsV1MetricsPayload) {
+            rfPodsV1MetricsTreeScopeKey = buildReleaseFreqTreeBucketKey(config);
+        }
+
+        const shouldRenderTree = computeShouldRenderTreeForLoad(config, dataSource);
+        prefetchTreePayloadForLoad(config, dataSource);
+        updateReleaseFreqView(rows, config, { renderTree: shouldRenderTree });
+
+        const cacheTreeBucketKey = buildReleaseFreqTreeBucketKey(config);
+        const cachePodScopeKeys = podV1Payload ? {
+            [String(podV1Payload?.podId ?? podId)]: cacheTreeBucketKey
+        } : null;
+        setCachedValue(
+            rfLoadResultCache,
+            loadKey,
+            {
+                rows,
+                dataSource,
+                releaseFrequencyV1Payload,
+                releaseFrequencyV1Changes,
+                podsV1Payload,
+                podsV1MetricsPayload,
+                metricsPayload,
+                metricsSscPayload,
+                changeDetailsPayload,
+                podV1Payload,
+                podV1ChangesPayload,
+                podMembersPayload,
+                yearlyData,
+                podsV1TreeScopeKey: podsV1Payload ? cacheTreeBucketKey : null,
+                podsV1MetricsTreeScopeKey: podsV1MetricsPayload ? cacheTreeBucketKey : null,
+                podV1ByIdScopeKeys: cachePodScopeKeys
+            },
+            RF_LOAD_CACHE_TTL_MS
+        );
+        showToast(buildReleaseFreqLoadToastMessage(dataSource), 'success');
+        return true;
+    };
+
+    const totalLoadSteps = RF_LOAD_PROGRESS_STEPS;
+    showLoadingProgress({
+        totalItems: totalLoadSteps,
+        showDetails: true,
+        initialPhrase: 'Loading Release Frequency data...'
+    });
 
     try {
-        let rows = [];
-        let dataSource = 'sample';
-        let releaseFrequencyV1Payload = null;
-        let releaseFrequencyV1Changes = null;
-        let podsV1MetricsPayload = null;
-        let podV1Payload = null;
-        let podV1ChangesPayload = null;
-        let podMembersPayload = null;
-        let podsV1Payload = null;
-        let metricsPayload = null;
-        let metricsSscPayload = null;
-        let yearlyData = [];
 
-        // Try real API first, fallback to sample data
+        // Try real API first, fallback to sample data.
         // Try API calls even when no authorization token is available.
         // Some HEET endpoints in this module may be public or rely on other auth layers.
-        let useRealAPI = true;
-        if (useRealAPI) {
+            if (abortIfStale()) return;
+            updateProgress(5, 1, totalLoadSteps, 'Loading /metrics/release-frequency/v1');
             try {
                 console.log('[ReleaseFreq] Fetching from /metrics/release-frequency/v1...');
                 releaseFrequencyV1Payload = await cachedCall(
                     `${loadKey}:release-frequency-v1`,
-                    () => fetchReleaseFrequencyMetricsV1({ buCode, buName, orgLevel, orgName, years })
+                    () => fetchReleaseFrequencyMetricsV1({ buCode, buName, orgLevel, orgName, years }),
+                    { ttlMs: RF_LOAD_CACHE_TTL_MS }
                 );
+                if (abortIfStale()) return;
                 const rfV1Rows = normalizeReleaseFrequencyV1Payload(releaseFrequencyV1Payload, years);
+                if (abortIfStale()) return;
 
                 if (rfV1Rows.length > 0) {
-                    releaseFreqData.releaseFrequencyV1 = releaseFrequencyV1Payload;
                     rows = rfV1Rows;
                     dataSource = 'heet-release-frequency-v1';
                     console.log(`[ReleaseFreq] Loaded ${rfV1Rows.length} months from /metrics/release-frequency/v1`);
@@ -2366,17 +3107,20 @@ export async function loadReleaseFreqData() {
                 console.warn('[ReleaseFreq] /metrics/release-frequency/v1 failed, falling back:', rfV1Err);
             }
 
+            if (abortIfStale()) return;
+            updateProgress(12, 2, totalLoadSteps, 'Loading /pods/v1/metrics fallback');
             try {
                 if (rows.length === 0) {
                     podsV1MetricsPayload = await cachedCall(
                         `${loadKey}:pods-v1-metrics`,
-                        () => fetchPodsV1Metrics({ buCode, buName, orgLevel, orgName, years })
+                        () => fetchPodsV1Metrics({ buCode, buName, orgLevel, orgName, years }),
+                        { ttlMs: RF_LOAD_CACHE_TTL_MS }
                     );
+                    if (abortIfStale()) return;
                     const podsMetricsRows = normalizePodsV1MetricsPayload(podsV1MetricsPayload, years);
+                    if (abortIfStale()) return;
 
                     if (podsMetricsRows.length > 0) {
-                        releaseFreqData.podsV1Metrics = podsV1MetricsPayload;
-                        rfPodsV1MetricsTreeScopeKey = treeKey;
                         rows = podsMetricsRows;
                         dataSource = 'heet-pods-v1-metrics';
                         console.log(`[ReleaseFreq] Loaded ${podsMetricsRows.length} months from /pods/v1/metrics`);
@@ -2386,63 +3130,59 @@ export async function loadReleaseFreqData() {
                 console.warn('[ReleaseFreq] /pods/v1/metrics failed, falling back:', podsMetricsErr);
             }
 
+            if (abortIfStale()) return;
+            updateProgress(24, 3, totalLoadSteps, 'Loading /pods/v1/{podId}');
             try {
                 if (rows.length === 0 && podId) {
                     podV1Payload = await cachedCall(
                         `${loadKey}:pod-v1:${podId}`,
-                        () => fetchPodV1ById(podId)
+                        () => fetchPodV1ById(podId),
+                        { ttlMs: RF_LOAD_CACHE_TTL_MS }
                     );
+                    if (abortIfStale()) return;
                     const podRows = normalizePodsV1MetricsPayload(podV1Payload, years);
-                    if (podRows.length > 0) {
-                        const resolvedPodId = String(podV1Payload?.podId ?? podId);
-                        if (!releaseFreqData.podV1ById || typeof releaseFreqData.podV1ById !== 'object') {
-                            releaseFreqData.podV1ById = {};
+                    if (abortIfStale()) return;
+                        if (podRows.length > 0) {
+                            const resolvedPodId = String(podV1Payload?.podId ?? podId);
+                            rows = podRows;
+                            dataSource = 'heet-pod-v1-id';
+                            console.log(`[ReleaseFreq] Loaded ${podRows.length} months from /pods/v1/{podId} (${resolvedPodId})`);
                         }
-                        releaseFreqData.podV1ById[resolvedPodId] = podV1Payload;
-                        rfPodV1ByIdTreeScopeKeys.set(resolvedPodId, treeKey);
-                        rows = podRows;
-                        dataSource = 'heet-pod-v1-id';
-                        console.log(`[ReleaseFreq] Loaded ${podRows.length} months from /pods/v1/{podId} (${resolvedPodId})`);
-                    }
                 }
             } catch (podByIdEarlyErr) {
                 console.warn('[ReleaseFreq] /pods/v1/{podId} (early) failed, falling back:', podByIdEarlyErr);
             }
 
+            if (abortIfStale()) return;
+            updateProgress(36, 4, totalLoadSteps, 'Loading /pods/v1/{podId}/changes');
             try {
                 if (rows.length === 0) {
                     if (podId) {
                         const [podChangesResult, membersPayload] = await Promise.all([
                             cachedCall(
                                 `${loadKey}:pod-v1-changes:${podId}`,
-                                () => fetchPodV1ChangesById(podId, { years }, { fields: RF_DEFAULT_CHANGE_FIELDS })
+                                () => fetchPodV1ChangesById(podId, { years }, { fields: RF_DEFAULT_CHANGE_FIELDS }),
+                                { ttlMs: RF_LOAD_CACHE_TTL_MS }
                             ),
                             cachedCall(
                                 `${loadKey}:pod-v1-members:${podId}`,
-                                () => fetchPodV1MembersById(podId)
+                                () => fetchPodV1MembersById(podId),
+                                { ttlMs: RF_LOAD_CACHE_TTL_MS }
                             ).catch(err => {
                                 console.warn(`[ReleaseFreq] /pods/v1/{podId}/members failed for ${podId}:`, err);
                                 return null;
                             })
                         ]);
+                        if (abortIfStale()) return;
                         podV1ChangesPayload = podChangesResult;
                         podMembersPayload = membersPayload;
                         let podChangesRows = normalizeReleaseFrequencyRows(podChangesResult.changes);
+                        if (abortIfStale()) return;
                         if (podMembersPayload) {
                             podChangesRows = applyMembersHeadcountToRows(podChangesRows, podMembersPayload);
                         }
 
                         if (podChangesRows.length > 0) {
-                            if (!releaseFreqData.podChangesById || typeof releaseFreqData.podChangesById !== 'object') {
-                                releaseFreqData.podChangesById = {};
-                            }
-                            releaseFreqData.podChangesById[String(podId)] = podChangesResult;
-                            if (podMembersPayload) {
-                                if (!releaseFreqData.podMembersById || typeof releaseFreqData.podMembersById !== 'object') {
-                                    releaseFreqData.podMembersById = {};
-                                }
-                                releaseFreqData.podMembersById[String(podId)] = podMembersPayload;
-                            }
                             rows = podChangesRows;
                             dataSource = 'heet-pod-v1-changes';
                             console.log(`[ReleaseFreq] Loaded ${podChangesRows.length} months from /pods/v1/{podId}/changes (${podId})`);
@@ -2453,17 +3193,20 @@ export async function loadReleaseFreqData() {
                 console.warn('[ReleaseFreq] /pods/v1/{podId}/changes failed, falling back:', podChangesErr);
             }
 
+            if (abortIfStale()) return;
+            updateProgress(48, 5, totalLoadSteps, 'Loading /pods/v1 hierarchy');
             try {
                 if (rows.length === 0) {
                     podsV1Payload = await cachedCall(
                         `${loadKey}:pods-v1`,
-                        () => fetchPodsV1({ buCode, buName, orgLevel, orgName, years })
+                        () => fetchPodsV1({ buCode, buName, orgLevel, orgName, years }),
+                        { ttlMs: RF_LOAD_CACHE_TTL_MS }
                     );
+                    if (abortIfStale()) return;
                     const podsRows = normalizePodsV1Payload(podsV1Payload, years);
+                    if (abortIfStale()) return;
 
                     if (podsRows.length > 0) {
-                        releaseFreqData.podsV1 = podsV1Payload;
-                        rfPodsV1TreeScopeKey = treeKey;
                         rows = podsRows;
                         dataSource = 'heet-pods-v1';
                         console.log(`[ReleaseFreq] Loaded ${podsRows.length} months from /pods/v1`);
@@ -2473,24 +3216,11 @@ export async function loadReleaseFreqData() {
                 console.warn('[ReleaseFreq] /pods/v1 failed, falling back:', podsErr);
             }
 
+            if (abortIfStale()) return;
+            updateProgress(60, 6, totalLoadSteps, 'Loading fallback /changes APIs');
             try {
                 if (rows.length > 0) {
-                    updateReleaseFreqView(rows, config);
-                    setCachedValue(rfLoadResultCache, loadKey, { rows, dataSource }, RF_LOAD_CACHE_TTL_MS);
-                    showToast(
-                        dataSource === 'heet-release-frequency-v1-changes'
-                            ? 'Release Frequency loaded from API release-frequency/v1/changes'
-                            : dataSource === 'heet-pods-v1-metrics'
-                                ? 'Release Frequency loaded from API pods/v1/metrics'
-                            : dataSource === 'heet-pod-v1-changes'
-                                ? 'Release Frequency loaded from API pods/v1/{podId}/changes'
-                            : dataSource === 'heet-pod-v1-id'
-                                ? 'Release Frequency loaded from API pods/v1/{podId}'
-                            : dataSource === 'heet-pods-v1'
-                                ? 'Release Frequency loaded from API pods/v1'
-                            : 'Release Frequency loaded from API release-frequency/v1',
-                        'success'
-                    );
+                    await commitLoadResult();
                     return;
                 }
 
@@ -2498,13 +3228,16 @@ export async function loadReleaseFreqData() {
 
                 metricsSscPayload = await cachedCall(
                     `${loadKey}:changes-v1-metrics-ssc`,
-                    () => fetchChangesSscMetrics({ buCode, orgLevel, orgName, years })
+                    () => fetchChangesSscMetrics({ buCode, orgLevel, orgName, years }),
+                    { ttlMs: RF_LOAD_CACHE_TTL_MS }
                 ).catch(err => {
                     console.warn('[ReleaseFreq] /changes/v1/metrics/ssc failed:', err);
                     return null;
                 });
+                if (abortIfStale()) return;
                 if (rows.length === 0 && metricsSscPayload) {
                     const sscRows = normalizeSscMetricsPayloadToMonthlyRows(metricsSscPayload, years);
+                    if (abortIfStale()) return;
                     if (sscRows.length > 0) {
                         rows = sscRows;
                         dataSource = 'heet-changes-v1-metrics-ssc';
@@ -2512,16 +3245,20 @@ export async function loadReleaseFreqData() {
                     }
                 }
 
+                updateProgress(72, 7, totalLoadSteps, 'Loading /changes/v1/metrics');
                 if (rows.length === 0) {
                     metricsPayload = await cachedCall(
                         `${loadKey}:changes-v1-metrics`,
-                        () => fetchChangesMetrics({ buCode, orgLevel, orgName })
+                        () => fetchChangesMetrics({ buCode, orgLevel, orgName }),
+                        { ttlMs: RF_LOAD_CACHE_TTL_MS }
                     ).catch(err => {
                         console.warn('[ReleaseFreq] /changes/v1/metrics failed:', err);
                         return null;
                     });
+                    if (abortIfStale()) return;
                     if (metricsPayload) {
                         const metricsRows = normalizeMetricsPayloadToMonthlyRows(metricsPayload, years);
+                        if (abortIfStale()) return;
                         if (metricsRows.length > 0) {
                             rows = metricsRows;
                             dataSource = 'heet-changes-v1-metrics';
@@ -2545,10 +3282,13 @@ export async function loadReleaseFreqData() {
                                 concurrency: RF_FALLBACK_CHANGES_RANGE_CONCURRENCY,
                                 fields: RF_DEFAULT_CHANGE_FIELDS
                             }
-                        )
+                        ),
+                        { ttlMs: RF_LOAD_CACHE_TTL_MS }
                     );
+                    if (abortIfStale()) return;
                     releaseFrequencyV1Changes = changesRange.buckets;
                     const rfV1ChangesRows = normalizeReleaseFrequencyV1ChangesBuckets(changesRange.buckets, years);
+                    if (abortIfStale()) return;
                     if (rfV1ChangesRows.length > 0) {
                         rows = rfV1ChangesRows;
                         dataSource = 'heet-release-frequency-v1-changes';
@@ -2556,6 +3296,8 @@ export async function loadReleaseFreqData() {
                     }
                 }
 
+                if (abortIfStale()) return;
+                updateProgress(84, 8, totalLoadSteps, 'Loading /metrics/release-frequency/v1/changes');
                 if (rows.length === 0) {
                     yearlyData = await cachedCall(
                         `${loadKey}:changes-v1-yearly`,
@@ -2566,18 +3308,24 @@ export async function loadReleaseFreqData() {
                                 concurrency: RF_YEARLY_CHANGES_CONCURRENCY
                             }
                         ),
-                        { clone: true }
+                        {
+                            ttlMs: RF_LOAD_CACHE_TTL_MS,
+                            clone: true
+                        }
                     );
+                    if (abortIfStale()) return;
                     const enrichment = await enrichYearlyChangesWithDetails(yearlyData, {
                         maxLookups: RF_MAX_CHANGE_LOOKUPS,
                         concurrency: RF_YEARLY_CHANGES_LOOKUP_CONCURRENCY
                     });
+                    if (abortIfStale()) return;
                     if (enrichment.requested > 0) {
                         console.log(`[ReleaseFreq] Enriched productionSystem from /changes/v1/{changeId}: ${enrichment.enriched}/${enrichment.requested}`);
                     }
-                    releaseFreqData.changeDetails = enrichment.detailsById;
+                    changeDetailsPayload = enrichment.detailsById;
 
                     const processed = processChangesToMonthly(yearlyData, okrTarget);
+                    if (abortIfStale()) return;
                     if (processed.length > 0) {
                         rows = processed;
                         dataSource = 'heet-changes-v1';
@@ -2588,72 +3336,23 @@ export async function loadReleaseFreqData() {
                     }
                 }
 
-                releaseFreqData.releaseFrequencyV1 = releaseFrequencyV1Payload;
-                releaseFreqData.releaseFrequencyV1Changes = releaseFrequencyV1Changes;
-                releaseFreqData.podsV1Metrics = podsV1MetricsPayload;
-                releaseFreqData.podsV1 = podsV1Payload;
-                releaseFreqData.metrics = metricsPayload;
-                releaseFreqData.metricsSsc = metricsSscPayload;
-                if (yearlyData.length > 0) {
-                    releaseFreqData.rawChanges = yearlyData;
-                }
-                if (podV1ChangesPayload && podId) {
-                    if (!releaseFreqData.podChangesById || typeof releaseFreqData.podChangesById !== 'object') {
-                        releaseFreqData.podChangesById = {};
-                    }
-                    releaseFreqData.podChangesById[String(podId)] = podV1ChangesPayload;
-                }
-                if (podMembersPayload && podId) {
-                    if (!releaseFreqData.podMembersById || typeof releaseFreqData.podMembersById !== 'object') {
-                        releaseFreqData.podMembersById = {};
-                    }
-                    releaseFreqData.podMembersById[String(podId)] = podMembersPayload;
-                }
-                if (podV1Payload && podId) {
-                    if (!releaseFreqData.podV1ById || typeof releaseFreqData.podV1ById !== 'object') {
-                        releaseFreqData.podV1ById = {};
-                    }
-                    releaseFreqData.podV1ById[String(podV1Payload?.podId ?? podId)] = podV1Payload;
-                }
             } catch (apiErr) {
                 console.warn('[ReleaseFreq] API call failed, using sample data:', apiErr);
                 rows = generateSampleData(years, okrTarget);
+                if (abortIfStale()) return;
             }
-        } else {
-            rows = generateSampleData(years, okrTarget);
-        }
-
-        updateReleaseFreqView(rows, config);
-        setCachedValue(rfLoadResultCache, loadKey, { rows, dataSource }, RF_LOAD_CACHE_TTL_MS);
-        showToast(
-            dataSource === 'sample'
-                ? 'Release Frequency loaded with sample data'
-                : dataSource === 'heet-release-frequency-v1'
-                    ? 'Release Frequency loaded from API release-frequency/v1'
-                : dataSource === 'heet-release-frequency-v1-changes'
-                    ? 'Release Frequency loaded from API release-frequency/v1/changes'
-                : dataSource === 'heet-pods-v1-metrics'
-                    ? 'Release Frequency loaded from API pods/v1/metrics'
-                : dataSource === 'heet-pod-v1-changes'
-                    ? 'Release Frequency loaded from API pods/v1/{podId}/changes'
-                : dataSource === 'heet-pod-v1-id'
-                    ? 'Release Frequency loaded from API pods/v1/{podId}'
-                : dataSource === 'heet-pods-v1'
-                    ? 'Release Frequency loaded from API pods/v1'
-                : dataSource === 'heet-changes-v1-metrics-ssc'
-                    ? 'Release Frequency loaded from API metrics/ssc'
-                : dataSource === 'heet-changes-v1-metrics'
-                    ? 'Release Frequency loaded from API metrics'
-                    : 'Release Frequency loaded from API',
-            'success'
-        );
+        await commitLoadResult();
     } catch (error) {
         console.error('[ReleaseFreq] Error loading data:', error);
         showToast('Error loading Release Frequency data', 'error');
     } finally {
         if (typeof finishInFlight === 'function') finishInFlight();
         rfLoadInFlight.delete(loadKey);
-        hideLoading();
+        rfLoadActiveRequestCount = Math.max(0, rfLoadActiveRequestCount - 1);
+        if (rfLoadActiveRequestCount === 0) {
+            updateProgress(100, totalLoadSteps, totalLoadSteps, 'Release Frequency loaded');
+            hideLoadingProgress();
+        }
     }
 }
 
@@ -2662,6 +3361,8 @@ export function __resetReleaseFreqInternalCaches() {
     rfEndpointInFlight.clear();
     rfLoadInFlight.clear();
     rfLoadResultCache.clear();
+    rfLastReleaseFreqViewState = null;
+    rfNoAuthEndpointCache.clear();
     for (const [, timer] of rfTreeActionTimers) {
         if (timer?.timerId) {
             clearTimeout(timer.timerId);
@@ -2672,12 +3373,20 @@ export function __resetReleaseFreqInternalCaches() {
     rfTreeBuildInFlight.clear();
     rfTreePersonInFlight.clear();
     rfTreeSelectionInFlight.clear();
+    if (rfTreeEventsBound && rfTreeEventsContainer) {
+        rfTreeEventsContainer.removeEventListener('click', handleReleaseFreqTreeClick);
+    }
+    rfTreeEventsBound = false;
+    rfTreeEventsContainer = null;
     rfTreeRenderRequestId = 0;
     rfTreeSelectionSequence = 0;
     rfPreferredAuthorization = null;
     rfPodsV1TreeScopeKey = null;
     rfPodsV1MetricsTreeScopeKey = null;
     rfPodV1ByIdTreeScopeKeys.clear();
+    rfTreePayloadRowsCache = new WeakMap();
+    rfLoadExecutionVersion = 0;
+    rfLoadActiveRequestCount = 0;
     releaseFreqData.tree = {
         nodes: null,
         expanded: new Set(),
@@ -2825,7 +3534,7 @@ export function loadReleaseFreqPodsPayload(payload, config = {}) {
         }
 
         releaseFreqData.podsV1 = payload;
-        rfPodsV1TreeScopeKey = buildReleaseFreqTreeScopeKey(config);
+        rfPodsV1TreeScopeKey = buildReleaseFreqTreeBucketKey(config);
         updateReleaseFreqView(rows, config);
         showToast('Release Frequency pods payload loaded successfully', 'success');
         return true;
@@ -2848,7 +3557,7 @@ export function loadReleaseFreqPodsMetricsPayload(payload, config = {}) {
         }
 
         releaseFreqData.podsV1Metrics = payload;
-        rfPodsV1MetricsTreeScopeKey = buildReleaseFreqTreeScopeKey(config);
+        rfPodsV1MetricsTreeScopeKey = buildReleaseFreqTreeBucketKey(config);
         updateReleaseFreqView(rows, config);
         showToast('Release Frequency pods metrics payload loaded successfully', 'success');
         return true;
@@ -2872,7 +3581,7 @@ export function loadReleaseFreqPodPayload(payload, config = {}) {
         }
 
         const resolvedPodId = String(payload?.podId ?? config?.podId ?? 'unknown');
-        const podScopeKey = buildReleaseFreqTreeScopeKey({
+        const podScopeKey = buildReleaseFreqTreeBucketKey({
             ...config,
             years: selectedYears
         });
@@ -3043,7 +3752,8 @@ export async function fetchReleaseFreqChangeById(changeId) {
  */
 export async function fetchReleaseFreqPodById(podId, options = {}) {
     try {
-        const keyYears = Array.isArray(options.years) ? options.years.join(',') : '';
+        const selectedYears = normalizeYearsForArray(options.years || releaseFreqData.config?.years);
+        const keyYears = selectedYears.join(',');
         const keyMonths = Number.isFinite(options.lastMonthsToIncludeInMetrics)
             ? options.lastMonthsToIncludeInMetrics
             : '';
@@ -3052,7 +3762,6 @@ export async function fetchReleaseFreqPodById(podId, options = {}) {
             () => fetchPodV1ById(podId, options),
             { clone: true }
         );
-        const selectedYears = options.years || releaseFreqData.config?.years || null;
         const rows = normalizePodsV1MetricsPayload(payload, selectedYears);
 
         if (!releaseFreqData.podV1ById || typeof releaseFreqData.podV1ById !== 'object') {
@@ -3062,7 +3771,7 @@ export async function fetchReleaseFreqPodById(podId, options = {}) {
         releaseFreqData.podV1ById[resolvedPodId] = payload;
         rfPodV1ByIdTreeScopeKeys.set(
             resolvedPodId,
-            buildReleaseFreqTreeScopeKey({
+            buildReleaseFreqTreeBucketKey({
                 ...options,
                 years: selectedYears
             })
@@ -3083,9 +3792,11 @@ export async function fetchReleaseFreqPodById(podId, options = {}) {
  */
 export async function fetchReleaseFreqPodChangesById(podId, options = {}) {
     try {
-        const config = { years: options.years || releaseFreqData.config?.years || [] };
-        const keyYears = Array.isArray(config.years) ? config.years.join(',') : '';
-        const keyFields = Array.isArray(options.fields) ? options.fields.join(',') : '';
+        const normalizedYears = normalizeYearsForArray(options.years || releaseFreqData.config?.years || []);
+        const normalizedFields = normalizeChangeFields(options.fields);
+        const config = { years: normalizedYears };
+        const keyYears = normalizedYears.join(',');
+        const keyFields = normalizedFields.join(',');
         const changesCacheKey = [
             'manual:pod-v1-changes',
             String(podId),
@@ -3100,7 +3811,7 @@ export async function fetchReleaseFreqPodChangesById(podId, options = {}) {
             () => fetchPodV1ChangesById(podId, config, {
                 afterDateTime: options.afterDateTime,
                 beforeDateTime: options.beforeDateTime,
-                fields: options.fields
+                fields: normalizedFields
             }),
             { clone: true }
         );

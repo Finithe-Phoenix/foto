@@ -378,6 +378,31 @@ describe('Release Frequency optimization and integration tests', () => {
         expect(global.fetch).toHaveBeenCalledTimes(2);
     });
 
+    it('deduplica /pods/v1/{podId} con años en distinto orden', async () => {
+        const podPayload = {
+            podId: 'pod-x',
+            metrics: {
+                pdtppy: {
+                    values: {
+                        '2026-01': { parameters: { headcount: 5, releasesNumber: 1, days: 31 } }
+                    }
+                }
+            }
+        };
+
+        global.fetch.mockResolvedValue(makeFetchResponse(podPayload));
+
+        const [first, second] = await Promise.all([
+            fetchReleaseFreqPodById('pod-x', { years: ['2026', '2025'] }),
+            fetchReleaseFreqPodById('pod-x', { years: ['2025', '2026'] })
+        ]);
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        expect(first.podId).toBe('pod-x');
+        expect(second.podId).toBe('pod-x');
+        expect(first.payload).toEqual(second.payload);
+    });
+
     it('cachea detalle de cambios por changeId y reutiliza la respuesta', async () => {
         global.fetch.mockResolvedValue(makeFetchResponse({ changeId: 'CHG1', productionSystem: true }));
 
@@ -1155,6 +1180,28 @@ describe('Release Frequency optimization and integration tests', () => {
         expect(firstCallUrl).not.toBe(secondCallUrl);
     });
 
+    it('deduplica /pods/v1/{podId}/changes con campos en distinto orden', async () => {
+        global.fetch.mockResolvedValueOnce(makeFetchResponse([
+            { changeId: 'CHG-1', plannedStartDate: '2025-01-10T00:00:00Z', productionSystem: true }
+        ]));
+
+        const [first, second] = await Promise.all([
+            fetchReleaseFreqPodChangesById('pod-a', {
+                years: ['2025'],
+                includeMembersHeadcount: false,
+                fields: ['plannedStartDate', 'changeId']
+            }),
+            fetchReleaseFreqPodChangesById('pod-a', {
+                years: ['2025'],
+                includeMembersHeadcount: false,
+                fields: ['changeId', 'plannedStartDate']
+            })
+        ]);
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        expect(first.rows).toHaveLength(1);
+        expect(second.rows).toEqual(first.rows);
+    });
+
     it('deduplica llamadas concurrentes de /pods/v1/{podId}/changes sin duplicar endpoint', async () => {
         const podChanges = [
             { changeId: 'CHG-1', plannedStartDate: '2025-01-10T00:00:00Z', productionSystem: true }
@@ -1178,5 +1225,139 @@ describe('Release Frequency optimization and integration tests', () => {
         expect(global.fetch).toHaveBeenCalledTimes(1);
         expect(first.rows).toHaveLength(1);
         expect(second.rows).toEqual(first.rows);
+    });
+
+    it('descarta respuestas de carga obsoleta cuando cambia la configuración rápidamente', async () => {
+        buildReleaseFreqTreeTestDOM();
+        global.localStorage.getItem.mockImplementation(() => null);
+
+        const oldPayload = [{
+            date: '2024-12',
+            pdtppy: { value: 58.87, headcount: 4, calendarDays: 31, releasesCount: 2 },
+            ytdPdtppy: { value: 58.87, headcount: 4, calendarDays: 31, releasesCount: 2 }
+        }];
+        const newPayload = [{
+            date: '2025-01',
+            pdtppy: { value: 75.4, headcount: 5, calendarDays: 31, releasesCount: 2 },
+            ytdPdtppy: { value: 75.4, headcount: 5, calendarDays: 31, releasesCount: 2 }
+        }];
+
+        global.fetch = vi.fn(async (url) => {
+            const textUrl = String(url);
+
+            if (textUrl.includes('/metrics/release-frequency/v1') && textUrl.includes('dateFrom=2024')) {
+                await new Promise(resolve => setTimeout(resolve, 120));
+                return makeFetchResponse(oldPayload);
+            }
+
+            if (textUrl.includes('/metrics/release-frequency/v1') && textUrl.includes('dateFrom=2025')) {
+                return makeFetchResponse(newPayload);
+            }
+
+            throw new Error(`No mock configured for endpoint: ${textUrl}`);
+        });
+
+        ensureCheckboxYearSelection(['2024']);
+        const firstLoad = loadReleaseFreqData();
+
+        ensureCheckboxYearSelection(['2025']);
+        const secondLoad = loadReleaseFreqData();
+
+        await secondLoad;
+        await firstLoad;
+
+        expect(releaseFreqData.months[0].month).toBe('Jan 2025');
+        expect(global.fetch).toHaveBeenCalledTimes(3);
+        expect(countFetchCalls('/metrics/release-frequency/v1')).toBe(2);
+    });
+
+    it('no persiste estado stale cuando una carga posterior reemplaza el resultado', async () => {
+        buildReleaseFreqTreeTestDOM();
+        releaseFreqData.releaseFrequencyV1 = null;
+        releaseFreqData.months = [];
+        global.localStorage.getItem.mockImplementation(() => null);
+
+        const oldV1Payload = [{
+            date: '2024-01',
+            pdtppy: { value: 58.87, headcount: 5, calendarDays: 31, releasesCount: 2 },
+            ytdPdtppy: { value: 58.87, headcount: 5, calendarDays: 31, releasesCount: 2 }
+        }];
+
+        global.fetch = vi.fn(async (url) => {
+            const textUrl = String(url);
+
+            if (textUrl.includes('/metrics/release-frequency/v1') && textUrl.includes('dateFrom=2024-01')) {
+                await wait(140);
+                return makeFetchResponse(oldV1Payload);
+            }
+
+            if (textUrl.includes('/metrics/release-frequency/v1') && textUrl.includes('dateFrom=2025-01')) {
+                return makeFetchResponse({ error: 'forced failure' }, 500);
+            }
+
+            if (textUrl.includes('/pods/v1-metrics') || textUrl.includes('/pods/v1/')) {
+                return makeFetchResponse([]);
+            }
+
+            return makeFetchResponse([]);
+        });
+
+        ensureCheckboxYearSelection(['2024']);
+        const staleLoad = loadReleaseFreqData();
+
+        ensureCheckboxYearSelection(['2025']);
+        const currentLoad = loadReleaseFreqData();
+
+        await currentLoad;
+        await staleLoad;
+
+        expect(releaseFreqData.releaseFrequencyV1).toBeNull();
+        expect(releaseFreqData.months).toBeDefined();
+        expect(releaseFreqData.months.length).toBeGreaterThan(0);
+        expect(countFetchCalls('/metrics/release-frequency/v1')).toBeGreaterThan(1);
+    });
+
+    it('comparte cache de jerarquía de pods entre cambios de años para evitar /pods/v1 repetidas', async () => {
+        buildReleaseFreqTreeTestDOM();
+        global.localStorage.getItem.mockImplementation(() => null);
+
+        const metricPayload2025 = [{
+            date: '2025-08',
+            pdtppy: { value: 72, headcount: 433, calendarDays: 31, releasesCount: 265 },
+            ytdPdtppy: { value: 53.1, headcount: 468, calendarDays: 243, releasesCount: 1654 }
+        }];
+        const metricPayload2026 = [{
+            date: '2026-01',
+            pdtppy: { value: 80, headcount: 500, calendarDays: 31, releasesCount: 300 },
+            ytdPdtppy: { value: 60.1, headcount: 500, calendarDays: 31, releasesCount: 320 }
+        }];
+        const treePayload = [
+            {
+                podId: 'pod-a',
+                podName: 'Pod Alpha',
+                metrics: {
+                    pdtppy: {
+                        values: {
+                            '2025-01': { value: 58.87, parameters: { headcount: 4, releasesNumber: 2, days: 31 } }
+                        }
+                    }
+                }
+            }
+        ];
+
+        mockFetchByEndpoint({
+            '/metrics/release-frequency/v1': [metricPayload2025, metricPayload2026],
+            '/pods/v1': [treePayload]
+        });
+
+        ensureCheckboxYearSelection(['2025']);
+        await loadReleaseFreqData();
+        const podsCallsAfterFirstLoad = countFetchCalls('/pods/v1');
+        expect(podsCallsAfterFirstLoad).toBe(1);
+
+        ensureCheckboxYearSelection(['2026']);
+        await loadReleaseFreqData();
+        expect(countFetchCalls('/pods/v1')).toBe(1);
+        expect(releaseFreqData.podsV1).toEqual(treePayload);
     });
 }); 

@@ -2361,6 +2361,77 @@
             </div>
         </section>
 
+        <section class="rf-section" id="rfOrgInsightsSection" style="display:none;">
+            <div class="rf-section-header">
+                <h2 class="rf-section-title">Org & Pod Insights <span class="rf-section-badge">INSIGHTS</span></h2>
+            </div>
+            <div class="rf-insights-grid">
+                <div class="rf-insight-card">
+                    <div class="rf-insight-label">Pods in scope</div>
+                    <div class="rf-insight-value" id="rfPodsCountValue">--</div>
+                </div>
+                <div class="rf-insight-card">
+                    <div class="rf-insight-label">People in scope</div>
+                    <div class="rf-insight-value" id="rfPeopleCountValue">--</div>
+                </div>
+                <div class="rf-insight-card">
+                    <div class="rf-insight-label">Coding roles</div>
+                    <div class="rf-insight-value" id="rfCodingCountValue">--</div>
+                </div>
+                <div class="rf-insight-card">
+                    <div class="rf-insight-label">Non-coding roles</div>
+                    <div class="rf-insight-value" id="rfNonCodingCountValue">--</div>
+                </div>
+            </div>
+            <div class="rf-tree-subtitle" id="rfOrgInsightSummary" style="margin-bottom:0.9rem;">Loading organization insight...</div>
+            <div class="rf-charts-grid">
+                <div class="rf-chart-card">
+                    <div class="rf-chart-header">
+                        <div>
+                            <div class="rf-chart-title">Roles Distribution</div>
+                            <div class="rf-chart-subtitle">Most frequent roles based on pod members</div>
+                        </div>
+                    </div>
+                    <div class="rf-table-wrapper" style="max-height:280px;">
+                        <table class="rf-table">
+                            <thead>
+                                <tr>
+                                    <th>Role</th>
+                                    <th>People</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rfRolesTableBody">
+                                <tr><td colspan="2" style="text-align:center;">No role data loaded yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="rf-chart-card">
+                    <div class="rf-chart-header">
+                        <div>
+                            <div class="rf-chart-title">RF by Pod</div>
+                            <div class="rf-chart-subtitle">Latest monthly release frequency and headcount per pod</div>
+                        </div>
+                    </div>
+                    <div class="rf-table-wrapper" style="max-height:280px;">
+                        <table class="rf-table">
+                            <thead>
+                                <tr>
+                                    <th>Pod</th>
+                                    <th>Headcount</th>
+                                    <th>Latest RF</th>
+                                    <th>Month</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rfPodsTableBody">
+                                <tr><td colspan="4" style="text-align:center;">No pod data loaded yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Main Chart: Release Frequency YTD Trend -->
         <div class="rf-section" id="rfChartSection" style="display:none;">
             <div class="rf-section-header">

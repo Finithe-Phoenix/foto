@@ -8,6 +8,9 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
     "test:run": "vitest run",
+    "test:rf": "vitest run tests/api/release-frequency-adapter.test.js tests/api/release-frequency.test.js tests/api/release-frequency-optimization.test.js",
+    "test:rf:coverage": "vitest run --coverage tests/api/release-frequency-adapter.test.js tests/api/release-frequency.test.js tests/api/release-frequency-optimization.test.js",
+    "test:rf:coverage:check": "npm run test:rf:coverage && node scripts/check-rf-coverage.mjs",
     "dev": "python3 -m http.server 8000"
   },
   "keywords": ["copilot", "analytics", "dashboard", "hsbc"],

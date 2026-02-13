@@ -944,11 +944,3 @@ export function resizeAllCharts() {
 // PARSER FUNCTIONS
 // ═══════════════════════════════════════════════════════════════
 
-export function parsePSIDsSingle() {
-    const i = document.getElementById('psidSingle').value.trim();
-    return i && /^\d+$/.test(i) ? [i] : [];
-}
-
-export function parsePSIDsBulk() {
-    return [...new Set(document.getElementById('psidBulkInput').value.split(/[\n,\s]+/).map(x => x.trim()).filter(x => x && /^\d+$/.test(x)))];
-}
