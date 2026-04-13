@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "Bash(wc:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(findstr:*)",
+      "Bash(powershell -Command \"Select-String -Path ''css\\\\components.css'' -Pattern ''pptx'' | Select-Object LineNumber,Line\")",
+      "Bash(powershell -Command:*)"
     ]
   }
 }
