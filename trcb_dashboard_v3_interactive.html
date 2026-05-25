@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRCB — Technology Risk &amp; Control Board · CIB LAM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     THEME: DARK (default)
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  :root[data-theme="dark"] {
+    --bg:         #0A0B0E;
+    --bg-2:       #0F1115;
+    --surface:    #14171D;
+    --surface-2:  #1A1E26;
+    --surface-3:  #232832;
+    --line:       #262B36;
+    --line-2:     #313643;
+    --line-soft:  #1E222B;
+
+    --text:       #E8EAEE;
+    --text-2:     #A8ACB6;
+    --text-3:     #6B6F7A;
+    --text-4:     #424651;
+
+    --red:        #FF3B5C;
+    --red-2:      #FF6B85;
+    --red-bg:     rgba(255,59,92,0.10);
+    --red-bg-2:   rgba(255,59,92,0.18);
+    --amber:      #FFB020;
+    --amber-2:    #FFC659;
+    --amber-bg:   rgba(255,176,32,0.10);
+    --amber-bg-2: rgba(255,176,32,0.18);
+    --green:      #00D9A3;
+    --green-2:    #4DE6BA;
+    --green-bg:   rgba(0,217,163,0.10);
+    --green-bg-2: rgba(0,217,163,0.18);
+    --purple:     #9B6BFF;
+    --purple-bg:  rgba(155,107,255,0.10);
+
+    --hsbc:       #FF1E3C;
+    --shadow-lg:  0 20px 60px rgba(0,0,0,0.7);
+    --shadow-md:  0 8px 24px rgba(0,0,0,0.5);
+    --shadow-sm:  0 2px 8px rgba(0,0,0,0.3);
+
+    --backdrop:   rgba(10,11,14,0.7);
+    --glow-tint:  rgba(255,30,60,0.06);
+    --glow-tint-2: rgba(0,217,163,0.04);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     THEME: LIGHT
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  :root[data-theme="light"] {
+    --bg:         #FAFAF7;
+    --bg-2:       #F2F1EC;
+    --surface:    #FFFFFF;
+    --surface-2:  #F8F7F2;
+    --surface-3:  #EDEBE3;
+    --line:       #DDDAD0;
+    --line-2:     #C5C2B6;
+    --line-soft:  #E8E5DB;
+
+    --text:       #0A0A0A;
+    --text-2:     #3A3835;
+    --text-3:     #6B6862;
+    --text-4:     #9C9890;
+
+    --red:        #C8102E;
+    --red-2:      #A50D26;
+    --red-bg:     rgba(200,16,46,0.06);
+    --red-bg-2:   rgba(200,16,46,0.14);
+    --amber:      #B07300;
+    --amber-2:    #8A5A00;
+    --amber-bg:   rgba(176,115,0,0.06);
+    --amber-bg-2: rgba(176,115,0,0.14);
+    --green:      #006B61;
+    --green-2:    #004D45;
+    --green-bg:   rgba(0,107,97,0.06);
+    --green-bg-2: rgba(0,107,97,0.14);
+    --purple:     #6B2A8B;
+    --purple-bg:  rgba(107,42,139,0.08);
+
+    --hsbc:       #C8102E;
+    --shadow-lg:  0 20px 50px rgba(40,30,20,0.12);
+    --shadow-md:  0 6px 18px rgba(40,30,20,0.08);
+    --shadow-sm:  0 1px 4px rgba(40,30,20,0.05);
+
+    --backdrop:   rgba(250,250,247,0.8);
+    --glow-tint:  rgba(200,16,46,0.04);
+    --glow-tint-2: rgba(0,107,97,0.03);
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    transition: background 400ms ease, color 400ms ease;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 10%, var(--glow-tint), transparent 40%),
+      radial-gradient(circle at 85% 90%, var(--glow-tint-2), transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+    transition: background 400ms ease;
+  }
+
+  .container {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─────────── TOPBAR ─────────── */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    background: var(--backdrop);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    transition: background 400ms ease, border-color 400ms ease;
+  }
+  .topbar-inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 32px;
+    padding: 14px 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--hsbc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    position: relative;
+    transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .brand:hover .brand-mark { transform: rotate(-6deg) scale(1.08); }
+  .brand-mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .brand small {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-3);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-left: 2px;
+  }
+  .topbar-meta {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+  .topbar-meta span.active { color: var(--text); }
+  .topbar-meta span.sep { color: var(--line-2); }
+  .topbar-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .kbd-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px 7px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 200ms ease;
+  }
+  .kbd-btn:hover {
+    background: var(--surface-2);
+    border-color: var(--line-2);
+    color: var(--text);
+  }
+  .kbd-btn kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 5px;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    color: var(--text-2);
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 200ms ease;
+  }
+  .icon-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--line-2);
+  }
+  .icon-btn.theme-toggle {
+    position: relative;
+    overflow: hidden;
+  }
+  .icon-btn.theme-toggle svg {
+    transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 250ms;
+  }
+  .icon-btn.theme-toggle .sun { display: none; }
+  .icon-btn.theme-toggle .moon { display: block; }
+  :root[data-theme="light"] .icon-btn.theme-toggle .sun { display: block; }
+  :root[data-theme="light"] .icon-btn.theme-toggle .moon { display: none; }
+  .icon-btn.theme-toggle:hover svg { transform: rotate(180deg); }
+
+  /* ─────────── STATUS LINE ─────────── */
+  .statusbar {
+    border-bottom: 1px solid var(--line);
+    padding: 9px 0;
+    background: var(--bg-2);
+    transition: background 400ms ease, border-color 400ms ease;
+  }
+  .statusbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--green);
+    font-weight: 600;
+  }
+  .live-dot {
+    width: 7px; height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(0,217,163,0.6); }
+    70%  { box-shadow: 0 0 0 8px rgba(0,217,163,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,217,163,0); }
+  }
+  :root[data-theme="light"] @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(0,107,97,0.6); }
+    70%  { box-shadow: 0 0 0 8px rgba(0,107,97,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,107,97,0); }
+  }
+  .status-sep { color: var(--text-4); }
+  .status-strong { color: var(--text); font-weight: 600; }
+  .status-right { margin-left: auto; }
+
+  /* ─────────── HERO ─────────── */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 64px;
+    align-items: center;
+    padding: 64px 0 56px;
+    border-bottom: 1px solid var(--line);
+    animation: hero-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes hero-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .issue-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 600;
+    margin-bottom: 28px;
+  }
+  .issue-tag::before {
+    content: '';
+    width: 28px;
+    height: 1.5px;
+    background: var(--red);
+  }
+  .hero-headline {
+    font-size: clamp(48px, 5.5vw, 76px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.96;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+  .hero-headline .accent {
+    color: var(--red);
+    font-weight: 800;
+  }
+  .hero-headline .secondary {
+    color: var(--text-2);
+    font-weight: 400;
+    display: block;
+    font-size: 0.65em;
+    margin-top: 8px;
+    letter-spacing: -0.025em;
+  }
+  .hero-standfirst {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--text-2);
+    max-width: 56ch;
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+  .hero-standfirst strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+  }
+  .btn {
+    padding: 10px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 200ms ease;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn:hover {
+    background: var(--surface-2);
+    border-color: var(--text-3);
+    transform: translateY(-1px);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: var(--hsbc);
+    color: #fff;
+    border-color: var(--hsbc);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.1);
+    border-color: var(--hsbc);
+  }
+  .btn .arrow { font-size: 14px; transition: transform 200ms; }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  /* ─────────── HERO VIZ ─────────── */
+  .hero-viz {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 24px 28px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: background 400ms ease, border-color 400ms ease;
+  }
+  .hero-viz::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    opacity: 0.6;
+  }
+  .viz-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .viz-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+  .viz-title strong { color: var(--text); }
+  .viz-legend {
+    display: flex;
+    gap: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .viz-legend .item { display: inline-flex; align-items: center; gap: 5px; }
+  .viz-legend .dot { width: 8px; height: 2px; }
+
+  .trajectory-chart { width: 100%; height: 260px; display: block; cursor: crosshair; }
+  .trajectory-chart line.grid { stroke: var(--line); }
+  .trajectory-chart text { fill: var(--text-3); }
+  .trajectory-chart text.now { fill: var(--text); }
+  .trajectory-chart .actual-line { stroke: var(--text); }
+  .trajectory-chart .actual-fill { fill: url(#trajectoryGrad); }
+
+  /* Crosshair tooltip on chart */
+  .chart-tooltip {
+    position: absolute;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--text);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms;
+    z-index: 50;
+    box-shadow: var(--shadow-md);
+    white-space: nowrap;
+  }
+  .chart-tooltip.visible { opacity: 1; }
+  .chart-tooltip .week {
+    color: var(--text-3);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .chart-tooltip .value {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .chart-tooltip .value.forecast { color: var(--red); }
+
+  .viz-foot {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .viz-stat {
+    text-align: left;
+    padding-right: 16px;
+  }
+  .viz-stat + .viz-stat {
+    border-left: 1px solid var(--line);
+    padding-left: 16px;
+  }
+  .viz-stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .viz-stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .viz-stat-value.red { color: var(--red); }
+  .viz-stat-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+
+  /* ─────────── KPI RAIL ─────────── */
+  .kpi-rail {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--line);
+  }
+  .kpi {
+    padding: 26px 24px;
+    border-right: 1px solid var(--line);
+    position: relative;
+    transition: background 250ms ease;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .kpi:last-child { border-right: none; }
+  .kpi:hover { background: var(--surface); }
+  .kpi::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .kpi:hover::after { transform: scaleX(1); }
+  .kpi.active { background: var(--surface); }
+  .kpi.active::after { transform: scaleX(1); }
+  .kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .kpi-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .kpi-label-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .kpi-label-dot.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .kpi-label-dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .kpi-label-dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .kpi-label-dot.muted { background: var(--text-4); }
+  .kpi-label-dot.purple { background: var(--purple); }
+  .kpi-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .kpi-delta.up { color: var(--red); }
+  .kpi-delta.down { color: var(--green); }
+  .kpi-delta.flat { color: var(--text-3); }
+
+  .kpi-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .kpi-number {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-number.red { color: var(--red); }
+  .kpi-number.amber { color: var(--amber); }
+  .kpi-number.green { color: var(--green); }
+  .kpi-suffix {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+  .kpi-spark { width: 100%; height: 32px; display: block; }
+  .kpi-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-top: 10px;
+  }
+  .kpi-meta strong { color: var(--text-2); }
+
+  /* ─────────── MAIN GRID ─────────── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr 320px;
+    gap: 1px;
+    background: var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .panel {
+    background: var(--bg);
+    padding: 28px;
+    min-height: 600px;
+    transition: background 400ms ease;
+  }
+  .panel-head {
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .panel-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+  .panel-title .count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-3);
+    margin-left: 8px;
+    letter-spacing: 0;
+  }
+
+  /* ─── ACTION CARDS ─── */
+  .action-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 18px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 250ms ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .action-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+    transform: scaleY(0.4);
+    transform-origin: center;
+    transition: transform 300ms ease;
+  }
+  .action-card.amber::before { background: var(--amber); }
+  .action-card:hover {
+    background: var(--surface-2);
+    border-color: var(--line-2);
+    transform: translateX(2px);
+    box-shadow: var(--shadow-sm);
+  }
+  .action-card:hover::before { transform: scaleY(1); }
+  .action-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .action-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-3);
+    letter-spacing: 0.14em;
+  }
+  .action-num strong { color: var(--text); }
+  .action-tags {
+    display: flex;
+    gap: 6px;
+  }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 6px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .tag.l1 { background: var(--red-bg-2); color: var(--red); }
+  .tag.l2 { background: var(--surface-3); color: var(--text-2); }
+  .tag.breach { background: var(--red-bg-2); color: var(--red); }
+  .tag.amber { background: var(--amber-bg-2); color: var(--amber); }
+  .action-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+  .action-desc {
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .action-desc strong { color: var(--text); font-weight: 600; }
+  .action-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .action-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+    text-transform: uppercase;
+  }
+  .action-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .action-stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .action-stat.amber .action-stat-num { color: var(--amber); }
+  .action-stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  /* ─── HEATMAP ─── */
+  .heatmap-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    flex-wrap: wrap;
+  }
+  .filter-label { margin-right: 8px; }
+  .filter-pill {
+    padding: 5px 11px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 200ms ease;
+    user-select: none;
+  }
+  .filter-pill.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .filter-pill:not(.active):hover {
+    border-color: var(--line-2);
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: 220px repeat(8, 1fr) 80px;
+    gap: 2px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .hm-header {
+    padding: 8px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 600;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: color 200ms;
+  }
+  .hm-header:hover { color: var(--text); }
+  .hm-header.label { text-align: left; padding-left: 0; cursor: default; }
+  .hm-header.status { text-align: right; padding-right: 0; cursor: default; }
+  .hm-header.highlight { color: var(--red); }
+
+  .hm-row { display: contents; }
+  .hm-row.hidden { display: none; }
+  .hm-row-label {
+    padding: 12px 10px 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--line-soft);
+    cursor: pointer;
+    transition: background 200ms;
+  }
+  .hm-row:hover .hm-row-label,
+  .hm-row:hover .hm-cell,
+  .hm-row:hover .hm-status {
+    background: var(--surface);
+  }
+  .hm-row-label .code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: var(--text-4);
+    letter-spacing: 0.1em;
+    width: 56px;
+    flex-shrink: 0;
+  }
+  .hm-row-label .name {
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.3;
+  }
+  .hm-cell {
+    aspect-ratio: 1.6 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    position: relative;
+    cursor: pointer;
+    transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms;
+    border-bottom: 1px solid var(--line-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .hm-cell:hover {
+    transform: scale(1.18);
+    z-index: 5;
+    box-shadow: var(--shadow-md);
+  }
+  .hm-cell.green { background: var(--green-bg); color: var(--green-2); }
+  .hm-cell.amber { background: var(--amber-bg); color: var(--amber-2); }
+  .hm-cell.red { background: var(--red-bg); color: var(--red-2); }
+  .hm-cell.red.strong { background: var(--red-bg-2); color: var(--red); }
+  .hm-cell.purple { background: var(--purple-bg); color: var(--purple); }
+  .hm-cell.green .check { opacity: 0.4; font-weight: 400; font-size: 14px; }
+  .hm-cell .arrow {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 8px;
+  }
+  .hm-cell .arrow.up { color: var(--red); }
+  .hm-cell .arrow.down { color: var(--green); }
+
+  .hm-status {
+    padding: 12px 0 12px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .hm-status.breach { color: var(--red); }
+  .hm-status.at-risk { color: var(--amber); }
+  .hm-status.on-track { color: var(--green); }
+
+  /* ─── FORECAST + ACTIVITY ─── */
+  .forecast-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: all 200ms;
+    cursor: pointer;
+  }
+  .forecast-card:hover {
+    border-color: var(--line-2);
+    box-shadow: var(--shadow-sm);
+  }
+  .forecast-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .forecast-headline {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1.25;
+    margin-bottom: 14px;
+  }
+  .forecast-headline strong { color: var(--red); }
+  .forecast-projection {
+    height: 80px;
+    width: 100%;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .forecast-projection .line-actual { stroke: var(--text); }
+  .forecast-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .forecast-meta strong { color: var(--text); }
+
+  .activity-feed { margin-top: 4px; }
+  .activity-item {
+    display: flex;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line-soft);
+    cursor: pointer;
+    transition: padding-left 200ms ease;
+  }
+  .activity-item:hover { padding-left: 6px; }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: var(--text-3);
+    letter-spacing: 0.06em;
+    width: 50px;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+  .activity-body {
+    flex: 1;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.4;
+  }
+  .activity-body strong { color: var(--text); font-weight: 600; }
+  .activity-body .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 1px 5px;
+    margin-right: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .activity-body .badge.red { background: var(--red-bg-2); color: var(--red); }
+  .activity-body .badge.amber { background: var(--amber-bg-2); color: var(--amber); }
+  .activity-body .badge.green { background: var(--green-bg-2); color: var(--green); }
+
+  /* ─────────── TICKER ─────────── */
+  .ticker {
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+    overflow: hidden;
+    position: relative;
+    transition: background 400ms ease;
+  }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  .ticker::before, .ticker::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 100px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .ticker::before { left: 0; background: linear-gradient(90deg, var(--bg-2), transparent); }
+  .ticker::after { right: 0; background: linear-gradient(-90deg, var(--bg-2), transparent); }
+  .ticker-label {
+    position: absolute;
+    left: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text);
+    font-weight: 700;
+    background: var(--bg-2);
+    padding: 0 12px 0 0;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ticker-label::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: pulse-red 2s infinite;
+  }
+  @keyframes pulse-red {
+    0%   { box-shadow: 0 0 0 0 rgba(255,59,92,0.6); }
+    70%  { box-shadow: 0 0 0 8px rgba(255,59,92,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,59,92,0); }
+  }
+  .ticker-track {
+    display: inline-flex;
+    gap: 40px;
+    padding-left: 200px;
+    animation: scroll 80s linear infinite;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+  }
+  .ticker-item.red { color: var(--red); }
+  .ticker-item.amber { color: var(--amber); }
+  .ticker-item.green { color: var(--green); }
+  .ticker-item .arr { font-size: 12px; }
+  .ticker-item strong { color: var(--text); font-weight: 600; }
+  .ticker-sep { color: var(--line-2); }
+
+  /* Footer */
+  .footer {
+    padding: 32px 0 40px;
+    text-align: center;
+  }
+  .footer-mark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    line-height: 1.8;
+  }
+  .footer-mark strong { color: var(--text-2); font-weight: 600; }
+  .footer-mark .sep { color: var(--line-2); margin: 0 8px; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     COMMAND PALETTE (⌘K)
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  .palette-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 14vh;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms;
+  }
+  :root[data-theme="light"] .palette-backdrop { background: rgba(40,30,20,0.35); }
+  .palette-backdrop.open { opacity: 1; pointer-events: auto; }
+  .palette {
+    width: 100%;
+    max-width: 640px;
+    background: var(--surface);
+    border: 1px solid var(--line-2);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    transform: translateY(-8px) scale(0.98);
+    opacity: 0;
+    transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .palette-backdrop.open .palette { transform: translateY(0) scale(1); opacity: 1; }
+  .palette-input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .palette-input-row svg { flex-shrink: 0; color: var(--text-3); }
+  .palette-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .palette-input::placeholder { color: var(--text-3); }
+  .palette-results { max-height: 420px; overflow-y: auto; padding: 8px 0; }
+  .palette-section {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    padding: 10px 22px 6px;
+    font-weight: 600;
+  }
+  .palette-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 22px;
+    cursor: pointer;
+    transition: background 100ms;
+    position: relative;
+  }
+  .palette-item:hover, .palette-item.selected {
+    background: var(--surface-2);
+  }
+  .palette-item.selected::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--hsbc);
+  }
+  .palette-item-icon {
+    width: 20px; height: 20px;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .palette-item-content { flex: 1; }
+  .palette-item-title {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .palette-item-desc {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .palette-item-kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-3);
+    padding: 2px 5px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .palette-foot {
+    padding: 10px 22px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .palette-foot kbd {
+    font-family: 'JetBrains Mono', monospace;
+    padding: 1px 4px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    margin-right: 4px;
+    color: var(--text-2);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     DRILL-DOWN PANEL (slide-in right)
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  .drill-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(2px);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms;
+  }
+  .drill-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .drill-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 520px;
+    max-width: 90vw;
+    background: var(--bg);
+    border-left: 1px solid var(--line);
+    z-index: 1001;
+    transform: translateX(100%);
+    transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+  }
+  .drill-panel.open { transform: translateX(0); }
+  .drill-head {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .drill-head-content { flex: 1; }
+  .drill-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .drill-eyebrow .tag { padding: 2px 6px; }
+  .drill-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .drill-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: 0.08em;
+  }
+  .drill-close {
+    width: 32px;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 200ms;
+  }
+  .drill-close:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .drill-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+  }
+  .drill-section { margin-bottom: 28px; }
+  .drill-section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .drill-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .drill-stat {
+    padding: 14px 16px;
+    background: var(--surface);
+  }
+  .drill-stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .drill-stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .drill-stat-value.red { color: var(--red); }
+  .drill-stat-value.amber { color: var(--amber); }
+  .drill-vs-row {
+    display: grid;
+    grid-template-columns: 90px 1fr auto 60px;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  .drill-vs-row:last-child { border-bottom: none; }
+  .drill-vs-code { color: var(--text); font-weight: 600; letter-spacing: 0.06em; }
+  .drill-vs-name { color: var(--text-2); font-family: 'Inter'; font-size: 12px; }
+  .drill-vs-rag {
+    display: inline-block;
+    width: 50px;
+    height: 16px;
+    text-align: center;
+    line-height: 16px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .drill-vs-rag.red { background: var(--red-bg-2); color: var(--red); }
+  .drill-vs-rag.amber { background: var(--amber-bg-2); color: var(--amber); }
+  .drill-vs-rag.green { background: var(--green-bg-2); color: var(--green); }
+  .drill-vs-apps { color: var(--text-2); text-align: right; font-weight: 600; }
+
+  .drill-foot {
+    padding: 18px 28px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 10px;
+    background: var(--bg-2);
+  }
+  .drill-foot .btn { flex: 1; justify-content: center; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     CELL TOOLTIP
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  .cell-tooltip {
+    position: fixed;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    padding: 12px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms;
+    z-index: 200;
+    box-shadow: var(--shadow-md);
+    min-width: 200px;
+    max-width: 260px;
+  }
+  .cell-tooltip.visible { opacity: 1; }
+  .cell-tooltip .tt-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+  .cell-tooltip .tt-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .cell-tooltip .tt-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-2);
+    margin-bottom: 3px;
+  }
+  .cell-tooltip .tt-row strong { color: var(--text); }
+  .cell-tooltip .tt-hint {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     TOAST
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  .toast-container {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toast {
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 280px;
+    box-shadow: var(--shadow-md);
+    transform: translateX(120%);
+    animation: toast-in 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards, toast-out 400ms 3.6s forwards;
+  }
+  @keyframes toast-in { to { transform: translateX(0); } }
+  @keyframes toast-out { to { transform: translateX(120%); opacity: 0; } }
+  .toast-icon {
+    width: 20px; height: 20px;
+    flex-shrink: 0;
+    color: var(--green);
+  }
+  .toast-icon.red { color: var(--red); }
+  .toast-content { flex: 1; }
+  .toast-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1px;
+  }
+  .toast-desc {
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.06em;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .ticker-track { animation: none; padding-left: 200px; }
+  }
+
+  /* Staggered KPI entrance */
+  .kpi {
+    animation: kpi-in 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .kpi:nth-child(1) { animation-delay: 100ms; }
+  .kpi:nth-child(2) { animation-delay: 180ms; }
+  .kpi:nth-child(3) { animation-delay: 260ms; }
+  .kpi:nth-child(4) { animation-delay: 340ms; }
+  .kpi:nth-child(5) { animation-delay: 420ms; }
+  @keyframes kpi-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .main-grid > .panel {
+    animation: panel-in 800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .main-grid > .panel:nth-child(1) { animation-delay: 500ms; }
+  .main-grid > .panel:nth-child(2) { animation-delay: 600ms; }
+  .main-grid > .panel:nth-child(3) { animation-delay: 700ms; }
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────── TOP BAR ─────────── -->
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">T</span>
+      <span>TRCB</span>
+      <small>HSBC</small>
+    </div>
+    <div class="topbar-meta">
+      <span>CIB</span>
+      <span class="sep">/</span>
+      <span class="active">LAM Technology</span>
+      <span class="sep">/</span>
+      <span>Risk &amp; Control Board</span>
+      <span class="sep">/</span>
+      <span>Week 20 · May 2026</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="kbd-btn" onclick="openPalette()">
+        Search &amp; navigate
+        <kbd>⌘ K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle theme (T)">
+        <svg class="moon" width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M13 9.5C12.4 9.8 11.7 10 11 10C8.2 10 6 7.8 6 5C6 4.3 6.2 3.6 6.5 3C4.5 3.5 3 5.3 3 7.5C3 10 5 12 7.5 12C9.7 12 11.5 10.5 12 8.5C12.3 8.8 12.7 9.2 13 9.5Z" fill="currentColor"/>
+        </svg>
+        <svg class="sun" width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 1V3M8 13V15M15 8H13M3 8H1M12.95 3.05L11.54 4.46M4.46 11.54L3.05 12.95M12.95 12.95L11.54 11.54M4.46 4.46L3.05 3.05" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button class="icon-btn" onclick="showToast('Export started', 'PPTX generating in background')" aria-label="Export" title="Export">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M8 10V2M4 6L8 2L12 6M2 12V14H14V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </button>
+      <button class="icon-btn" onclick="showToast('Settings', 'Coming soon')" aria-label="Settings" title="Settings">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 2V4M8 12V14M14 8H12M4 8H2M12.2 3.8L10.8 5.2M5.2 10.8L3.8 12.2M12.2 12.2L10.8 10.8M5.2 5.2L3.8 3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ─────────── STATUS LINE ─────────── -->
+<div class="statusbar">
+  <div class="container statusbar-inner">
+    <span class="live-pill"><span class="live-dot"></span>Live</span>
+    <span class="status-sep">·</span>
+    <span>Synced <span class="status-strong">14 min ago</span></span>
+    <span class="status-sep">·</span>
+    <span>Verified <span class="status-strong">María González</span></span>
+    <span class="status-sep">·</span>
+    <span>Data cut <span class="status-strong">14 May 2026 · 11:42 CDMX</span></span>
+    <span class="status-right"><span class="status-strong">66</span> controls · <span class="status-strong">8</span> value streams · v3.0</span>
+  </div>
+</div>
+
+<!-- ─────────── HERO ─────────── -->
+<section class="container hero">
+  <div class="hero-text">
+    <div class="issue-tag">Risk Brief · Issue Nº 47</div>
+    <h1 class="hero-headline">
+      <span class="accent">Seven breaches.</span>
+      <span class="secondary">HBBZ holds four of them.</span>
+    </h1>
+    <p class="hero-standfirst">
+      Compliance holds at <strong>73 percent</strong> — stable week-over-week — but the
+      forecast model projects <strong>three further controls falling to breach</strong>
+      within four weeks should the current pace continue. <strong>IT Service Recovery</strong>
+      and <strong>Out-of-Support Technology</strong> lead the concern list, both in Brasil.
+    </p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="showToast('Executive Brief generating', '4 sections · ~12s')">Generate Executive Brief <span class="arrow">→</span></button>
+      <button class="btn" onclick="openDrill('G46')">Open Top Concern</button>
+    </div>
+  </div>
+
+  <!-- VIZ: Compliance Trajectory + Forecast -->
+  <div class="hero-viz" style="position:relative;">
+    <div class="viz-head">
+      <div class="viz-title"><strong>Compliance Trajectory</strong> · 12-week + 4-week forecast</div>
+      <div class="viz-legend">
+        <span class="item"><span class="dot" style="background:var(--text-2)"></span>Actual</span>
+        <span class="item"><span class="dot" style="background:var(--red);border-top:1px dashed var(--red);height:1px;margin-top:2px"></span>Forecast</span>
+      </div>
+    </div>
+
+    <div class="chart-tooltip" id="chartTooltip"></div>
+
+    <svg class="trajectory-chart" id="trajChart" viewBox="0 0 600 260" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="trajectoryGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#00D9A3" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#00D9A3" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="forecastGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FF3B5C" stop-opacity="0.4"/>
+          <stop offset="100%" stop-color="#FF3B5C" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <g stroke="currentColor" class="grid-lines" stroke-width="0.5" opacity="0.18">
+        <line x1="0" y1="40" x2="600" y2="40"/>
+        <line x1="0" y1="90" x2="600" y2="90"/>
+        <line x1="0" y1="140" x2="600" y2="140"/>
+        <line x1="0" y1="190" x2="600" y2="190"/>
+      </g>
+      <line x1="0" y1="155" x2="600" y2="155" stroke="#FF3B5C" stroke-width="0.7" stroke-dasharray="3,4" opacity="0.5"/>
+      <text x="6" y="150" fill="#FF3B5C" font-family="JetBrains Mono" font-size="9" font-weight="600" letter-spacing="0.1em">70% THRESHOLD</text>
+
+      <g font-family="JetBrains Mono" font-size="9">
+        <text x="585" y="44" text-anchor="end">85</text>
+        <text x="585" y="94" text-anchor="end">80</text>
+        <text x="585" y="144" text-anchor="end">75</text>
+        <text x="585" y="194" text-anchor="end">70</text>
+      </g>
+
+      <line x1="400" y1="20" x2="400" y2="220" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2,3" opacity="0.4"/>
+      <text x="404" y="32" class="now" font-family="JetBrains Mono" font-size="9" font-weight="500" letter-spacing="0.08em">NOW · WK 20</text>
+
+      <path d="M 30,80 L 60,75 L 90,82 L 120,78 L 150,90 L 180,95 L 210,100 L 240,108 L 270,115 L 300,125 L 330,130 L 360,138 L 400,142 L 400,220 L 30,220 Z"
+            class="actual-fill"/>
+
+      <path d="M 400,142 L 450,158 L 500,172 L 550,188 L 580,200 L 580,220 L 400,220 Z"
+            fill="url(#forecastGrad)" opacity="0.5"/>
+
+      <polyline class="actual-line" points="30,80 60,75 90,82 120,78 150,90 180,95 210,100 240,108 270,115 300,125 330,130 360,138 400,142"
+                fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <polyline points="400,142 450,158 500,172 550,188 580,200"
+                fill="none" stroke="#FF3B5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+
+      <path d="M 400,142 L 450,150 L 500,160 L 550,176 L 580,188 L 580,212 L 550,200 L 500,184 L 450,166 L 400,142 Z"
+            fill="#FF3B5C" opacity="0.08"/>
+
+      <line x1="240" y1="108" x2="240" y2="65" stroke="#FF3B5C" stroke-width="0.6" stroke-dasharray="1,2"/>
+      <circle cx="240" cy="108" r="3" fill="#FF3B5C"/>
+      <circle cx="240" cy="108" r="6" fill="none" stroke="#FF3B5C" stroke-width="0.6" opacity="0.5"/>
+      <text x="244" y="58" fill="#FF3B5C" font-family="JetBrains Mono" font-size="9" font-weight="600">DR TEST FAIL · MAY 8</text>
+
+      <circle cx="400" cy="142" r="4" class="actual-line" fill="currentColor"/>
+      <circle cx="400" cy="142" r="9" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.5" class="actual-line">
+        <animate attributeName="r" values="9;14;9" dur="2.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.5;0;0.5" dur="2.5s" repeatCount="indefinite"/>
+      </circle>
+      <text x="408" y="138" class="actual-line" fill="currentColor" font-family="JetBrains Mono" font-size="10" font-weight="700">73%</text>
+
+      <text x="580" y="216" fill="#FF3B5C" font-family="JetBrains Mono" font-size="9" font-weight="600" text-anchor="end">FCST 68% · WK 24</text>
+
+      <g font-family="JetBrains Mono" font-size="9" letter-spacing="0.05em">
+        <text x="30" y="240" text-anchor="middle">W08</text>
+        <text x="90" y="240" text-anchor="middle">W10</text>
+        <text x="150" y="240" text-anchor="middle">W12</text>
+        <text x="210" y="240" text-anchor="middle">W14</text>
+        <text x="270" y="240" text-anchor="middle">W16</text>
+        <text x="330" y="240" text-anchor="middle">W18</text>
+        <text x="400" y="240" text-anchor="middle" class="now" font-weight="600">W20</text>
+        <text x="500" y="240" text-anchor="middle">W22</text>
+        <text x="580" y="240" text-anchor="middle">W24</text>
+      </g>
+
+      <!-- Invisible interaction layer for chart tooltip -->
+      <rect id="chartHoverArea" x="30" y="20" width="550" height="200" fill="transparent" style="cursor: crosshair;"/>
+      <line id="chartCrosshair" x1="0" y1="20" x2="0" y2="220" stroke="currentColor" stroke-width="0.8" opacity="0" stroke-dasharray="2,2"/>
+    </svg>
+
+    <div class="viz-foot">
+      <div class="viz-stat">
+        <div class="viz-stat-label">Current</div>
+        <div class="viz-stat-value" data-target="73" data-suffix=" %">73<span style="font-size:13px;color:var(--text-3);font-weight:500"> %</span></div>
+        <div class="viz-stat-sub">Wk 20 · stable</div>
+      </div>
+      <div class="viz-stat">
+        <div class="viz-stat-label">Forecast Wk 24</div>
+        <div class="viz-stat-value red" data-target="68" data-suffix=" %">68<span style="font-size:13px;color:var(--text-3);font-weight:500"> %</span></div>
+        <div class="viz-stat-sub">−5 pts trajectory</div>
+      </div>
+      <div class="viz-stat">
+        <div class="viz-stat-label">Threshold breach</div>
+        <div class="viz-stat-value red">Wk 23</div>
+        <div class="viz-stat-sub">78% confidence</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── KPI RAIL ─────────── -->
+<section class="container">
+  <div class="kpi-rail">
+    <div class="kpi" onclick="filterByKpi('breach', this)">
+      <div class="kpi-head">
+        <span class="kpi-label"><span class="kpi-label-dot red"></span>Breach</span>
+        <span class="kpi-delta up">▲ +2 WoW</span>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number red" data-target="7">0</span>
+      </div>
+      <svg class="kpi-spark" viewBox="0 0 200 32" preserveAspectRatio="none">
+        <defs><linearGradient id="sparkRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF3B5C" stop-opacity="0.3"/><stop offset="100%" stop-color="#FF3B5C" stop-opacity="0"/></linearGradient></defs>
+        <path d="M 0,22 L 25,20 L 50,21 L 75,18 L 100,16 L 125,14 L 150,10 L 175,7 L 200,4 L 200,32 L 0,32 Z" fill="url(#sparkRed)"/>
+        <polyline points="0,22 25,20 50,21 75,18 100,16 125,14 150,10 175,7 200,4" fill="none" stroke="#FF3B5C" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="200" cy="4" r="2.5" fill="#FF3B5C"/>
+      </svg>
+      <div class="kpi-meta">Trending up · <strong>4 of 7 in HBBZ</strong></div>
+    </div>
+
+    <div class="kpi" onclick="filterByKpi('at-risk', this)">
+      <div class="kpi-head">
+        <span class="kpi-label"><span class="kpi-label-dot amber"></span>At Risk</span>
+        <span class="kpi-delta flat">— flat WoW</span>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number amber" data-target="28">0</span>
+      </div>
+      <svg class="kpi-spark" viewBox="0 0 200 32" preserveAspectRatio="none">
+        <defs><linearGradient id="sparkAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFB020" stop-opacity="0.3"/><stop offset="100%" stop-color="#FFB020" stop-opacity="0"/></linearGradient></defs>
+        <path d="M 0,12 L 25,14 L 50,11 L 75,15 L 100,18 L 125,16 L 150,17 L 175,15 L 200,16 L 200,32 L 0,32 Z" fill="url(#sparkAmber)"/>
+        <polyline points="0,12 25,14 50,11 75,15 100,18 125,16 150,17 175,15 200,16" fill="none" stroke="#FFB020" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="200" cy="16" r="2.5" fill="#FFB020"/>
+      </svg>
+      <div class="kpi-meta">Stable · <strong>11 paths to green</strong></div>
+    </div>
+
+    <div class="kpi" onclick="filterByKpi('on-track', this)">
+      <div class="kpi-head">
+        <span class="kpi-label"><span class="kpi-label-dot green"></span>On Track</span>
+        <span class="kpi-delta down">▲ +3 WoW</span>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number green" data-target="94">0</span>
+      </div>
+      <svg class="kpi-spark" viewBox="0 0 200 32" preserveAspectRatio="none">
+        <defs><linearGradient id="sparkGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00D9A3" stop-opacity="0.3"/><stop offset="100%" stop-color="#00D9A3" stop-opacity="0"/></linearGradient></defs>
+        <path d="M 0,22 L 25,20 L 50,18 L 75,17 L 100,15 L 125,13 L 150,11 L 175,9 L 200,7 L 200,32 L 0,32 Z" fill="url(#sparkGreen)"/>
+        <polyline points="0,22 25,20 50,18 75,17 100,15 125,13 150,11 175,9 200,7" fill="none" stroke="#00D9A3" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="200" cy="7" r="2.5" fill="#00D9A3"/>
+      </svg>
+      <div class="kpi-meta">Improving · <strong>3 newly recovered</strong></div>
+    </div>
+
+    <div class="kpi" onclick="filterByKpi('no-data', this)">
+      <div class="kpi-head">
+        <span class="kpi-label"><span class="kpi-label-dot purple"></span>No Data</span>
+        <span class="kpi-delta flat">— flat WoW</span>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number" data-target="3">0</span>
+      </div>
+      <svg class="kpi-spark" viewBox="0 0 200 32" preserveAspectRatio="none">
+        <polyline points="0,16 25,16 50,15 75,17 100,16 125,16 150,17 175,16 200,16" fill="none" stroke="#6B6F7A" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="200" cy="16" r="2.5" fill="#6B6F7A"/>
+      </svg>
+      <div class="kpi-meta">N/A entries · <strong>review pending</strong></div>
+    </div>
+
+    <div class="kpi" onclick="filterByKpi('apps', this)">
+      <div class="kpi-head">
+        <span class="kpi-label"><span class="kpi-label-dot muted"></span>Apps Impacted</span>
+        <span class="kpi-delta flat">95% coverage</span>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number" data-target="63">0</span>
+        <span class="kpi-suffix">/ 66</span>
+      </div>
+      <svg class="kpi-spark" viewBox="0 0 200 32" preserveAspectRatio="none">
+        <polyline points="0,14 25,15 50,13 75,12 100,14 125,13 150,12 175,13 200,12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="200" cy="12" r="2.5" fill="currentColor"/>
+      </svg>
+      <div class="kpi-meta">Full coverage · <strong>3 apps unmapped</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── MAIN GRID ─────────── -->
+<section class="container">
+  <div class="main-grid">
+
+    <!-- ─── LEFT: PRIORITY ACTIONS ─── -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-eyebrow">Priority Actions</div>
+        <div class="panel-title">Requires Attention <span class="count">03</span></div>
+      </div>
+
+      <article class="action-card" onclick="openDrill('G46')">
+        <div class="action-head">
+          <span class="action-num"><strong>01</strong> / 03</span>
+          <div class="action-tags">
+            <span class="tag l1">L1</span>
+            <span class="tag breach">Breach</span>
+          </div>
+        </div>
+        <h3 class="action-title">IT Service Recovery (DRP/BCP)</h3>
+        <p class="action-desc">
+          DR test <strong>failed</strong> for core banking on May 8. Path to green not documented.
+          Champion has not filed remediation in 72 hours.
+        </p>
+        <div class="action-foot">
+          <div class="action-meta">G46 · HBBZ · R. Sánchez</div>
+          <div class="action-stat">
+            <span class="action-stat-num">5</span>
+            <span class="action-stat-label">apps ▲+2</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="action-card" onclick="openDrill('G51')">
+        <div class="action-head">
+          <span class="action-num"><strong>02</strong> / 03</span>
+          <div class="action-tags">
+            <span class="tag l1">L1</span>
+            <span class="tag breach">Breach</span>
+          </div>
+        </div>
+        <h3 class="action-title">Out-of-Support Technology</h3>
+        <p class="action-desc">
+          4 apps affected. <strong>No champion assigned.</strong> HBBZ carries 57% of total
+          breach surface across portfolio.
+        </p>
+        <div class="action-foot">
+          <div class="action-meta">G51 · HBBZ · Unassigned</div>
+          <div class="action-stat">
+            <span class="action-stat-num">4</span>
+            <span class="action-stat-label">apps ▲+1</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="action-card amber" onclick="openDrill('G60')">
+        <div class="action-head">
+          <span class="action-num"><strong>03</strong> / 03</span>
+          <div class="action-tags">
+            <span class="tag l2">L2</span>
+            <span class="tag amber">At Risk</span>
+          </div>
+        </div>
+        <h3 class="action-title">Vulnerabilities — Internal</h3>
+        <p class="action-desc">
+          Trending toward amber by May 30. Champion has filed credible <strong>path to green</strong>
+          — patching campaign in progress.
+        </p>
+        <div class="action-foot">
+          <div class="action-meta">G60 · HBBZ · M. Rodríguez</div>
+          <div class="action-stat amber">
+            <span class="action-stat-num">4</span>
+            <span class="action-stat-label">apps ▼−1</span>
+          </div>
+        </div>
+      </article>
+
+      <div style="margin-top: 24px;">
+        <div class="panel-eyebrow" style="margin-bottom: 14px;">Breach distribution by VS</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">
+          <div style="display:grid; grid-template-columns:70px 1fr 32px; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line-soft);">
+            <span style="font-weight:600; letter-spacing:0.06em;">HBBZ</span>
+            <div style="height:8px; background:var(--surface); position:relative; overflow:hidden;"><div style="position:absolute; inset:0; display:flex;"><div style="background:var(--red); width:57%; height:100%;"></div><div style="background:var(--amber); width:25%; height:100%;"></div><div style="background:var(--green); width:18%; height:100%;"></div></div></div>
+            <span style="font-weight:600; color:var(--text-2); text-align:right;">4</span>
+          </div>
+          <div style="display:grid; grid-template-columns:70px 1fr 32px; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line-soft);">
+            <span style="font-weight:600; letter-spacing:0.06em;">GPS-DOME</span>
+            <div style="height:8px; background:var(--surface); position:relative; overflow:hidden;"><div style="position:absolute; inset:0; display:flex;"><div style="background:var(--red); width:28%; height:100%;"></div><div style="background:var(--amber); width:35%; height:100%;"></div><div style="background:var(--green); width:37%; height:100%;"></div></div></div>
+            <span style="font-weight:600; color:var(--text-2); text-align:right;">2</span>
+          </div>
+          <div style="display:grid; grid-template-columns:70px 1fr 32px; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line-soft);">
+            <span style="font-weight:600; letter-spacing:0.06em;">GTS</span>
+            <div style="height:8px; background:var(--surface); position:relative; overflow:hidden;"><div style="position:absolute; inset:0; display:flex;"><div style="background:var(--red); width:14%; height:100%;"></div><div style="background:var(--amber); width:42%; height:100%;"></div><div style="background:var(--green); width:44%; height:100%;"></div></div></div>
+            <span style="font-weight:600; color:var(--text-2); text-align:right;">1</span>
+          </div>
+          <div style="display:grid; grid-template-columns:70px 1fr 32px; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line-soft);">
+            <span style="font-weight:600; letter-spacing:0.06em;">HBCL</span>
+            <div style="height:8px; background:var(--surface); position:relative; overflow:hidden;"><div style="position:absolute; inset:0; display:flex;"><div style="background:var(--amber); width:30%; height:100%;"></div><div style="background:var(--green); width:70%; height:100%;"></div></div></div>
+            <span style="font-weight:600; color:var(--text-2); text-align:right;">0</span>
+          </div>
+          <div style="display:grid; grid-template-columns:70px 1fr 32px; gap:10px; align-items:center; padding:9px 0;">
+            <span style="font-weight:600; letter-spacing:0.06em;">CORE</span>
+            <div style="height:8px; background:var(--surface); position:relative; overflow:hidden;"><div style="position:absolute; inset:0; display:flex;"><div style="background:var(--green); width:90%; height:100%;"></div><div style="background:var(--purple); width:10%; height:100%;"></div></div></div>
+            <span style="font-weight:600; color:var(--text-2); text-align:right;">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── CENTER: HEATMAP ─── -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-eyebrow">Control Heatmap</div>
+        <div class="panel-title">GRAS · 17 × 8 <span class="count" id="cellCount">136 cells</span></div>
+      </div>
+
+      <div class="heatmap-controls">
+        <span class="filter-label">Filter:</span>
+        <span class="filter-pill active" onclick="setFilter('all', this)">All</span>
+        <span class="filter-pill" onclick="setFilter('l1', this)">L1 only</span>
+        <span class="filter-pill" onclick="setFilter('breach', this)">Breach only</span>
+        <span class="filter-pill" onclick="setFilter('hbbz', this)">HBBZ</span>
+        <span class="filter-pill" onclick="setFilter('at-risk', this)">At Risk</span>
+      </div>
+
+      <div class="heatmap-grid" id="heatmapGrid">
+        <div class="hm-header label">Control</div>
+        <div class="hm-header">DOME</div>
+        <div class="hm-header">CCM</div>
+        <div class="hm-header">CC</div>
+        <div class="hm-header">GTS</div>
+        <div class="hm-header">MSS</div>
+        <div class="hm-header highlight">HBBZ</div>
+        <div class="hm-header">HBCL</div>
+        <div class="hm-header">CORE</div>
+        <div class="hm-header status">Status</div>
+      </div>
+    </div>
+
+    <!-- ─── RIGHT: FORECAST + INTEL ─── -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-eyebrow">Forecast Model</div>
+        <div class="panel-title">4-Week Projection</div>
+      </div>
+
+      <div class="forecast-card" onclick="showToast('Forecast detail', 'Opening model breakdown')">
+        <div class="forecast-eyebrow">▲ Risk Escalation</div>
+        <h4 class="forecast-headline">
+          <strong>+3 controls</strong> expected to breach within <strong>4 weeks</strong>
+        </h4>
+        <svg class="forecast-projection" viewBox="0 0 280 80" preserveAspectRatio="none">
+          <defs><linearGradient id="fcGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF3B5C" stop-opacity="0.4"/><stop offset="100%" stop-color="#FF3B5C" stop-opacity="0"/></linearGradient></defs>
+          <path d="M 0,60 L 40,55 L 80,50 L 120,45 L 160,38 L 200,30 L 240,22 L 280,15 L 280,80 L 0,80 Z" fill="url(#fcGrad)"/>
+          <polyline class="line-actual" points="0,60 40,55 80,50 120,45" fill="none" stroke-width="1.5"/>
+          <polyline points="120,45 160,38 200,30 240,22 280,15" fill="none" stroke="#FF3B5C" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <circle cx="120" cy="45" r="3" class="line-actual" fill="currentColor"/>
+          <text x="2" y="10" fill="currentColor" opacity="0.5" font-family="JetBrains Mono" font-size="8">CONTROLS IN BREACH</text>
+          <text x="276" y="10" fill="#FF3B5C" font-family="JetBrains Mono" font-size="9" text-anchor="end" font-weight="600">10</text>
+          <text x="120" y="74" fill="currentColor" opacity="0.7" font-family="JetBrains Mono" font-size="8" text-anchor="middle">NOW · 7</text>
+          <text x="276" y="74" fill="#FF3B5C" font-family="JetBrains Mono" font-size="8" text-anchor="end">WK 24</text>
+        </svg>
+        <div class="forecast-meta">
+          <span>Method · <strong>linear projection</strong></span>
+          <span>Confidence · <strong>78%</strong></span>
+        </div>
+      </div>
+
+      <div class="forecast-card" style="background:var(--bg-2); border-color:var(--line-soft);" onclick="openDrill('G88')">
+        <div class="forecast-eyebrow" style="color:var(--amber);">⚠ Likely Next Breach</div>
+        <h4 class="forecast-headline" style="font-size:15px; margin-bottom:8px;">G88 Patch Management · HBBZ</h4>
+        <p style="font-size:11.5px; color:var(--text-2); line-height:1.5; margin-bottom:10px;">
+          Currently at amber (3 apps). Trending up 2 weeks. Estimated breach by <strong style="color:var(--amber)">Week 22</strong>.
+        </p>
+        <button class="btn" style="font-size:9.5px; padding:6px 10px; width:100%; justify-content:center;" onclick="event.stopPropagation(); openDrill('G88');">Pre-emptive review →</button>
+      </div>
+
+      <div class="panel-head" style="margin-top: 32px;">
+        <div class="panel-eyebrow">Champion Activity</div>
+        <div class="panel-title" style="font-size:16px;">Last 6 hours</div>
+      </div>
+
+      <div class="activity-feed">
+        <div class="activity-item" onclick="openDrill('G46')">
+          <span class="activity-time">11:38</span>
+          <div class="activity-body">
+            <span class="badge red">Breach</span>
+            <strong>R. Sánchez</strong> filed escalation on G46 — DR test outcome.
+          </div>
+        </div>
+        <div class="activity-item" onclick="openDrill('G60')">
+          <span class="activity-time">10:24</span>
+          <div class="activity-body">
+            <span class="badge green">Resolved</span>
+            <strong>M. Rodríguez</strong> moved G60 GPS-DOME to amber.
+          </div>
+        </div>
+        <div class="activity-item" onclick="openDrill('G67')">
+          <span class="activity-time">09:51</span>
+          <div class="activity-body">
+            <span class="badge amber">At Risk</span>
+            <strong>A. Gutiérrez</strong> updated path-to-green for G67.
+          </div>
+        </div>
+        <div class="activity-item" onclick="openDrill('G51')">
+          <span class="activity-time">08:12</span>
+          <div class="activity-body">
+            <span class="badge red">Breach</span>
+            New breach detected on <strong>G51 HBBZ</strong>. Champion unassigned.
+          </div>
+        </div>
+        <div class="activity-item">
+          <span class="activity-time">06:40</span>
+          <div class="activity-body">
+            <span class="badge green">Sync</span>
+            Weekly data sync from Clarity PPM completed. <strong>136 cells</strong> refreshed.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─────────── TICKER ─────────── -->
+<div class="ticker">
+  <span class="ticker-label">Live wire</span>
+  <div class="ticker-track">
+    <span class="ticker-item red"><span class="arr">▲</span> <strong>G46</strong> HBBZ +2 apps · BREACH</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item red"><span class="arr">▲</span> <strong>G51</strong> HBBZ +1 app · BREACH</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item green"><span class="arr">▼</span> <strong>G60</strong> GPS-DOME moved to amber</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item amber">⚠ Champion vacancy on <strong>G51</strong> — 72h overdue</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item">Compliance <strong>73%</strong> · stable WoW</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item red"><span class="arr">▲</span> Forecast <strong>+3 breaches</strong> by Wk 24</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item">Next sync <strong>14:00 CDMX</strong></span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item green"><span class="arr">▼</span> <strong>3 controls</strong> newly recovered this week</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item amber">G88 Patch Mgmt approaching threshold · ETA Wk 22</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item red"><span class="arr">▲</span> <strong>G46</strong> HBBZ +2 apps · BREACH</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item red"><span class="arr">▲</span> <strong>G51</strong> HBBZ +1 app · BREACH</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item green"><span class="arr">▼</span> <strong>G60</strong> GPS-DOME moved to amber</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item amber">⚠ Champion vacancy on <strong>G51</strong> — 72h overdue</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item">Compliance <strong>73%</strong> · stable WoW</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item red"><span class="arr">▲</span> Forecast <strong>+3 breaches</strong> by Wk 24</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item">Next sync <strong>14:00 CDMX</strong></span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item green"><span class="arr">▼</span> <strong>3 controls</strong> newly recovered this week</span>
+    <span class="ticker-sep">/</span>
+    <span class="ticker-item amber">G88 Patch Mgmt approaching threshold · ETA Wk 22</span>
+    <span class="ticker-sep">/</span>
+  </div>
+</div>
+
+<!-- ─────────── FOOTER ─────────── -->
+<footer class="footer container">
+  <div class="footer-mark">
+    <strong>TRCB</strong> · Technology Risk &amp; Control Board <span class="sep">/</span> v3.0
+    <span class="sep">/</span> Engineered for the CIB LAM Executive
+    <span class="sep">/</span> HSBC Internal · Confidential
+  </div>
+</footer>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━ COMMAND PALETTE ━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="palette-backdrop" id="paletteBackdrop" onclick="closePalette(event)">
+  <div class="palette" onclick="event.stopPropagation()">
+    <div class="palette-input-row">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M13 13L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <input type="text" class="palette-input" id="paletteInput" placeholder="Search controls, navigate, run actions..." oninput="filterPalette()" onkeydown="navigatePalette(event)">
+    </div>
+    <div class="palette-results" id="paletteResults">
+      <!-- Filled by JS -->
+    </div>
+    <div class="palette-foot">
+      <span><kbd>↑↓</kbd>Navigate</span>
+      <span><kbd>↵</kbd>Open</span>
+      <span><kbd>esc</kbd>Close</span>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━ DRILL-DOWN PANEL ━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="drill-backdrop" id="drillBackdrop" onclick="closeDrill()"></div>
+<aside class="drill-panel" id="drillPanel">
+  <div class="drill-head">
+    <div class="drill-head-content">
+      <div class="drill-eyebrow" id="drillEyebrow">
+        <span class="tag l1">L1</span>
+        <span class="tag breach">Breach</span>
+        <span id="drillCode">G46</span>
+      </div>
+      <h2 class="drill-title" id="drillTitle">IT Service Recovery (DRP/BCP)</h2>
+      <div class="drill-meta" id="drillMeta">Champion · R. Sánchez · Last update 12 May 2026</div>
+    </div>
+    <button class="drill-close" onclick="closeDrill()" aria-label="Close">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  <div class="drill-body" id="drillBody">
+    <!-- Filled by JS -->
+  </div>
+  <div class="drill-foot">
+    <button class="btn" onclick="showToast('Escalated', 'GCIO notified')">Escalate</button>
+    <button class="btn" onclick="showToast('Marked reviewed', 'Logged in audit trail')">Mark reviewed</button>
+    <button class="btn btn-primary" onclick="showToast('Opening full view', 'Navigating to /controls/:id')">Open full →</button>
+  </div>
+</aside>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━ TOAST CONTAINER ━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━ CELL TOOLTIP ━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="cell-tooltip" id="cellTooltip"></div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DATA
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const VS = ['GPS-DOME','GPS-CCM','GPS-CC','GTS','MSS','HBBZ','HBCL','CORE'];
+
+const CONTROLS = [
+  { code:'G05', level:'L1', name:'Vulns — Internet-Facing (DMZ)', shortName:'Vulns — DMZ', cells:[
+    {v:3, state:'red strong', delta:'up'}, {v:'✓', state:'green'}, {v:1, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:2, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'breach', statusLabel:'Breach', tags:['L1'], champion:'M. Rodríguez', apps:6 },
+  { code:'G60', level:'L2', name:'Vulnerabilities — Internal', shortName:'Vulns — Internal', cells:[
+    {v:2, state:'amber'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:1, state:'amber'}, {v:'✓', state:'green'}, {v:4, state:'red strong', delta:'up'},
+    {v:1, state:'amber'}, {v:'✓', state:'green'}
+  ], status:'breach', statusLabel:'Breach', tags:['L2'], champion:'M. Rodríguez', apps:8 },
+  { code:'G66', level:'L2', name:'Vulnerabilities — Aging >180 days', shortName:'Vulns — Aging >180d', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:3, state:'red strong'},
+    {v:1, state:'amber'}, {v:'✓', state:'green'}
+  ], status:'breach', statusLabel:'Breach', tags:['L2'], champion:'D. Pérez', apps:4 },
+  { code:'G88', level:'L2', name:'Patch Management', shortName:'Patch Mgmt', cells:[
+    {v:2, state:'amber'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:3, state:'amber'},
+    {v:1, state:'amber'}, {v:'✓', state:'green'}
+  ], status:'at-risk', statusLabel:'At Risk', tags:['L2'], champion:'A. Castro', apps:6 },
+  { code:'G51', level:'L1', name:'Out-of-Support Technology', shortName:'Out-of-Support', cells:[
+    {v:1, state:'amber'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:1, state:'amber'}, {v:'·', state:'purple'}, {v:4, state:'red strong', delta:'up'},
+    {v:1, state:'amber'}, {v:'✓', state:'green'}
+  ], status:'breach', statusLabel:'Breach', tags:['L1'], champion:'Unassigned', apps:7 },
+  { code:'G52', level:'L1', name:'SDLC — Change Requests (Testing)', shortName:'SDLC Change Reqs', cells:[
+    {v:2, state:'amber'}, {v:'✓', state:'green'}, {v:1, state:'amber'},
+    {v:2, state:'amber'}, {v:'✓', state:'green'}, {v:3, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'at-risk', statusLabel:'At Risk', tags:['L1'], champion:'P. Vega', apps:8 },
+  { code:'G46', level:'L1', name:'IT Service Recovery (DRP/BCP)', shortName:'IT Service Recovery', cells:[
+    {v:2, state:'red'}, {v:'✓', state:'green'}, {v:1, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:5, state:'red strong', delta:'up'},
+    {v:1, state:'amber'}, {v:'✓', state:'green'}
+  ], status:'breach', statusLabel:'Breach', tags:['L1'], champion:'R. Sánchez', apps:9 },
+  { code:'G58', level:'L1', name:'Asset Management', shortName:'Asset Mgmt', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:2, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'at-risk', statusLabel:'At Risk', tags:['L1'], champion:'L. Torres', apps:2 },
+  { code:'G43', level:'L1', name:'Access Control — MFA', shortName:'MFA Access', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'N/A', state:'purple'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'on-track', statusLabel:'On Track', tags:['L1'], champion:'J. García', apps:0 },
+  { code:'G56', level:'L2', name:'Access Control — CDS', shortName:'CDS Access', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:1, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:2, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'at-risk', statusLabel:'At Risk', tags:['L2'], champion:'F. Méndez', apps:3 },
+  { code:'G44', level:'L1', name:'Network Security — WAF', shortName:'Network — WAF', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'N/A', state:'purple'}, {v:'N/A', state:'purple'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'N/A', state:'purple'}
+  ], status:'on-track', statusLabel:'On Track', tags:['L1'], champion:'C. Ruiz', apps:0 },
+  { code:'G67', level:'L2', name:'Cryptography — Certificates', shortName:'Crypto — Certs', cells:[
+    {v:2, state:'amber'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:1, state:'amber'}, {v:'·', state:'purple'}, {v:1, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'at-risk', statusLabel:'At Risk', tags:['L2'], champion:'A. Gutiérrez', apps:4 },
+  { code:'G68', level:'L2', name:'Cryptography — SSH Keys', shortName:'Crypto — SSH Keys', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'on-track', statusLabel:'On Track', tags:['L2'], champion:'O. Salinas', apps:0 },
+  { code:'G3', level:'L2', name:'Privileged Access Management', shortName:'Privileged Access', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:1, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'at-risk', statusLabel:'At Risk', tags:['L2'], champion:'E. Vargas', apps:1 },
+  { code:'IDAM', level:'L2', name:'Identity & Access — JML', shortName:'Identity — JML', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:1, state:'amber'}, {v:'✓', state:'green'}, {v:2, state:'red strong'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'breach', statusLabel:'Breach', tags:['L2'], champion:'M. Hernández', apps:3 },
+  { code:'G81', level:'L2', name:'Capacity Management', shortName:'Capacity Mgmt', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:1, state:'amber'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'at-risk', statusLabel:'At Risk', tags:['L2'], champion:'B. Domínguez', apps:1 },
+  { code:'G86', level:'L2', name:'Monitoring · OMAR', shortName:'Monitoring · OMAR', cells:[
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:1, state:'amber'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}, {v:'✓', state:'green'},
+    {v:'✓', state:'green'}, {v:'✓', state:'green'}
+  ], status:'at-risk', statusLabel:'At Risk', tags:['L2'], champion:'I. Reyes', apps:1 }
+];
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// RENDER HEATMAP
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function renderHeatmap() {
+  const grid = document.getElementById('heatmapGrid');
+  // Clear existing rows (keep headers)
+  while (grid.children.length > 10) grid.removeChild(grid.lastChild);
+
+  CONTROLS.forEach(ctrl => {
+    const label = document.createElement('div');
+    label.className = 'hm-row-label';
+    label.dataset.code = ctrl.code;
+    label.dataset.status = ctrl.status;
+    label.dataset.level = ctrl.level.toLowerCase();
+    label.innerHTML = `<span class="code">${ctrl.code}·${ctrl.level}</span><span class="name">${ctrl.shortName}</span>`;
+    label.onclick = () => openDrill(ctrl.code);
+    grid.appendChild(label);
+
+    ctrl.cells.forEach((cell, idx) => {
+      const div = document.createElement('div');
+      div.className = `hm-cell ${cell.state}`;
+      div.dataset.code = ctrl.code;
+      div.dataset.status = ctrl.status;
+      div.dataset.level = ctrl.level.toLowerCase();
+      div.dataset.vs = VS[idx];
+      const isCheck = cell.v === '✓';
+      div.innerHTML = `${isCheck ? '<span class="check">✓</span>' : cell.v}${cell.delta ? `<span class="arrow ${cell.delta}">▲</span>` : ''}`;
+      div.onclick = () => openDrill(ctrl.code);
+      div.addEventListener('mouseenter', (e) => showCellTooltip(e, ctrl, VS[idx], cell));
+      div.addEventListener('mousemove', moveTooltip);
+      div.addEventListener('mouseleave', hideCellTooltip);
+      grid.appendChild(div);
+    });
+
+    const status = document.createElement('div');
+    status.className = `hm-status ${ctrl.status}`;
+    status.dataset.code = ctrl.code;
+    status.dataset.status = ctrl.status;
+    status.dataset.level = ctrl.level.toLowerCase();
+    status.textContent = ctrl.statusLabel;
+    grid.appendChild(status);
+  });
+
+  // Add row hover effect - all cells of same row highlight together
+  const rowLabels = grid.querySelectorAll('.hm-row-label');
+  rowLabels.forEach(label => {
+    const code = label.dataset.code;
+    const rowElements = grid.querySelectorAll(`[data-code="${code}"]`);
+    rowElements.forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        rowElements.forEach(e => e.classList.add('row-hover'));
+      });
+      el.addEventListener('mouseleave', () => {
+        rowElements.forEach(e => e.classList.remove('row-hover'));
+      });
+    });
+  });
+
+  updateCellCount();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CELL TOOLTIP
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const tooltip = document.getElementById('cellTooltip');
+
+function showCellTooltip(e, ctrl, vs, cell) {
+  const status = cell.state.includes('red') ? 'Breach' :
+                 cell.state.includes('amber') ? 'At Risk' :
+                 cell.state.includes('purple') ? 'No Data' : 'On Track';
+  const apps = typeof cell.v === 'number' ? cell.v : 0;
+  tooltip.innerHTML = `
+    <div class="tt-code">${ctrl.code} · ${ctrl.level} · ${vs}</div>
+    <div class="tt-title">${ctrl.name}</div>
+    <div class="tt-row"><span>Status</span><strong>${status}</strong></div>
+    <div class="tt-row"><span>Apps impacted</span><strong>${apps}</strong></div>
+    <div class="tt-row"><span>Champion</span><strong>${ctrl.champion}</strong></div>
+    ${cell.delta === 'up' ? '<div class="tt-row" style="color:var(--red);"><span>WoW change</span><strong>▲ Worsening</strong></div>' : ''}
+    <div class="tt-hint">Click for full detail</div>
+  `;
+  tooltip.classList.add('visible');
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const x = e.clientX + 14;
+  const y = e.clientY + 14;
+  const tt = tooltip.getBoundingClientRect();
+  const adjustedX = (x + tt.width > window.innerWidth) ? e.clientX - tt.width - 14 : x;
+  const adjustedY = (y + tt.height > window.innerHeight) ? e.clientY - tt.height - 14 : y;
+  tooltip.style.left = adjustedX + 'px';
+  tooltip.style.top = adjustedY + 'px';
+}
+function hideCellTooltip() { tooltip.classList.remove('visible'); }
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FILTERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+let currentFilter = 'all';
+
+function setFilter(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  const grid = document.getElementById('heatmapGrid');
+  const rowCodes = new Set();
+
+  CONTROLS.forEach(ctrl => {
+    let show = true;
+    if (filter === 'l1') show = ctrl.level === 'L1';
+    else if (filter === 'breach') show = ctrl.status === 'breach';
+    else if (filter === 'at-risk') show = ctrl.status === 'at-risk' || ctrl.status === 'breach';
+    else if (filter === 'hbbz') show = ctrl.cells[5].state !== 'green'; // HBBZ is index 5
+    if (show) rowCodes.add(ctrl.code);
+  });
+
+  // Hide/show rows
+  grid.querySelectorAll('[data-code]').forEach(el => {
+    const code = el.dataset.code;
+    el.style.display = rowCodes.has(code) ? '' : 'none';
+  });
+
+  updateCellCount(rowCodes.size);
+  showToast(`Filter applied: ${filter}`, `${rowCodes.size} of ${CONTROLS.length} controls shown`);
+}
+
+function filterByKpi(type, el) {
+  document.querySelectorAll('.kpi.active').forEach(k => k.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const map = { 'breach': 'breach', 'at-risk': 'at-risk', 'on-track': 'all', 'no-data': 'all', 'apps': 'all' };
+  const f = map[type] || 'all';
+  // Set matching filter pill
+  const filterMap = { 'breach': 'Breach only', 'at-risk': 'At Risk', 'all': 'All' };
+  const pillText = filterMap[f] || 'All';
+  document.querySelectorAll('.filter-pill').forEach(p => {
+    if (p.textContent.trim() === pillText) setFilter(f, p);
+  });
+}
+
+function updateCellCount(rowCount = CONTROLS.length) {
+  document.getElementById('cellCount').textContent = `${rowCount * 8} cells`;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// THEME TOGGLE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.dataset.theme;
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.dataset.theme = next;
+  try { localStorage.setItem('trcb-theme', next); } catch(e) {}
+  showToast(`${next === 'dark' ? 'Dark' : 'Light'} mode active`, next === 'dark' ? 'Terminal aesthetic' : 'Editorial aesthetic');
+}
+
+// Restore theme on load
+try {
+  const saved = localStorage.getItem('trcb-theme');
+  if (saved) document.documentElement.dataset.theme = saved;
+} catch(e) {}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// COMMAND PALETTE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const PALETTE_ITEMS = [
+  { section: 'Navigate', icon:'#', title:'Dashboard', desc:'Risk & Control Board overview', action:() => showToast('Navigate', 'Dashboard') },
+  { section: 'Navigate', icon:'#', title:'GCIO Directives', desc:'Strategic initiatives tracker', action:() => showToast('Navigate', 'GCIO Directives') },
+  { section: 'Navigate', icon:'#', title:'Controls', desc:'17 GRAS controls', action:() => showToast('Navigate', 'Controls') },
+  { section: 'Navigate', icon:'#', title:'Data Manager', desc:'Champion edit mode', action:() => showToast('Navigate', 'Data Manager') },
+  { section: 'Navigate', icon:'#', title:'Audit Trail', desc:'Change history', action:() => showToast('Navigate', 'Audit Trail') },
+  { section: 'Navigate', icon:'#', title:'Reports', desc:'Generate PPTX exports', action:() => showToast('Navigate', 'Reports') },
+  { section: 'Controls', icon:'>', title:'IT Service Recovery (DRP/BCP)', desc:'G46 · L1 · Breach', action:() => openDrill('G46') },
+  { section: 'Controls', icon:'>', title:'Out-of-Support Technology', desc:'G51 · L1 · Breach', action:() => openDrill('G51') },
+  { section: 'Controls', icon:'>', title:'Vulnerabilities — Internal', desc:'G60 · L2 · Breach', action:() => openDrill('G60') },
+  { section: 'Controls', icon:'>', title:'Vulnerabilities — DMZ', desc:'G05 · L1 · Breach', action:() => openDrill('G05') },
+  { section: 'Controls', icon:'>', title:'Patch Management', desc:'G88 · L2 · At Risk', action:() => openDrill('G88') },
+  { section: 'Controls', icon:'>', title:'IT Service Recovery', desc:'G46 · L1 · Breach', action:() => openDrill('G46') },
+  { section: 'Actions', icon:'+', title:'Generate Executive Brief', desc:'PPTX · 4 sections · ~12s', action:() => showToast('Executive Brief generating', '4 sections · ~12s') },
+  { section: 'Actions', icon:'+', title:'Import data from Clarity', desc:'CSV · refresh all cells', action:() => showToast('Import started', 'Clarity sync queued') },
+  { section: 'Actions', icon:'+', title:'Enter Presentation Mode', desc:'Fullscreen dark · 30min timer', action:() => showToast('Presentation Mode', 'F11 to enter fullscreen') },
+  { section: 'Actions', icon:'+', title:'Switch theme', desc:'Toggle dark / light', action:() => toggleTheme() },
+  { section: 'Actions', icon:'+', title:'Export current view', desc:'PNG screenshot', action:() => showToast('Export started', 'PNG download') }
+];
+
+let paletteSelected = 0;
+let paletteFiltered = PALETTE_ITEMS;
+
+function openPalette() {
+  document.getElementById('paletteBackdrop').classList.add('open');
+  const input = document.getElementById('paletteInput');
+  input.value = '';
+  paletteSelected = 0;
+  paletteFiltered = PALETTE_ITEMS;
+  renderPalette();
+  setTimeout(() => input.focus(), 50);
+}
+function closePalette(e) {
+  if (e && e.target.id !== 'paletteBackdrop') return;
+  document.getElementById('paletteBackdrop').classList.remove('open');
+}
+function filterPalette() {
+  const q = document.getElementById('paletteInput').value.toLowerCase().trim();
+  paletteFiltered = q
+    ? PALETTE_ITEMS.filter(i =>
+        i.title.toLowerCase().includes(q) ||
+        i.desc.toLowerCase().includes(q) ||
+        i.section.toLowerCase().includes(q))
+    : PALETTE_ITEMS;
+  paletteSelected = 0;
+  renderPalette();
+}
+function renderPalette() {
+  const wrap = document.getElementById('paletteResults');
+  if (paletteFiltered.length === 0) {
+    wrap.innerHTML = `<div style="padding: 30px 22px; color:var(--text-3); font-size:13px; text-align:center;">No results</div>`;
+    return;
+  }
+  let html = '';
+  let currentSection = null;
+  paletteFiltered.forEach((item, idx) => {
+    if (item.section !== currentSection) {
+      currentSection = item.section;
+      html += `<div class="palette-section">${item.section}</div>`;
+    }
+    html += `
+      <div class="palette-item ${idx === paletteSelected ? 'selected' : ''}" onclick="executePaletteItem(${idx})">
+        <span class="palette-item-icon" style="font-family:'JetBrains Mono'; font-weight:700; font-size:16px;">${item.icon}</span>
+        <div class="palette-item-content">
+          <div class="palette-item-title">${item.title}</div>
+          <div class="palette-item-desc">${item.desc}</div>
+        </div>
+        ${idx === paletteSelected ? '<span class="palette-item-kbd">↵</span>' : ''}
+      </div>
+    `;
+  });
+  wrap.innerHTML = html;
+}
+function navigatePalette(e) {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    paletteSelected = Math.min(paletteFiltered.length - 1, paletteSelected + 1);
+    renderPalette();
+    scrollSelectedIntoView();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    paletteSelected = Math.max(0, paletteSelected - 1);
+    renderPalette();
+    scrollSelectedIntoView();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    executePaletteItem(paletteSelected);
+  } else if (e.key === 'Escape') {
+    closePalette({ target: { id: 'paletteBackdrop' } });
+  }
+}
+function scrollSelectedIntoView() {
+  const sel = document.querySelector('.palette-item.selected');
+  if (sel) sel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function executePaletteItem(idx) {
+  const item = paletteFiltered[idx];
+  if (!item) return;
+  closePalette({ target: { id: 'paletteBackdrop' } });
+  setTimeout(() => item.action(), 100);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DRILL-DOWN PANEL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function openDrill(code) {
+  const ctrl = CONTROLS.find(c => c.code === code);
+  if (!ctrl) return;
+
+  // Update header
+  const eyebrow = document.getElementById('drillEyebrow');
+  eyebrow.innerHTML = `
+    <span class="tag ${ctrl.level.toLowerCase()}">${ctrl.level}</span>
+    <span class="tag ${ctrl.status === 'breach' ? 'breach' : ctrl.status === 'at-risk' ? 'amber' : 'l2'}">${ctrl.statusLabel}</span>
+    <span>${ctrl.code}</span>
+  `;
+  document.getElementById('drillTitle').textContent = ctrl.name;
+  document.getElementById('drillMeta').textContent = `Champion · ${ctrl.champion} · Last update 12 May 2026`;
+
+  // Build body
+  const breachCount = ctrl.cells.filter(c => c.state.includes('red')).length;
+  const amberCount = ctrl.cells.filter(c => c.state.includes('amber')).length;
+  const greenCount = ctrl.cells.filter(c => c.state.includes('green')).length;
+
+  const body = document.getElementById('drillBody');
+  body.innerHTML = `
+    <div class="drill-section">
+      <div class="drill-section-title">Snapshot · Week 20</div>
+      <div class="drill-stats">
+        <div class="drill-stat">
+          <div class="drill-stat-label">Apps Impacted</div>
+          <div class="drill-stat-value ${ctrl.status === 'breach' ? 'red' : ctrl.status === 'at-risk' ? 'amber' : ''}">${ctrl.apps}</div>
+        </div>
+        <div class="drill-stat">
+          <div class="drill-stat-label">VS in Breach</div>
+          <div class="drill-stat-value red">${breachCount}</div>
+        </div>
+        <div class="drill-stat">
+          <div class="drill-stat-label">VS in Amber</div>
+          <div class="drill-stat-value amber">${amberCount}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drill-section">
+      <div class="drill-section-title">By Value Stream · 8 streams</div>
+      ${ctrl.cells.map((cell, i) => {
+        const rag = cell.state.includes('red') ? 'red' :
+                    cell.state.includes('amber') ? 'amber' :
+                    cell.state.includes('purple') ? 'amber' : 'green';
+        const label = cell.state.includes('red') ? 'Breach' :
+                      cell.state.includes('amber') ? 'At Risk' :
+                      cell.state.includes('purple') ? 'No Data' : 'On Track';
+        const apps = typeof cell.v === 'number' ? cell.v : 0;
+        return `
+          <div class="drill-vs-row">
+            <span class="drill-vs-code">${VS[i]}</span>
+            <span class="drill-vs-name">${getVsName(VS[i])}</span>
+            <span class="drill-vs-rag ${rag}">${label}</span>
+            <span class="drill-vs-apps">${apps > 0 ? apps + ' apps' : '—'}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="drill-section">
+      <div class="drill-section-title">Path to green · ${ctrl.status === 'breach' ? 'Not documented' : 'Filed'}</div>
+      ${ctrl.status === 'breach'
+        ? `<p style="color:var(--text-2); font-size:13px; line-height:1.5;">
+            <strong style="color:var(--red);">Action required:</strong> Champion has not filed
+            a remediation path. Escalation flagged ${ctrl.code === 'G46' ? '12 May 2026' : '13 May 2026'}.
+          </p>`
+        : `<p style="color:var(--text-2); font-size:13px; line-height:1.5;">
+            Path filed by ${ctrl.champion} on 11 May 2026. Target green by Week 24.
+            Quarterly review on track.
+          </p>`
+      }
+    </div>
+
+    <div class="drill-section" style="margin-bottom: 8px;">
+      <div class="drill-section-title">Recent activity</div>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-2); line-height: 1.7;">
+        <div><span style="color:var(--text-3);">11:38</span> · Escalation filed by ${ctrl.champion}</div>
+        <div><span style="color:var(--text-3);">09:24</span> · Status review · no change</div>
+        <div><span style="color:var(--text-3);">May 12</span> · Last RAG update · ${ctrl.statusLabel}</div>
+        <div><span style="color:var(--text-3);">May 11</span> · Weekly sync · ${ctrl.apps} apps confirmed</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('drillBackdrop').classList.add('open');
+  document.getElementById('drillPanel').classList.add('open');
+}
+
+function getVsName(code) {
+  const names = {
+    'GPS-DOME': 'Domestic', 'GPS-CCM': 'Cash Mgmt', 'GPS-CC': 'Client Connectivity',
+    'GTS': 'Global Trade', 'MSS': 'Markets', 'HBBZ': 'Brasil', 'HBCL': 'Chile', 'CORE': 'Core Banking'
+  };
+  return names[code] || code;
+}
+
+function closeDrill() {
+  document.getElementById('drillBackdrop').classList.remove('open');
+  document.getElementById('drillPanel').classList.remove('open');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TOAST
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function showToast(title, desc, type = 'success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `
+    <svg class="toast-icon ${type === 'error' ? 'red' : ''}" viewBox="0 0 20 20" fill="none">
+      ${type === 'error'
+        ? '<circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 6V11M10 14V14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+        : '<circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M6 10L9 13L14 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+      }
+    </svg>
+    <div class="toast-content">
+      <div class="toast-title">${title}</div>
+      <div class="toast-desc">${desc}</div>
+    </div>
+  `;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4500);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ANIMATED NUMBERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function animateNumber(el, target, duration = 1400) {
+  const start = performance.now();
+  const from = 0;
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const value = Math.round(from + (target - from) * eased);
+    el.textContent = value;
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function initAnimatedNumbers() {
+  document.querySelectorAll('.kpi-number[data-target]').forEach((el, i) => {
+    const target = parseInt(el.dataset.target, 10);
+    setTimeout(() => animateNumber(el, target), 200 + i * 100);
+  });
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHART CROSSHAIR
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const chartData = [
+  { week: 8, value: 84, type: 'actual' }, { week: 9, value: 85, type: 'actual' },
+  { week: 10, value: 83, type: 'actual' }, { week: 11, value: 84, type: 'actual' },
+  { week: 12, value: 81, type: 'actual' }, { week: 13, value: 80, type: 'actual' },
+  { week: 14, value: 79, type: 'actual' }, { week: 15, value: 77, type: 'actual' },
+  { week: 16, value: 76, type: 'actual' }, { week: 17, value: 75, type: 'actual' },
+  { week: 18, value: 74, type: 'actual' }, { week: 19, value: 74, type: 'actual' },
+  { week: 20, value: 73, type: 'actual' },
+  { week: 21, value: 71, type: 'forecast' }, { week: 22, value: 70, type: 'forecast' },
+  { week: 23, value: 69, type: 'forecast' }, { week: 24, value: 68, type: 'forecast' }
+];
+
+function initChartInteraction() {
+  const svg = document.getElementById('trajChart');
+  const hoverArea = document.getElementById('chartHoverArea');
+  const crosshair = document.getElementById('chartCrosshair');
+  const tooltipEl = document.getElementById('chartTooltip');
+
+  hoverArea.addEventListener('mousemove', (e) => {
+    const rect = svg.getBoundingClientRect();
+    const xPct = (e.clientX - rect.left) / rect.width;
+    const svgX = xPct * 600;
+
+    // Map SVG x to week (30=W08, 580=W24)
+    if (svgX < 30 || svgX > 580) return;
+
+    const pct = (svgX - 30) / 550;
+    const weekIdx = Math.round(pct * 16);
+    const data = chartData[weekIdx];
+    if (!data) return;
+
+    // Snap crosshair to data point x
+    const snappedX = 30 + (weekIdx / 16) * 550;
+    crosshair.setAttribute('x1', snappedX);
+    crosshair.setAttribute('x2', snappedX);
+    crosshair.setAttribute('opacity', '0.5');
+
+    tooltipEl.innerHTML = `
+      <div class="week">Week ${data.week}</div>
+      <div class="value ${data.type === 'forecast' ? 'forecast' : ''}">${data.value}<span style="font-size:11px; color:var(--text-3); font-weight:400;"> %</span></div>
+      <div style="font-size:9px; color:var(--text-3); margin-top:2px; letter-spacing:0.12em; text-transform:uppercase;">${data.type}</div>
+    `;
+    tooltipEl.style.left = (e.clientX + 14) + 'px';
+    tooltipEl.style.top = (e.clientY - 10) + 'px';
+    tooltipEl.classList.add('visible');
+  });
+
+  hoverArea.addEventListener('mouseleave', () => {
+    crosshair.setAttribute('opacity', '0');
+    tooltipEl.classList.remove('visible');
+  });
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// KEYBOARD SHORTCUTS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+document.addEventListener('keydown', (e) => {
+  // ⌘K or Ctrl+K
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    openPalette();
+  }
+  // Theme toggle (T) - not while typing
+  else if (e.key.toLowerCase() === 't' && document.activeElement.tagName !== 'INPUT') {
+    toggleTheme();
+  }
+  // Escape closes drill or palette
+  else if (e.key === 'Escape') {
+    if (document.getElementById('paletteBackdrop').classList.contains('open')) {
+      closePalette({ target: { id: 'paletteBackdrop' } });
+    } else if (document.getElementById('drillPanel').classList.contains('open')) {
+      closeDrill();
+    }
+  }
+});
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+renderHeatmap();
+initAnimatedNumbers();
+initChartInteraction();
+
+// Welcome toast on first load
+setTimeout(() => {
+  showToast('TRCB v3.0 loaded', 'Press ⌘K to navigate · T to toggle theme');
+}, 800);
+</script>
+
+</body>
+</html>
